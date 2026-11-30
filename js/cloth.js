@@ -109,7 +109,7 @@ function build(st,F,opt){
       const da=Math.abs((P1.x-L.a.x)*uy-(P1.y-L.a.y)*ux),db=Math.abs((P2.x-L.a.x)*uy-(P2.y-L.a.y)*ux);/* 折れ線の両側の距離から折った後の長さを出す */
       cr[c]=Math.sqrt(da*da+db*db-2*da*db*Math.cos(Math.PI-th))/100||cr[c]*f;if(ck[c]<.5)ck[c]=.5}}
   /* ボタン・ボタンホール：最寄りの布の点にくっつける */
-  const BTN=[];for(const pp of pieces)for(const B of pp.pc.buttons||[]){let bi=-1,bd=1e9;for(let i=pp.start;i<pp.end;i++){const d=(PX[i]-B.x)**2+(PY[i]-B.y)**2;if(d<bd){bd=d;bi=i}}if(bi>=0)BTN.push({i:bi,kind:B.kind,d:B.d,id:B.id,y:Y[bi],pi:pieces.indexOf(pp)})}
+  const BTN=[];for(const pp of pieces)for(const B of pp.pc.buttons||[]){let bi=-1,bd=1e9;for(let i=pp.start;i<pp.end;i++){const d=(PX[i]-B.x)**2+(PY[i]-B.y)**2;if(d<bd){bd=d;bi=i}}if(bi>=0)BTN.push({...B,i:bi,y:Y[bi],pi:pieces.indexOf(pp)})}
   const n=X.length,S={n,x:new Float32Array(X),y:new Float32Array(Y),z:new Float32Array(Z),ox:new Float32Array(X),oy:new Float32Array(Y),oz:new Float32Array(Z),
     w:new Float32Array(n).fill(1),damp:new Float32Array(DAMP),ca:Int32Array.from(ca),cb:Int32Array.from(cb),cr:Float32Array.from(cr),ck:Float32Array.from(ck),
     pieces,t:0,wake:0,settled:false,grab:null,pins:new Set(),PX,PY,seamOf:[],pid:Int16Array.from(PID),h,rad:Math.min(.016,h*.0058),partner:new Set()};

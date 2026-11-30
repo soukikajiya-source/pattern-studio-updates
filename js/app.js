@@ -114,7 +114,7 @@ app.panel=()=>{
     if(app.tool==='dart'||app.tool3==='dart')h+=rng('o.dartW','ダーツ幅',.5,8,.5,app.opt.dartW,' cm')+rng('o.dartD','ダーツ長さ',2,25,.5,app.opt.dartD,' cm');
     if(app.tool==='tuck'||app.tool3==='tuck')h+=rng('o.tuckW','タック幅',.5,10,.5,app.opt.tuckW,' cm')+rng('o.tuckD','縫い止まり',1,25,.5,app.opt.tuckD,' cm');
     if(app.tool3==='iron')h+=`<h3>アイロン</h3>`+rng('o.ironR','ブラシの大きさ',1,30,.5,app.opt.ironR,' cm')+rng('o.ironK','強さ',.05,1,.05,app.opt.ironK,'');
-    if(app.tool==='button')h+=`<h3>ツール設定：ボタン</h3>`+sel('o.btnKind','種類',{button:'ボタン',hole:'ボタンホール'},app.opt.btnKind)+rng('o.btnD','大きさ',.5,5,.1,app.opt.btnD,' cm');
+    if(app.tool==='button')h+=`<h3>ツール設定：ボタン</h3>`+sel('o.btnKind','種類',BKIND,app.opt.btnKind)+sel('o.btnShape','形',BSHAPE,app.opt.btnShape||'round')+sel('o.btnHoles','穴の数',{0:'なし',2:'2つ穴',4:'4つ穴'},String(app.opt.btnHoles??4))+sel('o.btnMat','素材',BMAT,app.opt.btnMat||'plastic')+rng('o.btnD','大きさ',.5,5,.1,app.opt.btnD,' cm');
     if(app.tool==='stitch')h+=`<h3>ツール設定：ステッチ</h3>`+rng('o.stOff','端からの幅',0,5,.1,app.opt.stOff,' cm')+rng('o.stLen','針目',.1,2,.05,app.opt.stLen,' cm')+rng('o.stRows','本数',1,3,1,app.opt.stRows,'本')+`<div class="row"><label for="f-stc">糸の色</label><input type="color" id="f-stc" data-k="o.stColor" value="${app.opt.stColor}"></div>`;
     if(app.tool==='print')h+=`<h3>ツール設定：プリント</h3><div class="row"><label for="f-prt">文字</label><input type="text" id="f-prt" data-k="o.prText" value="${esc(app.opt.prText)}"></div>`+rng('o.prH','文字の高さ',.5,40,.5,app.opt.prH,' cm')+`<div class="row"><label for="f-prc">文字の色</label><input type="color" id="f-prc" data-k="o.prColor" value="${app.opt.prColor}"></div>`+rng('o.prW','画像の幅',1,80,.5,app.opt.prW,' cm')+`<div class="row"><label>画像</label><div class="btns" style="margin:0"><label class="btn" style="display:inline-flex;align-items:center">${app.printImg?'画像を選び直す':'画像を選ぶ'}<input type="file" id="f-primg" accept="image/*" hidden></label> ${app.printImg?'<button class="btn" data-a="primgx">画像をやめる</button>':''}</div></div><p class="note">画像を選ぶと画像を、選ばなければ文字を置きます。</p>`;
     if(app.tool==='pleat')h+=`<h3>ツール設定：プリーツ</h3>`+rng('o.pleatN','本数',1,40,1,app.opt.pleatN,'本')+rng('o.pleatW','ひだの幅',.5,10,.5,app.opt.pleatW,' cm')+rng('o.pleatD','長さ',1,120,.5,app.opt.pleatD,' cm');
@@ -136,6 +136,7 @@ app.panel=()=>{
         +`<div class="btns"><button class="btn" data-a="phReset">生地の初期値に戻す</button></div>`}
     h+=`<div class="kv"><span>幅 × 丈</span><b>${b.w.toFixed(1)} × ${b.h.toFixed(1)} cm</b><span>外周</span><b>${G.perim(FL).toFixed(1)} cm</b><span>面積</span><b>${(Math.abs(G.area(FL))/100).toFixed(1)} dm²</b><span>点の数</span><b>${P.pts.length}</b></div>`;
     h+=`<div class="btns"><button class="btn" data-a="dup">複製</button><button class="btn" data-a="dupm">左右反転コピー</button><button class="btn" data-a="mirror">左右反転</button><button class="btn" data-a="del">パーツを削除</button></div>`;
+    if((app.sel.multi||[]).length)h+=`<h3>整列（${app.sel.multi.length+1}つ選択中）</h3><div class="btns al">${[['l','左'],['c','左右中央'],['r','右'],['t','上'],['m','上下中央'],['b','下']].map(([k,l])=>`<button class="btn" data-a="pal-${k}">${l}</button>`).join('')}</div><div class="btns al"><button class="btn" data-a="pal-dh">横に等間隔</button><button class="btn" data-a="pal-dv">縦に等間隔</button></div>`+num('o.pgap','間隔を指定 (cm)',app.opt.pgap||5)+`<div class="btns al"><button class="btn" data-a="pal-gh">横にこの間隔</button><button class="btn" data-a="pal-gv">縦にこの間隔</button></div>`;
     {const b=G.bbox(G.flat(P.pts));h+=`<h3>変形</h3>`+num('tf.x','X 位置 (cm)',b.x0+P.ox)+num('tf.y','Y 位置 (cm)',b.y0+P.oy)+num('tf.w','幅 W (cm)',b.w)+num('tf.h','高さ H (cm)',b.h)+num('tf.a','回転 (°)',0)+`<div class="row"><label for="f-o.tfk">縦横比を固定</label><input type="checkbox" id="f-o.tfk" data-k="o.tfk"${app.opt.tfk?' checked':''}></div>`}
     {const T=P.t3||{};h+=`<h3>3Dの配置</h3>`+[['x','左右 (cm)'],['y','上下 (cm)'],['z','前後 (cm)']].map(([k,l])=>num('t3.'+k,l,T[k]||0)).join('')+[['rx','回転 X (°)'],['ry','回転 Y (°)'],['rz','回転 Z (°)']].map(([k,l])=>num('t3.'+k,l,T[k]||0)).join('')
       +`<div class="btns"><button class="btn" data-a="t3reset">3Dの配置をリセット</button><button class="btn" data-a="tool-move3">矢印と輪で動かす（G）</button></div>`}
@@ -145,7 +146,8 @@ app.panel=()=>{
     const nm=x=>[...new Set(G.parts(x).map(q=>{const P=piece(q.p);return P?P.name:'?'}))].join('＋')+(x.list?`（${x.list.length}本）`:'');
     h+=`<h3><span style="color:${E.seamColor(k)}">●</span> 縫製 ${k+1}${m.kind==='dart'?'（ダーツ）':m.kind==='tuck'?'（タック）':m.kind==='pleat'?'（プリーツ）':m.kind==='zipper'?'（ファスナー）':''}</h3><div class="kv"><span>${esc(nm(m.a))}</span><b>${la.toFixed(1)} cm</b><span>${esc(nm(m.b))}</span><b>${lb.toFixed(1)} cm</b><span>差（いせ量）</span><b>${(la-lb).toFixed(1)} cm</b></div>`;
     h+=num('sm.pucker','パッカリング（縮み %）',m.pucker||0,1);
-    if(m.kind==='zipper')h+=`<div class="row"><label for="f-zo">ファスナーを開く</label><input type="checkbox" id="f-zo" data-k="zip.open"${m.open?' checked':''}></div>`;
+    if(m.kind==='zipper')h+=sel('zip.t','種類',ZT,m.zt||'coil')+sel('zip.s','ムシの大きさ',{3:'3号（細い）',5:'5号（標準）',8:'8号（太い）',10:'10号（とても太い）'},String(m.zs||5))+sel('zip.e','開き方',ZE,m.ze||'closed')+sel('zip.p','引き手',ZP,m.zp||'std')
+      +`<div class="row"><label for="f-zip.c">テープ・ムシの色</label><input type="color" id="f-zip.c" data-k="zip.c" value="${m.zc||'#2a2c30'}"></div><div class="row"><label for="f-zo">ファスナーを開く</label><input type="checkbox" id="f-zo" data-k="zip.open"${m.open?' checked':''}></div>`;
     h+=sel('rev','向き',{auto:'自動',same:'そのまま',flip:'反転'},m.rev==null?'auto':m.rev?'flip':'same')+`<div class="btns"><button class="btn" data-a="del">縫製を削除</button></div>`}}
   if(s.type==='ishape'){const P=piece(s.p),Sh=P&&(P.shapes||[]).find(x=>x.id===s.s);if(Sh)h+=`<h3>${Sh.k==='rect'?'内部の長方形':Sh.k==='ell'?'内部の楕円':'内部の多角形'}</h3>`+num('ish.x','X (cm)',Sh.x)+num('ish.y','Y (cm)',Sh.y)+num('ish.w','幅 (cm)',Sh.w)+num('ish.h','高さ (cm)',Sh.h)+(Sh.k==='poly'?num('ish.n','角の数',Sh.n||6,1):'')+`<div class="btns"><button class="btn" data-a="del">削除</button></div>`}
   if(s.type==='guide'){const g=(app.st.guides||[]).find(x=>x.id===s.g);if(g)h+=`<h3>ガイド</h3>`+(g.k!=='path'?num('gd.pos',g.k==='h'?'Y 位置 (cm)':'X 位置 (cm)',g.pos):'<p class="note">線から作ったガイドです。</p>')+`<p class="note">ドラッグで動かせます。Ctrl/⌘+; で表示切替、Ctrl/⌘+Alt+; でロック、Ctrl/⌘+Alt+5 でパーツに戻せます。</p><div class="btns"><button class="btn" data-a="del">削除</button></div>`}
@@ -156,7 +158,11 @@ app.panel=()=>{
   if(s.type==='stitch'){const P=piece(s.p),T=P&&(P.stitches||[]).find(t=>t.id===s.t);if(T)h+=`<h3>ステッチ</h3>`+num('stc.off','端からの幅 (cm)',T.off)+num('stc.len','針目 (cm)',T.len)+num('stc.rows','本数',T.rows||1,1)+`<div class="row"><label for="f-stcc">糸の色</label><input type="color" id="f-stcc" data-k="stc.color" value="${T.color}"></div><div class="btns"><button class="btn" data-a="del">ステッチを削除</button></div>`}
   if(s.type==='prt'){const P=piece(s.p),R=P&&(P.prints||[]).find(r=>r.id===s.r);if(R)h+=`<h3>プリント</h3>`+(R.img?'':`<div class="row"><label for="f-prtt">文字</label><input type="text" id="f-prtt" data-k="prt.text" value="${esc(R.text)}"></div><div class="row"><label for="f-prtc">色</label><input type="color" id="f-prtc" data-k="prt.color" value="${R.color}"></div>`)+num('prt.x','X',R.x)+num('prt.y','Y',R.y)+num('prt.w','幅 (cm)',R.w)+num('prt.h','高さ (cm)',R.h)+num('prt.rot','回転 (°)',R.rot||0,1)+`<div class="btns"><button class="btn" data-a="del">プリントを削除</button></div>`}
   if(s.type==='tack')h+=`<h3>タック止め</h3><p class="note">2つの点を縫い止めています。</p><div class="btns"><button class="btn" data-a="del">タック止めを削除</button></div>`;
-  if(s.type==='btn'){const P=piece(s.p),B=P&&(P.buttons||[]).find(b=>b.id===s.b);if(B)h+=`<h3>${B.kind==='hole'?'ボタンホール':'ボタン'}</h3>`+sel('btn.kind','種類',{button:'ボタン',hole:'ボタンホール'},B.kind)+num('btn.x','X',B.x)+num('btn.y','Y',B.y)+num('btn.d','大きさ (cm)',B.d)+`<div class="btns"><button class="btn" data-a="del">削除</button></div>`}
+  if(s.type==='btn'){const P=piece(s.p),B=P&&(P.buttons||[]).find(b=>b.id===s.b);if(B){h+=`<h3>${esc(BKIND[B.kind]||'ボタン')}</h3>`+sel('btn.kind','種類',BKIND,B.kind||'button');if(!['hole','snap','hook','rivet'].includes(B.kind))h+=sel('btn.shape','形',BSHAPE,B.shape||'round');if((B.kind||'button')==='button')h+=sel('btn.holes','穴の数',{0:'なし',2:'2つ穴',4:'4つ穴'},String(B.holes??4));
+      if(B.kind!=='hole')h+=sel('btn.mat','素材',BMAT,B.mat||(B.kind==='snap'||B.kind==='hook'||B.kind==='rivet'?'metal':'plastic'));h+=`<div class="row"><label for="f-btn.color">色</label><input type="color" id="f-btn.color" data-k="btn.color" value="${B.color||'#f2efe8'}"></div>`;
+      h+=num('btn.x','X (cm)',B.x)+num('btn.y','Y (cm)',B.y)+num('btn.d','大きさ (cm)',B.d);
+      const n=(P.buttons||[]).length;if(n>1)h+=`<h3>整列（このパーツのボタン ${n}個）</h3><div class="btns"><button class="btn" data-a="balx">縦にそろえる</button><button class="btn" data-a="baly">横にそろえる</button><button class="btn" data-a="bdist">等間隔に並べる</button></div>`+num('o.bgap','間隔を指定 (cm)',app.opt.bgap||8)+`<div class="btns"><button class="btn" data-a="bgap">この間隔で並べる</button></div>`;
+      h+=`<div class="btns"><button class="btn" data-a="del">削除</button></div>`}}
   h+=`<h3>オブジェクト</h3><div class="list">${st.pieces.map(P=>`<button data-sp="${P.id}" class="${s.p===P.id&&s.type==='piece'?'on':''}"><span><i style="background:${P.color}"></i>${esc(P.name)}</span><span class="note">${C.SLOTS[P.slot]||''}</span></button>`).join('')||'<p class="note">パーツはまだありません。ペン・長方形・楕円ツールで描くか、ひな形を選んでください。</p>'}</div>`;
   h+=`<p class="note">縫製 ${st.seams.length} 組</p>`;
   h+=`<p class="note">アバター：${app.body.height} cm・B${app.body.B}・W${app.body.W}・H${app.body.H}　<a href="#avatar" style="color:var(--sel)">寸法を編集 →</a></p>`;
@@ -182,6 +188,9 @@ const POSES={a:{name:'Aポーズ',armAngle:50,elbow:0,armFwd:0,legSpread:0},t:{n
   back:{name:'腕を後ろへ',armAngle:16,armFwd:-18,elbow:6},
   step:{name:'一歩前へ',armAngle:20,elbow:8,legFwdL:12,kneeL:6,swingR:8}};
 const POSEX=[['abdL','左腕を開く（追加）',-40,110],['abdR','右腕を開く（追加）',-40,110],['swingL','左腕を前後に',-60,90],['swingR','右腕を前後に',-60,90],['elbowL','左ひじ（追加）',0,120],['elbowR','右ひじ（追加）',0,120],['elbowInL','左ひじを内へ',0,130],['elbowInR','右ひじを内へ',0,130],['legFwdL','左脚を前後に',-30,45],['legFwdR','右脚を前後に',-30,45],['kneeL','左ひざ',0,60],['kneeR','右ひざ',0,60]];
+const BKIND={button:'ボタン（穴あき）',shank:'足つきボタン',hole:'ボタンホール',snap:'スナップ',hook:'カギホック',toggle:'トグル',rivet:'リベット・ドット'};
+const BSHAPE={round:'丸',square:'四角',oval:'楕円',dome:'ドーム'};const BMAT={plastic:'プラスチック',wood:'木',metal:'金属',shell:'貝（シェル）',horn:'水牛（ホーン）',fabric:'くるみ（布）'};
+const ZT={coil:'コイル',metal:'金属',vislon:'ビスロン（樹脂）',concealed:'コンシール（隠し）'},ZE={closed:'止め（片開き）',open:'オープン（分かれる）',two:'ダブル（両開き）'},ZP={std:'標準',ring:'リング',tab:'細長タブ',leather:'革タブ'};
 const HAIRS={short:'ショート',buzz:'ベリーショート',bob:'ボブ',long:'ロング',pony:'ポニーテール',bun:'おだんご',none:'なし'};
 const HAIRC={'#1a1614':'黒','#2f2012':'こげ茶','#5a3a22':'茶','#8a6040':'明るい茶','#c9a66b':'金','#7a3020':'赤茶','#8a8580':'グレー','#d8d4cc':'白','#b8707e':'ピンク','#36456e':'青'};
 const FACES={'':'標準','oval':'たまご形','round':'丸顔','square':'四角','triangular':'三角（あごが広い）','diamond':'ひし形','rectangular':'面長'};
@@ -236,8 +245,9 @@ function onPanel(e,final){
   if(k.startsWith('stc.')){const P2=piece(s.p),T=P2&&(P2.stitches||[]).find(t=>t.id===s.t);if(T)app.apply(()=>{T[k.slice(4)]=k==='stc.color'?v:Math.max(k==='stc.off'?0:.05,v);return true});return}
   if(k.startsWith('prt.')){const P2=piece(s.p),R=P2&&(P2.prints||[]).find(r=>r.id===s.r);if(R)app.apply(()=>{const kk=k.slice(4);if(kk==='text'){R.text=v;R.w=+(R.h*.62*Math.max(1,String(v).length)).toFixed(2)}else R[kk]=kk==='color'?v:(kk==='w'||kk==='h'?Math.max(.2,v):v);return true});refreshMats();return}
   if(k==='line.fold'){const P2=piece(s.p),L=P2&&(P2.lines||[]).find(l=>l.id===s.l);if(L)app.apply(()=>{L.fold=Math.max(-180,Math.min(180,v));return true});return}
+  if(['zip.t','zip.s','zip.e','zip.p','zip.c'].includes(k)){const m=app.st.seams.find(x=>x.id===s.s);if(m)app.apply(()=>{m['z'+k[4]]=k==='zip.s'?+v:v;return true});return}
   if(k==='zip.open'){const m=app.st.seams.find(x=>x.id===s.s);if(m)app.apply(()=>{m.open=v;return true});return}
-  if(k.startsWith('btn.')){const P2=piece(s.p),B=P2&&(P2.buttons||[]).find(b=>b.id===s.b);if(B)app.apply(()=>{B[k.slice(4)]=k==='btn.kind'?v:Math.max(k==='btn.d'?.3:-999,v);return true});return}
+  if(k.startsWith('btn.')){const P2=piece(s.p),B=P2&&(P2.buttons||[]).find(b=>b.id===s.b),kk=k.slice(4);if(B)app.apply(()=>{B[kk]=['kind','shape','mat','color'].includes(kk)?v:kk==='holes'?+v:Math.max(kk==='d'?.3:-999,v);return true});return}
   if(k==='st.fasten'){app.apply(()=>{app.st.fasten=v;return true});return}
   if(k==='nt.d'){const P2=piece(s.p),N=P2&&(P2.notches||[]).find(n=>n.id===s.n);if(N)app.apply(()=>{N.d=Math.max(0,v);return true});return}
   if(k.startsWith('ish.')){const P2=piece(s.p),Sh=P2&&(P2.shapes||[]).find(x=>x.id===s.s);if(Sh)app.apply(()=>{const f=k.slice(4);Sh[f]=f==='n'?Math.max(3,Math.min(24,Math.round(v))):f==='w'||f==='h'?Math.max(.5,+v):+v;return true});return}
@@ -276,7 +286,15 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='link'&&P)app.apply(()=>{const Q=app.clonePiece(P,G.bbox(G.flat(P.pts)).w+8,0);Q.name=P.name.replace(/（.*?）$/,'')+'（対称）';const gid=G.uid('lk');P.link=Q.link=gid;P.mir=false;Q.mir=true;
     P.lmap={};Q.lmap={};G.linkSync(P,Q);for(const k in Q.lmap)P.lmap[Q.lmap[k]]=k;if(Q.slot==='armL')Q.slot='armR';else if(Q.slot==='armR')Q.slot='armL';else Q.shift=-(P.shift||0);
     app.st.pieces.push(Q);app.select({type:'piece',p:Q.id});return true});
-  if(a==='disc'&&P)app.disconnect(P.id);if(a==='t3reset'&&P){app.apply(()=>{delete P.t3;delete P.shift;delete P.ax;return true});buildSim(false)}if(a==='tool-move3'){setTool3('move3')}
+  if(a==='disc'&&P)app.disconnect(P.id);
+  if(['balx','baly','bdist','bgap'].includes(a)&&P&&app.sel.type==='btn'){const B0=P.buttons.find(b=>b.id===app.sel.b),L=P.buttons.slice();app.apply(()=>{
+      if(a==='balx')L.forEach(b=>b.x=B0.x);if(a==='baly')L.forEach(b=>b.y=B0.y);
+      if(a==='bdist'||a==='bgap'){const vert=Math.abs(L[L.length-1].y-L[0].y)>=Math.abs(L[L.length-1].x-L[0].x)||a==='bgap',k2=vert?'y':'x';L.sort((p,q)=>p[k2]-q[k2]);const n=L.length,g=a==='bgap'?(app.opt.bgap||8):(L[n-1][k2]-L[0][k2])/(n-1);L.forEach((b,i)=>b[k2]=+(L[0][k2]+g*i).toFixed(2));if(a==='bgap')L.forEach(b=>b.x=L[0].x)}return true});toast('ボタンを整列しました')}
+  if(a&&a.startsWith('pal-')&&app.sel.type==='piece'){const ids=[app.sel.p,...(app.sel.multi||[])],L=ids.map(piece).filter(Boolean),bx=Q=>{const b=G.bbox(G.flat(Q.pts));return{x0:b.x0+Q.ox,y0:b.y0+Q.oy,x1:b.x0+b.w+Q.ox,y1:b.y0+b.h+Q.oy,w:b.w,h:b.h}},m=a.slice(4);
+    app.apply(()=>{const B=L.map(bx),X0=Math.min(...B.map(b=>b.x0)),X1=Math.max(...B.map(b=>b.x1)),Y0=Math.min(...B.map(b=>b.y0)),Y1=Math.max(...B.map(b=>b.y1));
+      L.forEach((Q,i)=>{const b=B[i];if(m==='l')Q.ox+=X0-b.x0;if(m==='r')Q.ox+=X1-b.x1;if(m==='c')Q.ox+=(X0+X1)/2-(b.x0+b.x1)/2;if(m==='t')Q.oy+=Y0-b.y0;if(m==='b')Q.oy+=Y1-b.y1;if(m==='m')Q.oy+=(Y0+Y1)/2-(b.y0+b.y1)/2});
+      if(m==='dh'||m==='dv'||m==='gh'||m==='gv'){const hz=m==='dh'||m==='gh',o=L.map((Q,i)=>({Q,b:B[i]})).sort((p,q)=>hz?p.b.x0-q.b.x0:p.b.y0-q.b.y0),tot=o.reduce((t,e)=>t+(hz?e.b.w:e.b.h),0),gap=m[0]==='g'?(app.opt.pgap||5):((hz?X1-X0:Y1-Y0)-tot)/Math.max(1,o.length-1);let cur=hz?X0:Y0;
+        for(const e of o){if(hz)e.Q.ox+=cur-e.b.x0;else e.Q.oy+=cur-e.b.y0;cur+=(hz?e.b.w:e.b.h)+gap}}return true});toast('整列しました')}if(a==='t3reset'&&P){app.apply(()=>{delete P.t3;delete P.shift;delete P.ax;return true});buildSim(false)}if(a==='tool-move3'){setTool3('move3')}
   if(a==='unlink'&&P)app.apply(()=>{for(const Q of app.st.pieces)if(Q.link===P.link&&Q!==P){delete Q.link;delete Q.lmap;delete Q.lsame}delete P.link;delete P.lmap;delete P.lsame;return true});
   if((a==='corner'||a==='smooth')&&P)app.apply(()=>{const i=app.sel.i,p=P.pts[i],n=P.pts.length;if(a==='corner'){delete p.hi;delete p.ho;p.smooth=false}else{const q0=P.pts[(i-1+n)%n],q1=P.pts[(i+1)%n],dx=(q1.x-q0.x)/6,dy=(q1.y-q0.y)/6;p.hi={x:-dx,y:-dy};p.ho={x:dx,y:dy};p.smooth=true}return true});
   if(a==='straight'&&P)app.apply(()=>{const i=app.sel.i,n=P.pts.length;delete P.pts[i].ho;delete P.pts[(i+1)%n].hi;P.pts[i].smooth=P.pts[(i+1)%n].smooth=false;return true});
@@ -610,17 +628,39 @@ function buildDeco(){stLines=[];zipMeshes=[];
       const bs=q.map(p=>C.bary(S,k,p.x,p.y)).filter(Boolean),pos=new Float32Array(Math.floor(bs.length/2)*6),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
       const o=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:T.color}));o.userData={bs,pk:k};o.frustumCulled=false;clothGroup.add(o);stLines.push(o)}}});
   const ids=new Map();for(let c=0;c<S.sa.length;c++){const id=S.seamOf[c],m=app.st.seams.find(x=>x.id===id);if(m&&m.kind==='zipper'){if(!ids.has(id))ids.set(id,[]);ids.get(id).push(c)}}
-  for(const [id,cs] of ids){const im=new THREE.InstancedMesh(new THREE.BoxGeometry(.006,.0025,.004),new THREE.MeshStandardMaterial({color:0x2a2c30,metalness:.6,roughness:.35}),cs.length);im.userData.cs=cs;im.castShadow=true;im.frustumCulled=false;clothGroup.add(im);zipMeshes.push(im);
-    const sl=new THREE.Mesh(new THREE.BoxGeometry(.012,.006,.018),new THREE.MeshStandardMaterial({color:0x8a8d94,metalness:.8,roughness:.3}));sl.userData.zip=im;clothGroup.add(sl);zipMeshes.push(sl)}}
+  for(const [id,cs] of ids){const m=app.st.seams.find(x=>x.id===id),zt=m.zt||'coil',zs=(m.zs||5)/5,col=new THREE.Color(m.zc||(zt==='metal'?'#c9a85a':'#2a2c30')).convertSRGBToLinear();
+    const tg=zt==='coil'?new THREE.CylinderGeometry(.0012*zs,.0012*zs,.006*zs,8).rotateZ(Math.PI/2):zt==='vislon'?new THREE.BoxGeometry(.007*zs,.0032*zs,.0042*zs):zt==='concealed'?new THREE.BoxGeometry(.003*zs,.001,.002):new THREE.BoxGeometry(.006*zs,.0022*zs,.0036*zs);
+    const tm=new THREE.MeshPhysicalMaterial({color:col,metalness:zt==='metal'?1:.05,roughness:zt==='metal'?.3:.45,clearcoat:zt==='vislon'?.5:0});
+    const im=new THREE.InstancedMesh(tg,tm,cs.length);im.userData.cs=cs;im.castShadow=true;im.frustumCulled=false;clothGroup.add(im);zipMeshes.push(im);
+    const pm=new THREE.MeshPhysicalMaterial({color:zt==='metal'?0xb8a060:0x8a8d94,metalness:.85,roughness:.28}),sl=new THREE.Group();sl.add(new THREE.Mesh(new THREE.BoxGeometry(.011*zs,.006*zs,.016*zs),pm));
+    const zp=m.zp||'std';let tab;if(zp==='ring'){tab=new THREE.Mesh(new THREE.TorusGeometry(.007,.0012,8,20),pm);tab.position.set(0,-.012,.004)}else if(zp==='leather'){tab=new THREE.Mesh(new THREE.BoxGeometry(.008,.03,.0015),new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:.7}));tab.position.set(0,-.02,.004)}
+    else{tab=new THREE.Mesh(new THREE.BoxGeometry(.006,zp==='tab'?.03:.016,.0012),pm);tab.position.set(0,zp==='tab'?-.02:-.012,.004)}sl.add(tab);if((m.ze||'closed')==='two'){const s2=sl.clone();s2.position.y=-.03;sl.add(s2)}
+    sl.userData.zip=im;clothGroup.add(sl);zipMeshes.push(sl)}}
 function drawDeco(){for(const o of stLines){const {bs,pk}=o.userData,p=S.pieces[pk],na=p.mesh.geometry.attributes.normal,a=o.geometry.attributes.position.array;let w=0;
     for(let i=0;i+1<bs.length;i+=2)for(const B of [bs[i],bs[i+1]]){const [A,Bb,Cc,u,v,ww]=B;let nx=0,ny=0,nz=0;for(const [id,f] of [[A,u],[Bb,v],[Cc,ww]]){const kk=id-p.start;nx+=na.getX(kk)*f;ny+=na.getY(kk)*f;nz+=na.getZ(kk)*f}
       const X=S.x[A]*u+S.x[Bb]*v+S.x[Cc]*ww,Y=S.y[A]*u+S.y[Bb]*v+S.y[Cc]*ww,Z=S.z[A]*u+S.z[Bb]*v+S.z[Cc]*ww,sg=nx*X+nz*Z<0?-1:1,o2=.0012*sg;a[w++]=X+nx*o2;a[w++]=Y+ny*o2;a[w++]=Z+nz*o2}o.geometry.attributes.position.needsUpdate=true}
   for(const im of zipMeshes){if(im.userData.zip){const z=im.userData.zip,c=z.userData.cs[0];if(c==null)continue;const i=S.sa[c],j=S.sb[c];im.position.set((S.x[i]+S.x[j])/2,(S.y[i]+S.y[j])/2+.008,(S.z[i]+S.z[j])/2);continue}
     const cs=im.userData.cs;cs.forEach((c,k)=>{const i=S.sa[c],j=S.sb[c];_p.set((S.x[i]+S.x[j])/2,(S.y[i]+S.y[j])/2,(S.z[i]+S.z[j])/2);const c2=cs[Math.min(cs.length-1,k+1)],c1=cs[Math.max(0,k-1)];
-      _d.set(S.x[S.sa[c2]]-S.x[S.sa[c1]],S.y[S.sa[c2]]-S.y[S.sa[c1]],S.z[S.sa[c2]]-S.z[S.sa[c1]]).normalize();if(_d.lengthSq()<.5)_d.set(0,1,0);_q.setFromUnitVectors(_x,_d);_m4.compose(_p,_q,_s);im.setMatrixAt(k,_m4)});im.instanceMatrix.needsUpdate=true}}const btnMat=new THREE.MeshPhysicalMaterial({color:0xf2efe8,roughness:.3,clearcoat:.6}),holeMat=new THREE.MeshBasicMaterial({color:0x222222});const _up=new THREE.Vector3(0,1,0),_n=new THREE.Vector3();const clothGroup=new THREE.Group();scene.add(clothGroup);
+      _d.set(S.x[S.sa[c2]]-S.x[S.sa[c1]],S.y[S.sa[c2]]-S.y[S.sa[c1]],S.z[S.sa[c2]]-S.z[S.sa[c1]]).normalize();if(_d.lengthSq()<.5)_d.set(0,1,0);_q.setFromUnitVectors(_x,_d);_m4.compose(_p,_q,_s);im.setMatrixAt(k,_m4)});im.instanceMatrix.needsUpdate=true}}const btnMat=new THREE.MeshPhysicalMaterial({color:0xf2efe8,roughness:.3,clearcoat:.6}),holeMat=new THREE.MeshBasicMaterial({color:0x222222});
+/* ボタンの3D：種類・形・穴・素材 */
+const BMATS={};function bMat(mat,color){const key=mat+'|'+(color||'');if(BMATS[key])return BMATS[key];const c=new THREE.Color(color||{plastic:'#f2efe8',wood:'#8a5a32',metal:'#b8b4ac',shell:'#f3efe6',horn:'#3a2618',fabric:'#d8d2c8'}[mat]||'#f2efe8').convertSRGBToLinear();
+  const o={plastic:{roughness:.35,clearcoat:.5},wood:{roughness:.75},metal:{metalness:1,roughness:.28},shell:{roughness:.2,clearcoat:1,sheen:1,sheenColor:new THREE.Color(.8,.9,1),iridescence:.6},horn:{roughness:.3,clearcoat:.8},fabric:{roughness:.95,sheen:.5}}[mat]||{};
+  return BMATS[key]=new THREE.MeshPhysicalMaterial({color:c,side:THREE.DoubleSide,...o})}
+function btnObj(B){const r=B.d/200,k=B.kind||'button',g=new THREE.Group(),M=bMat(B.mat||(['snap','hook','rivet'].includes(k)?'metal':'plastic'),B.color);
+  if(k==='hole'){g.add(new THREE.Mesh(new THREE.BoxGeometry(r*2,.0012,r*.35),holeMat));return g}
+  if(k==='snap'){const a=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r*.8,.002,24),M),b=new THREE.Mesh(new THREE.TorusGeometry(r*.45,r*.12,8,24),M);b.rotation.x=Math.PI/2;b.position.y=.0014;g.add(a,b);return g}
+  if(k==='rivet'){const d=new THREE.Mesh(new THREE.SphereGeometry(r*.8,20,10,0,Math.PI*2,0,Math.PI/2),M);d.scale.y=.45;g.add(d);return g}
+  if(k==='hook'){const t=new THREE.Mesh(new THREE.TorusGeometry(r*.5,r*.09,8,16,Math.PI),M);t.rotation.x=-Math.PI/2;const bar=new THREE.Mesh(new THREE.BoxGeometry(r*1.4,.0012,r*.22),M);bar.position.z=-r*.5;g.add(t,bar);return g}
+  if(k==='toggle'){const c=new THREE.Mesh(new THREE.CapsuleGeometry(r*.35,r*1.6,6,12),M);c.rotation.z=Math.PI/2;c.position.y=r*.35;g.add(c);return g}
+  const sh=B.shape||'round';let body;
+  if(sh==='square'){body=new THREE.Mesh(new THREE.BoxGeometry(r*1.8,.003,r*1.8),M);body.position.y=.0015}
+  else if(sh==='dome'||k==='shank'){body=new THREE.Mesh(new THREE.SphereGeometry(r,24,12,0,Math.PI*2,0,Math.PI/2),M);body.scale.y=k==='shank'?.7:.5}
+  else{const pr=[];for(let i=0;i<=8;i++){const t=i/8;pr.push(new THREE.Vector2(r*t,.0028-.0008*t*t))}pr.push(new THREE.Vector2(r,.0012),new THREE.Vector2(r*.98,0),new THREE.Vector2(0,0));body=new THREE.Mesh(new THREE.LatheGeometry(pr.reverse(),28),M);if(sh==='oval')body.scale.z=.7}
+  g.add(body);const nh=k==='button'?(B.holes??4):0;if(nh&&sh!=='dome'){const hp=nh===2?[[-1,0],[1,0]]:[[-1,-1],[1,-1],[-1,1],[1,1]];for(const [u,v] of hp){const hm=new THREE.Mesh(new THREE.CylinderGeometry(r*.11,r*.11,.0032,10),holeMat);hm.position.set(u*r*.28,.0015,v*r*.28*(sh==='oval'?.7:1));g.add(hm)}}
+  return g}const _up=new THREE.Vector3(0,1,0),_n=new THREE.Vector3();const clothGroup=new THREE.Group();scene.add(clothGroup);
 function buildSim(keep){if(!F)buildBody();const old=S;
   S=C.build(simState(),F,{h:app.sim.h,prev:keep&&old&&old.F===F?old:null});S.F=F;S.self=app.sim.self;if(old&&keep)S.pins=new Set();
-  clothGroup.children.slice().forEach(o=>{clothGroup.remove(o);o.geometry.dispose()});
+  clothGroup.children.slice().forEach(o=>{clothGroup.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose()})});
   for(const p of S.pieces){const n=p.end-p.start,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(p.uv),2));g.setIndex(p.tris);
     p.mesh=new THREE.Mesh(g,matFor(piece(p.pc.id)));p.mesh.castShadow=p.mesh.receiveShadow=true;p.mesh.frustumCulled=false;p.mesh.userData.p=p;clothGroup.add(p.mesh)}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(Math.max(1,S.sa.length)*6),3));
@@ -629,7 +669,7 @@ function buildSim(keep){if(!F)buildBody();const old=S;
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*64),3));pinPts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffb84d,size:10,sizeAttenuation:false,depthTest:false}));pinPts.renderOrder=6;clothGroup.add(pinPts);
   for(const p of S.pieces){const P=piece(p.pc.id);if(P)p.mesh.material=matFor(P)}
   buildDeco();
-  btnMeshes=(S.btn||[]).map(B=>{const r=B.d/200,m=B.kind==='hole'?new THREE.Mesh(new THREE.BoxGeometry(r*2,.0012,r*.35),holeMat):new THREE.Mesh(new THREE.CylinderGeometry(r,r,.0025,20),btnMat);m.castShadow=true;m.userData.B=B;clothGroup.add(m);return m});
+  btnMeshes=(S.btn||[]).map(B=>{const m=btnObj(B);m.traverse(o=>o.castShadow=true);m.userData.B=B;clothGroup.add(m);return m});
   updateMeshes();E.render();app.panel();updateHi();
 }
 let rb=null,keepNext=true;function scheduleRebuild(keep){if(keep===false)keepNext=false;clearTimeout(rb);rb=setTimeout(()=>{buildSim(keepNext);keepNext=true},200)}

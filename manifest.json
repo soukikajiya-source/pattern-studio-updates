@@ -1,7 +1,7 @@
 {
- "version": "0.10.3",
+ "version": "0.10.4",
  "minShell": "0.5.0",
- "notes": "生地を30種類に（シフォン・オーガンジー・チュール・レース・サテン・ベルベット・コーデュロイ・フリース・リブ・レザー・ダウンなど）。織りの凹凸・つや・透けを表示。自分の画像を生地にできる",
+ "notes": "ボタンの種類（穴あき・足つき・スナップ・カギホック・トグル・リベット）と形・穴・素材・色／ファスナーの種類（コイル・金属・ビスロン・コンシール）・太さ・開き方・引き手・色／ボタンとパーツの整列・等間隔",
  "files": [
   {
    "path": "index.html",
@@ -9,7 +9,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "68c907f3361b054b746f2fdf797548ee5b67f03dd46926bd41c59ee159ec74c7"
+   "sha256": "8ee831560a0e7b4ba9707fc051fed6fd35db9b21bf4e0f9a99152ab0a3cf3ce7"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/cloth.js",
-   "sha256": "1ef8853afb312adb65de77be5b2af6ddde6637863ae868f8b3966a4bcb8ec470"
+   "sha256": "c28762beecacc39f981febd8d192be5469155e7764aed56986a019d438207e9d"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "3fa98a656e50e423f21be1067e580be18cf1a610d173ece124678cbf3d002c25"
+   "sha256": "34a97f196f2d53b3ff9c0438a31dfff0aa32af3499e94c9bfa7449fae9d17067"
   },
   {
    "path": "js/geom.js",

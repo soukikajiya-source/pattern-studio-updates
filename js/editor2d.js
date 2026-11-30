@@ -69,8 +69,14 @@ function render(){
       s+=R.img?`<image class="pr" href="${R.img}" x="${-R.w/2}" y="${-R.h/2}" width="${R.w}" height="${R.h}" transform="${tr}" preserveAspectRatio="none"/>`:`<text class="pr" transform="${tr}" font-size="${R.h}" dy="${R.h*.35}" style="fill:${R.color}">${esc(R.text)}</text>`;
       s+=`<rect class="prh${on?' on':''}" data-p="${P.id}" data-r="${R.id}" x="${-R.w/2}" y="${-R.h/2}" width="${R.w}" height="${R.h}" transform="${tr}" stroke-width="${sw(1.2)}"/>`}
     for(const B of P.buttons||[]){const on=S.type==='btn'&&S.b===B.id,r=B.d/2;
-      s+=B.kind==='hole'?`<line class="bh${on?' on':''}" x1="${B.x-r}" y1="${B.y}" x2="${B.x+r}" y2="${B.y}" stroke-width="${sw(on?3.5:2.5)}"/>`
-        :`<circle class="bt${on?' on':''}" cx="${B.x}" cy="${B.y}" r="${r}" stroke-width="${sw(on?2:1.2)}"/>`+[[-1,-1],[1,-1],[-1,1],[1,1]].map(([u,v])=>`<circle class="bt2" cx="${B.x+u*r*.3}" cy="${B.y+v*r*.3}" r="${r*.1}"/>`).join('');
+      const k=B.kind||'button',sh=B.shape||'round',fc=B.color?` style="fill:${B.color}"`:'',cl=`class="bt${on?' on':''}"${fc} stroke-width="${sw(on?2:1.2)}"`;
+      if(k==='hole')s+=`<line class="bh${on?' on':''}" x1="${B.x-r}" y1="${B.y}" x2="${B.x+r}" y2="${B.y}" stroke-width="${sw(on?3.5:2.5)}"/>`;
+      else if(k==='snap')s+=`<circle ${cl} cx="${B.x}" cy="${B.y}" r="${r*.8}"/><circle class="bt2" cx="${B.x}" cy="${B.y}" r="${r*.35}" style="fill:none;stroke:#555" stroke-width="${sw(1)}"/>`;
+      else if(k==='rivet')s+=`<circle ${cl} cx="${B.x}" cy="${B.y}" r="${r*.8}"/><circle class="bt2" cx="${B.x-r*.2}" cy="${B.y-r*.2}" r="${r*.2}" style="fill:#fff;opacity:.6"/>`;
+      else if(k==='hook')s+=`<path ${cl} style="fill:none" d="M${B.x-r*.6} ${B.y+r*.4}V${B.y-r*.2}a${r*.5} ${r*.5} 0 0 1 ${r} 0V${B.y+r*.1}"/>`;
+      else if(k==='toggle')s+=`<rect ${cl} x="${B.x-r*1.1}" y="${B.y-r*.35}" width="${r*2.2}" height="${r*.7}" rx="${r*.35}"/>`;
+      else{s+=sh==='square'?`<rect ${cl} x="${B.x-r*.9}" y="${B.y-r*.9}" width="${r*1.8}" height="${r*1.8}" rx="${r*.25}"/>`:sh==='oval'?`<ellipse ${cl} cx="${B.x}" cy="${B.y}" rx="${r}" ry="${r*.7}"/>`:`<circle ${cl} cx="${B.x}" cy="${B.y}" r="${r}"/>`;
+        const nh=k==='button'&&sh!=='dome'?(B.holes??4):0;s+=(nh===2?[[-1,0],[1,0]]:nh===4?[[-1,-1],[1,-1],[-1,1],[1,1]]:[]).map(([u,v])=>`<circle class="bt2" cx="${B.x+u*r*.3}" cy="${B.y+v*r*.3*(sh==='oval'?.7:1)}" r="${r*.1}"/>`).join('');if(k==='shank'||sh==='dome')s+=`<circle class="bt2" cx="${B.x-r*.25}" cy="${B.y-r*.25}" r="${r*.18}" style="fill:#fff;opacity:.5"/>`}
       s+=`<circle class="bth" data-p="${P.id}" data-b="${B.id}" cx="${B.x}" cy="${B.y}" r="${Math.max(r,4*u)}"/>`}
     for(const N of P.notches||[]){const q=G.atDist(P,N.a,N.d);if(!q)continue;const L=Math.max(.7,P.sa||0),on=S.type==='notch'&&S.n===N.id;
       s+=`<line class="nt${on?' on':''}" x1="${(q.x-q.nx*.35).toFixed(2)}" y1="${(q.y-q.ny*.35).toFixed(2)}" x2="${(q.x+q.nx*L).toFixed(2)}" y2="${(q.y+q.ny*L).toFixed(2)}" stroke-width="${lw(on?3:2)}"/><line class="nth" data-p="${P.id}" data-n="${N.id}" x1="${q.x}" y1="${q.y}" x2="${q.x+q.nx*L}" y2="${q.y+q.ny*L}" stroke-width="${sw(12)}"/>`}
@@ -217,7 +223,7 @@ function down(e){
     app.apply(()=>{const R={id:G.uid('r'),x:+l.x.toFixed(1),y:+l.y.toFixed(1),rot:0};if(img){R.img=img.src;R.w=app.opt.prW;R.h=+(app.opt.prW*img.h/img.w).toFixed(2)}else{R.text=app.opt.prText||'LOGO';R.h=app.opt.prH;R.w=+(R.h*.62*R.text.length).toFixed(2);R.color=app.opt.prColor}
       (P.prints||(P.prints=[])).push(R);app.select({type:'prt',p:P.id,r:R.id});return true});return}
   if(tool==='button'){if(h.bt){app.select({type:'btn',p:h.bt.dataset.p,b:h.bt.dataset.b});return}const P=pieceAt(q);if(!P){app.hint('パーツの中をクリックしてください');return}const l=local(P,snapPt(q,e));
-    app.apply(()=>{const B={id:G.uid('b'),x:+l.x.toFixed(2),y:+l.y.toFixed(2),d:app.opt.btnD,kind:app.opt.btnKind};(P.buttons||(P.buttons=[])).push(B);app.select({type:'btn',p:P.id,b:B.id});return true});return}
+    app.apply(()=>{const B={id:G.uid('b'),x:+l.x.toFixed(2),y:+l.y.toFixed(2),d:app.opt.btnD,kind:app.opt.btnKind,shape:app.opt.btnShape||'round',holes:+(app.opt.btnHoles??4),mat:app.opt.btnMat||undefined};(P.buttons||(P.buttons=[])).push(B);app.select({type:'btn',p:P.id,b:B.id});return true});return}
   if(tool==='pleat'){if(!h.eh){app.hint('プリーツを入れる辺をクリックしてください');return}const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e;
     app.apply(()=>{const ss=G.pleats(P,i,app.opt.pleatN,app.opt.pleatW,app.opt.pleatD);app.st.seams.push(...ss);app.select({type:'piece',p:P.id});return true});return}
   if(tool==='satool'){if(!h.eh){if(!pieceAt(q))drag={k:'pan',sx:e.clientX,sy:e.clientY,v:{...E.view}};else app.hint('縫い代を変えたい辺をクリックしてください');return}const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e;app.select({type:'edge',p:P.id,i});E.saEdge(P,i);return}
