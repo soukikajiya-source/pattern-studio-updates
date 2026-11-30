@@ -1,0 +1,182 @@
+/* リアルな人体：MakeHuman（CC0）のメッシュを寸法とポーズに合わせて変形し、
+   そのメッシュから布の衝突用の距離場（SDF）も作る。PS.body.bake / mesh を置き換える */
+(()=>{
+const D=PS.mhdata;if(!D)return;
+const b64=(s,T)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer)};
+const N=D.n,NB=D.nb,PF=b64(D.pf,Int16Array),DM=b64(D.dm,Int16Array),IB=b64(D.ib,Uint16Array),IH=b64(D.ih,Uint16Array);
+const WG={};for(const k in D.w){const u=b64(D.w[k],Uint8Array),f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=u[i]/255;WG[k]=f}
+const old={bake:PS.body.bake,mesh:PS.body.mesh};
+const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+/* 凸包の周長（メジャーで測った周囲に近い） */
+function hullLen(pts){if(pts.length<3)return 0;pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  const h=lo.slice(0,-1).concat(up.slice(0,-1));let L=0;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length];L+=Math.hypot(a[0]-b[0],a[1]-b[1])}return L}
+function rotAbout(p,c,ax,ang){/* ロドリゲスの回転 */const x=p[0]-c[0],y=p[1]-c[1],z=p[2]-c[2],cs=Math.cos(ang),sn=Math.sin(ang),d=(ax[0]*x+ax[1]*y+ax[2]*z)*(1-cs);
+  return[c[0]+x*cs+(ax[1]*z-ax[2]*y)*sn+ax[0]*d,c[1]+y*cs+(ax[2]*x-ax[0]*z)*sn+ax[1]*d,c[2]+z*cs+(ax[0]*y-ax[1]*x)*sn+ax[2]*d]}
+
+function build(o){
+  const M=PS.body.define(o),g=o.form==='m'?1:0,X=new Float32Array(N*3);
+  for(let i=0;i<N*3;i++)X[i]=(PF[i]+DM[i]*g)*1e-4;
+  const J={};for(const k in D.j.f)J[k]=lerp3(D.j.f[k],D.j.m[k],g);
+  const aw=i=>Math.max(WG.aL[i],WG.aR[i]),lw=i=>Math.max(WG.lL[i],WG.lR[i]);
+  /* 足の裏を y=0 に */
+  let ymin=1e9,ymax=-1e9;for(let i=0;i<NB;i++){ymin=Math.min(ymin,X[i*3+1]);ymax=Math.max(ymax,X[i*3+1])}
+  let crotch=1e9;for(let i=0;i<NB;i++){const x=X[i*3],y=X[i*3+1];if(Math.abs(x)<.006&&y-ymin>.5&&y-ymin<1.1&&X[i*3+2]<.05&&X[i*3+2]>-.12)crotch=Math.min(crotch,y)}
+  crotch-=ymin;const Hm=ymax-ymin,ins=o.inseam/100,Ht=o.height/100,fL=ins/crotch,fT=(Ht-ins)/(Hm-crotch);
+  const vmap=y=>{y-=ymin;return y<=crotch?y*fL:ins+(y-crotch)*fT};
+  const hs=Math.min(fL,fT)*.35+(fL+fT)/2*.65;/* 横方向は縦の伸びに少し追従 */
+  for(let i=0;i<N;i++){X[i*3+1]=vmap(X[i*3+1]);X[i*3]*=hs;X[i*3+2]*=hs}
+  for(const k in J){J[k][1]=vmap(J[k][1]);J[k][0]*=hs;J[k][2]*=hs}
+  /* 胴回り：バスト・ウエスト・ヒップの高さで周囲を測り、その高さごとに横に伸縮 */
+  const yB=M.map(1.21),yW=M.map(1.04),yH=M.map(.90),yC=ins,yA=M.map(1.33),yS=M.map(1.40);
+  const sect=y=>{const pts=[];let z0=1e9,z1=-1e9;for(let i=0;i<NB;i++){if(aw(i)>.25)continue;const yy=X[i*3+1];if(Math.abs(yy-y)>.008)continue;const p=[X[i*3],X[i*3+2]];pts.push(p);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}return{C:hullLen(pts)*100,zc:(z0+z1)/2}};
+  const sb=sect(yB),sw=sect(yW),sh=sect(yH),sc=sect(yC+.02);
+  const fB=o.B/sb.C,fW=o.W/sw.C,fH=o.H/sh.C;
+  const keys=[[yC-.10,1,sc.zc],[yC,(fH+1)/2*.6+fH*.4,sc.zc],[yH,fH,sh.zc],[yW,fW,sw.zc],[yB,fB,sb.zc],[yA,(fB+1)/2,sb.zc],[yS+.02,1,sb.zc]];
+  const prof=y=>{if(y<=keys[0][0])return[1,keys[0][2]];if(y>=keys[keys.length-1][0])return[1,keys[keys.length-1][2]];let k=0;while(keys[k+1][0]<y)k++;const A=keys[k],B=keys[k+1],t=(y-A[0])/(B[0]-A[0]),s=t*t*(3-2*t);return[A[1]+(B[1]-A[1])*s,A[2]+(B[2]-A[2])*s]};
+  const tdisp=(x,y,z)=>{const [f,zc]=prof(y);return[x*(f-1),0,(z-zc)*(f-1)]};
+  /* 肩幅：肩の関節の位置を合わせ、腕ごと動かす */
+  const shoulderX=.163*o.shoulder/38*1.02,al=o.arm/53;
+  const armShift={};for(const s of ['L','R']){const sg=s==='L'?1:-1,j=J['sh'+s],td=tdisp(j[0],j[1],j[2]);armShift[s]=[sg*shoulderX-j[0]+tdisp(j[0],j[1]-.07,j[2])[0]*.9,0,td[2]]}
+  const Y=new Float32Array(X);
+  for(let i=0;i<N;i++){const x=X[i*3],y=X[i*3+1],z=X[i*3+2],wa=aw(i),s=WG.aL[i]>=WG.aR[i]?'L':'R',wc=Math.max(WG.sL[i],WG.sR[i],WG.cL[i]*.5,WG.cR[i]*.5),w=Math.min(1,wa+wc);
+    const td=tdisp(x,y,z),as=armShift[(x>=0)?'L':'R'];Y[i*3]=x+td[0]*(1-w)+as[0]*w;Y[i*3+2]=z+td[2]*(1-w)+as[2]*w}
+  for(const s of ['L','R'])for(const k of ['sh','el','wr']){const j=J[k+s];j[0]+=armShift[s][0];j[2]+=armShift[s][2]}
+  /* 腕の太さと長さ、太ももの太さ */
+  for(const s of ['L','R']){const S=J['sh'+s],E=J['el'+s],Wr=J['wr'+s],ua=[E[0]-S[0],E[1]-S[1],E[2]-S[2]],ul=Math.hypot(...ua),u=ua.map(v=>v/ul),fa=[Wr[0]-E[0],Wr[1]-E[1],Wr[2]-E[2]],fl=Math.hypot(...fa);
+    const dE=(al-1)*ul,dW=(al-1)*(ul+fl);
+    /* 二の腕回りを実測して寸法に合わせる */
+    const e1=Math.abs(u[2])<.9?[0,0,1]:[1,0,0],v1=[u[1]*e1[2]-u[2]*e1[1],u[2]*e1[0]-u[0]*e1[2],u[0]*e1[1]-u[1]*e1[0]],l1=Math.hypot(...v1),b1=v1.map(c=>c/l1),b2=[u[1]*b1[2]-u[2]*b1[1],u[2]*b1[0]-u[0]*b1[2],u[0]*b1[1]-u[1]*b1[0]];
+    const cut=[];for(let i=0;i<NB;i++){if(WG['a'+s][i]<.6)continue;const px=Y[i*3]-S[0],py=Y[i*3+1]-S[1],pz=Y[i*3+2]-S[2];if(Math.abs(px*u[0]+py*u[1]+pz*u[2]-ul*.45)>.008)continue;cut.push([px*b1[0]+py*b1[1]+pz*b1[2],px*b2[0]+py*b2[1]+pz*b2[2]])}
+    const ra=cut.length>8?Math.max(.7,Math.min(1.8,o.upperArm/(hullLen(cut)*100))):1;
+    for(let i=0;i<N;i++){const wa=WG['a'+s][i];if(wa<.01)continue;const we=WG['e'+s][i];let x=Y[i*3],y=Y[i*3+1],z=Y[i*3+2];
+      const px=x-S[0],py=y-S[1],pz=z-S[2],t=px*u[0]+py*u[1]+pz*u[2];
+      if(t>0){const rx=px-u[0]*t,ry=py-u[1]*t,rz=pz-u[2]*t,k=(ra-1)*Math.max(0,Math.min(1,t/(ul*.3)))*Math.max(0,1-we)*wa;x+=rx*k;y+=ry*k;z+=rz*k}
+      const sh=wa*Math.min(1,t/ul)*(dE)*(1-we)+we*dE;x+=u[0]*sh;y+=u[1]*sh;z+=u[2]*sh;Y[i*3]=x;Y[i*3+1]=y;Y[i*3+2]=z}
+    for(const k of ['el','wr']){const j=J[k+s],d=k==='el'?dE:dW;j[0]+=u[0]*(k==='el'?dE:dE+(al-1)*fl);j[1]+=u[1]*(k==='el'?dE:dE+(al-1)*fl);j[2]+=u[2]*(k==='el'?dE:dE+(al-1)*fl)}
+    const sg=s==='L'?1:-1,Hp=J['hp'+s];
+    const tc=[];for(let i=0;i<NB;i++){if(WG['l'+s][i]<.6)continue;if(Math.abs(Y[i*3+1]-(ins-.04))>.008)continue;tc.push([Y[i*3],Y[i*3+2]])}
+    const rt=tc.length>8?Math.max(.7,Math.min(1.6,o.thigh/(hullLen(tc)*100))):1;
+    for(let i=0;i<NB;i++){const wl=WG['l'+s][i];if(wl<.05)continue;const y=Y[i*3+1];if(y>Hp[1]+.05)continue;const k=(rt-1)*wl*Math.max(0,Math.min(1,(y-(Hp[1]-.42))/.3));Y[i*3]+=(Y[i*3]-Hp[0])*k;Y[i*3+2]+=(Y[i*3+2]-Hp[2]*.6)*k}}
+  /* ポーズ：肩から腕を開く角度・ひじの曲げ（骨の重みで変形） */
+  const arms=[];
+  for(const s of ['L','R']){const sg=s==='L'?1:-1,S=J['sh'+s],E=J['el'+s],Wr=J['wr'+s];
+    const rest=Math.atan2(sg*(E[0]-S[0]),-(E[1]-S[1])),da=(o.armAngle*Math.PI/180-rest)*sg;
+    const ax1=[0,0,1],eb=(o.elbow||0)*Math.PI/180;
+    const ud=[E[0]-S[0],E[1]-S[1],0],ul=Math.hypot(ud[0],ud[1]);
+    /* ひじ：前（+z）に曲がる向きの軸 */
+    const ex=[-ud[1]/ul,ud[0]/ul,0];const t1=rotAbout([E[0]+ud[0],E[1]+ud[1],E[2]],E,ex,.1);const ax=t1[2]>E[2]?ex:[-ex[0],-ex[1],0];
+    for(let i=0;i<N;i++){const wa=WG['a'+s][i],ws=WG['s'+s][i]*.5,we=WG['e'+s][i];if(wa+ws<.003)continue;let p=[Y[i*3],Y[i*3+1],Y[i*3+2]];
+      if(we>0&&eb){const q=rotAbout(p,E,ax,eb);p=[p[0]+(q[0]-p[0])*we,p[1]+(q[1]-p[1])*we,p[2]+(q[2]-p[2])*we]}
+      const q=rotAbout(p,S,ax1,da),w=Math.min(1,wa+ws);Y[i*3]=p[0]+(q[0]-p[0])*w;Y[i*3+1]=p[1]+(q[1]-p[1])*w;Y[i*3+2]=p[2]+(q[2]-p[2])*w}
+    const Wp=rotAbout(rotAbout(Wr,E,ax,eb),S,ax1,da),Ep=rotAbout(E,S,ax1,da),Hd=[Wp[0]+(Wp[0]-Ep[0])*.6,Wp[1]+(Wp[1]-Ep[1])*.6,Wp[2]+(Wp[2]-Ep[2])*.6];
+    const dl=Math.hypot(Ep[0]-S[0],Ep[1]-S[1]);arms.push({s:sg,S,Sw:S,E:Ep,W:Wp,Hd,dw:[(Ep[0]-S[0])/dl,(Ep[1]-S[1])/dl,0]})}
+  /* 乳首・股のとがった部分をならす（布を突き抜けて見えないように） */
+  {const sel=[];const zcB=prof(yB)[1];for(let i=0;i<NB;i++){const x=Y[i*3],y=Y[i*3+1],z=Y[i*3+2],ax=Math.abs(x);
+      if((Math.abs(y-yB)<.07&&ax>.03&&ax<.16&&z>zcB)||(Math.abs(y-ins)<.06&&ax<.05&&z>-.04))sel.push(i)}
+    const isSel=new Uint8Array(N);for(const i of sel)isSel[i]=1;const nb=new Map();for(const i of sel)nb.set(i,new Set());
+    for(let t=0;t<IB.length;t+=3)for(let e=0;e<3;e++){const a=IB[t+e],b=IB[t+(e+1)%3];if(isSel[a])nb.get(a).add(b);if(isSel[b])nb.get(b).add(a)}
+    for(let it=0;it<10;it++){const T=new Float32Array(sel.length*3);sel.forEach((i,k)=>{let sx=0,sy=0,sz=0,n=0;for(const j of nb.get(i)){sx+=Y[j*3];sy+=Y[j*3+1];sz+=Y[j*3+2];n++}T[k*3]=sx/n;T[k*3+1]=sy/n;T[k*3+2]=sz/n});
+      sel.forEach((i,k)=>{const x=Y[i*3],y=Y[i*3+1];const edge=Math.abs(y-yB)<.07?Math.min(1,(.07-Math.abs(y-yB))/.03):Math.min(1,(.06-Math.abs(y-ins))/.03);const w=.5*edge;
+        /* ふくらみは保つ：外向きにだけ縮まないよう、z は平均より下がりすぎない */
+        Y[i*3]+=(T[k*3]-x)*w;Y[i*3+1]+=(T[k*3+1]-y)*w;const nz=Y[i*3+2]+(T[k*3+2]-Y[i*3+2])*w;Y[i*3+2]=nz})}}
+  /* 乳首は周りの面に合わせて平らにする（服の上から透けて見えないように） */
+  for(const sg of [1,-1]){let ti=-1,tz=-1;for(let i=0;i<NB;i++){const x=Y[i*3]*sg,y=Y[i*3+1],z=Y[i*3+2];if(x>.03&&x<.16&&Math.abs(y-yB)<.07&&z>tz){tz=z;ti=i}}if(ti<0)continue;
+    const cx=Y[ti*3],cy=Y[ti*3+1],R=.022;let S0=0,Sx=0,Sy=0,Sxx=0,Sxy=0,Syy=0,Sz=0,Sxz=0,Syz=0;
+    for(let i=0;i<NB;i++){const dx=Y[i*3]-cx,dy=Y[i*3+1]-cy,d=Math.hypot(dx,dy);if(d<R||d>R*1.4||Y[i*3+2]<tz-.05)continue;const z=Y[i*3+2];S0++;Sx+=dx;Sy+=dy;Sxx+=dx*dx;Sxy+=dx*dy;Syy+=dy*dy;Sz+=z;Sxz+=dx*z;Syz+=dy*z}
+    if(S0<6)continue;const m3=[[S0,Sx,Sy],[Sx,Sxx,Sxy],[Sy,Sxy,Syy]],r3=[Sz,Sxz,Syz],det=M3=>M3[0][0]*(M3[1][1]*M3[2][2]-M3[1][2]*M3[2][1])-M3[0][1]*(M3[1][0]*M3[2][2]-M3[1][2]*M3[2][0])+M3[0][2]*(M3[1][0]*M3[2][1]-M3[1][1]*M3[2][0]);
+    const D0=det(m3);if(Math.abs(D0)<1e-12)continue;const sol=[0,1,2].map(c=>det(m3.map((row,ri)=>row.map((v,ci)=>ci===c?r3[ri]:v)))/D0);
+    for(let i=0;i<NB;i++){const dx=Y[i*3]-cx,dy=Y[i*3+1]-cy,d=Math.hypot(dx,dy);if(d>=R||Y[i*3+2]<tz-.05)continue;const pl=sol[0]+sol[1]*dx+sol[2]*dy+.004*(1-(d/R)**2),f=Math.min(1,(R-d)/(R*.35));Y[i*3+2]=Math.min(Y[i*3+2],Y[i*3+2]+(pl-Y[i*3+2])*f)}}
+  /* 衝突側のメタ情報（袖の置き場所など）を実際の腕に合わせる */
+  for(const A of M.arm){const B=arms.find(a=>a.s===A.s),off=Number(PS.body.sleeveOff??.04);A.Sw=[B.Sw[0]+B.dw[0]*off,B.Sw[1]+B.dw[1]*off,B.Sw[2]];A.dw=B.dw}
+  const eyes=['L','R'].map(s=>{const c=J['ey'+s];return{c:[c[0],c[1],c[2]],r:.0118*hs}});
+  return{X:Y,M,arms,eyes};
+}
+/* メッシュから符号付き距離場を作る（表面の近くだけ正確に計算し、内外は塗りつぶしで判定） */
+function sdfFromMesh(P,I,nT,box,h){
+  const [x0,y0,z0]=box,nx=Math.ceil((box[3]-x0)/h)+1,ny=Math.ceil((box[4]-y0)/h)+1,nz=Math.ceil((box[5]-z0)/h)+1,NN=nx*ny*nz,band=2.6*h;
+  const Dd=new Float32Array(NN).fill(1e9),SG=new Int8Array(NN);
+  const v=(a,k)=>P[a*3+k];
+  for(let t=0;t<nT;t++){const a=I[t*3],b=I[t*3+1],c=I[t*3+2];const ax=v(a,0),ay=v(a,1),az=v(a,2),bx=v(b,0),by=v(b,1),bz=v(b,2),cx=v(c,0),cy=v(c,1),cz=v(c,2);
+    const abx=bx-ax,aby=by-ay,abz=bz-az,acx=cx-ax,acy=cy-ay,acz=cz-az;let nxv=aby*acz-abz*acy,nyv=abz*acx-abx*acz,nzv=abx*acy-aby*acx;const nl=Math.hypot(nxv,nyv,nzv)||1;nxv/=nl;nyv/=nl;nzv/=nl;
+    const i0=Math.max(0,Math.floor((Math.min(ax,bx,cx)-band-x0)/h)),i1=Math.min(nx-1,Math.ceil((Math.max(ax,bx,cx)+band-x0)/h)),j0=Math.max(0,Math.floor((Math.min(ay,by,cy)-band-y0)/h)),j1=Math.min(ny-1,Math.ceil((Math.max(ay,by,cy)+band-y0)/h)),k0=Math.max(0,Math.floor((Math.min(az,bz,cz)-band-z0)/h)),k1=Math.min(nz-1,Math.ceil((Math.max(az,bz,cz)+band-z0)/h));
+    const d00=abx*abx+aby*aby+abz*abz,d01=abx*acx+aby*acy+abz*acz,d11=acx*acx+acy*acy+acz*acz;
+    for(let k=k0;k<=k1;k++){const pz=z0+k*h;for(let j=j0;j<=j1;j++){const py=y0+j*h;for(let i=i0;i<=i1;i++){const px=x0+i*h;
+      /* 点と三角形の最近点（Ericson） */
+      const apx=px-ax,apy=py-ay,apz=pz-az,d1=abx*apx+aby*apy+abz*apz,d2=acx*apx+acy*apy+acz*apz;let qx,qy,qz;
+      if(d1<=0&&d2<=0){qx=ax;qy=ay;qz=az}else{const bpx=px-bx,bpy=py-by,bpz=pz-bz,d3=abx*bpx+aby*bpy+abz*bpz,d4=acx*bpx+acy*bpy+acz*bpz;
+        if(d3>=0&&d4<=d3){qx=bx;qy=by;qz=bz}else{const vc=d1*d4-d3*d2;
+          if(vc<=0&&d1>=0&&d3<=0){const w=d1/(d1-d3);qx=ax+abx*w;qy=ay+aby*w;qz=az+abz*w}else{const cpx=px-cx,cpy=py-cy,cpz=pz-cz,d5=abx*cpx+aby*cpy+abz*cpz,d6=acx*cpx+acy*cpy+acz*cpz;
+            if(d6>=0&&d5<=d6){qx=cx;qy=cy;qz=cz}else{const vb=d5*d2-d1*d6;
+              if(vb<=0&&d2>=0&&d6<=0){const w=d2/(d2-d6);qx=ax+acx*w;qy=ay+acy*w;qz=az+acz*w}else{const va=d3*d6-d5*d4;
+                if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0){const w=(d4-d3)/((d4-d3)+(d5-d6));qx=bx+(cx-bx)*w;qy=by+(cy-by)*w;qz=bz+(cz-bz)*w}
+                else{const dn=1/(va+vb+vc),vv=vb*dn,ww=vc*dn;qx=ax+abx*vv+acx*ww;qy=ay+aby*vv+acy*ww;qz=az+abz*vv+acz*ww}}}}}}
+      const dx=px-qx,dy=py-qy,dz=pz-qz,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d>band)continue;const q=i+nx*(j+ny*k);
+      if(d<Dd[q]-1e-7){Dd[q]=d;SG[q]=(dx*nxv+dy*nyv+dz*nzv)>=0?1:-1}}}}}
+  /* 外側を塗りつぶし（帯に囲まれていない格子＝外） */
+  const OUT=new Uint8Array(NN),st=new Int32Array(NN);let sp=0;
+  const push=q=>{if(!OUT[q]&&!(Dd[q]<1e9&&SG[q]<0)){OUT[q]=1;st[sp++]=q}};
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++){push(nx*(j+ny*k));push(nx-1+nx*(j+ny*k))}
+  for(let k=0;k<nz;k++)for(let i=0;i<nx;i++){push(i+nx*ny*k);push(i+nx*((ny-1)+ny*k))}
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){push(i+nx*j);push(i+nx*(j+ny*(nz-1)))}
+  while(sp){const q=st[--sp];if(Dd[q]<1e9)continue;const i=q%nx,j=((q/nx)|0)%ny,k=(q/(nx*ny))|0;
+    if(i>0)push(q-1);if(i<nx-1)push(q+1);if(j>0)push(q-nx);if(j<ny-1)push(q+nx);if(k>0)push(q-nx*ny);if(k<nz-1)push(q+nx*ny)}
+  /* 帯の外は面取り距離変換（2パス）で距離を広げる：体の奥まで正しい向きに押し出せるように */
+  const A=new Float32Array(NN);for(let q=0;q<NN;q++)A[q]=Dd[q]<1e9?Dd[q]:1e9;
+  const h2=h*Math.SQRT2,h3=h*Math.sqrt(3),NBR=[];for(let dk=-1;dk<=1;dk++)for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const o=di+nx*(dj+ny*dk),m=Math.abs(di)+Math.abs(dj)+Math.abs(dk);if(m&&o<0)NBR.push([di,dj,dk,o,m===1?h:m===2?h2:h3])}
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=i+nx*(j+ny*k);let v=A[q];for(const [di,dj,dk,o,w] of NBR){const ii=i+di,jj=j+dj,kk=k+dk;if(ii<0||jj<0||kk<0||ii>=nx||jj>=ny)continue;const c=A[q+o]+w;if(c<v)v=c}A[q]=v}
+  for(let k=nz-1;k>=0;k--)for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const q=i+nx*(j+ny*k);let v=A[q];for(const [di,dj,dk,o,w] of NBR){const ii=i-di,jj=j-dj,kk=k-dk;if(ii<0||jj<0||ii>=nx||jj>=ny||kk>=nz)continue;const c=A[q-o]+w;if(c<v)v=c}A[q]=v}
+  const Dist=new Float32Array(NN);for(let q=0;q<NN;q++)Dist[q]=Dd[q]<1e9?Dd[q]*SG[q]:(OUT[q]?A[q]:-A[q]);
+  return{Dist,nx,ny,nz,x0,y0,z0};
+}
+function blur(R,n){const {Dist,nx,ny,nz}=R;let A=Dist,B=new Float32Array(A.length);const sx=1,sy=nx,sz=nx*ny;
+  for(let it=0;it<n;it++){for(const [st,len,dim] of [[sx,nx,0],[sy,ny,1],[sz,nz,2]]){for(let q=0;q<A.length;q++){const c=dim===0?q%nx:dim===1?((q/nx)|0)%ny:(q/(nx*ny))|0;B[q]=(A[c>0?q-st:q]+2*A[q]+A[c<len-1?q+st:q])*.25}const t=A;A=B;B=t===Dist?new Float32Array(A.length):t}}
+  R.Dist=A;return R}
+function grid(R,h){const {Dist:Dg,nx,ny,nz,x0,y0,z0}=R,id=(i,j,k)=>i+nx*(j+ny*k),GX=new Float32Array(Dg.length),GY=new Float32Array(Dg.length),GZ=new Float32Array(Dg.length);
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=id(i,j,k);
+    const xm=i>0?Dg[q-1]:Dg[q],xp=i<nx-1?Dg[q+1]:Dg[q],ym=j>0?Dg[q-nx]:Dg[q],yp=j<ny-1?Dg[q+nx]:Dg[q],zm=k>0?Dg[q-nx*ny]:Dg[q],zp=k<nz-1?Dg[q+nx*ny]:Dg[q];
+    const gx=xp-xm,gy=yp-ym,gz=zp-zm,l=Math.hypot(gx,gy,gz)||1;GX[q]=gx/l;GY[q]=gy/l;GZ[q]=gz/l}
+  const out={h,x0,y0,z0,nx,ny,nz,D:Dg,GX,GY,GZ,g:[0,0,0]};
+  out.sample=(x,y,z)=>{const fx=(x-x0)/h,fy=(y-y0)/h,fz=(z-z0)/h;if(fx<0||fy<0||fz<0||fx>=nx-1||fy>=ny-1||fz>=nz-1)return 1;
+    const i=fx|0,j=fy|0,k=fz|0,u=fx-i,v=fy-j,w=fz-k,b=i+nx*(j+ny*k),sy=nx,sz=nx*ny;
+    const c0=b,c1=b+1,c2=b+sy,c3=b+1+sy,c4=b+sz,c5=b+1+sz,c6=b+sy+sz,c7=b+1+sy+sz,w0=(1-u)*(1-v)*(1-w),w1=u*(1-v)*(1-w),w2=(1-u)*v*(1-w),w3=u*v*(1-w),w4=(1-u)*(1-v)*w,w5=u*(1-v)*w,w6=(1-u)*v*w,w7=u*v*w;
+    const d=Dg[c0]*w0+Dg[c1]*w1+Dg[c2]*w2+Dg[c3]*w3+Dg[c4]*w4+Dg[c5]*w5+Dg[c6]*w6+Dg[c7]*w7;
+    const gx=GX[c0]*w0+GX[c1]*w1+GX[c2]*w2+GX[c3]*w3+GX[c4]*w4+GX[c5]*w5+GX[c6]*w6+GX[c7]*w7,gy=GY[c0]*w0+GY[c1]*w1+GY[c2]*w2+GY[c3]*w3+GY[c4]*w4+GY[c5]*w5+GY[c6]*w6+GY[c7]*w7,gz=GZ[c0]*w0+GZ[c1]*w1+GZ[c2]*w2+GZ[c3]*w3+GZ[c4]*w4+GZ[c5]*w5+GZ[c6]*w6+GZ[c7]*w7;
+    const l=Math.hypot(gx,gy,gz)||1;out.g[0]=gx/l;out.g[1]=gy/l;out.g[2]=gz/l;return d};
+  return out}
+function normals(P,I,n){const Nn=new Float32Array(n*3);for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
+  for(const q of [a,b,c]){Nn[q]+=x;Nn[q+1]+=y;Nn[q+2]+=z}}for(let i=0;i<n;i++){const l=Math.hypot(Nn[i*3],Nn[i*3+1],Nn[i*3+2])||1;Nn[i*3]/=l;Nn[i*3+1]/=l;Nn[i*3+2]/=l}return Nn}
+function bake(o){
+  o=Object.assign({},PS.body.DEF,o);if(o.model==='simple')return old.bake(o);
+  const R=build(o),P=R.X,h=.012;let bx0=1e9,by0=1e9,bz0=1e9,bx1=-1e9,by1=-1e9,bz1=-1e9;
+  for(let i=0;i<NB;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];bx0=Math.min(bx0,x);bx1=Math.max(bx1,x);by0=Math.min(by0,y);by1=Math.max(by1,y);bz0=Math.min(bz0,z);bz1=Math.max(bz1,z)}
+  const pad=.06,S=sdfFromMesh(P,IB,IB.length/3,[bx0-pad,Math.min(-.012,by0-pad),bz0-pad,bx1+pad,by1+pad,bz1+pad],h);
+  const F=grid(blur(S,Number(PS.body.blurN??0)),h);
+  /* 実際の肩の高さ（標準体との差）を測って、服の置き場所をそろえる */
+  {const xs=.13*o.shoulder/38;let top=null;for(let y=R.M.map(1.6);y>R.M.map(1.1);y-=.002)if(F.sample(xs,y,0)<0||F.sample(-xs,y,0)<0){top=y;break}const sim=top?R.M.map(1.398)-0:0;R.M.dy=top?Math.max(-.08,Math.min(.03,top-R.M.map(1.398))):0}R.M.Ht=o.height/100;R.M.hair=true;R.M.eyes=R.eyes;F.M=R.M;F.mh=R;return F}
+function mesh(F){if(!F.mh)return old.mesh(F);const P=F.mh.X.slice(0,NB*3),E=F.mh.eyes,yN=(E[0].c[1]+E[1].c[1])/2-.13;
+  /* 体の表示面を衝突面にぴったり合わせる（服のすき間から体が透けないように）。顔・手・足先はそのまま */
+  const ar=F.mh.arms.map(A=>{const d=[A.W[0]-A.E[0],A.W[1]-A.E[1],A.W[2]-A.E[2]],l=Math.hypot(...d);return{W:A.W,u:d.map(v=>v/l)}});
+  for(let i=0;i<NB;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y>yN||y<.09)continue;let hand=false;for(const A of ar){const t=(x-A.W[0])*A.u[0]+(y-A.W[1])*A.u[1]+(z-A.W[2])*A.u[2];if(t>-.015&&Math.hypot(x-A.W[0],y-A.W[1],z-A.W[2])<.25){hand=true;break}}if(hand)continue;
+    const d=F.sample(x,y,z);if(d>0&&d<.03){const fade=Math.min(1,(yN-y)/.04);P[i*3]-=F.g[0]*d*fade;P[i*3+1]-=F.g[1]*d*fade;P[i*3+2]-=F.g[2]*d*fade}}
+  return{pos:P,nrm:normals(P,IB,NB),idx:new Uint32Array(IB)}}
+/* 髪：頭の皮ふのうち髪の生える範囲を少し浮かせて「短い髪」にする（女性は襟足まで長め） */
+function hairMesh(F){if(!F.mh)return null;const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2,ez=(E[0].c[2]+E[1].c[2])/2,ex=Math.abs(E[0].c[0]),fem=F.M.o.form!=='m';
+  const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const nape=fem?.115:.075;
+  /* 髪の生える範囲を0〜1のなめらかな値で決める（額の生え際・もみあげ・後頭部・耳は除く） */
+  const mask=v=>{const x=X[v*3],y=X[v*3+1],z=X[v*3+2],dz=z-ez,ax=Math.abs(x);if(y<ey-nape-.03)return 0;
+    const r=Math.max(0,ax-ex*.6),front=ss(ey+(fem?.022:.03),ey+(fem?.05:.058),y-r*r*14+Math.max(0,-dz-.03)*.5);
+    const back=ss(-.045,-.075,dz)*ss(ey-nape-.012,ey-nape+.012,y);
+    const side=ss(ex*1.9,ex*2.3,ax)*ss(ey-.012,ey+.018,y)*ss(.005,-.015,dz);
+    const ear=ss(ex*2.2,ex*2.45,ax)*ss(ey-.06,ey-.04,y)*ss(ey+.035,ey+.015,y)*ss(-.085,-.065,dz)*ss(.02,.0,dz);
+    return Math.max(front,back,side)*(1-ear)};
+  const m=new Float32Array(NB);for(let i=0;i<NB;i++)m[i]=X[i*3+1]>ey-.2?mask(i):0;
+  const used=new Map(),pos=[],idx=[],mm=[];for(let t=0;t<IB.length;t+=3){const a=IB[t],b=IB[t+1],c=IB[t+2];if(Math.max(m[a],m[b],m[c])<.005)continue;for(const v of [a,b,c]){if(!used.has(v)){used.set(v,pos.length/3);pos.push(X[v*3],X[v*3+1],X[v*3+2]);mm.push(m[v])}idx.push(used.get(v))}}
+  const P=new Float32Array(pos),I=new Uint32Array(idx),Nn=normals(P,I,P.length/3);
+  /* 範囲外は皮ふの内側に沈めるので、生え際は三角形に関係なくなめらかな線になる */
+  for(let i=0;i<P.length/3;i++){const k=mm[i],y=P[i*3+1],crown=ss(ey,ey+.09,y),th=-.003+k*(.0045+crown*(fem?.009:.005));P[i*3]+=Nn[i*3]*th;P[i*3+1]+=Nn[i*3+1]*th;P[i*3+2]+=Nn[i*3+2]*th}
+  return{pos:P,nrm:normals(P,I,P.length/3),idx:I}}
+Object.assign(PS.body,{bake,mesh,hairMesh,real:true});
+})();

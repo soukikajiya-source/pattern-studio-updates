@@ -15,14 +15,14 @@ function placer(pc,F){
   for(let k=1,s=0;k<=200;k++){const f0=(k-1)/200*Math.PI/2,f1=k/200*Math.PI/2;s+=Math.hypot(ea*(Math.sin(f1)-Math.sin(f0)),zs*(Math.cos(f1)-Math.cos(f0)));tab.push([s,f1])}
   const Q=tab[200][0];
   const wrap=(xm,side)=>{const s=Math.abs(xm),sg=xm<0?-1:1;if(s>=Q)return[sg*(ea+s-Q),side*.004];let k=1;while(tab[k][0]<s)k++;const [sA,fA]=tab[k-1],[sB,fB]=tab[k],f=fA+(fB-fA)*(s-sA)/((sB-sA)||1);return[sg*ea*Math.sin(f),side*zs*Math.cos(f)]};
-  const sh=(pc.shift||0)/100,top=F.M.map(pc.top??1.6),cx0=pc.ax??bb.cx;
+  const sh=(pc.shift||0)/100,top=F.M.map(pc.top??1.6)+(F.M.dy||0),cx0=pc.ax??bb.cx;
   if(pc.slot==='armL'||pc.slot==='armR'){
-    const A=F.M.arm.find(a=>a.s===(pc.slot==='armL'?1:-1)),d=A.dw,n1=A.s>0?[-d[1],d[0],0]:[d[1],-d[0],0],rc=Math.max(.058,bb.w/100/(2*Math.PI*.9));
+    const A=F.M.arm.find(a=>a.s===(pc.slot==='armL'?1:-1)),d=A.dw,n1=A.s>0?[-d[1],d[0],0]:[d[1],-d[0],0],rc=Math.max(.058,bb.w/100/(2*Math.PI*(PS.rcK||.9)));
     return(x,y)=>{const u=(x-bb.cx)/100+sh,v=(y-bb.y0)/100,th=u/rc,c=Math.cos(th),s=Math.sin(th);
       return[A.Sw[0]+d[0]*v+rc*c*n1[0],A.Sw[1]+d[1]*v+rc*c*n1[1],A.Sw[2]+rc*s]}}
   const side=pc.slot==='back'?-1:1;
   /* 肩より上にはみ出す部分は肩越しに前後から折り返して置く（肩線をはじめから体の真上に近づける） */
-  const yS=F.M.map(1.40);
+  const yS=F.M.map(1.40)+(F.M.dy||0);
   return(x,y)=>{const u=(x-cx0)/100+sh,w=wrap(side*u,side),Y=top-(y-bb.y0)/100,a=Y-yS,R=Math.max(.06,Math.abs(w[1]));
     if(a<=0)return[w[0],Y,w[1]];const ph=Math.min(a/R,Math.PI/2),rest=a-ph*R;return[w[0],yS+R*Math.sin(ph)+rest,w[1]*Math.cos(ph)]};
 }
@@ -109,7 +109,10 @@ const SUB=3,ITER=14;
 function collide(S,F,fric){
   const {n,x,y,z,ox,oy,oz,w}=S,m0=.006,g=F.g,LY=S.lay;
   for(let i=0;i<n;i++){if(w[i]===0)continue;let px=x[i],py=y[i],pz=z[i];const d=F.sample(px,py,pz);let hit=false;const m=(LY?m0+LY[i]*.004:m0)+(S.th?Math.max(0,S.th[i]-.0005):0);
-    if(d<m){const k=m-d;px+=g[0]*k;py+=g[1]*k;pz+=g[2]*k;hit=true}
+    if(d<m){const vx=px-ox[i],vy=py-oy[i],vz=pz-oz[i];
+      /* 細い腕や脚を突き抜けた（内側で外向きに進んでいる）ときは、来た側へ戻す */
+      if(d<-.004&&g[0]*vx+g[1]*vy+g[2]*vz>0){const gx=g[0],gy=g[1],gz=g[2],od=F.sample(ox[i],oy[i],oz[i]);if(od>d){px=ox[i];py=oy[i];pz=oz[i];const d2=F.sample(px,py,pz);if(d2<m){const k=m-d2;px+=g[0]*k;py+=g[1]*k;pz+=g[2]*k}}else{const k=m-d;px+=gx*k;py+=gy*k;pz+=gz*k}}
+      else{const k=m-d;px+=g[0]*k;py+=g[1]*k;pz+=g[2]*k}hit=true}
     if(py<.002){py=.002;hit=true}
     if(!hit)continue;
     if(fric){const dx=px-x[i],dy=py-y[i],dz=pz-z[i],dl=Math.sqrt(dx*dx+dy*dy+dz*dz);

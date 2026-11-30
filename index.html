@@ -36,6 +36,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .split::after{content:"";position:absolute;left:2px;top:50%;width:3px;height:36px;margin-top:-18px;border-left:1px solid #7d8594;border-right:1px solid #7d8594}
 .dock{position:relative}.dock .dgrip{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:3}.dock .dgrip:hover{background:rgba(255,184,77,.4)}
 .vbtns{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;gap:6px}.vbtns .btn{height:28px;font-size:12px;background:rgba(35,39,47,.9)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg .btn{border:0;border-radius:0;margin:0}.seg .btn.on{background:var(--sel);color:#111;font-weight:600}.gsw .btn{min-width:56px}
+#avpanel .gsw{display:flex;margin:4px 0}#avpanel .gsw .btn{flex:1;height:38px;font-size:15px}
 .tip{position:fixed;z-index:30;max-width:300px;background:#0e1014;border:1px solid #3a404c;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.55;color:#d6dae2;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .12s}
 .tip.on{opacity:1}.tip b{color:#fff;font-size:13px}.tip kbd{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid #4a5160;border-radius:4px;font:11px/18px ui-monospace,Menlo,monospace;color:#ffb84d}.tip p{margin:4px 0 0}
 .v3{position:relative;overflow:hidden;background:radial-gradient(110% 80% at 50% 25%,#3a3f4a 0%,#23262d 55%,#17191e 100%);border-right:1px solid var(--line);min-height:0}
@@ -138,7 +140,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </header>
 <main class="page on" id="pg-work">
   <section class="v3" id="v3" aria-label="3Dビュー"><canvas id="gl"></canvas><div class="pal pal3" id="tools3" role="toolbar" aria-label="3Dツール" aria-orientation="vertical"></div><div class="ov tl" style="left:58px"><span id="status">準備中…</span></div>
-    <div class="ov tr" id="ov3"><button class="btn" id="tStrain" title="布の伸びを色で表示（青0%→赤12%以上）">ストレイン</button><button class="btn" id="tSelf" title="布どうしの衝突">布の衝突</button><button class="btn" id="tSeam">縫い線</button><button class="btn" id="tPins">ピンを全解除</button><button class="btn" id="tFront">正面</button><button class="btn" id="tShot" title="3Dを高解像度のPNG画像で保存">画像を保存</button></div>
+    <div class="ov tr" id="ov3"><span class="seg gsw" title="アバターの性別をワンタッチで切り替え"><button class="btn" data-gender="f">女性</button><button class="btn" data-gender="m">男性</button></span><button class="btn" id="tStrain" title="布の伸びを色で表示（青0%→赤12%以上）">ストレイン</button><button class="btn" id="tSelf" title="布どうしの衝突">布の衝突</button><button class="btn" id="tSeam">縫い線</button><button class="btn" id="tPins">ピンを全解除</button><button class="btn" id="tFront">正面</button><button class="btn" id="tShot" title="3Dを高解像度のPNG画像で保存">画像を保存</button></div>
     <div class="vbtns"><button class="btn" id="max3" title="3Dだけを大きく表示（Ctrl+1）／もう一度で元に戻す">3Dだけ</button></div>
     <div class="ov bl" id="help3" style="left:58px">布をドラッグで引っぱる・Shift＋クリックでピン留め・空白をドラッグで回転・右ドラッグで移動・ホイールで拡大・Spaceで再生／停止</div></section>
   <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="3Dと2Dの境目（ドラッグで広さを変える・ダブルクリックで半分ずつ）" tabindex="0"></div>
@@ -160,6 +162,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <script src="js/geom.js"></script>
 <script src="js/presets.js"></script>
 <script src="js/body.js"></script>
+<script src="js/mhdata.js"></script>
+<script src="js/bodymh.js"></script>
 <script src="js/cloth.js"></script>
 <script src="js/editor2d.js"></script>
 <script src="js/app.js"></script>

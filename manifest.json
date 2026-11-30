@@ -1,23 +1,27 @@
 {
- "version": "0.9.2",
+ "version": "0.9.3",
  "minShell": "0.5.0",
- "notes": "ツールにマウスを乗せると説明が出るように・3Dと2Dの境目をドラッグで広さ調整・3Dだけ／2Dだけの大画面・プロパティ欄の幅調整・3Dは右ドラッグで回転、左ドラッグで移動",
+ "notes": "リアルな人体モデルに変更（顔・手・体つき）・男性／女性をワンタッチで切り替え・短い髪と目・袖や服の着せ付けを新しい体に合わせて調整",
  "files": [
   {
    "path": "index.html",
-   "sha256": "b168c8fe28679ceafcb2a2d18b1c5bcc8a9774ff4f3a214b176f540eaced6e54"
+   "sha256": "24072dde508ce4445c846e88352c30b5323d020ded54ed0f34eb1005e255b926"
   },
   {
    "path": "js/app.js",
-   "sha256": "ce52083e1e07151849347c9e4d5ebd13545936c6e33a541c6311c0d05d292cda"
+   "sha256": "0118626d9afe8e8f2e3e87a2a1ad0bd6124ec030e0f4756eeb74f48c301dcf8c"
   },
   {
    "path": "js/body.js",
    "sha256": "5c96ba5d4fffc42e945563736e37742b7b236c6fbe9a8b9081f75d860fdcab44"
   },
   {
+   "path": "js/bodymh.js",
+   "sha256": "faf435759e92244a70878fd7a756b6d5ed919dba1a47a70f6cf252f1399f9aa5"
+  },
+  {
    "path": "js/cloth.js",
-   "sha256": "2e8de5501cf89d12b7fa3733a5bcc08b514628490e2568c287abec4f862d6d18"
+   "sha256": "097d181464590f4f2f9f364c4d0af224a5ad5906626d9bb2f99deadb11f25de0"
   },
   {
    "path": "js/editor2d.js",
@@ -26,6 +30,10 @@
   {
    "path": "js/geom.js",
    "sha256": "9e8e68b29af04b372a34ea45daa5df175ec966a71e9f0c7ad36b0fd13e9dc47d"
+  },
+  {
+   "path": "js/mhdata.js",
+   "sha256": "9a06d353e2b392dade0a8dc5a689ee90a4a058441212bc7616d0c85b81e8a697"
   },
   {
    "path": "js/presets.js",
