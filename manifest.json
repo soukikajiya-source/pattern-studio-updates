@@ -1,15 +1,15 @@
 {
- "version": "0.10.1",
+ "version": "0.10.2",
  "minShell": "0.5.0",
- "notes": "3D：配置ツール（G）で矢印をドラッグして移動・輪をドラッグして回転／配置点ツール（A）で体の上をクリックしてその場所に置く／プロパティで3Dの位置と角度を数値で入力・リセット",
+ "notes": "2Dをイラストレーター風に：バウンディングボックス・スマートガイド・Shift＋クリックで複数選択・グループ化（⌘G）・重ね順（⌘[ ]）・変形パネル・アンカーの追加／削除／切り替え・リフレクト・拡大縮小ツール",
  "files": [
   {
    "path": "index.html",
-   "sha256": "1e055a16608c5ac7e495cd663810a63b4ed29e3f4d6589a52a69d9235ac39ab6"
+   "sha256": "b16be13f000dd8c6f0fbc28d2dad01f942a88b9faa570696d5ac062d19304824"
   },
   {
    "path": "js/app.js",
-   "sha256": "49d5cbd768e8e0331622788a5b05907eba7890aca4f4935d03e2ffc739aea71f"
+   "sha256": "83bd047078a32fe25a6b3e52cc7ab209075a94f43ec9db4ae673abb16e558351"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "2dfe814d3ed1876cc669a51d17b104a6ef82e17c4ead6e59e6b5fd59fbc417b9"
+   "sha256": "3fa98a656e50e423f21be1067e580be18cf1a610d173ece124678cbf3d002c25"
   },
   {
    "path": "js/geom.js",
