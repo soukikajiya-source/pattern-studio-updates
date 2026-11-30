@@ -37,7 +37,7 @@ const undo=[],redo=[];
 const BODYP={f:{name:'女性 M',height:165,inseam:72,shoulder:38,arm:53,neck:34,B:84,W:66,H:90,thigh:52,upperArm:26,form:'f'},
   m:{name:'男性 M',height:172,inseam:78,shoulder:44,arm:57,neck:38,B:92,W:78,H:94,thigh:54,upperArm:29,form:'m'},
   k:{name:'子ども 130',height:130,inseam:56,shoulder:30,arm:42,neck:28,B:64,W:56,H:66,thigh:38,upperArm:19,form:'m'}};
-const MEAS=[['height','身長',100,200],['inseam','股下',45,100],['shoulder','肩幅',26,52],['arm','腕の長さ',36,70],['neck','首回り',24,46],['B','バスト',55,130],['W','ウエスト',45,120],['H','ヒップ',60,135],['thigh','太もも回り',30,75],['upperArm','二の腕回り',16,42],['armAngle','腕の角度',15,90],['elbow','肘の曲げ',0,100]];
+const MEAS=[['height','身長',100,200],['inseam','股下',45,100],['shoulder','肩幅',26,52],['arm','腕の長さ',36,70],['neck','首回り',24,46],['B','バスト',55,130],['W','ウエスト',45,120],['H','ヒップ',60,135],['thigh','太もも回り',30,75],['upperArm','二の腕回り',16,42],['armAngle','腕を開く角度',15,90],['elbow','肘の曲げ',0,100],['armFwd','腕を前に出す',0,80],['legSpread','脚の開き',0,25]];
 app.hint=m=>{$('#hint').textContent=m||HINTS[app.tool]};
 app.select=s=>{app.sel=s;E.render();app.panel();if(app.onSel)app.onSel()};
 app.clonePiece=(P,dx,dy)=>{const Q=JSON.parse(JSON.stringify(P));Q.id=G.uid('pc');Q.pts.forEach(p=>p.id=G.uid('p'));(Q.lines||[]).forEach(l=>l.id=G.uid('l'));Q.ox+=dx;Q.oy+=dy;return Q};
@@ -142,12 +142,14 @@ app.panel=()=>{
   const gr=st.grading,ss=$('#sizeSel');ss.hidden=!gr;if(gr){ss.innerHTML=gr.sizes.map(z=>`<option${z===gr.active?' selected':''}>${esc(z)}</option>`).join('')}
 };
 $('#sizeSel').onchange=e=>{const gr=app.st.grading;if(!gr)return;app.apply(()=>{gr.active=e.target.value;return true})};
-const POSES={a:{name:'Aポーズ',armAngle:50,elbow:0},t:{name:'Tポーズ',armAngle:85,elbow:0},down:{name:'腕を下ろす',armAngle:22,elbow:0},bend:{name:'肘を曲げる',armAngle:40,elbow:70}};
+const PK=['armAngle','elbow','armFwd','legSpread'];
+const POSES={a:{name:'Aポーズ',armAngle:50,elbow:0,armFwd:0,legSpread:0},t:{name:'Tポーズ',armAngle:85,elbow:0,armFwd:0,legSpread:0},down:{name:'腕を下ろす',armAngle:20,elbow:0,armFwd:0,legSpread:0},relax:{name:'自然に立つ',armAngle:24,elbow:12,armFwd:8,legSpread:3},
+  bend:{name:'肘を曲げる',armAngle:40,elbow:70,armFwd:0,legSpread:0},front:{name:'腕を前に',armAngle:30,elbow:15,armFwd:45,legSpread:0},wide:{name:'脚を開く',armAngle:50,elbow:0,armFwd:0,legSpread:12}};
 app.setGender=g=>{if((app.body.form==='m'?'m':'f')===g&&app.body.height!==130)return;const keep={armAngle:app.body.armAngle,elbow:app.body.elbow,skin:app.body.skin};Object.assign(app.body,BODYP[g],keep);delete app.body.name;store.set('body',app.body);
   if(page==='avatar')app.avPanel();syncGender();scheduleBody();toast(g==='m'?'男性の体に切り替えました':'女性の体に切り替えました')};
 function syncGender(){document.querySelectorAll('[data-gender]').forEach(b=>b.classList.toggle('on',(app.body.form==='m'?'m':'f')===b.dataset.gender))}
 app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変えると3Dの体がすぐ作り直されます。服の画面に戻ると新しい体で着せ直します。</p><h3>性別</h3><div class="seg gsw"><button class="btn${app.body.form!=='m'?' on':''}" data-gender="f">女性</button><button class="btn${app.body.form==='m'?' on':''}" data-gender="m">男性</button></div><p class="note">押すとその性別の標準の寸法に切り替わります（あとから寸法を変えられます）。</p><h3>体型プリセット</h3><div class="btns">${Object.entries(BODYP).map(([k,v])=>`<button class="btn" data-bp="${k}">${v.name}</button>`).join('')}</div><h3>ポーズ</h3><div class="btns">${Object.entries(POSES).map(([k,v])=>`<button class="btn" data-pose="${k}">${v.name}</button>`).join('')}</div><div class="row"><label for="f-posekeep">服を着たまま動かす</label><input type="checkbox" id="f-posekeep" data-k="o.poseKeep"${app.opt.poseKeep?' checked':''}></div><p class="note">入れておくと、服を着せたまま少しずつポーズを変えます（服の画面でも確認できます）。</p><h3>寸法（cm）</h3>`;
-  h+=MEAS.map(([k,l,mn,mx])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="0.5" value="${app.body[k]}"><span>${k==='armAngle'?'°':'cm'}</span></div></div>`).join('');
+  h+=MEAS.map(([k,l,mn,mx])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="0.5" value="${app.body[k]}"><span>${['armAngle','elbow','armFwd','legSpread'].includes(k)?'°':'cm'}</span></div></div>`).join('');
   h+=sel('b.model','体のモデル',{real:'リアルな人体',simple:'シンプル（軽い・旧モデル）'},app.body.model||'real')+sel('b.skin','肌の色・見た目',{light:'明るい肌',skin:'標準の肌',tan:'小麦色',deep:'濃い肌',mannequin:'マネキン（髪なし）',dark:'ダークマネキン（髪なし）'},app.body.skin);
   h+=`<div class="btns" style="margin-top:16px"><a class="btn primary" href="#work" style="display:inline-flex;align-items:center;text-decoration:none">服の編集に戻る</a></div>`;
   $('#avpanel').innerHTML=h};
@@ -184,7 +186,7 @@ function onPanel(e,final){
 $('#panel').addEventListener('change',e=>{if(e.target.id!=='f-primg'||!e.target.files[0])return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,512/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   app.printImg={src:c.toDataURL('image/png'),w:c.width,h:c.height};toast('画像を読み込みました。パーツの中をクリックして置いてください');app.panel()};im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
 for(const el of [$('#panel'),$('#avpanel')]){el.addEventListener('input',e=>onPanel(e,false));el.addEventListener('change',e=>onPanel(e,true))}
-$('#avpanel').addEventListener('click',e=>{const ps=e.target.closest('[data-pose]');if(ps){const v=POSES[ps.dataset.pose];if(app.opt.poseKeep)animatePose(v);else{app.body.armAngle=v.armAngle;app.body.elbow=v.elbow;store.set('body',app.body);app.avPanel();scheduleBody()}return}
+$('#avpanel').addEventListener('click',e=>{const ps=e.target.closest('[data-pose]');if(ps){const v=POSES[ps.dataset.pose];if(app.opt.poseKeep)animatePose(v);else{PK.forEach(k=>app.body[k]=v[k]||0);store.set('body',app.body);app.avPanel();scheduleBody()}return}
   const gb=e.target.closest('[data-gender]');if(gb){app.setGender(gb.dataset.gender);return}
   const b=e.target.closest('[data-bp]');if(!b)return;const v=BODYP[b.dataset.bp];Object.assign(app.body,v);delete app.body.name;store.set('body',app.body);app.avPanel();scheduleBody()});
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -349,10 +351,10 @@ function buildBody(){F=PS.body.bake(app.body);const m=PS.body.mesh(F);
   if(bodyMat.vertexColors!==!!m.col){bodyMat.vertexColors=!!m.col;bodyMat.needsUpdate=true}bodyMesh=new THREE.Mesh(geo(m),bodyMat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;scene.add(bodyMesh);
   const real=app.body.skin!=='mannequin'&&app.body.skin!=='dark';hairMeshObj=null;eyeObjs=[];
   if(real&&PS.body.hairMesh&&F.M.hair){hairMeshObj=new THREE.Mesh(geo(PS.body.hairMesh(F)),hairMat);hairMeshObj.castShadow=true;scene.add(hairMeshObj);
-    eyeObjs=F.M.eyes.map(E=>{const o=new THREE.Mesh(new THREE.SphereGeometry(E.r,32,24),eyeMat);o.position.set(...E.c);o.rotation.set(0,-Math.PI/2,0);scene.add(o);return o})}}
+    eyeObjs=F.M.eyes.map(E=>{const o=new THREE.Mesh(new THREE.SphereGeometry(E.r*1.04,32,24),bodyMat);o.position.set(...E.c);o.rotation.set(0,-Math.PI/2,0);scene.add(o);return o})}}
 /* 服を着せたままポーズを少しずつ変える */
-let posing=false;async function animatePose(to){if(posing)return;posing=true;const from={armAngle:app.body.armAngle,elbow:app.body.elbow||0},n=Math.max(1,Math.ceil(Math.max(Math.abs(to.armAngle-from.armAngle),Math.abs(to.elbow-from.elbow))/8));
-  for(let k=1;k<=n;k++){app.body.armAngle=+(from.armAngle+(to.armAngle-from.armAngle)*k/n).toFixed(1);app.body.elbow=+(from.elbow+(to.elbow-from.elbow)*k/n).toFixed(1);
+let posing=false;async function animatePose(to){if(posing)return;posing=true;const from={};PK.forEach(k=>from[k]=app.body[k]||0);const n=Math.max(1,Math.ceil(Math.max(...PK.map(k=>Math.abs((to[k]||0)-from[k])))/8));
+  for(let k=1;k<=n;k++){PK.forEach(q=>app.body[q]=+(from[q]+((to[q]||0)-from[q])*k/n).toFixed(1));
     $('#status').textContent=`ポーズを変えています… ${k}/${n}`;await new Promise(r=>setTimeout(r,30));buildBody();if(S){S.F=F;S.settled=false;S.wake=S.t;for(let f=0;f<25;f++){C.step(S,F);}updateMeshes()}}
   store.set('body',app.body);posing=false;if(page==='avatar')app.avPanel();toast('ポーズを変えました')}
 app.animatePose=animatePose;

@@ -1,7 +1,7 @@
 {
- "version": "0.9.4",
+ "version": "0.9.5",
  "minShell": "0.5.0",
- "notes": "縫い合わせの番号は縫製ツール・複数縫製ツールを使っているときだけ表示",
+ "notes": "アバターの顔をマネキン風のやさしい顔に・体の凸凹をなめらかに・ポーズ追加（自然に立つ・腕を前に・脚を開く）と腕・肘・脚の角度を数値で調整・2Dも何もない所を左ドラッグで画面移動",
  "files": [
   {
    "path": "index.html",
@@ -9,23 +9,23 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "c5fe822a4c15789433cb4f579ac5e4211b587ee7c46ca81d55826bd060620267"
+   "sha256": "fb5966c73ec2550a688ce24091664dc6285fd3425542a548499800b1ffc53e76"
   },
   {
    "path": "js/body.js",
-   "sha256": "5c96ba5d4fffc42e945563736e37742b7b236c6fbe9a8b9081f75d860fdcab44"
+   "sha256": "676248353f03538735873ecc87df67554541b042953674763c252afeb0529497"
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "faf435759e92244a70878fd7a756b6d5ed919dba1a47a70f6cf252f1399f9aa5"
+   "sha256": "14a40aac639663b7cc0381557131aca2f995d4e1265d90db59457e55264712fc"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "097d181464590f4f2f9f364c4d0af224a5ad5906626d9bb2f99deadb11f25de0"
+   "sha256": "5e88ef6dcb8a06538e9719425a4235a23eebd5a2e64152fb526e83b9676dcd97"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "a7234b98910b2486359d8902662b05abbd688543df265848bb622ce5493dfa42"
+   "sha256": "61fb228c5f73ddbfbc82ad41180b21ecf6bfcd12fcec8c56cf599234f0d41d17"
   },
   {
    "path": "js/geom.js",

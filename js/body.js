@@ -7,7 +7,7 @@ function rc(px,py,pz,a,b,r1,r2){const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],l2=
   const ax=px-a[0],ay=py-a[1],az=pz-a[2],y=ax*bx+ay*by+az*bz,z=y-l2,qx=ax*l2-bx*y,qy=ay*l2-by*y,qz=az*l2-bz*y,x2=qx*qx+qy*qy+qz*qz,y2=y*y*l2,z2=z*z*l2,k=Math.sign(rr)*rr*rr*x2;
   if(Math.sign(z)*a2*z2>k)return Math.sqrt(x2+z2)*il2-r2;if(Math.sign(y)*a2*y2<k)return Math.sqrt(x2+y2)*il2-r1;return(Math.sqrt(x2*a2*il2)+y*rr)*il2-r1}
 const RX=(C,k)=>{const rx=C/(2*Math.PI*Math.sqrt((1+k*k)/2))/100;return[rx,rx*k]};
-const DEF={height:165,inseam:72,shoulder:38,arm:53,neck:34,B:84,W:66,H:90,thigh:52,upperArm:26,armAngle:50,elbow:0,form:'f'};
+const DEF={height:165,inseam:72,shoulder:38,arm:53,neck:34,B:84,W:66,H:90,thigh:52,upperArm:26,armAngle:50,elbow:0,armFwd:0,legSpread:0,form:'f'};
 function define(o0){
   const o=Object.assign({},DEF,o0),{B,W,H}=o;
   /* 縦方向：股下より下は脚、上は胴〜頭として、標準体（身長165・股下76）の座標を伸縮する */

@@ -101,6 +101,8 @@ E.makeShape=(kind,x,y,w,h,name)=>{const k=.5523;let P;
 function down(e){
   const q=toSvg(e),h=H(e),tool=app.tool;svg.setPointerCapture(e.pointerId);
   if(e.button===1||e.button===2||space||tool==='hand'){drag={k:'pan',sx:e.clientX,sy:e.clientY,v:{...E.view}};return}
+  /* 何もない所を左ドラッグしたら画面を動かす（線やパーツの上では各ツールの操作） */
+  if(['sew','msew','zip','dart','tuck','pleat','notch','button','stitch','print','iline'].includes(tool)&&!h.eh&&!h.pt&&!h.bt&&!h.pr&&!h.nt&&!h.st&&!pieceAt(q)){drag={k:'pan',sx:e.clientX,sy:e.clientY,v:{...E.view}};return}
   if(tool==='zoom'){if(e.altKey){E.zoom(1.6,q);return}pre={k:'zoom',a:q,r:{x:q.x,y:q.y,w:0,h:0}};drag={k:'zoom'};return}
   if(tool==='select'){
     if(h.nt){app.select({type:'notch',p:h.nt.dataset.p,n:h.nt.dataset.n});return}
