@@ -1,15 +1,15 @@
 {
- "version": "0.10.7",
+ "version": "0.11.0",
  "minShell": "0.5.0",
- "notes": "パスファインダー（合体・型抜き・交差・中マド）、はさみ、連結（Ctrl+J）、3DでAltドラッグ複製・強化・平らに戻す・内部線で折る・重ねる",
+ "notes": "書き出しメニュー（DXF・OBJ・GLB・ターンテーブル動画）、用尺マーカー、テックパック、履歴パネル、風、縫い目の長さチェックと長さ合わせ、メモ",
  "files": [
   {
    "path": "index.html",
-   "sha256": "8ebf21463984a7beb2d4dab04845f299763526a7b1d0a31ea5b66377ccbad397"
+   "sha256": "33649835147a25ad0242cfa0b856639d2da37f781ded7747d03dd78bce68445d"
   },
   {
    "path": "js/app.js",
-   "sha256": "950468f4f19316bf69c9a59e465a6c9f58c89c22bab2f4b9c80a35a434bdcf29"
+   "sha256": "e241e3bcde0db07547b0e58a2e7263f5713e9ffba0684ebdb5bd59a64e041e59"
   },
   {
    "path": "js/body.js",
@@ -21,7 +21,7 @@
   },
   {
    "path": "js/cloth.js",
-   "sha256": "dcb5f8bc57aefc368761737c1549fc12d60456c84cc8d9eaba14f90cc6bee8a4"
+   "sha256": "5c598c76be0b7b74e62838509a3c93137a0a4d37e0cccb068630eadff52aa919"
   },
   {
    "path": "js/editor2d.js",
@@ -46,6 +46,10 @@
   {
    "path": "js/presets.js",
    "sha256": "6df7ebde5a41286b8f2a8fa85f0bc93b962211b8faae454bceb07dc212e9e1d4"
+  },
+  {
+   "path": "js/pro.js",
+   "sha256": "ebc4c2f0657d1d9236505300b71bd6923b1bba3c9495e2b7dc57d4d8d652f61a"
   },
   {
    "path": "vendor/OrbitControls.js",

@@ -1,0 +1,154 @@
+/* プロ向けの機能：書き出し（DXF・OBJ・GLB）、用尺（マーカー）、テックパック、履歴、ターンテーブル動画、風、縫い目の長さチェック */
+(()=>{
+let X=null;/* app 側（window.__ps） */
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=()=>PS.G,C=()=>PS.cloth;
+const toast=m=>X.toast(m);
+const fname=ext=>((X.app.docName||'pattern').replace(/[\\/:*?"<>|]/g,'_'))+'.'+ext;
+function download(data,name,type){const b=data instanceof Blob?data:new Blob([data],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(`「${name}」を書き出しました`)}
+const pieces=()=>{const st=X.app.st,GR=st.grading;return(st.pieces||[]).filter(P=>!P.hidden).map(P=>GR?G().graded(P,GR.active):P)};
+
+/* ---------- DXF（CAD用・R12 ASCII、mm） ---------- */
+function dxf(){const ps=pieces();if(!ps.length){toast('パーツがありません');return}const g=G(),out=[],w=(c,v)=>out.push(String(c),String(v));
+  const mm=v=>(v*10).toFixed(3);/* 型紙は y が下向き → CAD は上向き */
+  const poly=(pts,layer,closed)=>{w(0,'POLYLINE');w(8,layer);w(66,1);w(70,closed?1:0);for(const p of pts){w(0,'VERTEX');w(8,layer);w(10,mm(p.x));w(20,mm(-p.y));w(30,0)}w(0,'SEQEND');w(8,layer)};
+  const line=(a,b,layer)=>{w(0,'LINE');w(8,layer);w(10,mm(a.x));w(20,mm(-a.y));w(30,0);w(11,mm(b.x));w(21,mm(-b.y));w(31,0)};
+  const text=(p,h,s,layer)=>{w(0,'TEXT');w(8,layer);w(10,mm(p.x));w(20,mm(-p.y));w(30,0);w(40,(h*10).toFixed(2));w(1,s.replace(/[\r\n]/g,' '));w(72,1);w(11,mm(p.x));w(21,mm(-p.y));w(31,0)};
+  const LAY=[['CUT',7],['SEW',3],['GRAIN',5],['NOTCH',1],['INTERNAL',4],['TEXT',2],['DRILL',6]];
+  w(0,'SECTION');w(2,'HEADER');w(9,'$ACADVER');w(1,'AC1009');w(9,'$INSUNITS');w(70,4);w(0,'ENDSEC');
+  w(0,'SECTION');w(2,'TABLES');w(0,'TABLE');w(2,'LAYER');w(70,LAY.length);for(const [n,c] of LAY){w(0,'LAYER');w(2,n);w(70,0);w(62,c);w(6,'CONTINUOUS')}w(0,'ENDTAB');w(0,'ENDSEC');
+  w(0,'SECTION');w(2,'ENTITIES');
+  for(const P of ps){const T=p=>({x:p.x+P.ox,y:p.y+P.oy}),FL=g.flat(P.pts).map(T),SP=g.saPoly(P).map(T),b=g.bbox(FL);
+    poly(SP.length?SP:FL,'CUT',true);if(SP.length)poly(FL,'SEW',true);
+    for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);line(T(q),T({x:q.x+q.nx*L,y:q.y+q.ny*L}),'NOTCH')}}
+    for(const L of P.lines||[])line(T(L.a),T(L.b),'INTERNAL');
+    for(const B of P.buttons||[]){const c=T(B);line({x:c.x-.3,y:c.y},{x:c.x+.3,y:c.y},'DRILL');line({x:c.x,y:c.y-.3},{x:c.x,y:c.y+.3},'DRILL')}
+    const gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cy=b.cy+b.h*.12;line({x:b.cx-gx,y:cy-gy},{x:b.cx+gx,y:cy+gy},'GRAIN');
+    text({x:b.cx,y:b.cy-b.h*.08},1.5,P.name,'TEXT');text({x:b.cx,y:b.cy-b.h*.08+2.2},1,`${(C().FAB[P.fabric]||{}).name||''}`,'TEXT')}
+  w(0,'ENDSEC');w(0,'EOF');download(out.join('\r\n'),fname('dxf'),'application/dxf')}
+
+/* ---------- 3D の書き出し（OBJ / GLB） ---------- */
+function meshData(){const S=X.S;if(!S){toast('3Dの服がありません');return null}const L=[];
+  for(const p of S.pieces){const P=X.app.st.pieces.find(q=>q.id===p.pc.id)||p.pc,n=p.end-p.start,pos=new Float32Array(n*3),uv=new Float32Array(n*2),nm=p.mesh.geometry.attributes.normal.array;
+    for(let i=0;i<n;i++){const k=p.start+i;pos[i*3]=S.x[k];pos[i*3+1]=S.y[k];pos[i*3+2]=S.z[k];uv[i*2]=S.PX[k]/100;uv[i*2+1]=-S.PY[k]/100}
+    L.push({name:P.name||'piece',color:P.color||'#888888',pos,nrm:new Float32Array(nm),uv,idx:Uint32Array.from(p.tris)})}return L}
+function obj(){const L=meshData();if(!L)return;let o='# Pattern Studio\nmtllib '+fname('mtl')+'\n',m='',base=1;
+  L.forEach((M,k)=>{const n=M.pos.length/3;o+=`o ${M.name.replace(/\s/g,'_')}_${k+1}\nusemtl m${k}\n`;for(let i=0;i<n;i++)o+=`v ${M.pos[i*3].toFixed(5)} ${M.pos[i*3+1].toFixed(5)} ${M.pos[i*3+2].toFixed(5)}\n`;
+    for(let i=0;i<n;i++)o+=`vt ${M.uv[i*2].toFixed(5)} ${M.uv[i*2+1].toFixed(5)}\n`;for(let i=0;i<n;i++)o+=`vn ${M.nrm[i*3].toFixed(4)} ${M.nrm[i*3+1].toFixed(4)} ${M.nrm[i*3+2].toFixed(4)}\n`;
+    for(let t=0;t<M.idx.length;t+=3){const a=M.idx[t]+base,b=M.idx[t+1]+base,c=M.idx[t+2]+base;o+=`f ${a}/${a}/${a} ${b}/${b}/${b} ${c}/${c}/${c}\n`}base+=n;
+    const c=new THREE.Color(M.color);m+=`newmtl m${k}\nKd ${c.r.toFixed(4)} ${c.g.toFixed(4)} ${c.b.toFixed(4)}\nKa 0 0 0\nd 1\nillum 2\n\n`});
+  download(o,fname('obj'),'text/plain');setTimeout(()=>download(m,fname('mtl'),'text/plain'),400)}
+function glb(){const L=meshData();if(!L)return;const bufs=[],views=[],acc=[],meshes=[],nodes=[],mats=[];let off=0;
+  const push=(arr,target)=>{const b=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength);const pad=(4-b.length%4)%4;bufs.push(b);if(pad)bufs.push(new Uint8Array(pad));views.push({buffer:0,byteOffset:off,byteLength:b.length,...(target?{target}:{})});off+=b.length+pad;return views.length-1};
+  L.forEach((M,k)=>{const n=M.pos.length/3;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let j=0;j<3;j++){const v=M.pos[i*3+j];if(v<mn[j])mn[j]=v;if(v>mx[j])mx[j]=v}
+    const vp=push(M.pos,34962),vn=push(M.nrm,34962),vt=push(M.uv,34962),vi=push(M.idx,34963);
+    acc.push({bufferView:vp,componentType:5126,count:n,type:'VEC3',min:mn,max:mx},{bufferView:vn,componentType:5126,count:n,type:'VEC3'},{bufferView:vt,componentType:5126,count:n,type:'VEC2'},{bufferView:vi,componentType:5125,count:M.idx.length,type:'SCALAR'});
+    const a0=k*4,c=new THREE.Color(M.color);mats.push({name:M.name,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[c.r,c.g,c.b,1],metallicFactor:0,roughnessFactor:.85}});
+    meshes.push({name:M.name,primitives:[{attributes:{POSITION:a0,NORMAL:a0+1,TEXCOORD_0:a0+2},indices:a0+3,material:k}]});nodes.push({name:M.name,mesh:k})});
+  const json={asset:{version:'2.0',generator:'Pattern Studio'},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials:mats,accessors:acc,bufferViews:views,buffers:[{byteLength:off}]};
+  let js=new TextEncoder().encode(JSON.stringify(json));const jp=(4-js.length%4)%4;if(jp){const t=new Uint8Array(js.length+jp);t.set(js);t.fill(32,js.length);js=t}
+  const total=12+8+js.length+8+off,head=new DataView(new ArrayBuffer(20));head.setUint32(0,0x46546C67,true);head.setUint32(4,2,true);head.setUint32(8,total,true);head.setUint32(12,js.length,true);head.setUint32(16,0x4E4F534A,true);
+  const bh=new DataView(new ArrayBuffer(8));bh.setUint32(0,off,true);bh.setUint32(4,0x004E4942,true);
+  download(new Blob([head.buffer,js,bh.buffer,...bufs],{type:'model/gltf-binary'}),fname('glb'))}
+
+/* ---------- 用尺（マーカー）：布幅に型紙を並べて必要な長さを出す ---------- */
+function marker(width,opt){opt=opt||{};const g=G(),ps=pieces(),cell=.5,Wc=Math.floor(width/cell),gap=opt.gap??.5;if(!ps.length)return null;
+  /* 生地ごとに分けて並べる */const byFab={};for(const P of ps){const k=P.fabric||'cotton';(byFab[k]=byFab[k]||[]).push(P)}const res=[];
+  for(const [fab,list] of Object.entries(byFab)){const items=list.map(P=>{let poly=g.saPoly(P);if(!poly.length)poly=g.flat(P.pts);const b=g.bbox(poly);return{P,poly:poly.map(p=>({x:p.x-b.x0,y:p.y-b.y0})),w:b.w,h:b.h,area:Math.abs(g.area(poly))}}).sort((a,b)=>b.area-a.area);
+    const sky=new Float32Array(Wc),placed=[];let used=0;
+    const prof=(poly,w,h,rot)=>{const n=Math.ceil((w+gap)/cell),top=new Float32Array(n).fill(1e9),bot=new Float32Array(n).fill(-1e9);const pts=rot?poly.map(p=>({x:w-p.x,y:h-p.y})):poly;
+      const F=[...pts];for(let i=0;i<F.length;i++){const a=F[i],b=F[(i+1)%F.length],st=Math.max(2,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/(cell*.5)));for(let s=0;s<=st;s++){const x=a.x+(b.x-a.x)*s/st,y=a.y+(b.y-a.y)*s/st,c=Math.min(n-1,Math.max(0,Math.floor(x/cell)));if(y<top[c])top[c]=y;if(y>bot[c])bot[c]=y}}
+      for(let c=0;c<n;c++)if(top[c]>1e8){/* すき間の列は隣から */const l=c>0?c-1:c+1;top[c]=top[l]<1e8?top[l]:0;bot[c]=bot[l]>-1e8?bot[l]:h}return{n,top,bot,pts}};
+    for(const it of items){if(it.w>width){res.push({fab,err:`「${it.P.name}」が布幅より大きいです`});continue}let best=null;
+      for(const rot of [false,true]){const pr=prof(it.poly,it.w,it.h,rot);for(let x=0;x+pr.n<=Wc||(x===0&&pr.n>Wc);x++){let y=0;for(let c=0;c<pr.n&&x+c<Wc;c++){const v=sky[x+c]-pr.top[c];if(v>y)y=v}
+          const bottom=y+it.h;if(!best||bottom<best.bottom-1e-6||(Math.abs(bottom-best.bottom)<1e-6&&y<best.y))best={x,y,rot,pr,bottom}}}
+      const {x,y,pr}=best;for(let c=0;c<pr.n&&x+c<Wc;c++)sky[x+c]=Math.max(sky[x+c],y+pr.bot[c]+gap);used+=it.area;placed.push({P:it.P,x:x*cell,y,pts:pr.pts,rot:best.rot})}
+    const len=Math.max(0,...placed.map(q=>q.y+Math.max(...q.pts.map(p=>p.y))));res.push({fab,name:(C().FAB[fab]||{}).name||fab,len,eff:len?used/(len*width):0,placed,width})}
+  return res}
+function markerSVG(m){const sc=3,W=m.width*sc,H=Math.max(10,m.len)*sc;return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${W+4} ${H+4}" style="width:100%;max-height:420px;background:#fff;border-radius:6px"><rect x="0" y="0" width="${W}" height="${H}" fill="#f4f1ea" stroke="#999"/>${m.placed.map(q=>`<polygon points="${q.pts.map(p=>`${((p.x+q.x)*sc).toFixed(1)},${((p.y+q.y)*sc).toFixed(1)}`).join(' ')}" fill="${q.P.color||'#789'}" fill-opacity=".55" stroke="#333" stroke-width=".6"/><text x="${((q.x+Math.max(...q.pts.map(p=>p.x))/2)*sc).toFixed(1)}" y="${((q.y+Math.max(...q.pts.map(p=>p.y))/2)*sc).toFixed(1)}" font-size="9" text-anchor="middle" fill="#222">${esc(q.P.name)}${q.rot?' ↻':''}</text>`).join('')}</svg>`}
+function yardageDlg(){const app=X.app,opt=app.opt;let width=opt.fabW||110;const d=document.createElement('div');d.className='prowrap';d.innerHTML=`<div class="probox"><div class="prohead"><h2>用尺（マーカー）</h2><label>布幅 <select id="ydW">${[90,110,112,120,140,148,150,160].map(v=>`<option${v===width?' selected':''}>${v}</option>`).join('')}</select> cm</label><label>パーツの間 <input id="ydG" type="number" min="0" max="3" step=".1" value="${opt.fabGap??.5}" class="nu2" style="width:60px"> cm</label><button class="btn" data-x>閉じる</button></div><div class="probody" id="ydOut"></div></div>`;
+  document.body.appendChild(d);const draw=()=>{width=+$('#ydW').value;const gap=+$('#ydG').value;opt.fabW=width;opt.fabGap=gap;X.store.set('opt',opt);const R=marker(width,{gap});if(!R){$('#ydOut').innerHTML='<p>パーツがありません</p>';return}
+    $('#ydOut').innerHTML=R.map(m=>m.err?`<p class="prowarn">${esc(m.err)}</p>`:`<h3>${esc(m.name)}：<b>${(m.len/100).toFixed(2)} m</b>（余裕を見て ${(Math.ceil((m.len*1.05+10)/10)/10).toFixed(1)} m）・使用率 ${(m.eff*100).toFixed(0)}%</h3>${markerSVG(m)}`).join('')+`<p class="note">地の目を保ったまま、上下の向き（180°回転 ↻）だけ入れ替えて並べています。柄の向きや毛並みがある布は、回転したパーツの向きに注意してください。</p>`};
+  d.addEventListener('change',draw);d.querySelector('[data-x]').onclick=()=>d.remove();d.addEventListener('pointerdown',e=>{if(e.target===d)d.remove()});draw()}
+
+/* ---------- テックパック（仕様書）：印刷・PDF 用 ---------- */
+function shot3D(){const {renderer,scene,camera}=X;try{renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png')}catch(e){return''}}
+function techPack(){const app=X.app,st=app.st,g=G(),ps=pieces();if(!ps.length){toast('パーツがありません');return}
+  const img=shot3D(),svg=app.svgString()||'',date=new Date().toLocaleDateString('ja-JP'),FAB=C().FAB;
+  const rows=ps.map(P=>{const b=g.bbox(g.flat(P.pts));return`<tr><td>${esc(P.name)}</td><td>${esc((FAB[P.fabric]||{}).name||'')}</td><td>${b.w.toFixed(1)} × ${b.h.toFixed(1)}</td><td>${(Math.abs(g.area(g.flat(P.pts)))/100).toFixed(1)}</td><td>${P.sa??1}</td><td>${P.grain||0}°</td><td>${esc(P.note||'')}</td></tr>`}).join('');
+  const fabs={};for(const P of ps){const k=P.fabric||'cotton';fabs[k]=fabs[k]||{n:0,color:new Set()};fabs[k].n++;fabs[k].color.add(P.color)}
+  const mk=marker(app.opt.fabW||110,{gap:app.opt.fabGap??.5})||[],len=k=>{const m=mk.find(q=>q.fab===k);return m&&!m.err?(m.len/100).toFixed(2)+' m（布幅 '+(app.opt.fabW||110)+' cm）':'—'};
+  const btn={};for(const P of ps)for(const B of P.buttons||[]){const k=`${B.kind||'button'}|${B.d||1.5}|${B.mat||''}|${B.color||''}`;btn[k]=(btn[k]||0)+1}
+  const BK={button:'ボタン',shank:'足付きボタン',hole:'ボタンホール',snap:'スナップ',hook:'カギホック',toggle:'トグル',rivet:'リベット'};
+  const zips=st.seams.filter(s=>s.kind==='zipper');
+  const bom=Object.entries(fabs).map(([k,v])=>`<tr><td>表地</td><td>${esc((FAB[k]||{}).name||k)}</td><td>${[...v.color].map(c=>`<i class="sw" style="background:${c}"></i>`).join('')}</td><td>${len(k)}</td></tr>`).join('')
+    +Object.entries(btn).map(([k,n])=>{const [kind,dm,mat,col]=k.split('|');return`<tr><td>${BK[kind]||kind}</td><td>直径 ${dm} cm ${esc(mat)}</td><td>${col?`<i class="sw" style="background:${col}"></i>`:''}</td><td>${n} 個</td></tr>`}).join('')
+    +zips.map(s=>{const sp=g.parts(s.a).reduce((t,q)=>{const P=st.pieces.find(x=>x.id===q.p),pp=P&&g.sidePts(P,q);return t+(pp?g.polyLen(pp):0)},0);return`<tr><td>ファスナー</td><td>${s.zt||'coil'}・${s.zs||5}号</td><td><i class="sw" style="background:${s.zc||'#2a2c30'}"></i></td><td>${Math.ceil(sp)} cm 以上</td></tr>`}).join('');
+  const seams=st.seams.map((s,i)=>{const L=x=>g.parts(x).reduce((t,q)=>{const P=st.pieces.find(y=>y.id===q.p),sp=P&&g.sidePts(P,q);return t+(sp?g.polyLen(sp):0)},0),nm=x=>[...new Set(g.parts(x).map(q=>(st.pieces.find(y=>y.id===q.p)||{}).name||'?'))].join('＋');const a=L(s.a),b=L(s.b);
+    return`<tr><td>${i+1}</td><td>${esc(nm(s.a))}</td><td>${a.toFixed(1)}</td><td>${esc(nm(s.b))}</td><td>${b.toFixed(1)}</td><td class="${Math.abs(a-b)>.5&&!s.kind?'bad':''}">${(a-b).toFixed(1)}</td><td>${{dart:'ダーツ',tuck:'タック',pleat:'プリーツ',zipper:'ファスナー'}[s.kind]||'縫製'}</td></tr>`}).join('');
+  const body=app.body||{},meas=[['身長','height'],['バスト','bust'],['ウエスト','waist'],['ヒップ','hip'],['股下','inseam'],['肩幅','shoulder']].filter(([,k])=>body[k]).map(([l,k])=>`<tr><td>${l}</td><td>${body[k]} cm</td></tr>`).join('');
+  const html=`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${esc(app.docName)} テックパック</title><style>body{font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;color:#222;margin:24px;font-size:12px}h1{font-size:20px;margin:0}h2{font-size:14px;border-bottom:2px solid #222;padding-bottom:3px;margin:22px 0 8px}
+    table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px 6px;text-align:left}th{background:#eee}.sw{display:inline-block;width:14px;height:14px;border:1px solid #888;border-radius:3px;margin-right:3px;vertical-align:middle}.bad{color:#c22;font-weight:600}
+    .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #222;padding-bottom:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.img{border:1px solid #ccc;border-radius:6px;background:#f6f6f6;text-align:center}.img img,.img svg{max-width:100%;max-height:420px}
+    .pb{page-break-before:always}.note{white-space:pre-wrap;border:1px solid #ccc;min-height:60px;padding:8px;border-radius:6px}@media print{.noprint{display:none}body{margin:10mm}}</style></head><body>
+    <div class="noprint" style="text-align:right;margin-bottom:10px"><button onclick="print()">印刷 / PDF に保存</button></div>
+    <div class="top"><div><h1>${esc(app.docName)}</h1><div>テックパック（仕様書）</div></div><div>作成日 ${date}<br>パーツ ${ps.length}・縫製 ${st.seams.length}${st.grading?`<br>サイズ ${esc(st.grading.active)}（${st.grading.sizes.join('・')}）`:''}</div></div>
+    <div class="grid"><div><h2>3D イメージ</h2><div class="img">${img?`<img src="${img}">`:'（3D なし）'}</div></div><div><h2>型紙（平面図）</h2><div class="img">${svg.replace(/width="[^"]*cm" height="[^"]*cm"/,'')}</div></div></div>
+    <h2>資材表（BOM）</h2><table><tr><th>種類</th><th>内容</th><th>色</th><th>数量・用尺</th></tr>${bom}</table>
+    <h2>パーツ一覧</h2><table><tr><th>パーツ</th><th>生地</th><th>大きさ (cm)</th><th>面積 (100cm²)</th><th>縫い代 (cm)</th><th>地の目</th><th>メモ</th></tr>${rows}</table>
+    <h2 class="pb">縫製仕様</h2><table><tr><th>#</th><th>A 側</th><th>長さ</th><th>B 側</th><th>長さ</th><th>差 (cm)</th><th>種類</th></tr>${seams}</table>
+    ${meas?`<h2>アバターの寸法</h2><table style="width:auto">${meas}</table>`:''}
+    <h2>メモ</h2><div class="note">${esc(st.notes||'')}</div></body></html>`;
+  const d=document.createElement('div');d.className='prowrap';d.innerHTML=`<div class="probox" style="width:min(1000px,96vw)"><div class="prohead"><h2>テックパック</h2><span class="note">プレビュー</span><span style="flex:1"></span><button class="btn primary" data-p>印刷 / PDF</button><button class="btn" data-h>HTMLで保存</button><button class="btn" data-x>閉じる</button></div><iframe id="tpF" style="flex:1;border:0;background:#fff"></iframe></div>`;
+  document.body.appendChild(d);const fr=d.querySelector('iframe');fr.srcdoc=html;d.querySelector('[data-x]').onclick=()=>d.remove();d.querySelector('[data-p]').onclick=()=>fr.contentWindow.print();d.querySelector('[data-h]').onclick=()=>download(html,fname('html').replace(/\.html$/,'_techpack.html'),'text/html')}
+
+/* ---------- 履歴パネル ---------- */
+function histLabel(a,b){try{const A=JSON.parse(a),B=typeof b==='string'?JSON.parse(b):b,ia=new Map(A.pieces.map(p=>[p.id,p])),ib=new Map(B.pieces.map(p=>[p.id,p]));
+  const add=B.pieces.filter(p=>!ia.has(p.id)),del=A.pieces.filter(p=>!ib.has(p.id));
+  if(add.length&&del.length)return`形を作り直し（${add.map(p=>p.name).slice(0,2).join('・')}）`;if(add.length)return`追加：${add.map(p=>p.name).slice(0,2).join('・')}${add.length>2?' ほか':''}`;if(del.length)return`削除：${del.map(p=>p.name).slice(0,2).join('・')}`;
+  if(A.seams.length!==B.seams.length)return B.seams.length>A.seams.length?'縫製を追加':'縫製を削除';
+  for(const p of B.pieces){const q=ia.get(p.id);if(JSON.stringify(q)!==JSON.stringify(p)){const k=Object.keys({...p,...q}).filter(k=>JSON.stringify(p[k])!==JSON.stringify(q[k]));const KN={pts:'形',ox:'位置',oy:'位置',fabric:'生地',color:'色',buttons:'ボタン',lines:'内部線',t3:'3Dの配置',layer:'重ね順',sa:'縫い代',name:'名前',notches:'ノッチ',stitches:'ステッチ',prints:'プリント'};return`「${p.name}」の${[...new Set(k.map(x=>KN[x]||'設定'))].slice(0,2).join('・')}`}}
+  return JSON.stringify(A.seams)!==JSON.stringify(B.seams)?'縫製を変更':'その他の変更'}catch(e){return'変更'}}
+function history(){let d=$('#histP');if(d){d.remove();return}d=document.createElement('div');d.id='histP';d.className='histp';document.body.appendChild(d);
+  const draw=()=>{const U=X.undo,R=X.redo,cur=JSON.stringify(X.app.st),L=[];for(let i=0;i<U.length;i++)L.push({k:'u',i,label:histLabel(U[i],i+1<U.length?U[i+1]:cur)});
+    const RR=[];for(let i=R.length-1;i>=0;i--){const prev=i===R.length-1?cur:R[i+1];RR.push({k:'r',i,label:histLabel(prev,R[i])})}
+    d.innerHTML=`<div class="hph"><b>履歴</b><span>${U.length} 手</span><button class="btn" data-x>×</button></div><div class="hpl">${U.length?'':'<p class="note" style="padding:8px">まだ編集していません</p>'}<button class="hpi" data-u="${U.length}">${U.length?'はじめの状態':'今'}</button>${L.map((e,k)=>`<button class="hpi" data-u="${U.length-1-k}">${k+1}. ${esc(e.label)}</button>`).join('')}<div class="hpcur">▶ 今ここ</div>${RR.map((e,k)=>`<button class="hpi redo" data-r="${k+1}">${esc(e.label)}（やり直す）</button>`).join('')}</div>`};
+  d.addEventListener('click',e=>{if(e.target.closest('[data-x]')){d.remove();return}const u=e.target.closest('[data-u]'),r=e.target.closest('[data-r]');if(u){const n=+u.dataset.u;for(let k=0;k<n;k++)X.doUndo()}if(r){const n=+r.dataset.r;for(let k=0;k<n;k++)X.doRedo()}if(u||r)draw()});
+  draw();d.__draw=draw}
+/* 編集のたびに開いている履歴を更新 */
+const watchHist=()=>{const c=X.app.commit;X.app.commit=(...a)=>{c(...a);const d=$('#histP');if(d&&d.__draw)setTimeout(d.__draw)}};
+
+/* ---------- ターンテーブル（自動で回す）と動画 ---------- */
+let spin=false;function turntable(on){spin=on??!spin;const c=X.controls;c.autoRotate=spin;c.autoRotateSpeed=4;const b=$('#tSpin');if(b)b.classList.toggle('on',spin);}
+async function video(){const cv=X.renderer.domElement;if(!cv.captureStream||!window.MediaRecorder){toast('この環境では動画を録画できません');return}
+  const types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'],type=types.find(t=>MediaRecorder.isTypeSupported(t));if(!type){toast('動画の形式に対応していません');return}
+  const st=cv.captureStream(30),rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:6e6}),ch=[];rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+  const was=spin,c=X.controls,sp=c.autoRotateSpeed;turntable(true);c.autoRotateSpeed=10;/* 60fps で 6秒で1周 */toast('ターンテーブル動画を録画中…（6秒）');rec.start();
+  await new Promise(r=>setTimeout(r,6000));rec.stop();await new Promise(r=>rec.onstop=r);c.autoRotateSpeed=sp;turntable(was);download(new Blob(ch,{type:'video/webm'}),fname('webm'))}
+
+/* ---------- 風 ---------- */
+function applyWind(){const o=X.app.opt,S=X.S;if(!S)return;const a=(o.windDir||0)*Math.PI/180;S.wind={s:o.wind||0,dir:o.windDir||0,x:Math.sin(a),z:Math.cos(a)};if(o.wind>0){S.settled=false;S.wake=S.t;if(!X.playing)X.togglePlay()}}
+
+/* ---------- 縫い目の長さチェック（オブジェクト一覧の下に出す） ---------- */
+function seamCheck(){const st=X.app.st,g=G();const L=x=>g.parts(x).reduce((t,q)=>{const P=st.pieces.find(y=>y.id===q.p),sp=P&&g.sidePts(P,q);return t+(sp?g.polyLen(sp):0)},0);
+  return st.seams.map((s,i)=>({s,i,a:L(s.a),b:L(s.b)})).filter(r=>!r.s.kind&&!(r.s.pucker>0)&&Math.abs(r.a-r.b)>(X.app.opt.seamTol??.3))}
+/* 長さを合わせる：B 側の最後の辺を伸び縮みさせて A 側と同じ長さにする */
+function matchSeam(id){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x.id===id);if(!s||s.b.list||s.b.line)return false;const P=st.pieces.find(q=>q.id===s.b.p);if(!P)return false;
+  const L=x=>g.parts(x).reduce((t,q)=>{const Q=st.pieces.find(y=>y.id===q.p),sp=Q&&g.sidePts(Q,q);return t+(sp?g.polyLen(sp):0)},0),want=L(s.a);
+  app.apply(()=>{for(let it=0;it<6;it++){const have=L(s.b),diff=want-have;if(Math.abs(diff)<.02)break;const i1=g.idx(P,s.b.to),n=P.pts.length,i0=(i1-1+n)%n,a=P.pts[i0],b=P.pts[i1],l=Math.hypot(b.x-a.x,b.y-a.y)||1;
+      const k=diff/l;b.x=+(b.x+(b.x-a.x)*k).toFixed(3);b.y=+(b.y+(b.y-a.y)*k).toFixed(3)}return true});toast('縫い目の長さを合わせました');return true}
+
+/* ---------- 書き出しメニュー ---------- */
+function menu(btn){document.querySelectorAll('.ctx').forEach(m=>m.remove());const m=document.createElement('div');m.className='ctx';m.setAttribute('role','menu');
+  const it=(k,l,sub)=>`<button data-x="${k}" role="menuitem">${l}${sub?`<kbd>${sub}</kbd>`:''}</button>`;
+  m.innerHTML=`<div class="ch">型紙</div>`+it('svg','SVG（型紙）')+it('dxf','DXF（CAD・カッティング用）','mm')+it('yd','用尺・マーカーを計算…')+it('tp','テックパック（仕様書・PDF）…')+'<hr><div class="ch">3D</div>'+it('obj','OBJ（3Dの服）')+it('glb','GLB / glTF（3Dの服）')+it('png','画像（PNG）')+it('vid','ターンテーブル動画（WebM・6秒）');
+  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-6,r.left)+'px';m.style.top=r.bottom+4+'px';
+  const off=e=>{if(!m.contains(e.target)&&e.target!==btn){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
+  m.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;m.remove();const k=b.dataset.x;({svg:()=>$('#export').click(),dxf,yd:yardageDlg,tp:techPack,obj,glb,png:()=>$('#tShot').click(),vid:video})[k]()}}
+
+function init(x){X=x;const head=$('#export');if(head&&!$('#expBtn')){const b=document.createElement('button');b.className='btn';b.id='expBtn';b.textContent='書き出し ▾';b.title='DXF・OBJ・GLB・用尺・テックパック・動画';head.after(b);b.onclick=()=>menu(b);
+    const h=document.createElement('button');h.className='btn';h.id='histBtn';h.textContent='履歴';h.title='編集の履歴（クリックでその時点に戻る）';b.after(h);h.onclick=history}
+  const ov=$('#tShot');if(ov&&!$('#tSpin')){const s=document.createElement('button');s.className='btn';s.id='tSpin';s.textContent='回転';s.title='ターンテーブル：服をゆっくり回して見る';ov.before(s);s.onclick=()=>turntable()}
+  watchHist();setInterval(()=>{const S=X.S;const o=X.app.opt;if(S&&((S.wind?S.wind.s:0)!==(o.wind||0)||(S.wind&&S.wind.dir!==(o.windDir||0))))applyWind()},500)}
+PS.pro={init,dxf,obj,glb,marker,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,histLabel};
+})();

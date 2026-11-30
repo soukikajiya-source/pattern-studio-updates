@@ -181,6 +181,7 @@ function step(S,F){
     const gg=9.8*dt*dt*Math.max(0,Math.min(1,(age-.8)/.8)),early=age<1.6;
     for(let i=0;i<n;i++){if(w[i]===0){ox[i]=x[i];oy[i]=y[i];oz[i]=z[i];continue}const dm=early?.93:damp[i],vx=(x[i]-ox[i])*dm,vy=(y[i]-oy[i])*dm,vz=(z[i]-oz[i])*dm;
       ox[i]=x[i];oy[i]=y[i];oz[i]=z[i];x[i]+=vx;y[i]+=vy-gg*(S.gm?S.gm[i]:1);z[i]+=vz;const v=Math.abs(vx)+Math.abs(vy)+Math.abs(vz);if(v>maxV)maxV=v}
+    if(S.wind&&S.wind.s>0){const W=S.wind,g=(1+.45*Math.sin(age*2.1)+.25*Math.sin(age*5.3+1.7))*W.s*dt*dt,ax=W.x*g,az=W.z*g;for(let i=0;i<n;i++){if(w[i]===0)continue;const k=.75+.25*Math.sin(age*3.7+y[i]*9+x[i]*5);x[i]+=ax*k;z[i]+=az*k;y[i]+=g*.08*Math.sin(age*4.1+x[i]*7)}}
     const G0=S.grab;if(G0){x[G0.i]=G0.x;y[G0.i]=G0.y;z[G0.i]=G0.z}
     const sk=Math.min(1,age/1.0);
     for(let it=0;it<ITER;it++){
@@ -193,7 +194,7 @@ function step(S,F){
       if(it%4===3)collide(S,F,0)}
     if(age>1.2&&S.self!==false)selfCollide(S);
     collide(S,F,.9)}
-  if(!S.grab&&S.t-S.wake>4&&maxV<1.2e-4)S.settled=true;if(S.t-S.wake>30)S.settled=true;
+  if(!S.grab&&S.t-S.wake>4&&maxV<1.2e-4)S.settled=true;if(S.t-S.wake>30)S.settled=true;if(S.wind&&S.wind.s>0)S.settled=false;
 }
 /* 型紙上の点 (x,y) が布のどの三角形のどこにあるか（ステッチやプリントを布に貼り付けるため） */
 function bary(S,k,x,y){const p=S.pieces[k],T=p.tris,PX=S.PX,PY=S.PY;let best=null,bd=1e9;

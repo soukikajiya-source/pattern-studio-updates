@@ -149,7 +149,7 @@ app.panel=()=>{
     h+=num('sm.pucker','パッカリング（縮み %）',m.pucker||0,1);
     if(m.kind==='zipper')h+=sel('zip.t','種類',ZT,m.zt||'coil')+sel('zip.s','ムシの大きさ',{3:'3号（細い）',5:'5号（標準）',8:'8号（太い）',10:'10号（とても太い）'},String(m.zs||5))+sel('zip.e','開き方',ZE,m.ze||'closed')+sel('zip.p','引き手',ZP,m.zp||'std')
       +`<div class="row"><label for="f-zip.c">テープ・ムシの色</label><input type="color" id="f-zip.c" data-k="zip.c" value="${m.zc||'#2a2c30'}"></div><div class="row"><label for="f-zo">ファスナーを開く</label><input type="checkbox" id="f-zo" data-k="zip.open"${m.open?' checked':''}></div>`;
-    h+=sel('rev','向き',{auto:'自動',same:'そのまま',flip:'反転'},m.rev==null?'auto':m.rev?'flip':'same')+`<div class="btns"><button class="btn" data-a="del">縫製を削除</button></div>`}}
+    h+=sel('rev','向き',{auto:'自動',same:'そのまま',flip:'反転'},m.rev==null?'auto':m.rev?'flip':'same')+`<div class="btns">${!m.b.list&&!m.b.line&&Math.abs(la-lb)>.05?`<button class="btn" data-a="sk-fix" data-s="${m.id}" title="B側の最後の辺を伸び縮みさせてA側と同じ長さにする">長さを合わせる</button>`:''}<button class="btn" data-a="del">縫製を削除</button></div>`}}
   if(s.type==='ishape'){const P=piece(s.p),Sh=P&&(P.shapes||[]).find(x=>x.id===s.s);if(Sh)h+=`<h3>${Sh.k==='rect'?'内部の長方形':Sh.k==='ell'?'内部の楕円':'内部の多角形'}</h3>`+num('ish.x','X (cm)',Sh.x)+num('ish.y','Y (cm)',Sh.y)+num('ish.w','幅 (cm)',Sh.w)+num('ish.h','高さ (cm)',Sh.h)+(Sh.k==='poly'?num('ish.n','角の数',Sh.n||6,1):'')+`<div class="btns"><button class="btn" data-a="del">削除</button></div>`}
   if(s.type==='guide'){const g=(app.st.guides||[]).find(x=>x.id===s.g);if(g)h+=`<h3>ガイド</h3>`+(g.k!=='path'?num('gd.pos',g.k==='h'?'Y 位置 (cm)':'X 位置 (cm)',g.pos):'<p class="note">線から作ったガイドです。</p>')+`<p class="note">ドラッグで動かせます。Ctrl/⌘+; で表示切替、Ctrl/⌘+Alt+; でロック、Ctrl/⌘+Alt+5 でパーツに戻せます。</p><div class="btns"><button class="btn" data-a="del">削除</button></div>`}
   if(s.type==='notch'){const P=piece(s.p),N=P&&(P.notches||[]).find(n=>n.id===s.n);if(N)h+=`<h3>合印（ノッチ）</h3>`+num('nt.d','角からの距離 (cm)',N.d)+`<p class="note">辺の始まりのアンカーから外周に沿って測った距離です。</p><div class="btns"><button class="btn" data-a="del">合印を削除</button></div>`}
@@ -173,6 +173,9 @@ app.panel=()=>{
       +`<div class="row"><label for="f-nest">全サイズ重ね</label><input type="checkbox" id="f-nest" data-k="o.nest"${app.opt.nest?' checked':''}></div>`
       +rng('o.grW','1サイズの幅',0,20,.1,app.opt.grW,' cm')+rng('o.grH','1サイズの丈',0,20,.1,app.opt.grH,' cm')
       +`<div class="btns"><button class="btn" data-a="grAuto">${s.p?'選択パーツ':'全パーツ'}を自動グレーディング</button><button class="btn" data-a="grOff">グレーディングをやめる</button></div><p class="note">点を選ぶと、その点だけサイズごとの差を数値で直せます。3Dは「表示・試着」のサイズで着せます。</p>`}}
+  {const bad=PS.pro?PS.pro.seamCheck():[];if(bad.length)h+=`<h3>縫い目の長さチェック</h3><p class="note">両側の長さが ${app.opt.seamTol??.3} cm 以上ちがう縫い目です（いせ込み・パッカリングを付けた縫い目は除く）。</p>`+bad.slice(0,12).map(r=>`<div class="schk"><span>縫製 ${r.i+1}：${r.a.toFixed(1)} / ${r.b.toFixed(1)} cm</span><b>差 ${(r.a-r.b).toFixed(1)}</b><button class="btn" data-a="sk-sel" data-s="${r.s.id}">選ぶ</button><button class="btn" data-a="sk-fix" data-s="${r.s.id}" title="B側の最後の辺を伸び縮みさせてA側に合わせる">合わせる</button></div>`).join('')}
+  h+=`<h3>メモ</h3><textarea id="f-notes" class="nu2" rows="3" style="width:100%;resize:vertical" placeholder="仕様・注意点など（テックパックに載ります）">${esc(st.notes||'')}</textarea>`;
+  h+=`<h3>風</h3>`+rng('o.wind','風の強さ',0,10,.5,app.opt.wind||0,'')+rng('o.windDir','風向き（0=前から後ろへ）',-180,180,5,app.opt.windDir||0,'°');
   h+=`<h3>シミュレーション</h3>`+rng('m.h','布の細かさ',1.5,4,.1,app.sim.h,' cm')+`<p class="note">数値が小さいほど細かく正確ですが重くなります。</p>`+`<div class="row"><label for="f-fas">ボタンを留める</label><input type="checkbox" id="f-fas" data-k="st.fasten"${st.fasten?' checked':''}></div>`+`<div class="row"><label for="f-snap">方眼スナップ</label><input type="checkbox" id="f-snap" data-k="o.snap"${app.opt.snap?' checked':''}></div>`;
   $('#panel').innerHTML=h;
   const gr=st.grading,ss=$('#sizeSel');ss.hidden=!gr;if(gr){ss.innerHTML=gr.sizes.map(z=>`<option${z===gr.active?' selected':''}>${esc(z)}</option>`).join('')}
@@ -291,6 +294,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(['balx','baly','bdist','bgap'].includes(a)&&P&&app.sel.type==='btn'){const B0=P.buttons.find(b=>b.id===app.sel.b),L=P.buttons.slice();app.apply(()=>{
       if(a==='balx')L.forEach(b=>b.x=B0.x);if(a==='baly')L.forEach(b=>b.y=B0.y);
       if(a==='bdist'||a==='bgap'){const vert=Math.abs(L[L.length-1].y-L[0].y)>=Math.abs(L[L.length-1].x-L[0].x)||a==='bgap',k2=vert?'y':'x';L.sort((p,q)=>p[k2]-q[k2]);const n=L.length,g=a==='bgap'?(app.opt.bgap||8):(L[n-1][k2]-L[0][k2])/(n-1);L.forEach((b,i)=>b[k2]=+(L[0][k2]+g*i).toFixed(2));if(a==='bgap')L.forEach(b=>b.x=L[0].x)}return true});toast('ボタンを整列しました')}
+  if(a==='sk-sel'){app.select({type:'seam',s:e.target.closest('[data-s]').dataset.s});return}if(a==='sk-fix'){PS.pro.matchSeam(e.target.closest('[data-s]').dataset.s);return}
   if(a&&a.startsWith('pf-')){app.pathfinder(a.slice(3));return}if(a==='join'){app.joinPieces();return}
   if(a&&a.startsWith('pal-')&&app.sel.type==='piece'){const ids=[app.sel.p,...(app.sel.multi||[])],L=ids.map(piece).filter(Boolean),bx=Q=>{const b=G.bbox(G.flat(Q.pts));return{x0:b.x0+Q.ox,y0:b.y0+Q.oy,x1:b.x0+b.w+Q.ox,y1:b.y0+b.h+Q.oy,w:b.w,h:b.h}},m=a.slice(4);
     app.apply(()=>{const B=L.map(bx),X0=Math.min(...B.map(b=>b.x0)),X1=Math.max(...B.map(b=>b.x1)),Y0=Math.min(...B.map(b=>b.y0)),Y1=Math.max(...B.map(b=>b.y1));
@@ -1019,7 +1023,7 @@ app.fold3=(P,lid)=>{const L=(P.lines||[]).find(l=>l.id===lid),r=pcRange(P);if(!L
   const v=new THREE.Vector3(),try_=ang=>{const q=new THREE.Quaternion().setFromAxisAngle(ax,ang),pts=[];let sum=0,k=0;for(let i=r.start;i<r.end;i++){if(sd(i)!==want)continue;v.set(S.x[i],S.y[i],S.z[i]).sub(A3).applyQuaternion(q).add(A3);pts.push([i,v.x,v.y,v.z]);sum+=F.sample(v.x,v.y,v.z);k++}return{pts,m:sum/(k||1)}};
   const a1=try_(Math.PI*.97),a2=try_(-Math.PI*.97),best=a1.m>a2.m?a1:a2;for(const [i,x,y,z] of best.pts){S.x[i]=S.ox[i]=x;S.y[i]=S.oy[i]=Math.max(.005,y);S.z[i]=S.oz[i]=z}
   S.settled=false;S.wake=S.t;if(!playing)togglePlay();updateMeshes();toast(`「${P.name}」を内部線で折りました`)};
-document.addEventListener('change',e=>{if(e.target.id==='o-cutSew'){app.opt.cutSew=e.target.checked;store.set('opt',app.opt)}});
+document.addEventListener('change',e=>{if(e.target.id==='f-notes'){const snap=JSON.stringify(app.st);app.st.notes=e.target.value;app.commit(snap,false);return}if(e.target.id==='o-cutSew'){app.opt.cutSew=e.target.checked;store.set('opt',app.opt)}});
 /* 服のライブラリ（js/library.js）とのつなぎ */
 app.combine=(parts,mode,names)=>{const snap=JSON.stringify(app.st);let base=mode==='add'&&app.st?JSON.parse(snap):{pieces:[],seams:[],guides:[]};base.pieces=base.pieces||[];base.seams=base.seams||[];base.guides=base.guides||[];
   const right=st=>{let x1=-1e9;for(const P of st.pieces){if(!P.pts||!P.pts.length)continue;const b=G.bbox(G.flat(P.pts));x1=Math.max(x1,b.x0+b.w+P.ox)}return x1};
@@ -1043,5 +1047,6 @@ route();
 let acc=0;(function loop(){requestAnimationFrame(loop);if(ironing)iron();if(page==='work'&&S&&playing&&!S.settled){C.step(S,F);updateMeshes();status()}else if(page==='work'&&S&&acc++%30===0)status();gizUpdate();controls.update();renderer.render(scene,camera)})();
 /* 3D画面の上の「女性｜男性」ボタン */
 $('#ov3').addEventListener('click',e=>{const b=e.target.closest('[data-gender]');if(b)app.setGender(b.dataset.gender)});syncGender();
-window.__ps={app,camera,controls,giz,get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
+window.__ps={app,camera,controls,giz,renderer,scene,undo,redo,doUndo,doRedo,store,toast,get bodyMesh(){return bodyMesh},get playing(){return playing},togglePlay:()=>togglePlay(),buildSim:k=>buildSim(k),updateMeshes:()=>updateMeshes(),get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
+if(PS.pro)PS.pro.init(window.__ps);
 })();
