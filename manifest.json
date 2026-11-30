@@ -1,15 +1,15 @@
 {
- "version": "0.9.6",
+ "version": "0.9.7",
  "minShell": "0.5.0",
- "notes": "マウスのスクロールを上にすると拡大（2D・3Dとも）",
+ "notes": "右クリックメニュー（2D・3D）・回転ツール(R)・定規とガイド・縫い代ツール(E)・内部の長方形／楕円／多角形・セグメントツール・ツールの長押しメニュー・内部線をどこからでも/2回クリックで・設定ページ・型紙の線を細く",
  "files": [
   {
    "path": "index.html",
-   "sha256": "24072dde508ce4445c846e88352c30b5323d020ded54ed0f34eb1005e255b926"
+   "sha256": "60f013f40e3c7955565064db8a7371bce1960a82e654ae574fb5662118eb7284"
   },
   {
    "path": "js/app.js",
-   "sha256": "384179cb16ec95f6b5721c7740b6b67fdd629ab40310cbb5b47d3582e75dca09"
+   "sha256": "15b56ed331d43a97230fb3e43d9db706d195973b3b86a403a7bcc1cbabb622a6"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/cloth.js",
-   "sha256": "5e88ef6dcb8a06538e9719425a4235a23eebd5a2e64152fb526e83b9676dcd97"
+   "sha256": "581a33f43e5490caa1df8f06e71be96c3b94f9fee5f303c33add02144952b096"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "be42b4365576d966e98d6c4f97c6b0574f522af892f9a97a7f609f03a08fd446"
+   "sha256": "4ba0d80c4ecf7766beca2807911848026e9c91467ac26e0599558d3a2fd102b0"
   },
   {
    "path": "js/geom.js",

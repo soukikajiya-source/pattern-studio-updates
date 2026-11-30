@@ -31,6 +31,7 @@ function placer(pc,F){
 function build(st,F,opt){
   const h=opt.h||2,GM=[],FR=[],TH=[],LAY=[],X=[],Y=[],Z=[],PX=[],PY=[],DAMP=[],BND=[],PID=[],ca=[],cb=[],cr=[],ck=[],pieces=[],prev=opt.prev;let reused=false;
   for(const pc of st.pieces){
+    if(pc.hidden||pc.simOff)continue;
     const poly=G.flat(pc.pts);if(pc.pts.length<2||poly.length<3||Math.abs(G.area(poly))<4)continue;
     const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})},bb=G.bbox(poly),place=placer(pc,F),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
     const g=new Int32Array(NX*NY).fill(-1),start=X.length,gr=(pc.grain||0)*Math.PI/180,cg=Math.cos(gr),sg=Math.sin(gr),uv=[];
@@ -105,6 +106,8 @@ function build(st,F,opt){
   for(const t of st.tacks||[]){const a=nearPt(t.a.p,t.a.x,t.a.y),b=nearPt(t.b.p,t.b.x,t.b.y);if(a<0||b<0||a===b)continue;sa.push(a);sb.push(b);S.seamOf.push(t.id||'tack');S.partner.add(a<b?a*1e6+b:b*1e6+a)}
   S.lay=Float32Array.from(LAY);S.gm=Float32Array.from(GM);S.fr=Float32Array.from(FR);S.th=Float32Array.from(TH);
   S.bnd=BND;S.sa=Int32Array.from(sa);S.sb=Int32Array.from(sb);S.onSeam=new Uint8Array(n);for(const i of sa)S.onSeam[i]=1;for(const i of sb)S.onSeam[i]=1;
+  /* フリーズしたパーツは動かさない */
+  for(const pp of pieces)if(pp.pc.frozen)for(let i=pp.start;i<pp.end;i++)S.w[i]=0;
   return S;
 }
 const SUB=3,ITER=14;

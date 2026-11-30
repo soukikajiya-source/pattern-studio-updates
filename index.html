@@ -38,6 +38,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .vbtns{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;gap:6px}.vbtns .btn{height:28px;font-size:12px;background:rgba(35,39,47,.9)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg .btn{border:0;border-radius:0;margin:0}.seg .btn.on{background:var(--sel);color:#111;font-weight:600}.gsw .btn{min-width:56px}
 #avpanel .gsw{display:flex;margin:4px 0}#avpanel .gsw .btn{flex:1;height:38px;font-size:15px}
+.gdl{stroke:#3fd0ff;fill:none;opacity:.85;vector-effect:non-scaling-stroke}.gdl.on{stroke:#9ff0ff;opacity:1}.glh{stroke:transparent;fill:none;cursor:move}
+.rul{fill:#1b1e25;cursor:copy}.rulc{fill:#14161b}.rt{stroke:#6b7385}.rtx{fill:#8a93a6;font-family:ui-monospace,Menlo,monospace;pointer-events:none}
+.pivot circle,.pivot path{stroke:#ffb84d;fill:none}
+.ctx{position:fixed;z-index:35;min-width:210px;max-width:280px;background:#1d2027;border:1px solid #3a404c;border-radius:8px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px}
+.ctx button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;color:#dfe3ea;padding:6px 10px;border-radius:5px;cursor:pointer;font:inherit}
+.ctx button:hover{background:#2c3240}.ctx kbd{font:11px ui-monospace,Menlo,monospace;color:#8a93a6}.ctx hr{border:0;border-top:1px solid #333a46;margin:4px 2px}
+.ctx .ch{padding:4px 10px 2px;color:#8a93a6;font-size:11px}.ctx .ch.sub{padding-top:2px}.cfab{display:flex;flex-wrap:wrap;gap:3px;padding:2px 6px 4px}.cfab button{width:auto;padding:3px 7px;border:1px solid #3a404c;font-size:12px}.cfab button.on{background:var(--sel);color:#111}
+.setwrap{height:100%;overflow:auto;padding:18px 28px;box-sizing:border-box}.setwrap h2{margin:0 0 12px}.setcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:28px;max-width:1100px}.setcols section{background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:6px 16px 14px}
+.tb.grp::after{content:"";position:absolute;right:3px;bottom:3px;border:3px solid transparent;border-right-color:#9aa3b5;border-bottom-color:#9aa3b5}.tb{position:relative}
+.fly{position:fixed;z-index:35;background:#1d2027;border:1px solid #3a404c;border-radius:8px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.55)}.fly button{display:flex;gap:8px;align-items:center;width:100%;background:none;border:0;color:#dfe3ea;padding:6px 10px;border-radius:5px;cursor:pointer;font:13px inherit;white-space:nowrap}.fly button:hover{background:#2c3240}.fly svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}.fly kbd{margin-left:auto;padding-left:14px;color:#8a93a6;font:11px ui-monospace,Menlo,monospace}
 .tip{position:fixed;z-index:30;max-width:300px;background:#0e1014;border:1px solid #3a404c;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.55;color:#d6dae2;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .12s}
 .tip.on{opacity:1}.tip b{color:#fff;font-size:13px}.tip kbd{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid #4a5160;border-radius:4px;font:11px/18px ui-monospace,Menlo,monospace;color:#ffb84d}.tip p{margin:4px 0 0}
 .v3{position:relative;overflow:hidden;background:radial-gradient(110% 80% at 50% 25%,#3a3f4a 0%,#23262d 55%,#17191e 100%);border-right:1px solid var(--line);min-height:0}
@@ -132,7 +142,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <body>
 <header class="top">
   <div class="brand">Pattern <b>Studio</b></div>
-  <nav class="tabs" aria-label="ページ"><a href="#work" id="nWork" class="on">型紙・3D</a><a href="#avatar" id="nAvatar">アバター編集</a></nav>
+  <nav class="tabs" aria-label="ページ"><a href="#work" id="nWork" class="on">型紙・3D</a><a href="#avatar" id="nAvatar">アバター編集</a><a href="#settings" id="nSet">設定</a></nav>
   <select id="preset" aria-label="ひな形"></select>
   <button class="btn" id="undo" title="元に戻す (Ctrl+Z)">元に戻す</button><button class="btn" id="redo" title="やり直す (Ctrl+Shift+Z)">やり直す</button>
   <div class="sp"></div>
@@ -151,6 +161,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <form class="cmd" id="cmdf" autocomplete="off"><label for="cmd">&gt;</label><input id="cmd" placeholder="コマンド（例：rect 40 60 ／ help で一覧）  / キーで入力" spellcheck="false"><output id="cmdo"></output></form>
   </section>
 </main>
+<main class="page" id="pg-settings"><div id="setpanel" class="setwrap"></div></main>
 <main class="page" id="pg-avatar">
   <section id="avstage" aria-label="アバター3D"></section>
   <aside class="avp" id="avpanel" aria-label="アバターの寸法"></aside>
