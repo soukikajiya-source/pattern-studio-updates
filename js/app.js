@@ -11,12 +11,12 @@ const TOOLS=[['select','選択','V'],['direct','ダイレクト選択','A'],0,['
 const GROUPS={iline:['iline','irect','iell','ipoly'],direct:['direct','seg']};
 const TOOLX=[['irect','内部の長方形',''],['iell','内部の楕円',''],['ipoly','内部の多角形',''],['seg','セグメント','\\']];
 const TL=[...TOOLS.filter(Boolean),...TOOLX];
-const TOOLS3=[['grab','選択・つかむ','V'],['pin','ピン','W'],0,['sew','縫製','N'],['msew','複数縫製','B'],0,['dart','ダーツ','D'],['tuck','タック','T'],['tack','タック止め','K'],['iron','アイロン','I']];
+const TOOLS3=[['grab','選択・つかむ','V'],['move3','配置（移動・回転）','G'],['arr','配置点','A'],['pin','ピン','W'],0,['sew','縫製','N'],['msew','複数縫製','B'],0,['dart','ダーツ','D'],['tuck','タック','T'],['tack','タック止め','K'],['iron','アイロン','I']];
 const TL3=TOOLS3.filter(Boolean);
-const HINTS3={grab:'布をドラッグで引っぱる・Shift＋クリックでピン・空白を左ドラッグで移動・右ドラッグで回転・ホイールで拡大',pin:'布をクリックでピン留め／解除（ピンの点は動かなくなります）',
+const HINTS3={move3:'布をクリックして選ぶ→矢印をドラッグで移動、輪をドラッグで回転（数値はプロパティの「3Dの配置」）・右ドラッグで視点を回す',arr:'布をクリックして選んでから、体の上の置きたい場所をクリック（その場所に、体に向けて置き直します）',grab:'布をドラッグで引っぱる・Shift＋クリックでピン・空白を左ドラッグで移動・右ドラッグで回転・ホイールで拡大',pin:'布をクリックでピン留め／解除（ピンの点は動かなくなります）',
   sew:'布のふち（1本目）→ もう一方のふち（2本目）をクリックで縫い合わせ',msew:'縫い合わせたいふちを何本でもクリック → Enter → 相手側のふちをクリック → Enterで縫製（Escで中止）',
   dart:'布のふちをクリックしてダーツを入れる（幅・長さは2D側のプロパティ）',tuck:'布のふちをクリックしてタックを入れる',tack:'布の2か所を順にクリックすると、その2点を縫い止めます（タック止め）',iron:'布の上をドラッグしてアイロンがけ（しわを伸ばして押さえる）・ブラシの大きさは2D側のプロパティ'};
-const ICON={irect:'<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 2"/>',iell:'<ellipse cx="12" cy="12" rx="8" ry="8" stroke-dasharray="3 2"/>',ipoly:'<path d="M12 3l8 5v8l-8 5-8-5V8z" stroke-dasharray="3 2"/>',seg:'<path d="M4 18L20 6"/><rect x="2.5" y="16.5" width="3" height="3" fill="currentColor"/><rect x="18.5" y="4.5" width="3" height="3" fill="currentColor"/>',satool:'<path d="M4 18L12 6l8 12z"/><path d="M1 21L12 3l11 18z" stroke-dasharray="2 2"/>',rotate:'<path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 3v5h-5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',select:'<path d="M5 3l12 9-5.5 1L9 19z" fill="currentColor"/>',direct:'<path d="M5 3l12 9-5.5 1L9 19z"/>',
+const ICON={move3:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M21 12l-3-3M21 12l-3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3"/>',arr:'<circle cx="12" cy="8" r="3"/><path d="M12 11v10M8 17l4 4 4-4"/>',irect:'<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 2"/>',iell:'<ellipse cx="12" cy="12" rx="8" ry="8" stroke-dasharray="3 2"/>',ipoly:'<path d="M12 3l8 5v8l-8 5-8-5V8z" stroke-dasharray="3 2"/>',seg:'<path d="M4 18L20 6"/><rect x="2.5" y="16.5" width="3" height="3" fill="currentColor"/><rect x="18.5" y="4.5" width="3" height="3" fill="currentColor"/>',satool:'<path d="M4 18L12 6l8 12z"/><path d="M1 21L12 3l11 18z" stroke-dasharray="2 2"/>',rotate:'<path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 3v5h-5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',select:'<path d="M5 3l12 9-5.5 1L9 19z" fill="currentColor"/>',direct:'<path d="M5 3l12 9-5.5 1L9 19z"/>',
   pen:'<path d="M12 3l6 9-6 9-6-9z"/><circle cx="12" cy="12" r="1.6"/><path d="M12 3v7"/>',rect:'<rect x="4" y="6" width="16" height="12" rx="1"/>',ellipse:'<ellipse cx="12" cy="12" rx="8.5" ry="6"/>',
   sew:'<path d="M3 8h18M3 16h18" stroke-dasharray="3 2.5"/><path d="M7 8v8M13 8v8M19 8v8"/>',dart:'<path d="M4 5h16M8 5l4 14 4-14"/>',tuck:'<path d="M4 6h16M8 6v12M12 6v12M10 6l-2 4M14 6l-2 4"/>',
   knife:'<path d="M3 20L20 3M14 4l6 6-9 1z"/>',measure:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',hand:'<path d="M8 12V5.5a1.5 1.5 0 013 0V11M11 10V4.5a1.5 1.5 0 013 0V11M14 10V5.5a1.5 1.5 0 013 0V14c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L3 13.5a1.5 1.5 0 012.5-1.5L8 15"/>',
@@ -132,6 +132,8 @@ app.panel=()=>{
         +`<div class="btns"><button class="btn" data-a="phReset">生地の初期値に戻す</button></div>`}
     h+=`<div class="kv"><span>幅 × 丈</span><b>${b.w.toFixed(1)} × ${b.h.toFixed(1)} cm</b><span>外周</span><b>${G.perim(FL).toFixed(1)} cm</b><span>面積</span><b>${(Math.abs(G.area(FL))/100).toFixed(1)} dm²</b><span>点の数</span><b>${P.pts.length}</b></div>`;
     h+=`<div class="btns"><button class="btn" data-a="dup">複製</button><button class="btn" data-a="dupm">左右反転コピー</button><button class="btn" data-a="mirror">左右反転</button><button class="btn" data-a="del">パーツを削除</button></div>`;
+    {const T=P.t3||{};h+=`<h3>3Dの配置</h3>`+[['x','左右 (cm)'],['y','上下 (cm)'],['z','前後 (cm)']].map(([k,l])=>num('t3.'+k,l,T[k]||0)).join('')+[['rx','回転 X (°)'],['ry','回転 Y (°)'],['rz','回転 Z (°)']].map(([k,l])=>num('t3.'+k,l,T[k]||0)).join('')
+      +`<div class="btns"><button class="btn" data-a="t3reset">3Dの配置をリセット</button><button class="btn" data-a="tool-move3">矢印と輪で動かす（G）</button></div>`}
     h+=P.conn?`<p class="note" style="border-left:3px solid ${E.connColor(P.conn)};padding-left:6px">🔗${E.connLabel(P.conn)} 接続中：${app.st.pieces.filter(Q=>Q!==P&&Q.conn===P.conn).map(Q=>esc(Q.name)).join('・')} と一緒に編集・移動できます。</p><div class="btns"><button class="btn" data-a="disc">接続を解除</button></div>`:'';
     h+=P.link?`<p class="note">${P.lsame?'⇉ 同じ形で連動中：片方を直すと、もう片方も同じ形に変わります。':'⇋ 左右対称で連動中：片方を直すと、もう片方も反転した形で同じに変わります。'}</p><div class="btns"><button class="btn" data-a="unlink">連動を解除</button></div>`:`<div class="btns"><button class="btn" data-a="link">左右対称の連動パーツを作る</button></div>`}}
   if(s.type==='seam'){const m=st.seams.find(x=>x.id===s.s);if(m){const k=st.seams.indexOf(m),L=x=>G.parts(x).reduce((t,q)=>{const P=piece(q.p),sp=P&&G.sidePts(P,q);return t+(sp?G.polyLen(sp):0)},0),la=L(m.a),lb=L(m.b);
@@ -208,6 +210,8 @@ app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変�
 function onPanel(e,final){
   const t=e.target,k=t.dataset.k;if(!k||!final)return;if(t.type==='number'&&(t.value===''||isNaN(+t.value)))return;if(t.dataset.u&&app.parseL(t.value)==null){toast('数字（と単位）を入れてください：例 5mm');return}const v=t.dataset.u?+app.parseL(t.value).toFixed(4):t.type==='checkbox'?t.checked:t.type==='range'||t.type==='number'?+t.value:t.value;
   if(t.type==='range'){const o=t.parentNode.querySelector('output');if(o)o.textContent=(+v).toFixed(+t.step<1?(+t.step<.1?2:1):0)+o.textContent.replace(/^[-\d.]+/,'')}
+  if(k.startsWith('t3.')){const P=piece(app.sel.p);if(!P)return;const kk=k.slice(3),T=Object.assign({x:0,y:0,z:0,rx:0,ry:0,rz:0},P.t3||{}),dv=+v-(T[kk]||0);if(!dv)return;
+    const snap=JSON.stringify(app.st);T[kk]=+(+v).toFixed(2);P.t3=T;if(kk.length===1)move3(P,{[kk]:dv/100});else rot3(P,'xyz'.indexOf(kk[1]),dv*Math.PI/180);app.commit(snap,false);return}
   if(k.startsWith('o.')){if(k==='o.lineWu'){const cur=E.lineWpx();app.opt.lineWu=v;app.opt.lineWv=+(cur/{px:1,pt:96/72,mm:96/25.4}[v]).toFixed(2)}else app.opt[k.slice(2)]=v;store.set('opt',app.opt);E.render();if(k==='o.unit'||k==='o.lineWu'){app.setPanel();app.panel();const h=$('#u2d');if(h)h.textContent=app.uLabel()}if(k==='o.tips'&&!v)$('#tip').classList.remove('on');return}
   if(k.startsWith('b.')){const kk=k.slice(2);app.body[kk]=['skin','form','model','faceShape','faceEth','faceLook','hair','hairColor'].includes(kk)?v:Math.max(+t.min||0,Math.min(+t.max||999,+v));store.set('body',app.body);
     t.value=app.body[kk];
@@ -260,7 +264,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='link'&&P)app.apply(()=>{const Q=app.clonePiece(P,G.bbox(G.flat(P.pts)).w+8,0);Q.name=P.name.replace(/（.*?）$/,'')+'（対称）';const gid=G.uid('lk');P.link=Q.link=gid;P.mir=false;Q.mir=true;
     P.lmap={};Q.lmap={};G.linkSync(P,Q);for(const k in Q.lmap)P.lmap[Q.lmap[k]]=k;if(Q.slot==='armL')Q.slot='armR';else if(Q.slot==='armR')Q.slot='armL';else Q.shift=-(P.shift||0);
     app.st.pieces.push(Q);app.select({type:'piece',p:Q.id});return true});
-  if(a==='disc'&&P)app.disconnect(P.id);
+  if(a==='disc'&&P)app.disconnect(P.id);if(a==='t3reset'&&P){app.apply(()=>{delete P.t3;delete P.shift;delete P.ax;return true});buildSim(false)}if(a==='tool-move3'){setTool3('move3')}
   if(a==='unlink'&&P)app.apply(()=>{for(const Q of app.st.pieces)if(Q.link===P.link&&Q!==P){delete Q.link;delete Q.lmap;delete Q.lsame}delete P.link;delete P.lmap;delete P.lsame;return true});
   if((a==='corner'||a==='smooth')&&P)app.apply(()=>{const i=app.sel.i,p=P.pts[i],n=P.pts.length;if(a==='corner'){delete p.hi;delete p.ho;p.smooth=false}else{const q0=P.pts[(i-1+n)%n],q1=P.pts[(i+1)%n],dx=(q1.x-q0.x)/6,dy=(q1.y-q0.y)/6;p.hi={x:-dx,y:-dy};p.ho={x:dx,y:dy};p.smooth=true}return true});
   if(a==='straight'&&P)app.apply(()=>{const i=app.sel.i,n=P.pts.length;delete P.pts[i].ho;delete P.pts[(i+1)%n].hi;P.pts[i].smooth=P.pts[(i+1)%n].smooth=false;return true});
@@ -318,7 +322,7 @@ function ctxMenu(x,y,pid,gid,eidx){document.querySelectorAll('.ctx').forEach(m=>
     if(c==='showAll')ap(()=>{for(const q of app.st.pieces)delete q.hidden});
     if(c==='freeze')ap(()=>{P.frozen=!P.frozen;if(!P.frozen)delete P.frozen});
     if(c==='simoff')ap(()=>{P.simOff=!P.simOff;if(!P.simOff)delete P.simOff});
-    if(c==='re3d'){ap(()=>{delete P.shift;delete P.ax;delete P.p3;delete P.r3});buildSim(false)}
+    if(c==='re3d'){ap(()=>{delete P.shift;delete P.ax;delete P.p3;delete P.r3;delete P.t3});buildSim(false)}
     if(c==='resim')buildSim(false);
     if(c==='sa')ap(()=>{if((P.sa||0)>0){P.sa=0;delete P.saE}else P.sa=1});
     if(c==='fab'){ap(()=>{P.fabric=b.dataset.f;delete P.phys});refreshMats()}
@@ -626,7 +630,11 @@ function iron(){if(!ironing||!ironing.pt||!S)return;const {x,y,z,ox,oy,oz,ca,cb,
     x[i]+=(nb[i*4]/m-x[i])*f;y[i]+=(nb[i*4+1]/m-y[i])*f;z[i]+=(nb[i*4+2]/m-z[i])*f;ox[i]=x[i];oy[i]=y[i];oz[i]=z[i]}
   S.settled=false;S.wake=S.t}
 const ndcOf=e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)};
-stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas||page!=='work')return;const h=pick(e);if(!h)return;const t=app.tool3;e.stopPropagation();e.preventDefault();
+stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas||page!=='work')return;if(gizDown(e)){e.stopPropagation();e.preventDefault();return}
+  if(app.tool3==='arr'){const h0=pick(e);const P0=app.sel&&app.sel.p&&piece(app.sel.p);if(h0){const p=S.pieces[S.pid[h0.i]];app.select({type:'piece',p:p.pc.id});$('#help3').textContent=`「${p.pc.name}」を選びました。体の上の置きたい場所をクリック`;e.stopPropagation();e.preventDefault();return}
+    if(P0&&bodyMesh){ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];if(hb){arrangeAt(P0,hb);e.stopPropagation();e.preventDefault();return}}return}
+  const h=pick(e);if(!h)return;const t=app.tool3;e.stopPropagation();e.preventDefault();
+  if(t==='move3'){const p=S.pieces[S.pid[h.i]];app.select({type:'piece',p:p.pc.id});return}
   if(t==='pin'||(t==='grab'&&e.shiftKey)){if(S.pins.has(h.i)){S.pins.delete(h.i);S.w[h.i]=1}else{S.pins.add(h.i);S.w[h.i]=0}updateMeshes();return}
   if(t==='tack'){const p=S.pieces[S.pid[h.i]],pt={p:p.pc.id,x:+S.PX[h.i].toFixed(2),y:+S.PY[h.i].toFixed(2)};
     if(!tackA){tackA=pt;hiObj[1].userData.idx=[h.i];drawHi();$('#help3').textContent='もう1か所をクリックすると縫い止めます（Escで中止）';return}
@@ -640,13 +648,51 @@ stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas|
     app.apply(()=>{const r=t==='dart'?G.dart(q.P,q.e,q.t,app.opt.dartW,app.opt.dartD):G.tuck(q.P,q.e,q.t,app.opt.tuckW,app.opt.tuckD);if(!r){$('#help3').textContent='辺が短すぎます';return false}app.st.seams.push(r);app.select({type:'seam',s:r.id});return true});return}
   grabbing=true;controls.enabled=false;canvas.setPointerCapture(e.pointerId);const n=new THREE.Vector3();camera.getWorldDirection(n);plane.setFromNormalAndCoplanarPoint(n,new THREE.Vector3(S.x[h.i],S.y[h.i],S.z[h.i]));
   S.grab={i:h.i,x:S.x[h.i],y:S.y[h.i],z:S.z[h.i],w0:S.w[h.i]};S.w[h.i]=0;S.settled=false;S.wake=S.t;if(!playing)togglePlay()},true);
-canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;
+canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;if(gdrag){gizMove(e);return}
   if(ironing){ndcOf(e);const hit=ray.intersectObjects(S.pieces.map(p=>p.mesh),false)[0];ironing.pt=hit?hit.point.clone():null;return}
   if(grabbing&&S.grab){ndcOf(e);const q=new THREE.Vector3();if(ray.ray.intersectPlane(plane,q)){S.grab.x=q.x;S.grab.y=Math.max(.01,q.y);S.grab.z=q.z}return}
   if(['sew','msew'].includes(app.tool3)&&!e.buttons){const h=pick(e),q=h&&edgeAt(h.i),ns=q&&q.d<=Math.max(3,S.h*1.6)?G.edgeSide(q.P,q.e):null;
     if(JSON.stringify(ns)!==JSON.stringify(hoverSide)){hoverSide=ns;updateHi()}}});
-const endGrab=()=>{if(ironing){ironing=null;controls.enabled=true;return}if(!grabbing)return;grabbing=false;controls.enabled=true;if(S&&S.grab){S.w[S.grab.i]=S.pins.has(S.grab.i)?0:1;S.grab=null;S.wake=S.t}};
+const endGrab=()=>{if(gizUp())return;if(ironing){ironing=null;controls.enabled=true;return}if(!grabbing)return;grabbing=false;controls.enabled=true;if(S&&S.grab){S.w[S.grab.i]=S.pins.has(S.grab.i)?0:1;S.grab=null;S.wake=S.t}};
 canvas.addEventListener('pointerup',endGrab);canvas.addEventListener('pointercancel',endGrab);
+
+/* ---------- 3Dの配置：矢印（移動）と輪（回転）・配置点 ---------- */
+const pcRange=P=>S&&S.pieces.find(q=>q.pc.id===P.id);
+function pcCenter(P){const r=pcRange(P);if(!r)return null;let x=0,y=0,z=0;for(let i=r.start;i<r.end;i++){x+=S.x[i];y+=S.y[i];z+=S.z[i]}const n=r.end-r.start||1;return new THREE.Vector3(x/n,y/n,z/n)}
+function move3(P,d){const r=pcRange(P);if(!r)return;const dx=d.x||0,dy=d.y||0,dz=d.z||0;for(let i=r.start;i<r.end;i++){S.x[i]+=dx;S.ox[i]+=dx;S.y[i]=Math.max(.005,S.y[i]+dy);S.oy[i]=Math.max(.005,S.oy[i]+dy);S.z[i]+=dz;S.oz[i]+=dz}S.settled=false;S.wake=S.t;updateMeshes()}
+function rot3(P,ax,ang,c){const r=pcRange(P);if(!r)return;c=c||pcCenter(P);const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(ax===0?1:0,ax===1?1:0,ax===2?1:0),ang),v=new THREE.Vector3();
+  for(let i=r.start;i<r.end;i++){v.set(S.x[i]-c.x,S.y[i]-c.y,S.z[i]-c.z).applyQuaternion(q);S.x[i]=S.ox[i]=c.x+v.x;S.y[i]=S.oy[i]=Math.max(.005,c.y+v.y);S.z[i]=S.oz[i]=c.z+v.z}S.settled=false;S.wake=S.t;updateMeshes()}
+const giz=new THREE.Group();giz.visible=false;giz.renderOrder=10;scene.add(giz);
+{const AX=[[1,0,0,0xe5484d],[0,1,0,0x46a758],[0,0,1,0x3e8ef7]];
+  AX.forEach(([x,y,z,c],i)=>{const m=new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true,opacity:.95}),g=new THREE.Group();
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.2,10),m);sh.position.y=.1;const hd=new THREE.Mesh(new THREE.ConeGeometry(.02,.05,16),m);hd.position.y=.22;
+    const hit=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.27,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.13;g.add(sh,hd,hit);
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x,y,z));[sh,hd,hit].forEach(o=>{o.userData={k:'mv',ax:i};o.renderOrder=10});giz.add(g);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.16,.004,8,64),m.clone());ring.material.opacity=.8;const rh=new THREE.Mesh(new THREE.TorusGeometry(.16,.018,6,48),new THREE.MeshBasicMaterial({visible:false}));
+    const rq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(x,y,z));ring.quaternion.copy(rq);rh.quaternion.copy(rq);ring.userData=rh.userData={k:'rot',ax:i};ring.renderOrder=10;giz.add(ring,rh)})}
+let gdrag=null;
+function gizUpdate(){const P=app.sel&&app.sel.p&&piece(app.sel.p),on=page==='work'&&app.tool3==='move3'&&P&&S&&pcRange(P);giz.visible=!!on;if(!on)return;const c=pcCenter(P);if(!gdrag)giz.position.copy(c);giz.scale.setScalar(Math.max(.4,camera.position.distanceTo(giz.position)/2.2))}
+const axV=i=>new THREE.Vector3(i===0?1:0,i===1?1:0,i===2?1:0);
+function gizDown(e){if(app.tool3!=='move3'||!giz.visible)return false;ndcOf(e);const hit=ray.intersectObjects(giz.children,true).find(h=>h.object.userData.k);if(!hit)return false;
+  const P=piece(app.sel.p),u=hit.object.userData,c=giz.position.clone(),n=new THREE.Vector3();camera.getWorldDirection(n);const pl=new THREE.Plane();
+  if(u.k==='mv'){const a=axV(u.ax),w=new THREE.Vector3().crossVectors(a,n).cross(a).normalize();pl.setFromNormalAndCoplanarPoint(w.lengthSq()>1e-6?w:n,c)}else pl.setFromNormalAndCoplanarPoint(axV(u.ax),c);
+  const q0=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,q0))return false;
+  gdrag={P,u,c,pl,q0,last:q0.clone(),tot:0,snap:JSON.stringify(app.st),dup:false};controls.enabled=false;canvas.setPointerCapture(e.pointerId);if(!playing)togglePlay();return true}
+function gizMove(e){if(!gdrag)return;ndcOf(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(gdrag.pl,q))return;const {u,P,c}=gdrag;
+  if(u.k==='mv'){const a=axV(u.ax);let d=q.clone().sub(gdrag.last).dot(a);if(e.shiftKey){const want=Math.round((gdrag.tot+d)*100)/100;d=want-gdrag.tot}if(!d)return;gdrag.tot+=d;gdrag.last.copy(q);move3(P,{x:a.x*d,y:a.y*d,z:a.z*d});giz.position.addScaledVector(a,d)}
+  else{const a=axV(u.ax),v0=gdrag.last.clone().sub(c),v1=q.clone().sub(c);let ang=Math.atan2(v0.clone().cross(v1).dot(a),v0.dot(v1));if(e.shiftKey){const st=Math.PI/12,want=Math.round((gdrag.tot+ang)/st)*st;ang=want-gdrag.tot}if(!ang)return;gdrag.tot+=ang;gdrag.last.copy(q);rot3(P,u.ax,ang,c)}
+  $('#help3').textContent=u.k==='mv'?`移動 ${app.fmtL(gdrag.tot*100,1)}（Shiftで1cmずつ）`:`回転 ${(gdrag.tot*180/Math.PI).toFixed(1)}°（Shiftで15°ずつ）`}
+function gizUp(){if(!gdrag)return false;const {P,u,tot,snap}=gdrag;gdrag=null;controls.enabled=true;$('#help3').textContent=HINTS3.move3;if(!tot)return true;
+  const T=Object.assign({x:0,y:0,z:0,rx:0,ry:0,rz:0},P.t3||{});if(u.k==='mv'){const k='xyz'[u.ax];T[k]=+((T[k]||0)+tot*100).toFixed(2)}else{const k='r'+'xyz'[u.ax];T[k]=+(((T[k]||0)+tot*180/Math.PI+540)%360-180).toFixed(1)}
+  P.t3=T;app.commit(snap,false);return true}
+/* 配置点：体の上の場所をクリックすると、そこに体へ向けて置き直す */
+function arrangeAt(P,hit){const r=pcRange(P);if(!r)return;const c=pcCenter(P),pt=hit.point,n=hit.face.normal.clone().transformDirection(bodyMesh.matrixWorld);n.y=0;if(n.lengthSq()<1e-4)n.set(0,0,1);n.normalize();
+  /* 布の今の向き（面の平均の法線）を体の外向きにそろえる（Y軸まわり） */
+  const pn=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3();const tr=r.tris||[];for(let k=0;k<tr.length;k+=3){const i0=r.start+tr[k],i1=r.start+tr[k+1],i2=r.start+tr[k+2];a.set(S.x[i1]-S.x[i0],S.y[i1]-S.y[i0],S.z[i1]-S.z[i0]);b.set(S.x[i2]-S.x[i0],S.y[i2]-S.y[i0],S.z[i2]-S.z[i0]);pn.add(a.cross(b))}
+  pn.y=0;if(pn.lengthSq()<1e-8)pn.copy(c.clone().setY(0)).normalize();pn.normalize();if(pn.dot(c.clone().setY(0))<0)pn.negate();
+  const ang=Math.atan2(pn.clone().cross(n).y,pn.dot(n)),snap=JSON.stringify(app.st);rot3(P,1,ang,c);const tgt=pt.clone().addScaledVector(n,.035),d=tgt.sub(c);move3(P,{x:d.x,y:d.y,z:d.z});
+  const T=Object.assign({x:0,y:0,z:0,rx:0,ry:0,rz:0},P.t3||{});T.x=+(T.x+d.x*100).toFixed(2);T.y=+(T.y+d.y*100).toFixed(2);T.z=+(T.z+d.z*100).toFixed(2);T.ry=+(((T.ry+ang*180/Math.PI)+540)%360-180).toFixed(1);P.t3=T;app.commit(snap,false);
+  if(!playing)togglePlay();toast(`「${P.name}」をその場所に置きました`)}
 
 /* ---------- 書き出し（実寸 SVG：仕上がり線・裁断線・地の目・内部線） ---------- */
 function svgString(){const GR=app.st.grading,ps=GR?app.st.pieces.map(P=>G.graded(P,GR.active)):app.st.pieces;if(!ps.length)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -775,8 +821,8 @@ const saved=store.get('st',null);
 setTimeout(()=>{buildBody();load(saved&&saved.pieces?saved:PS.presets.tshirt.make());if(page==='home')app.homePanel();$('#status').textContent='縫い合わせ中…'},30);
 if(app.opt.homeStart!==false&&!location.hash)location.hash='#home';
 route();
-let acc=0;(function loop(){requestAnimationFrame(loop);if(ironing)iron();if(page==='work'&&S&&playing&&!S.settled){C.step(S,F);updateMeshes();status()}else if(page==='work'&&S&&acc++%30===0)status();controls.update();renderer.render(scene,camera)})();
+let acc=0;(function loop(){requestAnimationFrame(loop);if(ironing)iron();if(page==='work'&&S&&playing&&!S.settled){C.step(S,F);updateMeshes();status()}else if(page==='work'&&S&&acc++%30===0)status();gizUpdate();controls.update();renderer.render(scene,camera)})();
 /* 3D画面の上の「女性｜男性」ボタン */
 $('#ov3').addEventListener('click',e=>{const b=e.target.closest('[data-gender]');if(b)app.setGender(b.dataset.gender)});syncGender();
-window.__ps={app,camera,controls,get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
+window.__ps={app,camera,controls,giz,get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
 })();

@@ -28,18 +28,24 @@ function placer(pc,F){
   return(x,y)=>{const u=(x-cx0)/100+sh,w=wrap(side*u,side),Y=top-(y-bb.y0)/100,a=Y-yS,R=Math.max(.06,Math.abs(w[1]));
     if(a<=0)return[w[0],Y,w[1]];const ph=Math.min(a/R,Math.PI/2),rest=a-ph*R;return[w[0],yS+R*Math.sin(ph)+rest,w[1]*Math.cos(ph)]};
 }
+/* 3Dの配置（移動・回転）：配置した形の中心まわりに回して、そのあと平行移動。t3 = {x,y,z (cm), rx,ry,rz (°)} */
+function withT3(place,pc,bb){const T=pc.t3;if(!T||!(T.x||T.y||T.z||T.rx||T.ry||T.rz))return place;const c=place(bb.cx,bb.cy),d=Math.PI/180;
+  const cx=Math.cos((T.rx||0)*d),sx=Math.sin((T.rx||0)*d),cy=Math.cos((T.ry||0)*d),sy=Math.sin((T.ry||0)*d),cz=Math.cos((T.rz||0)*d),sz=Math.sin((T.rz||0)*d);
+  return(x,y)=>{const p=place(x,y);let X=p[0]-c[0],Y=p[1]-c[1],Z=p[2]-c[2];
+    let t=Y*cx-Z*sx;Z=Y*sx+Z*cx;Y=t;t=X*cy+Z*sy;Z=-X*sy+Z*cy;X=t;t=X*cz-Y*sz;Y=X*sz+Y*cz;X=t;
+    return[c[0]+X+(T.x||0)/100,Math.max(.005,c[1]+Y+(T.y||0)/100),c[2]+Z+(T.z||0)/100]}}
 function build(st,F,opt){
   const h=opt.h||2,GM=[],FR=[],TH=[],LAY=[],X=[],Y=[],Z=[],PX=[],PY=[],DAMP=[],BND=[],PID=[],ca=[],cb=[],cr=[],ck=[],pieces=[],prev=opt.prev;let reused=false;
   for(const pc of st.pieces){
     if(pc.hidden||pc.simOff)continue;
     const poly=G.flat(pc.pts);if(pc.pts.length<2||poly.length<3||Math.abs(G.area(poly))<4)continue;
-    const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})},bb=G.bbox(poly),place=placer(pc,F),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
+    const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})},bb=G.bbox(poly),place=withT3(placer(pc,F),pc,bb),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
     const g=new Int32Array(NX*NY).fill(-1),start=X.length,gr=(pc.grain||0)*Math.PI/180,cg=Math.cos(gr),sg=Math.sin(gr),uv=[];
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let x=x0+i*h,y=y0+j*h;
       if(!G.inside(poly,x,y)){const q=G.nearestEdge(poly,x,y);if(q.d>h*.55)continue;x=q.x;y=q.y}
       g[j*NX+i]=X.length;PX.push(x);PY.push(y);const w=place(x,y),lay=(pc.layer||0)*.012;if(lay){const r=Math.hypot(w[0],w[2])||1;w[0]*=(r+lay)/r;w[2]*=(r+lay)/r}X.push(w[0]);LAY.push(pc.layer||0);Y.push(w[1]);Z.push(w[2]);DAMP.push(fab.damp);GM.push(Math.max(.3,Math.min(2.5,(fab.weight||150)/150)));FR.push(fab.friction??1);TH.push((fab.thick??.5)/1000);PID.push(pieces.length);uv.push((x-bb.x0)/(bb.w||1),1-(y-bb.y0)/(bb.h||1))}
     /* 2D編集後も3Dの状態を引き継ぐ：同じパーツ・同じ配置なら、型紙上でいちばん近い旧粒子の位置をコピー */
-    const sig=[pc.slot,pc.top,pc.shift,pc.ax].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
+    const sig=[pc.slot,pc.top,pc.shift,pc.ax,JSON.stringify(pc.t3||0)].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
     if(op){reused=true;for(let k=start;k<X.length;k++){let bi=-1,bd=1e9;for(let q=op.start;q<op.end;q++){const d=(prev.PX[q]-PX[k])**2+(prev.PY[q]-PY[k])**2;if(d<bd){bd=d;bi=q}}
       if(bi>=0){const bd1=Math.sqrt(bd);X[k]=prev.x[bi];Y[k]=prev.y[bi];Z[k]=prev.z[bi];
         if(bd1>h*.6){/* 新しく増えた部分：旧メッシュの局所的な向き（ヤコビアン）で外挿する */
