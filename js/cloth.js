@@ -197,5 +197,16 @@ function step(S,F){
 function bary(S,k,x,y){const p=S.pieces[k],T=p.tris,PX=S.PX,PY=S.PY;let best=null,bd=1e9;
   for(let t=0;t<T.length;t+=3){const a=p.start+T[t],b=p.start+T[t+1],c=p.start+T[t+2],x1=PX[a],y1=PY[a],x2=PX[b],y2=PY[b],x3=PX[c],y3=PY[c],det=(y2-y3)*(x1-x3)+(x3-x2)*(y1-y3);if(Math.abs(det)<1e-9)continue;
     const u=((y2-y3)*(x-x3)+(x3-x2)*(y-y3))/det,v=((y3-y1)*(x-x3)+(x1-x3)*(y-y3))/det,w=1-u-v,out=Math.max(0,-u,-v,-w);if(out<bd){bd=out;best=[a,b,c,u,v,w]}if(out===0)break}return best}
-PS.cloth={build,step,strain,FAB,SLOTS,bary};
+/* 圧力（体への接触圧, Pa）：布の張力 T=E·伸び と体表の曲がり（SDFのラプラシアン）から P≈T·(κ1+κ2)。体に触れていない点は -1 */
+function pressure(S,F,E,out,tmp){const {n,x,y,z,ca,cb,cr,ck}=S;tmp.fill(0);const cnt=new Uint8Array(n);
+  for(let c=0;c<ca.length;c++){if(ck[c]<.7)continue;const a=ca[c],b=cb[c],e=Math.hypot(x[b]-x[a],y[b]-y[a],z[b]-z[a])/cr[c]-1;if(e>0){tmp[a]+=e;tmp[b]+=e}cnt[a]++;cnt[b]++}
+  const h=.012;for(let i=0;i<n;i++){const s=cnt[i]?tmp[i]/cnt[i]:0,px=x[i],py=y[i],pz=z[i],d=F.sample(px,py,pz),th=S.th?S.th[i]:.0005;
+    if(d>.006+th+.006){out[i]=-1;continue}
+    const L=(F.sample(px+h,py,pz)+F.sample(px-h,py,pz)+F.sample(px,py+h,pz)+F.sample(px,py-h,pz)+F.sample(px,py,pz+h)+F.sample(px,py,pz-h)-6*d)/(h*h);
+    const k=Math.max(4,Math.min(60,L));out[i]=E[i]*s*k}
+  /* となり同士で一度ならす（ノイズを抑える） */
+  const acc=new Float32Array(n);for(let it=0;it<3;it++){tmp.set(out);acc.fill(0);cnt.fill(0);for(let c=0;c<ca.length;c++){if(ck[c]<.7)continue;const a=ca[c],b=cb[c];if(tmp[a]<0||tmp[b]<0)continue;acc[a]+=tmp[b];acc[b]+=tmp[a];cnt[a]++;cnt[b]++}
+    for(let i=0;i<n;i++)if(cnt[i]&&tmp[i]>=0)out[i]=tmp[i]*.5+acc[i]/cnt[i]*.5}
+  return out}
+PS.cloth={build,step,strain,pressure,FAB,SLOTS,bary};
 })();

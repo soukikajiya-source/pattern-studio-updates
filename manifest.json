@@ -1,15 +1,15 @@
 {
- "version": "0.10.4",
+ "version": "0.10.5",
  "minShell": "0.5.0",
- "notes": "ボタンの種類（穴あき・足つき・スナップ・カギホック・トグル・リベット）と形・穴・素材・色／ファスナーの種類（コイル・金属・ビスロン・コンシール）・太さ・開き方・引き手・色／ボタンとパーツの整列・等間隔",
+ "notes": "服の圧力（きつい所）を色とkPaで表示・凡例・きつい所の一覧",
  "files": [
   {
    "path": "index.html",
-   "sha256": "b16be13f000dd8c6f0fbc28d2dad01f942a88b9faa570696d5ac062d19304824"
+   "sha256": "ae51d7f8c8a20c3f2e0aba7b7d0f3c0181393f69d51811435acbc6cb446ccfac"
   },
   {
    "path": "js/app.js",
-   "sha256": "8ee831560a0e7b4ba9707fc051fed6fd35db9b21bf4e0f9a99152ab0a3cf3ce7"
+   "sha256": "475161fd444ca0cd8bc054e206d8c13475ce30bb6c6714a9dd0a50ffb13abc6a"
   },
   {
    "path": "js/body.js",
@@ -21,7 +21,7 @@
   },
   {
    "path": "js/cloth.js",
-   "sha256": "c28762beecacc39f981febd8d192be5469155e7764aed56986a019d438207e9d"
+   "sha256": "6edeee4309a191f408926d0d1ce4e02b96c733a6f588fba32d1a8cd837197a3a"
   },
   {
    "path": "js/editor2d.js",

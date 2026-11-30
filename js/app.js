@@ -675,9 +675,22 @@ function buildSim(keep){if(!F)buildBody();const old=S;
 let rb=null,keepNext=true;function scheduleRebuild(keep){if(keep===false)keepNext=false;clearTimeout(rb);rb=setTimeout(()=>{buildSim(keepNext);keepNext=true},200)}
 const strainMat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.8});let strainBuf=null;
 const sc=e=>{const t=Math.max(0,Math.min(1,e/.12));/* 0%=青 → 4%=緑 → 8%=黄 → 12%以上=赤 */const st=[[.15,.35,.9],[.2,.8,.4],[1,.85,.2],[.95,.2,.15]],f=t*3,i=Math.min(2,Math.floor(f)),u=f-i;return st[i].map((c,k)=>c+(st[i+1][k]-c)*u)};
-function updateMeshes(){if(!S)return;const strainOn=app.sim.strain;if(strainOn){if(!strainBuf||strainBuf.length!==S.n)strainBuf=new Float32Array(S.n);C.strain(S,strainBuf)}
+/* 圧力マップ：0〜3kPa を 青→緑→黄→赤、体に触れていない所は灰色 */
+let pressBuf=null,pressTmp=null,pressE=null,pressT=0;const PMAX=3;
+const pc3=v=>v<0?[.3,.3,.33]:sc(Math.min(1,v/1000/PMAX)*.12);
+function pressRegion(i){const p=S.pieces.find(q=>i>=q.start&&i<q.end);if(p&&(p.pc.slot==='armL'||p.pc.slot==='armR'))return'腕';const M=F&&F.M;if(!M||!M.map)return'体';const y=S.y[i],cr=(app.body.inseam||75)/100;
+  if(y>M.map(1.38))return'首・肩';if(y>M.map(1.30))return'肩まわり';if(y>(M.map(1.21)+M.map(1.04))/2)return'バスト';if(y>(M.map(1.04)+M.map(.90))/2)return'ウエスト';if(y>cr-.02)return'ヒップ';if(y>cr*.55)return'太もも';return'ひざ下'}
+function computePress(){if(!pressBuf||pressBuf.length!==S.n){pressBuf=new Float32Array(S.n);pressTmp=new Float32Array(S.n);pressE=new Float32Array(S.n)}
+  {for(const p of S.pieces){const P=piece(p.pc.id),fb=C.FAB[P&&P.fabric]||C.FAB.cotton,st=(P&&P.phys&&P.phys.stretch)??fb.stretch??1,E=200+1000*st*st;pressE.fill(E,p.start,p.end)}}
+  C.pressure(S,F,pressE,pressBuf,pressTmp)}
+function pressReport(){const R={};for(let i=0;i<S.n;i++){const v=pressBuf[i];if(v<0)continue;const r=pressRegion(i);(R[r]=R[r]||[]).push(v)}
+  const L=Object.entries(R).filter(([,a])=>a.length>=4).map(([r,a])=>{a.sort((u,v)=>u-v);return[r,a[Math.floor(a.length*.9)]/1000]}).sort((a,b)=>b[1]-a[1]);
+  const lv=k=>k>=3?['きつい','#e5483b']:k>=1.5?['きつめ','#f0b429']:k>=.4?['ちょうど','#34a853']:['ゆったり','#5b8def'];
+  $('#pressList').innerHTML=L.length?L.slice(0,5).map(([r,k])=>{const [t,c]=lv(k);return`<div class="prow"><span>${r}</span><b>${k.toFixed(1)} kPa</b><i style="background:${c}">${t}</i></div>`}).join(''):'<div class="prow">体に触れている所がありません</div>'}
+function updateMeshes(){if(!S)return;const pressOn=app.sim.press,strainOn=app.sim.strain&&!pressOn;if(strainOn){if(!strainBuf||strainBuf.length!==S.n)strainBuf=new Float32Array(S.n);C.strain(S,strainBuf)}
+  if(pressOn){computePress();const t=performance.now();if(t-pressT>400){pressT=t;pressReport()}}
   for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
-    if(strainOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array;for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(sc(strainBuf[i]),k);g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
+    if(strainOn||pressOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array;for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(pressOn?pc3(pressBuf[i]):sc(strainBuf[i]),k);g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
     else if(p.mesh.material===strainMat)p.mesh.material=matFor(piece(p.pc.id))}
   seamLines.visible=app.sim.seams;if(app.sim.seams){const a=seamLines.geometry.attributes.position,arr=a.array;for(let c=0;c<S.sa.length;c++){const i=S.sa[c],j=S.sb[c];arr.set([S.x[i],S.y[i],S.z[i],S.x[j],S.y[j],S.z[j]],c*6)}a.needsUpdate=true}
   for(const m of btnMeshes){const B=m.userData.B,p=S.pieces[B.pi],na=p.mesh.geometry.attributes.normal,k=B.i-p.start;_n.set(na.getX(k),na.getY(k),na.getZ(k));
@@ -689,7 +702,12 @@ $('#play').onclick=togglePlay;$('#reset').onclick=()=>{buildSim(false);if(!playi
 $('#tSeam').onclick=()=>{app.sim.seams=!app.sim.seams;store.set('sim',app.sim);$('#tSeam').classList.toggle('on',app.sim.seams);updateMeshes()};$('#tSeam').classList.toggle('on',app.sim.seams);
 $('#tPins').onclick=()=>{if(!S)return;for(const i of S.pins)S.w[i]=1;S.pins.clear();S.settled=false;S.wake=S.t;updateMeshes()};
 $('#tFront').onclick=front;
-$('#tStrain').onclick=()=>{app.sim.strain=!app.sim.strain;store.set('sim',app.sim);$('#tStrain').classList.toggle('on',!!app.sim.strain);updateMeshes()};$('#tStrain').classList.toggle('on',!!app.sim.strain);
+function mapUI(){$('#tStrain').classList.toggle('on',!!app.sim.strain);$('#tPress').classList.toggle('on',!!app.sim.press);$('#pressLeg').hidden=!app.sim.press;if(!app.sim.press)$('#pressTip').hidden=true}
+$('#tStrain').onclick=()=>{app.sim.strain=!app.sim.strain;if(app.sim.strain)app.sim.press=false;store.set('sim',app.sim);mapUI();updateMeshes()};
+$('#tPress').onclick=()=>{app.sim.press=!app.sim.press;if(app.sim.press)app.sim.strain=false;store.set('sim',app.sim);mapUI();pressT=0;pressE=null;updateMeshes()};mapUI();
+canvas.addEventListener('pointermove',e=>{const tip=$('#pressTip');if(!app.sim.press||!S||!pressBuf||e.buttons){tip.hidden=true;return}const h=pick(e);if(!h){tip.hidden=true;return}const v=pressBuf[h.i],r=$('#v3').getBoundingClientRect();
+  tip.innerHTML=v<0?`${pressRegion(h.i)}：体から離れています`:`${pressRegion(h.i)}：<b>${(v/1000).toFixed(2)} kPa</b>（${(v/133.3).toFixed(1)} mmHg）`;tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.hidden=false});
+canvas.addEventListener('pointerleave',()=>{$('#pressTip').hidden=true});
 $('#tSelf').onclick=()=>{app.sim.self=app.sim.self===false;store.set('sim',app.sim);$('#tSelf').classList.toggle('on',app.sim.self!==false);if(S){S.self=app.sim.self;S.settled=false;S.wake=S.t}};$('#tSelf').classList.toggle('on',app.sim.self!==false);
 /* 布をつかむ・ピン留め */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane();let grabbing=false;
