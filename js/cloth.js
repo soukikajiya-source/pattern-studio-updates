@@ -34,23 +34,25 @@ const FAB={
   nylon:{name:'ナイロン（タフタ）',cat:'革・特殊',weight:70,bend:.05,shear:.6,stretch:1,damp:.99,limit:true,thick:.15,friction:.7,vis:{w:'fine',r:.32,sh:.5,coat:.25}},
   down:{name:'ダウン（キルト）',cat:'革・特殊',weight:220,bend:.4,shear:.6,stretch:1,damp:.98,limit:true,thick:6,friction:.7,vis:{w:'quilt',r:.35,sh:.5,coat:.3}}
 };
-const SLOTS={front:'体の前',back:'体の後ろ',armL:'左腕',armR:'右腕'};
+const SLOTS={front:'体の前',back:'体の後ろ',around:'体のまわり（前後つながり）',armL:'左腕',armR:'右腕'};
 function placer(pc,F){
   const bb=G.bbox(G.flat(pc.pts)),rows=F.M.rows,zs=Math.max(.12,...rows.map(r=>r.rz))+.025,ea=Math.max(...rows.map(r=>r.rx))+.12,tab=[[0,0]];
   for(let k=1,s=0;k<=200;k++){const f0=(k-1)/200*Math.PI/2,f1=k/200*Math.PI/2;s+=Math.hypot(ea*(Math.sin(f1)-Math.sin(f0)),zs*(Math.cos(f1)-Math.cos(f0)));tab.push([s,f1])}
   const Q=tab[200][0];
   const wrap=(xm,side)=>{const s=Math.abs(xm),sg=xm<0?-1:1;if(s>=Q)return[sg*(ea+s-Q),side*.004];let k=1;while(tab[k][0]<s)k++;const [sA,fA]=tab[k-1],[sB,fB]=tab[k],f=fA+(fB-fA)*(s-sA)/((sB-sA)||1);return[sg*ea*Math.sin(f),side*zs*Math.cos(f)]};
-  const sh=(pc.shift||0)/100,top=F.M.map(pc.top??1.6)+(F.M.dy||0),cx0=pc.ax??bb.cx;
+  const sh=(pc.shift||0)/100,top=F.M.map(pc.top??1.6)+(F.M.dy||0),cx0=pc.ax??bb.cx,y0r=pc.yref??bb.y0;
   if(pc.slot==='armL'||pc.slot==='armR'){
     const A=F.M.arm.find(a=>a.s===(pc.slot==='armL'?1:-1)),d=A.dw,n1=A.s>0?[-d[1],d[0],0]:[d[1],-d[0],0],rc=Math.max(.058,bb.w/100/(2*Math.PI*(PS.rcK||(F.mh?.8:.9))));
-    return(x,y)=>{const u=(x-bb.cx)/100+sh,v=(y-bb.y0)/100,th=u/rc,c=Math.cos(th),s=Math.sin(th);
+    return(x,y)=>{const u=(x-bb.cx)/100+sh,v=(y-y0r)/100,th=u/rc,c=Math.cos(th),s=Math.sin(th);
       const P=[A.Sw[0]+d[0]*v+rc*c*n1[0],A.Sw[1]+d[1]*v+rc*c*n1[1],A.Sw[2]+rc*s];if(!A.fwd)return P;
       /* 腕を前に出したポーズ：肩を中心に袖も同じだけ回す */
       const o=A.piv,cs=Math.cos(A.fwd),sn=Math.sin(A.fwd),yy=P[1]-o[1],zz=P[2]-o[2];return[P[0],o[1]+yy*cs-zz*sn,o[2]+yy*sn+zz*cs]}}
   const side=pc.slot==='back'?-1:1;
   /* 肩より上にはみ出す部分は肩越しに前後から折り返して置く（肩線をはじめから体の真上に近づける） */
   const yS=F.M.map(1.40)+(F.M.dy||0);
-  return(x,y)=>{const u=(x-cx0)/100+sh,w=wrap(side*u,side),Y=top-(y-bb.y0)/100,a=Y-yS,R=Math.max(.06,Math.abs(w[1]));
+  /* 体のまわり（前後がつながったパーツ）：中心から左右へ、前→横→後ろと一周巻く */
+  const kk=pc.slot==='around'?Math.max(1,bb.w/100/(4*Q)*1.04):1,ar=pc.slot==='around'?(xm=>{const s=Math.abs(xm),sg=xm<0?-1:1,sq=s/kk;let w;if(sq<=Q)w=wrap(sg*sq,1);else{w=wrap(sg*Math.max(0,2*Q-sq),1);w[1]=-w[1]}w[0]*=kk;w[1]*=kk;if(pc.aroundBack){w[0]=-w[0];w[1]=-w[1]}return w}):null;
+  return(x,y)=>{const u=(x-cx0)/100+sh,w=ar?ar(u):wrap(side*u,side),Y=top-(y-y0r)/100,a=Y-yS,R=Math.max(.06,Math.abs(w[1]));
     if(a<=0)return[w[0],Y,w[1]];const ph=Math.min(a/R,Math.PI/2),rest=a-ph*R;return[w[0],yS+R*Math.sin(ph)+rest,w[1]*Math.cos(ph)]};
 }
 /* 3Dの配置（移動・回転）：配置した形の中心まわりに回して、そのあと平行移動。t3 = {x,y,z (cm), rx,ry,rz (°)} */
@@ -64,13 +66,13 @@ function build(st,F,opt){
   for(const pc of st.pieces){
     if(pc.hidden||pc.simOff)continue;
     const poly=G.flat(pc.pts);if(pc.pts.length<2||poly.length<3||Math.abs(G.area(poly))<4)continue;
-    const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})},bb=G.bbox(poly),place=withT3(placer(pc,F),pc,bb),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
+    const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})};if(pc.strong){fab.bend=Math.max(fab.bend*8,.6);fab.shear=1;fab.stretch=1;fab.limit=true}const bb=G.bbox(poly),place=withT3(placer(pc,F),pc,bb),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
     const g=new Int32Array(NX*NY).fill(-1),start=X.length,gr=(pc.grain||0)*Math.PI/180,cg=Math.cos(gr),sg=Math.sin(gr),uv=[];
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let x=x0+i*h,y=y0+j*h;
       if(!G.inside(poly,x,y)){const q=G.nearestEdge(poly,x,y);if(q.d>h*.55)continue;x=q.x;y=q.y}
       g[j*NX+i]=X.length;PX.push(x);PY.push(y);const w=place(x,y),lay=(pc.layer||0)*.012;if(lay){const r=Math.hypot(w[0],w[2])||1;w[0]*=(r+lay)/r;w[2]*=(r+lay)/r}X.push(w[0]);LAY.push(pc.layer||0);Y.push(w[1]);Z.push(w[2]);DAMP.push(fab.damp);GM.push(Math.max(.3,Math.min(2.5,(fab.weight||150)/150)));FR.push(fab.friction??1);TH.push((fab.thick??.5)/1000);PID.push(pieces.length);uv.push((x-bb.x0)/(bb.w||1),1-(y-bb.y0)/(bb.h||1))}
     /* 2D編集後も3Dの状態を引き継ぐ：同じパーツ・同じ配置なら、型紙上でいちばん近い旧粒子の位置をコピー */
-    const sig=[pc.slot,pc.top,pc.shift,pc.ax,JSON.stringify(pc.t3||0)].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
+    const sig=[pc.slot,pc.top,pc.shift,pc.ax,pc.yref,pc.aroundBack,JSON.stringify(pc.t3||0),pc.rf||0,pc.layer||0].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
     if(op){reused=true;for(let k=start;k<X.length;k++){let bi=-1,bd=1e9;for(let q=op.start;q<op.end;q++){const d=(prev.PX[q]-PX[k])**2+(prev.PY[q]-PY[k])**2;if(d<bd){bd=d;bi=q}}
       if(bi>=0){const bd1=Math.sqrt(bd);X[k]=prev.x[bi];Y[k]=prev.y[bi];Z[k]=prev.z[bi];
         if(bd1>h*.6){/* 新しく増えた部分：旧メッシュの局所的な向き（ヤコビアン）で外挿する */

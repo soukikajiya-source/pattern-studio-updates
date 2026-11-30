@@ -114,7 +114,7 @@ function render(){
       for(const hk of ['hi','ho'])if(p[hk]&&i>=all.length-1)s+=`<line class="hl" x1="${p.x}" y1="${p.y}" x2="${p.x+p[hk].x}" y2="${p.y+p[hk].y}" stroke-width="${sw(1)}"/><circle class="hd" cx="${p.x+p[hk].x}" cy="${p.y+p[hk].y}" r="${sw(3.5)}" stroke-width="${sw(1.2)}"/>`})}
   if(pre){if(pre.k==='rect'||pre.k==='ell'){const r=pre.r;s+=pre.k==='rect'?`<rect class="prev" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" stroke-width="${sw(1.5)}"/>`:`<ellipse class="prev" cx="${r.x+r.w/2}" cy="${r.y+r.h/2}" rx="${r.w/2}" ry="${r.h/2}" stroke-width="${sw(1.5)}"/>`;
       s+=`<text class="len" x="${r.x+r.w}" y="${r.y-6*u}" font-size="${fs(12)}">${app.fmtN(r.w)} × ${app.fmtN(r.h)} ${app.uLabel()}</text>`}
-    if(pre.k==='line'){const L=Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y),ang=Math.atan2(-(pre.b.y-pre.a.y),pre.b.x-pre.a.x)*180/Math.PI;s+=`<line class="${pre.tool==='knife'?'cut':'prev'}" x1="${pre.a.x}" y1="${pre.a.y}" x2="${pre.b.x}" y2="${pre.b.y}" stroke-width="${sw(2)}"/><text class="len" x="${pre.b.x}" y="${pre.b.y-8*u}" font-size="${fs(12)}">${app.fmtL(L)}  ${ang.toFixed(0)}°</text>`}
+    if(pre.k==='line'){const L=Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y),ang=Math.atan2(-(pre.b.y-pre.a.y),pre.b.x-pre.a.x)*180/Math.PI;s+=`<line class="${pre.tool==='knife'||pre.tool==='scissors'?'cut':'prev'}" x1="${pre.a.x}" y1="${pre.a.y}" x2="${pre.b.x}" y2="${pre.b.y}" stroke-width="${sw(2)}"/><text class="len" x="${pre.b.x}" y="${pre.b.y-8*u}" font-size="${fs(12)}">${app.fmtL(L)}  ${ang.toFixed(0)}°</text>`}
     if(pre.k==='zoom'){const r=pre.r;s+=`<rect class="prev" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" stroke-width="${sw(1)}"/>`}}
   if(app.tool==='rotate'&&S.type==='piece'&&pc(S.p)){const P=pc(S.p),b=G.bbox(G.flat(P.pts)),c=E.pivot||{x:b.cx+P.ox,y:b.cy+P.oy},r=7*u;s+=`<g class="pivot"><circle cx="${c.x}" cy="${c.y}" r="${r}" stroke-width="${sw(1.5)}"/><path d="M${c.x-r*1.8} ${c.y}H${c.x+r*1.8}M${c.x} ${c.y-r*1.8}V${c.y+r*1.8}" stroke-width="${sw(1.2)}"/></g>`;
     if(drag&&drag.k==='rot')s+=`<text class="len" x="${c.x+r*2}" y="${c.y-r*2}" font-size="${fs(12)}">${(-drag.deg||0).toFixed(1)}°</text>`}
@@ -234,8 +234,9 @@ function down(e){
   /* セグメント（2点の間の辺）：ドラッグで平行移動（Shiftで直角方向だけ）・Alt+ドラッグでカーブ */
   if(tool==='seg'){if(!h.eh){drag={k:'pan',sx:e.clientX,sy:e.clientY,v:{...E.view}};return}const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e;app.select({type:'edge',p:P.id,i});if(P.locked){app.hint('このパーツはロックされています');return}
     const n=P.pts.length;drag={k:'seg',P,i,j:(i+1)%n,o:JSON.parse(JSON.stringify([P.pts[i],P.pts[(i+1)%n]])),q0:q,alt:e.altKey,snap:JSON.stringify(app.st)};return}
+  if(tool==='scissors'&&pre&&pre.click){let b=snapPt(q,e);if(e.shiftKey)b=con45(pre.a,b);pre.b=b;pre.click=false;drag={k:'line'};up(e);return}
   if(tool==='knife'&&pre&&pre.click){let b=snapPt(q,e);if(e.shiftKey)b=con45(pre.a,b);pre.b=b;pre.click=false;drag={k:'line'};up(e);return}
-  if(tool==='knife'||tool==='measure'){const a=snapPt(q,e);pre={k:'line',tool,a,b:a,P:tool==='knife'?(app.sel.p&&pc(app.sel.p))||pieceAt(a):null};if(tool==='knife'&&pre.P&&app.sel.p!==pre.P.id)app.select({type:'piece',p:pre.P.id});drag={k:'line'};return}
+  if(tool==='knife'||tool==='measure'||tool==='scissors'){const a=snapPt(q,e);pre={k:'line',tool,a,b:a,P:tool!=='measure'?(app.sel.p&&pc(app.sel.p))||pieceAt(a):null};if(tool!=='measure'&&pre.P&&app.sel.p!==pre.P.id)app.select({type:'piece',p:pre.P.id});drag={k:'line'};return}
   if(tool==='sew'){const tgt=h.eh||h.il;if(!tgt){app.pending=null;render();app.hint('辺または内部線をクリックしてください');return}
     const P=pc(tgt.dataset.p);let side;if(h.il)side={p:P.id,line:h.il.dataset.l};else{const i=+h.eh.dataset.e,n=P.pts.length;side={p:P.id,from:P.pts[i].id,to:P.pts[(i+1)%n].id}}
     app.sewClick(side,e.shiftKey);return}
@@ -312,6 +313,9 @@ function up(e){
     const P=pre.P||nearestPiece(pre.a)||{ox:0,oy:0},A=local(P,pre.a),B=local(P,pre.b);if(Math.hypot(B.x-A.x,B.y-A.y)<.5){/* クリックだけ：1点目を置いて、次のクリックで終点 */pre.click=true;app.hint('内部線：終わりの点をクリック（Shiftで45°・Escでやめる）');render();return}pre=null;
     app.apply(()=>{const L={id:G.uid('l'),kind:'internal',a:{x:+A.x.toFixed(2),y:+A.y.toFixed(2)},b:{x:+B.x.toFixed(2),y:+B.y.toFixed(2)}};(P.lines||(P.lines=[])).push(L);app.select({type:'line',p:P.id,l:L.id});return true});return}
   if(d.k==='btn'){if(d.moved||d.dup)app.commit(d.snap,true);return}
+  if(d.k==='line'&&pre.tool==='scissors'){const a=pre.a,b=pre.b,P=pre.P;if(Math.hypot(b.x-a.x,b.y-a.y)<.5){pre.click=true;app.hint('はさみ：切る線の終わりをクリック（Shiftで45°・Escでやめる）');render();return}pre=null;
+    if(!P){app.hint('先に V で切りたいパーツを選んでください');render();return}if(P.locked){app.hint('ロックされたパーツは切れません');render();return}
+    if(!app.cutPiece(P,local(P,a),local(P,b)))app.hint(`「${P.name}」の外周を2か所横切るように線を引いてください`);render();return}
   if(d.k==='line'&&pre.tool==='knife'&&Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y)<.5){pre.click=true;app.hint('展開：線の終わりをクリック（Shiftで45°・Escでやめる）');render();return}
   if(d.k==='line'){const a=pre.a,b=pre.b,tool=pre.tool,P0=pre.P;pre=null;d.P=P0;
     if(tool==='measure'){const L=Math.hypot(b.x-a.x,b.y-a.y),ang=Math.atan2(-(b.y-a.y),b.x-a.x)*180/Math.PI;app.hint(`距離 ${app.fmtL(L,1)} ／ 角度 ${ang.toFixed(1)}° ／ 横 ${app.fmtL(Math.abs(b.x-a.x),1)} ／ 縦 ${app.fmtL(Math.abs(b.y-a.y),1)}`);render();return}

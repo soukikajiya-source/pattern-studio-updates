@@ -1,7 +1,7 @@
 {
- "version": "0.10.6",
+ "version": "0.10.7",
  "minShell": "0.5.0",
- "notes": "服のライブラリ（保存・フォルダ整理・まとめて開く・重ね着）をホームと上のボタンから開けるように",
+ "notes": "パスファインダー（合体・型抜き・交差・中マド）、はさみ、連結（Ctrl+J）、3DでAltドラッグ複製・強化・平らに戻す・内部線で折る・重ねる",
  "files": [
   {
    "path": "index.html",
@@ -9,7 +9,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "c488401e3646f524605d646cb12364ac133a9ece337c706effe1902b68cff66f"
+   "sha256": "950468f4f19316bf69c9a59e465a6c9f58c89c22bab2f4b9c80a35a434bdcf29"
   },
   {
    "path": "js/body.js",
@@ -21,15 +21,15 @@
   },
   {
    "path": "js/cloth.js",
-   "sha256": "6edeee4309a191f408926d0d1ce4e02b96c733a6f588fba32d1a8cd837197a3a"
+   "sha256": "dcb5f8bc57aefc368761737c1549fc12d60456c84cc8d9eaba14f90cc6bee8a4"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "34a97f196f2d53b3ff9c0438a31dfff0aa32af3499e94c9bfa7449fae9d17067"
+   "sha256": "17fceb27436a1621eb450bc9771dae9257b9603b6db163662c7a302387374171"
   },
   {
    "path": "js/geom.js",
-   "sha256": "9e8e68b29af04b372a34ea45daa5df175ec966a71e9f0c7ad36b0fd13e9dc47d"
+   "sha256": "748d1d3f7344ea7d824367623e044135a1e5ad2f7a7e6223658b8bcb6d0605a5"
   },
   {
    "path": "js/library.js",

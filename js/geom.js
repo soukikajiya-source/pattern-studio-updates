@@ -90,6 +90,40 @@ G.splitAt=(pc,e,t)=>{const n=pc.pts.length,a=pc.pts[e],b=pc.pts[(e+1)%n],c=G.cur
     P=G.P(m.x,m.y);a.ho={x:p01.x-a.x,y:p01.y-a.y};P.hi={x:q0.x-m.x,y:q0.y-m.y};P.ho={x:q1.x-m.x,y:q1.y-m.y};b.hi={x:p23.x-b.x,y:p23.y-b.y};P.smooth=true}
   pc.pts.splice(e+1,0,P);return P};
 /* 曲線を含むパーツを折れ線化（アンカーIDは保つ） */
+
+/* ---------- パスファインダー用：多角形の合体・型抜き・交差（Greiner–Hormann） ---------- */
+G.rdp=(pts,tol)=>{if(pts.length<5)return pts.slice();const keep=new Uint8Array(pts.length);keep[0]=1;
+  /* 閉じた形：一番遠い点で2つに分けてから */let far=0,fd=-1;for(let i=1;i<pts.length;i++){const d=G.dist(pts[0],pts[i]);if(d>fd){fd=d;far=i}}keep[far]=1;
+  const rec=(i,j)=>{const a=pts[i],b=pts[j%pts.length];let m=-1,md=tol;for(let k=i+1;k<j;k++){const q=G.proj(a,b,pts[k].x,pts[k].y);if(q.d>md){md=q.d;m=k}}if(m>0){keep[m]=1;rec(i,m);rec(m,j)}};
+  rec(0,far);rec(far,pts.length);return pts.filter((p,i)=>keep[i])};
+G.bool=(A,B,op)=>{
+  const mk=P=>{const L=P.map(p=>({x:p.x,y:p.y,nx:null,pv:null,X:false,ent:false,nb:null,a:0,vis:false}));L.forEach((v,i)=>{v.nx=L[(i+1)%L.length];v.pv=L[(i-1+L.length)%L.length]});return L};
+  const sc=Math.max(...[...A,...B].map(p=>Math.abs(p.x)+Math.abs(p.y)),1)*1e-9;
+  /* 頂点が辺に乗る退化を避けるため B をごくわずかにずらす */
+  const Bp=B.map((p,i)=>({x:p.x+sc*(1+((i*7919)%13)),y:p.y+sc*(1+((i*104729)%11))}));
+  const SL=mk(A),CL=mk(Bp),inside=(P,q)=>G.inside(P,q.x,q.y);
+  const isec=(p1,p2,q1,q2)=>{const d=(p2.x-p1.x)*(q2.y-q1.y)-(p2.y-p1.y)*(q2.x-q1.x);if(Math.abs(d)<1e-15)return null;
+    const a=((q1.x-p1.x)*(q2.y-q1.y)-(q1.y-p1.y)*(q2.x-q1.x))/d,b=((q1.x-p1.x)*(p2.y-p1.y)-(q1.y-p1.y)*(p2.x-p1.x))/d;return a>0&&a<1&&b>0&&b<1?{a,b,x:p1.x+(p2.x-p1.x)*a,y:p1.y+(p2.y-p1.y)*a}:null};
+  const ins=(v,n)=>{let c=v;while(c.nx.X&&c.nx.a<n.a)c=c.nx;/* c の後ろに n を入れる */n.nx=c.nx;n.pv=c;c.nx.pv=n;c.nx=n};
+  let cnt=0;for(const s of SL){const s2=SL[(SL.indexOf(s)+1)%SL.length];for(let j=0;j<CL.length;j++){const c=CL[j],c2=CL[(j+1)%CL.length],r=isec(s,s2,c,c2);if(!r)continue;cnt++;
+    const ns={x:r.x,y:r.y,X:true,a:r.a,ent:false,vis:false},nc={x:r.x,y:r.y,X:true,a:r.b,ent:false,vis:false};ns.nb=nc;nc.nb=ns;ins(s,ns);ins(c,nc)}}
+  const area=P=>Math.abs(G.area(P));
+  if(!cnt){const aIn=inside(Bp,A[0]),bIn=inside(A,Bp[0]);
+    if(op==='union')return aIn?[B]:bIn?[A]:[A,B];if(op==='intersect')return aIn?[A]:bIn?[B]:[];
+    if(op==='minus')return aIn?[]:bIn?'hole':[A];return aIn||bIn?'hole':[A,B]}
+  const mark=(L,other,ent0)=>{let e=ent0,v=L[0];do{if(v.X){v.ent=e;e=!e}v=v.nx}while(v!==L[0])};
+  const s0in=inside(Bp,A[0]),c0in=inside(A,Bp[0]);
+  if(op==='intersect'){mark(SL,Bp,!s0in);mark(CL,A,!c0in)}else if(op==='union'){mark(SL,Bp,s0in);mark(CL,A,c0in)}else{mark(SL,Bp,s0in);mark(CL,A,!c0in)}
+  const out=[];const all=[];{let v=SL[0];do{if(v.X)all.push(v);v=v.nx}while(v!==SL[0])}
+  for(const st of all){if(st.vis)continue;const poly=[{x:st.x,y:st.y}];let cur=st,guard=0;
+    do{cur.vis=true;cur.nb.vis=true;if(cur.ent){do{cur=cur.nx;poly.push({x:cur.x,y:cur.y})}while(!cur.X&&++guard<1e5)}else{do{cur=cur.pv;poly.push({x:cur.x,y:cur.y})}while(!cur.X&&++guard<1e5)}cur=cur.nb}while(!cur.vis&&++guard<1e5);
+    poly.pop();if(poly.length>2)out.push(poly)}
+  return out.filter(P=>area(P)>.3)};
+/* 外周を直線 a→b で2つに切る位置：[{e,t,x,y,u}]（u は直線上の位置）。曲線の辺にも対応 */
+G.lineHits=(pc,a,b)=>{const n=pc.pts.length,H=[];for(let e=0;e<n;e++){const sp=G.segPts(pc.pts,e),q=pc.pts[(e+1)%n],L=[...sp,{x:q.x,y:q.y,t:1}];
+  for(let k=0;k<L.length-1;k++){const p1=L[k],p2=L[k+1],d=(p2.x-p1.x)*(b.y-a.y)-(p2.y-p1.y)*(b.x-a.x);if(Math.abs(d)<1e-12)continue;
+    const s=((a.x-p1.x)*(b.y-a.y)-(a.y-p1.y)*(b.x-a.x))/d,u=((a.x-p1.x)*(p2.y-p1.y)-(a.y-p1.y)*(p2.x-p1.x))/d;if(s<0||s>=1)continue;
+    const t0=p1.t??0,t1=p2.t??1;H.push({e,t:t0+(t1-t0)*s,x:p1.x+(p2.x-p1.x)*s,y:p1.y+(p2.y-p1.y)*s,u})}}return H.sort((p,q)=>p.u-q.u)};
 G.flatten=pc=>{if(!G.hasCurve(pc.pts))return;const f=[];const n=pc.pts.length;for(let e=0;e<n;e++){const sp=G.segPts(pc.pts,e);sp.forEach((q,i)=>f.push(i===0?{id:pc.pts[e].id,x:q.x,y:q.y}:G.P(q.x,q.y)))}pc.pts=f};
 G.transform=(pc,fn,lin)=>{const b=G.bbox(G.flat(pc.pts)),c={x:b.cx,y:b.cy};for(const p of pc.pts){const q=fn(p.x-c.x,p.y-c.y);p.x=q.x+c.x;p.y=q.y+c.y;if(p.hi)p.hi=lin(p.hi);if(p.ho)p.ho=lin(p.ho)}
   for(const l of pc.lines||[])for(const k of ['a','b']){const q=fn(l[k].x-c.x,l[k].y-c.y);l[k]={x:q.x+c.x,y:q.y+c.y}}};
