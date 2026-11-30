@@ -6,7 +6,7 @@ const store={get(k,d){try{const v=localStorage.getItem('ps2.'+k);return v?JSON.p
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)};
 const COLORS=['#2f4a7a','#1f2a44','#7a2f3c','#c9473d','#3f6b5a','#8a7b5a','#d8cbb0','#f2f0ea','#2b2b2e','#c9a3d4','#e3a72f','#6f8fb0'];
 const PRINTS={plain:'無地',stripe:'ストライプ',check:'チェック',gingham:'ギンガム',dot:'ドット',twill:'綾織り'};
-const TOOLS=[['select','選択','V'],['direct','ダイレクト選択','A'],0,['pen','ペン','P'],['rect','長方形','M'],['ellipse','楕円','L'],0,['sew','縫製','N'],['msew','複数縫製','B'],['zip','ファスナー','X'],['dart','ダーツ','D'],['tuck','タック','T'],['pleat','プリーツ','Q'],['knife','切り開き','K'],0,['iline','内部線','G'],['notch','合印','U'],['button','ボタン','O'],['stitch','ステッチ','J'],['print','プリント','Y'],['rotate','回転','R'],['satool','縫い代','E'],0,['measure','計測','I'],['hand','手のひら','H'],['zoom','ズーム','Z']];
+const TOOLS=[['select','選択','V'],['direct','ダイレクト選択','A'],0,['pen','ペン','P'],['rect','長方形','M'],['ellipse','楕円','L'],0,['sew','縫製','N'],['msew','複数縫製','B'],['zip','ファスナー','X'],['dart','ダーツ','D'],['tuck','タック','T'],['pleat','プリーツ','Q'],['knife','展開','K'],0,['iline','内部線','G'],['notch','合印','U'],['button','ボタン','O'],['stitch','ステッチ','J'],['print','プリント','Y'],['rotate','回転','R'],['satool','縫い代','E'],0,['measure','計測','I'],['hand','手のひら','H'],['zoom','ズーム','Z']];
 /* 長押しで出てくる仲間のツール（イラストレーターのツールグループと同じ） */
 const GROUPS={iline:['iline','irect','iell','ipoly'],direct:['direct','seg']};
 const TOOLX=[['irect','内部の長方形',''],['iell','内部の楕円',''],['ipoly','内部の多角形',''],['seg','セグメント','\\']];
@@ -32,7 +32,7 @@ const HINTS={irect:'パーツの中をドラッグして内部の長方形（ポ
   pen:'クリックで角、ドラッグで曲線のアンカー・Shiftで45°・最初の点をクリック／Enter／ダブルクリックで閉じる・Escで中止・既存の辺をクリックでアンカー追加',
   rect:'ドラッグで長方形（Shiftで正方形、Altで中心から）・クリックだけで寸法を入力',ellipse:'ドラッグで楕円（Shiftで正円、Altで中心から）・クリックだけで寸法を入力',
   sew:'1本目の辺→2本目の辺の順にクリックで縫い合わせ・Shift＋クリックで1本目を隣の辺へ延長',dart:'辺の上をクリックしてダーツを入れる（幅・長さはプロパティかコマンド dart 幅 長さ）',
-  tuck:'辺の上をクリックしてタックを入れる（幅・深さはプロパティかコマンド tuck 幅 深さ）',knife:'パーツを横切るように線を引くと切り開く（Shiftで45°・開き量はプロパティかコマンド slash）',
+  tuck:'辺の上をクリックしてタックを入れる（幅・深さはプロパティかコマンド tuck 幅 深さ）',knife:'展開：Vで選んだパーツだけを展開。1回目のクリックで軸、2回目のクリックで線（ドラッグでも可・Shiftで45°・開き量はプロパティかコマンド slash 量）',
   measure:'ドラッグで距離と角度を計測（Shiftで45°）',zip:'1本目の辺 → 2本目の辺をクリックでファスナー（開閉はプロパティ）',stitch:'辺か内部線をクリックでステッチ（飾り縫い）を入れる・幅や針目、糸の色はプロパティで',print:'パーツの中をクリックでプリント（文字や画像）を置く・ドラッグで移動・内容と大きさはプロパティで',iline:'パーツの中をドラッグで内部線を引く（Shiftで45°）・内部線は縫製やゴム、折り目に使えます',button:'パーツの中をクリックでボタン（またはボタンホール）を付ける・種類と大きさはプロパティで・ドラッグで移動',pleat:'辺をクリックでプリーツを入れる（本数・幅・深さはプロパティかコマンド pleat 本数 幅 深さ）',notch:'辺をクリックで合印（ノッチ）を入れる・合印をクリックで選択して位置を数値で調整・Deleteで削除',msew:'縫い合わせたい辺を何本でもクリック → Enter → 相手側の辺をクリック → Enterで縫製（長さの合計で合わせます・Escで中止）',hand:'ドラッグで画面を動かす（どのツールでもSpaceを押しながらドラッグで同じ操作）',zoom:'クリックで拡大・Alt＋クリックで縮小・ドラッグで範囲を拡大'};
 const app={st:null,sel:{type:null},tool:'select',tool3:'grab',multi:null,pending:null,opt:Object.assign({dartW:2.5,dartD:9,tuckW:3,tuckD:6,slashAmt:4,slashMode:'rotate',snap:true,ironR:6,ironK:.5,btnD:1.5,btnKind:'button',stOff:.6,stLen:.4,stColor:'#f2e9d8',stRows:1,prText:'LOGO',prH:4,prW:10,prColor:'#ffffff',pleatN:6,pleatW:3,pleatD:20,nest:true,grW:2,grH:1},store.get('opt',{})),
   body:Object.assign({},PS.body.DEF,{skin:'skin'},store.get('body',{})),sim:Object.assign({h:2.5,seams:true},store.get('sim',{}))};
@@ -119,7 +119,8 @@ app.panel=()=>{
         +`<div class="btns"><button class="btn" data-a="phReset">生地の初期値に戻す</button></div>`}
     h+=`<div class="kv"><span>幅 × 丈</span><b>${b.w.toFixed(1)} × ${b.h.toFixed(1)} cm</b><span>外周</span><b>${G.perim(FL).toFixed(1)} cm</b><span>面積</span><b>${(Math.abs(G.area(FL))/100).toFixed(1)} dm²</b><span>点の数</span><b>${P.pts.length}</b></div>`;
     h+=`<div class="btns"><button class="btn" data-a="dup">複製</button><button class="btn" data-a="dupm">左右反転コピー</button><button class="btn" data-a="mirror">左右反転</button><button class="btn" data-a="del">パーツを削除</button></div>`;
-    h+=P.link?`<p class="note">⇋ 左右対称で連動中：片方を直すと、もう片方も反転した形で同じに変わります。</p><div class="btns"><button class="btn" data-a="unlink">連動を解除</button></div>`:`<div class="btns"><button class="btn" data-a="link">左右対称の連動パーツを作る</button></div>`}}
+    h+=P.conn?`<p class="note" style="border-left:3px solid ${E.connColor(P.conn)};padding-left:6px">🔗${E.connLabel(P.conn)} 接続中：${app.st.pieces.filter(Q=>Q!==P&&Q.conn===P.conn).map(Q=>esc(Q.name)).join('・')} と一緒に編集・移動できます。</p><div class="btns"><button class="btn" data-a="disc">接続を解除</button></div>`:'';
+    h+=P.link?`<p class="note">${P.lsame?'⇉ 同じ形で連動中：片方を直すと、もう片方も同じ形に変わります。':'⇋ 左右対称で連動中：片方を直すと、もう片方も反転した形で同じに変わります。'}</p><div class="btns"><button class="btn" data-a="unlink">連動を解除</button></div>`:`<div class="btns"><button class="btn" data-a="link">左右対称の連動パーツを作る</button></div>`}}
   if(s.type==='seam'){const m=st.seams.find(x=>x.id===s.s);if(m){const k=st.seams.indexOf(m),L=x=>G.parts(x).reduce((t,q)=>{const P=piece(q.p),sp=P&&G.sidePts(P,q);return t+(sp?G.polyLen(sp):0)},0),la=L(m.a),lb=L(m.b);
     const nm=x=>[...new Set(G.parts(x).map(q=>{const P=piece(q.p);return P?P.name:'?'}))].join('＋')+(x.list?`（${x.list.length}本）`:'');
     h+=`<h3><span style="color:${E.seamColor(k)}">●</span> 縫製 ${k+1}${m.kind==='dart'?'（ダーツ）':m.kind==='tuck'?'（タック）':m.kind==='pleat'?'（プリーツ）':m.kind==='zipper'?'（ファスナー）':''}</h3><div class="kv"><span>${esc(nm(m.a))}</span><b>${la.toFixed(1)} cm</b><span>${esc(nm(m.b))}</span><b>${lb.toFixed(1)} cm</b><span>差（いせ量）</span><b>${(la-lb).toFixed(1)} cm</b></div>`;
@@ -226,7 +227,8 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='link'&&P)app.apply(()=>{const Q=app.clonePiece(P,G.bbox(G.flat(P.pts)).w+8,0);Q.name=P.name.replace(/（.*?）$/,'')+'（対称）';const gid=G.uid('lk');P.link=Q.link=gid;P.mir=false;Q.mir=true;
     P.lmap={};Q.lmap={};G.linkSync(P,Q);for(const k in Q.lmap)P.lmap[Q.lmap[k]]=k;if(Q.slot==='armL')Q.slot='armR';else if(Q.slot==='armR')Q.slot='armL';else Q.shift=-(P.shift||0);
     app.st.pieces.push(Q);app.select({type:'piece',p:Q.id});return true});
-  if(a==='unlink'&&P)app.apply(()=>{for(const Q of app.st.pieces)if(Q.link===P.link&&Q!==P){delete Q.link;delete Q.lmap}delete P.link;delete P.lmap;return true});
+  if(a==='disc'&&P)app.disconnect(P.id);
+  if(a==='unlink'&&P)app.apply(()=>{for(const Q of app.st.pieces)if(Q.link===P.link&&Q!==P){delete Q.link;delete Q.lmap;delete Q.lsame}delete P.link;delete P.lmap;delete P.lsame;return true});
   if((a==='corner'||a==='smooth')&&P)app.apply(()=>{const i=app.sel.i,p=P.pts[i],n=P.pts.length;if(a==='corner'){delete p.hi;delete p.ho;p.smooth=false}else{const q0=P.pts[(i-1+n)%n],q1=P.pts[(i+1)%n],dx=(q1.x-q0.x)/6,dy=(q1.y-q0.y)/6;p.hi={x:-dx,y:-dy};p.ho={x:dx,y:dy};p.smooth=true}return true});
   if(a==='straight'&&P)app.apply(()=>{const i=app.sel.i,n=P.pts.length;delete P.pts[i].ho;delete P.pts[(i+1)%n].hi;P.pts[i].smooth=P.pts[(i+1)%n].smooth=false;return true});
   if(a==='split'&&P)app.apply(()=>{G.splitAt(P,app.sel.i,.5);app.select({type:'point',p:P.id,i:app.sel.i+1});return true});
@@ -249,11 +251,22 @@ function releaseGuide(){const gs=app.st.guides||[],sel=app.sel.type==='guide'?gs
 app.makeGuide=makeGuide;app.releaseGuide=releaseGuide;
 
 /* ---------- 右クリックメニュー（2D・3D共通） ---------- */
+/* ---------- 接続：別のパーツと一緒に編集する ---------- */
+app.startConnect=(pid,mode)=>{app.connecting={from:pid,mode};app.hint(mode==='conn'?'接続：一緒に編集したいパーツをクリック（Escでやめる）':'形の連動：形を合わせたいパーツをクリック（そのパーツの形がこのパーツの形に置き換わります・Escでやめる）');E.render()};
+app.connectPieces=(a,b,mode)=>{const A=piece(a),B=piece(b);if(!A||!B||A===B)return;
+  if(mode==='conn'){app.apply(()=>{const g=A.conn||B.conn||G.uid('cn');for(const Q of app.st.pieces)if(Q.conn&&(Q.conn===A.conn||Q.conn===B.conn))Q.conn=g;A.conn=B.conn=g;app.select({type:'piece',p:A.id});return true});
+    toast(`「${A.name}」と「${B.name}」を接続しました：どちらを選んでいても両方を編集でき、移動も一緒になります`);return}
+  app.apply(()=>{const g=G.uid('lk');for(const Q of app.st.pieces)if(Q!==A&&Q!==B&&(Q.link===A.link||Q.link===B.link)){delete Q.link;delete Q.lmap;delete Q.lsame}
+    A.link=B.link=g;A.mir=false;B.mir=mode==='mir';if(mode==='same'){A.lsame=B.lsame=true}else{delete A.lsame;delete B.lsame}
+    A.lmap={};B.lmap={};G.linkSync(A,B);for(const k in B.lmap)A.lmap[B.lmap[k]]=k;app.select({type:'piece',p:A.id});return true});
+  toast(mode==='mir'?`「${B.name}」を「${A.name}」と左右対称に連動しました`:`「${B.name}」を「${A.name}」と同じ形で連動しました`)};
+app.disconnect=pid=>{const P=piece(pid);if(!P||!P.conn)return;app.apply(()=>{const g=P.conn;delete P.conn;const rest=app.st.pieces.filter(Q=>Q.conn===g);if(rest.length<2)rest.forEach(Q=>delete Q.conn);return true});toast('接続を解除しました')};
 const panelAct=a=>{const b=document.createElement('button');b.dataset.a=a;b.hidden=true;$('#panel').appendChild(b);b.click();b.remove()};
 function ctxMenu(x,y,pid,gid,eidx){document.querySelectorAll('.ctx').forEach(m=>m.remove());const P=piece(pid),m=document.createElement('div');m.className='ctx';m.setAttribute('role','menu');
   const it=(k,l,key)=>`<button data-c="${k}" role="menuitem">${l}${key?`<kbd>${key}</kbd>`:''}</button>`,hr='<hr>';let h='';
   if(P){if(app.sel.p!==P.id)app.select({type:'piece',p:P.id});
-    h+=`<div class="ch">${esc(P.name)}</div>`+(eidx!=null?it('saE',`この辺の縫い代…（今 ${((P.saE||{})[P.pts[eidx].id]??(P.sa??1))} cm）`,'E')+'<hr>':'')+it('dup','複製','⌘D')+it('dupm','左右反転コピー')+(P.link?it('unlink','左右の連動を解除'):it('link','左右対称の連動コピー'))+hr
+    h+=`<div class="ch">${esc(P.name)}</div>`+(eidx!=null?it('saE',`この辺の縫い代…（今 ${((P.saE||{})[P.pts[eidx].id]??(P.sa??1))} cm）`,'E')+'<hr>':'')+it('dup','複製','⌘D')+it('dupm','左右反転コピー')+(P.link?it('unlink',P.lsame?'形の連動を解除':'左右の連動を解除'):it('link','左右対称の連動コピー'))+hr
+      +`<div class="ch sub">接続（ほかのパーツと一緒に編集）</div>`+it('conn','接続…（次にクリックしたパーツと）')+it('lnkS','形を連動…（同じ向き）')+it('lnkM','形を連動…（左右対称）')+(P.conn?it('disc',`接続を解除（🔗${E.connLabel(P.conn)}）`):'')+hr
       +it('mirror','左右反転')+it('flipv','上下反転')+it('r90','90°回す')+it('r-90','-90°回す')+it('r180','180°回す')+it('rotT','回転ツールで回す','R')+hr
       +it('front','前面へ（重ね順）')+it('back','背面へ（重ね順）')+it('lock',P.locked?'ロックを解除':'ロック（動かないように）')+it('hide','隠す')+(app.st.pieces.some(q=>q.hidden)?it('showAll','隠したパーツをすべて表示'):'')+hr
       +it('freeze',P.frozen?'フリーズを解除（布を動かす）':'フリーズ（3Dで形を固定）')+it('simoff',P.simOff?'シミュレーションに戻す':'シミュレーションから外す')+it('re3d','3Dの配置をリセット')+it('resim','着せ直す')+hr
@@ -265,7 +278,7 @@ function ctxMenu(x,y,pid,gid,eidx){document.querySelectorAll('.ctx').forEach(m=>
   const off=e=>{if(!m.contains(e.target)){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
   m.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;m.remove();document.removeEventListener('pointerdown',off,true);const c=b.dataset.c;const ap=fn=>app.apply(()=>{fn();return true});
     try{if(['dup','dupm','link','unlink'].includes(c))panelAct(c);
-    if(c==='mirror')run('mirror');if(c==='flipv')run('flipv');if(c==='r90')run('rotate 90');if(c==='r-90')run('rotate -90');if(c==='r180')run('rotate 180');if(c==='rotT')setTool('rotate');
+    if(c==='conn')app.startConnect(P.id,'conn');if(c==='lnkS')app.startConnect(P.id,'same');if(c==='lnkM')app.startConnect(P.id,'mir');if(c==='disc')app.disconnect(P.id);if(c==='mirror')run('mirror');if(c==='flipv')run('flipv');if(c==='r90')run('rotate 90');if(c==='r-90')run('rotate -90');if(c==='r180')run('rotate 180');if(c==='rotT')setTool('rotate');
     if(c==='front'||c==='back')ap(()=>{const a=app.st.pieces,i=a.indexOf(P);a.splice(i,1);c==='front'?a.push(P):a.unshift(P);P.layer=Math.max(0,(P.layer||0)+(c==='front'?1:-1));if(!P.layer)delete P.layer});
     if(c==='lock')ap(()=>{P.locked=!P.locked;if(!P.locked)delete P.locked});
     if(c==='hide'){ap(()=>{P.hidden=true});app.select({type:null});toast('パーツを隠しました（右クリック→すべて表示 で戻せます）')}
@@ -332,7 +345,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();if(over==='3d'){if(!e.repeat)togglePlay()}else E.setSpace(true);return}
   if(e.key.startsWith('Arrow')){e.preventDefault();const d=e.shiftKey?1:.1;nudge(e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0);return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel();return}
-  if(e.key==='Escape'){app.multi=null;E.cancel();app.select({type:null});return}
+  if(e.key==='Escape'){if(app.connecting){app.connecting=null;app.hint('接続をやめました');return}app.multi=null;E.cancel();app.select({type:null});return}
   if(e.key==='Enter'){if(app.multiNext())return;E.finishPen();return}
   if(e.key==='/'){e.preventDefault();$('#cmd').focus();return}
   if(k==='f'){E.fit();E.render();return}
@@ -344,7 +357,7 @@ addEventListener('blur',()=>E.setSpace(false));
 /* ---------- コマンドライン ---------- */
 const CMDS=[['rect 幅 高さ [x y]','長方形のパーツを作る'],['square 辺','正方形'],['ellipse 幅 高さ [x y]','楕円'],['circle 直径','正円'],['move dx dy','選択を移動'],['rotate 角度','選択パーツを回転（反時計回り）'],
   ['scale % [縦%]','選択パーツを拡大縮小'],['mirror / flipv','左右／上下に反転'],['dup / del','複製／削除'],['len cm','選択した辺の長さ'],['sa cm','縫い代'],['name 名前','パーツ名'],
-  ['dart 幅 長さ','ダーツツール'],['tuck 幅 深さ','タックツール'],['slash 量 [rotate|parallel]','切り開きツール'],['grain 角度','地の目'],['fabric 種類','生地（silk cotton linen wool denim knit）'],
+  ['dart 幅 長さ','ダーツツール'],['tuck 幅 深さ','タックツール'],['slash 量 [rotate|parallel]','展開ツール'],['grain 角度','地の目'],['fabric 種類','生地（silk cotton linen wool denim knit）'],
   ['zoom % / fit','表示'],['snap on|off','方眼スナップ'],['sim / reset','シミュレーション再生停止／着せ直し'],['avatar','アバター編集を開く'],['pleat 本数 幅 長さ','プリーツ'],['zip / stitch 幅 針目 / print 文字','ファスナー・ステッチ・プリント'],['fold 角度 / layer 番号 / tack','折り目・重ね順・タック止め'],['pose a|t|down|bend / render [white]','ポーズ・画像の書き出し'],['button 大きさ / hole 大きさ / fasten','ボタン・ボタンホール・留める'],['elastic %','選んだ辺・内部線をゴムに'],['grade on|off / grade sizes S M L / grade auto 幅 丈','グレーディング'],['size L / nest on|off','表示サイズ・全サイズ重ね'],['link / unlink','左右対称の連動'],['undo / redo','元に戻す／やり直す'],['v a p m l n d t k i h z','ツール切り替え']];
 const hist=[];let hi=0;
 function run(line){const a=line.trim().split(/\s+/),c=(a[0]||'').toLowerCase(),n=a.slice(1).map(Number),P=piece(app.sel.p),ctr=E.center();
