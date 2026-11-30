@@ -10,7 +10,7 @@ const TOOLS=[['select','選択','V'],['direct','ダイレクト選択','A'],0,['
 const TL=TOOLS.filter(Boolean);
 const TOOLS3=[['grab','選択・つかむ','V'],['pin','ピン','W'],0,['sew','縫製','N'],['msew','複数縫製','B'],0,['dart','ダーツ','D'],['tuck','タック','T'],['tack','タック止め','K'],['iron','アイロン','I']];
 const TL3=TOOLS3.filter(Boolean);
-const HINTS3={grab:'布をドラッグで引っぱる・Shift＋クリックでピン・空白ドラッグで回転・右ドラッグで移動・ホイールで拡大',pin:'布をクリックでピン留め／解除（ピンの点は動かなくなります）',
+const HINTS3={grab:'布をドラッグで引っぱる・Shift＋クリックでピン・空白を左ドラッグで移動・右ドラッグで回転・ホイールで拡大',pin:'布をクリックでピン留め／解除（ピンの点は動かなくなります）',
   sew:'布のふち（1本目）→ もう一方のふち（2本目）をクリックで縫い合わせ',msew:'縫い合わせたいふちを何本でもクリック → Enter → 相手側のふちをクリック → Enterで縫製（Escで中止）',
   dart:'布のふちをクリックしてダーツを入れる（幅・長さは2D側のプロパティ）',tuck:'布のふちをクリックしてタックを入れる',tack:'布の2か所を順にクリックすると、その2点を縫い止めます（タック止め）',iron:'布の上をドラッグしてアイロンがけ（しわを伸ばして押さえる）・ブラシの大きさは2D側のプロパティ'};
 const ICON={select:'<path d="M5 3l12 9-5.5 1L9 19z" fill="currentColor"/>',direct:'<path d="M5 3l12 9-5.5 1L9 19z"/>',
@@ -145,7 +145,7 @@ $('#sizeSel').onchange=e=>{const gr=app.st.grading;if(!gr)return;app.apply(()=>{
 const POSES={a:{name:'Aポーズ',armAngle:50,elbow:0},t:{name:'Tポーズ',armAngle:85,elbow:0},down:{name:'腕を下ろす',armAngle:22,elbow:0},bend:{name:'肘を曲げる',armAngle:40,elbow:70}};
 app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変えると3Dの体がすぐ作り直されます。服の画面に戻ると新しい体で着せ直します。</p><h3>体型プリセット</h3><div class="btns">${Object.entries(BODYP).map(([k,v])=>`<button class="btn" data-bp="${k}">${v.name}</button>`).join('')}</div><h3>ポーズ</h3><div class="btns">${Object.entries(POSES).map(([k,v])=>`<button class="btn" data-pose="${k}">${v.name}</button>`).join('')}</div><div class="row"><label for="f-posekeep">服を着たまま動かす</label><input type="checkbox" id="f-posekeep" data-k="o.poseKeep"${app.opt.poseKeep?' checked':''}></div><p class="note">入れておくと、服を着せたまま少しずつポーズを変えます（服の画面でも確認できます）。</p><h3>寸法（cm）</h3>`;
   h+=MEAS.map(([k,l,mn,mx])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="0.5" value="${app.body[k]}"><span>${k==='armAngle'?'°':'cm'}</span></div></div>`).join('');
-  h+=sel('b.form','体型',{f:'女性',m:'男性'},app.body.form)+sel('b.skin','見た目',{skin:'肌',mannequin:'マネキン',dark:'ダーク'},app.body.skin);
+  h+=sel('b.form','体型',{f:'女性',m:'男性'},app.body.form)+sel('b.skin','肌の色・見た目',{light:'明るい肌',skin:'標準の肌',tan:'小麦色',deep:'濃い肌',mannequin:'マネキン（髪なし）',dark:'ダークマネキン'},app.body.skin);
   h+=`<div class="btns" style="margin-top:16px"><a class="btn primary" href="#work" style="display:inline-flex;align-items:center;text-decoration:none">服の編集に戻る</a></div>`;
   $('#avpanel').innerHTML=h};
 function onPanel(e,final){
@@ -154,7 +154,7 @@ function onPanel(e,final){
   if(k.startsWith('o.')){app.opt[k.slice(2)]=v;store.set('opt',app.opt);if(k==='o.nest')E.render();return}
   if(k.startsWith('b.')){const kk=k.slice(2);app.body[kk]=kk==='skin'||kk==='form'?v:Math.max(+t.min||0,Math.min(+t.max||999,+v));store.set('body',app.body);
     t.value=app.body[kk];
-    if(kk==='skin')skinMat();else scheduleBody();return}
+    if(kk==='skin'){skinMat();scheduleBody()}else scheduleBody();return}
   if(k.startsWith('m.')){if(!final)return;app.sim[k.slice(2)]=v;store.set('sim',app.sim);scheduleRebuild(false);return}
   if(t.type==='range'&&!final){const P=piece(app.sel.p);if(P&&(k==='grain'||k==='sa')){P[k]=v;E.render()}return}
   const s=app.sel,P=piece(s.p);
@@ -210,11 +210,11 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 /* ---------- ツールバー ---------- */
 $('#preset').innerHTML='<option value="">ひな形から新規…</option>'+Object.entries(PS.presets).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
 $('#preset').onchange=e=>{if(e.target.value)fromPreset(e.target.value);e.target.value=''};
-$('#tools').innerHTML=TOOLS.map(t=>t?`<button class="tb" data-tool="${t[0]}" title="${t[1]} (${t[2]})" aria-label="${t[1]}">${'<svg viewBox="0 0 24 24">'+ICON[t[0]]+'</svg>'}<span class="k">${t[2]}</span></button>`:'<hr>').join('');
+$('#tools').innerHTML=TOOLS.map(t=>t?`<button class="tb" data-tool="${t[0]}" aria-label="${t[1]}">${'<svg viewBox="0 0 24 24">'+ICON[t[0]]+'</svg>'}<span class="k">${t[2]}</span></button>`:'<hr>').join('');
 const setTool=t=>{app.tool=t;app.pending=null;app.multi=null;E.cancel();document.querySelectorAll('#tools .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));app.hint();app.panel();E.render()};app.setTool=setTool;
 $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(b)setTool(b.dataset.tool)};
 $('#undo').onclick=doUndo;$('#redo').onclick=doRedo;
-$('#dockT').onclick=()=>{$('#dock').classList.toggle('off');$('#dockT').classList.toggle('on',!$('#dock').classList.contains('off'));requestAnimationFrame(()=>E.render())};$('#dockT').classList.add('on');
+$('#dockT').onclick=()=>{$('#dock').classList.toggle('off');$('#dock').style.width=$('#dock').classList.contains('off')?'':lay.dock+'px';$('#dockT').classList.toggle('on',!$('#dock').classList.contains('off'));requestAnimationFrame(()=>E.render())};$('#dockT').classList.add('on');
 /* マウスがどちらの画面上にあるか（Spaceの意味を切り替える） */
 let over='2d';$('.v2').addEventListener('pointerenter',()=>over='2d');$('#v3').addEventListener('pointerenter',()=>over='3d');
 let clip=null;
@@ -232,6 +232,7 @@ addEventListener('keydown',e=>{
   if(mod&&(k==='='||k==='+'||k===';')){e.preventDefault();E.zoom(1/1.25);return}
   if(mod&&k==='-'){e.preventDefault();E.zoom(1.25);return}
   if(mod&&k==='0'){e.preventDefault();E.fit();E.render();return}
+  if(mod&&(k==='1'||k==='2'||k==='3')){e.preventDefault();if(k==='3'){lay.mode='both';applyLayout()}else app.layout(k==='1'?'3d':'2d');return}
   if(mod||e.altKey)return;
   if(e.code==='Space'){e.preventDefault();if(over==='3d'){if(!e.repeat)togglePlay()}else E.setSpace(true);return}
   if(e.key.startsWith('Arrow')){e.preventDefault();const d=e.shiftKey?1:.1;nudge(e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0);return}
@@ -321,7 +322,7 @@ if(!window.THREE){$('#status').textContent='3Dライブラリを読み込めま�
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setClearColor(0,0);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,1,.05,50);
-const controls=new THREE.OrbitControls(camera,canvas);controls.enableDamping=true;controls.minDistance=.6;controls.maxDistance=7;controls.maxPolarAngle=1.65;
+const controls=new THREE.OrbitControls(camera,canvas);controls.enableDamping=true;controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};controls.screenSpacePanning=true;controls.minDistance=.6;controls.maxDistance=7;controls.maxPolarAngle=1.65;
 const front=()=>{camera.position.set(0,1.15,3.6);controls.target.set(0,.98,0);controls.update()};front();
 scene.add(new THREE.HemisphereLight(0xeef2ff,0x30281f,.55));
 const key=new THREE.DirectionalLight(0xfff4e8,1.6);key.position.set(1.6,3.2,2.4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-1,right:1,top:2,bottom:-.1,near:.5,far:8});key.shadow.bias=-.0004;key.shadow.normalBias=.015;scene.add(key);
@@ -329,13 +330,22 @@ const fill=new THREE.DirectionalLight(0xbfd2ff,.45);fill.position.set(-2.2,1.6,1
 const rim=new THREE.DirectionalLight(0xffffff,.7);rim.position.set(-.5,2.4,-2.6);scene.add(rim);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(1.5,72),new THREE.MeshStandardMaterial({color:0x0f1013,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(stage);resize();
-const SKIN={skin:{color:0xc28a6c,roughness:.55,sheen:.3},mannequin:{color:0xe9e6e1,roughness:.7,sheen:0},dark:{color:0x3a3d44,roughness:.45,sheen:0}};
-const bodyMat=new THREE.MeshPhysicalMaterial({color:0xd7ae94,roughness:.55,sheen:.3,sheenRoughness:.8,sheenColor:new THREE.Color(0xffd9c4)});
+const SKIN={skin:{color:0xd9a487,roughness:.5,sheen:.35},light:{color:0xf0c8ae,roughness:.5,sheen:.35},tan:{color:0xa86f4e,roughness:.5,sheen:.3},deep:{color:0x6b4430,roughness:.48,sheen:.25},mannequin:{color:0xe9e6e1,roughness:.7,sheen:0},dark:{color:0x3a3d44,roughness:.45,sheen:0}};
+const bodyMat=new THREE.MeshPhysicalMaterial({color:0xd7ae94,vertexColors:true,roughness:.5,sheen:.35,sheenRoughness:.7,sheenColor:new THREE.Color(0xffc9b0),clearcoat:.08,clearcoatRoughness:.6});
 function skinMat(){const o=SKIN[app.body.skin]||SKIN.skin;bodyMat.color.setHex(o.color);bodyMat.roughness=o.roughness;bodyMat.sheen=o.sheen;bodyMat.needsUpdate=true}skinMat();
-let bodyMesh=null;
-function buildBody(){F=PS.body.bake(app.body);const m=PS.body.mesh(F);if(bodyMesh){scene.remove(bodyMesh);bodyMesh.geometry.dispose()}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(m.nrm,3));g.setIndex(new THREE.BufferAttribute(m.idx,1));
-  bodyMesh=new THREE.Mesh(g,bodyMat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;scene.add(bodyMesh)}
+let bodyMesh=null,hairMeshObj=null,eyeObjs=[];
+const hairMat=new THREE.MeshPhysicalMaterial({color:0x2a1d16,roughness:.42,sheen:.8,sheenRoughness:.35,sheenColor:new THREE.Color(0x7a5a44)});
+const eyeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#f4f1ec';g.fillRect(0,0,128,128);
+  const gr=g.createRadialGradient(64,64,4,64,64,26);gr.addColorStop(0,'#1a120c');gr.addColorStop(.3,'#3b2717');gr.addColorStop(.85,'#6b4a2e');gr.addColorStop(1,'#2a1b10');g.fillStyle=gr;g.beginPath();g.arc(64,64,26,0,7);g.fill();
+  g.fillStyle='#050505';g.beginPath();g.arc(64,64,10,0,7);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(56,56,4,0,7);g.fill();const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
+const eyeMat=new THREE.MeshPhysicalMaterial({map:eyeTex,roughness:.15,clearcoat:1,clearcoatRoughness:.05});
+function geo(m){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(m.nrm,3));if(m.col)g.setAttribute('color',new THREE.BufferAttribute(m.col,3));g.setIndex(new THREE.BufferAttribute(m.idx,1));return g}
+function buildBody(){F=PS.body.bake(app.body);const m=PS.body.mesh(F);
+  for(const o of [bodyMesh,hairMeshObj,...eyeObjs])if(o){scene.remove(o);o.geometry.dispose()}
+  if(bodyMat.vertexColors!==!!m.col){bodyMat.vertexColors=!!m.col;bodyMat.needsUpdate=true}bodyMesh=new THREE.Mesh(geo(m),bodyMat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;scene.add(bodyMesh);
+  const real=app.body.skin!=='mannequin';hairMeshObj=null;eyeObjs=[];
+  if(real&&PS.body.hairMesh&&F.M.hair){hairMeshObj=new THREE.Mesh(geo(PS.body.hairMesh(F)),hairMat);hairMeshObj.castShadow=true;scene.add(hairMeshObj);
+    eyeObjs=F.M.eyes.map(E=>{const o=new THREE.Mesh(new THREE.SphereGeometry(E.r,32,24),eyeMat);o.position.set(...E.c);o.rotation.set(0,-Math.PI/2,0);scene.add(o);return o})}}
 /* 服を着せたままポーズを少しずつ変える */
 let posing=false;async function animatePose(to){if(posing)return;posing=true;const from={armAngle:app.body.armAngle,elbow:app.body.elbow||0},n=Math.max(1,Math.ceil(Math.max(Math.abs(to.armAngle-from.armAngle),Math.abs(to.elbow-from.elbow))/8));
   for(let k=1;k<=n;k++){app.body.armAngle=+(from.armAngle+(to.armAngle-from.armAngle)*k/n).toFixed(1);app.body.elbow=+(from.elbow+(to.elbow-from.elbow)*k/n).toFixed(1);
@@ -432,7 +442,7 @@ const pick=e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)
   const hit=ray.intersectObjects(S?S.pieces.map(p=>p.mesh):[],false)[0];if(!hit)return null;const p=hit.object.userData.p,f=hit.face;
   let best=-1,bd=1e9;for(const v of [f.a,f.b,f.c]){const i=p.start+v,d=(S.x[i]-hit.point.x)**2+(S.y[i]-hit.point.y)**2+(S.z[i]-hit.point.z)**2;if(d<bd){bd=d;best=i}}return{i:best,point:hit.point}};
 /* 3D側のツール */
-$('#tools3').innerHTML=TOOLS3.map(t=>t?`<button class="tb" data-tool3="${t[0]}" title="${t[1]} (${t[2]})" aria-label="${t[1]}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg><span class="k">${t[2]}</span></button>`:'<hr>').join('');
+$('#tools3').innerHTML=TOOLS3.map(t=>t?`<button class="tb" data-tool3="${t[0]}" aria-label="${t[1]}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg><span class="k">${t[2]}</span></button>`:'<hr>').join('');
 const setTool3=t=>{app.tool3=t;tackA=null;app.pending=null;app.multi=null;document.querySelectorAll('#tools3 .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool3===t));$('#help3').textContent=HINTS3[t];canvas.style.cursor=t==='grab'?'':t==='iron'?'cell':'crosshair';hoverSide=null;app.panel();E.render();updateHi()};app.setTool3=setTool3;
 $('#tools3').onclick=e=>{const b=e.target.closest('[data-tool3]');if(b)setTool3(b.dataset.tool3)};
 /* 3Dでクリックした布の点 → 型紙のどの辺か */
@@ -513,12 +523,35 @@ if(window.desktop&&window.desktop.onUpdate){window.desktop.onUpdate(info=>{let b
     :`<b>最新版 v${esc(info.version)} の準備ができました</b>${info.notes?`<span>${esc(info.notes)}</span>`:''}<span>作業中の型紙はそのまま引き継がれます。</span><div class="btns"><button class="btn primary" data-go>今すぐ更新</button><button class="btn" data-x>あとで（次に開いたとき）</button></div>`;
   b.onclick=e=>{if(e.target.closest('[data-go]')){store.set('st',app.st);window.desktop.applyUpdate()}if(e.target.closest('[data-x]'))b.remove()}})}
 
+/* ---------- 画面の広さ：境目のドラッグ・3Dだけ／2Dだけ・プロパティ欄の幅 ---------- */
+const lay=Object.assign({l:50,mode:'both',dock:290},store.get('layout',{}));
+function applyLayout(){const w=$('#pg-work');w.style.setProperty('--l',lay.l+'%');w.classList.toggle('only3',lay.mode==='3d');w.classList.toggle('only2',lay.mode==='2d');
+  $('#max3').textContent=lay.mode==='3d'?'元の表示に戻す':'3Dだけ';$('#max2').textContent=lay.mode==='2d'?'元の表示に戻す':'2Dだけ';$('#dock').style.width=$('#dock').classList.contains('off')?'':lay.dock+'px';store.set('layout',lay);requestAnimationFrame(()=>{resize();E.render()})}
+app.layout=m=>{lay.mode=lay.mode===m?'both':m;applyLayout()};
+$('#max3').onclick=()=>app.layout('3d');$('#max2').onclick=()=>app.layout('2d');
+{const sp=$('#split');let on=false;sp.addEventListener('pointerdown',e=>{on=true;sp.classList.add('on');sp.setPointerCapture(e.pointerId)});
+  sp.addEventListener('pointermove',e=>{if(!on)return;const r=$('#pg-work').getBoundingClientRect();lay.l=Math.max(12,Math.min(88,(e.clientX-r.left)/r.width*100));applyLayout()});
+  sp.addEventListener('pointerup',()=>{on=false;sp.classList.remove('on')});sp.addEventListener('dblclick',()=>{lay.l=50;applyLayout()});
+  sp.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){lay.l=Math.max(12,lay.l-3);applyLayout()}if(e.key==='ArrowRight'){lay.l=Math.min(88,lay.l+3);applyLayout()}});
+  const dg=$('#dgrip');let dn=false;dg.addEventListener('pointerdown',e=>{dn=true;dg.setPointerCapture(e.pointerId)});
+  dg.addEventListener('pointermove',e=>{if(!dn)return;const r=$('#dock').getBoundingClientRect();lay.dock=Math.max(200,Math.min(560,r.right-e.clientX));applyLayout()});dg.addEventListener('pointerup',()=>dn=false)}
+applyLayout();
+/* ---------- ツールの説明（マウスを乗せると表示） ---------- */
+{const tip=$('#tip');let cur=null,tm=null;
+  const info=el=>{const t2=el.dataset.tool,t3=el.dataset.tool3;if(t2){const t=TL.find(x=>x[0]===t2);return{n:t[1],k:t[2],d:HINTS[t2]}}if(t3){const t=TL3.find(x=>x[0]===t3);return{n:t[1],k:t[2],d:HINTS3[t3]}}
+    const ti=el.dataset.tip||el.getAttribute('title');if(!ti)return null;if(el.getAttribute('title')){el.dataset.tip=ti;el.removeAttribute('title')}const m=/^(.*?)[（(]([^）)]+)[）)](.*)$/.exec(ti);return m&&/^(Ctrl|Shift|[A-Z0-9]$)/.test(m[2])?{n:m[1],k:m[2],d:m[3].replace(/^[／\s]+/,'')}:{n:ti}};
+  document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-tool],[data-tool3],[title],[data-tip]');if(el===cur)return;cur=el;clearTimeout(tm);tip.classList.remove('on');if(!el||el.closest('#svg'))return;
+    const I=info(el);if(!I)return;tm=setTimeout(()=>{tip.innerHTML=`<b>${esc(I.n)}</b>${I.k?`<kbd>${esc(I.k)}</kbd>`:''}${I.d?`<p>${esc(I.d)}</p>`:''}`;const r=el.getBoundingClientRect(),tw=300;
+      let x=r.right+10,y=r.top;if(x+tw>innerWidth)x=Math.max(8,r.left-tw-10);if(el.closest('.top,.ov.tr,.vbtns')){x=Math.min(innerWidth-tw-8,Math.max(8,r.left));y=r.bottom+8}
+      tip.style.left=x+'px';tip.style.top=Math.min(innerHeight-90,y)+'px';tip.classList.add('on')},350)});
+  document.addEventListener('pointerdown',()=>{clearTimeout(tm);tip.classList.remove('on')})}
+
 /* ---------- ページ（服の編集 ⇔ アバター編集） ---------- */
 let page='work';
 function route(){const av=location.hash==='#avatar';page=av?'avatar':'work';$('#pg-work').classList.toggle('on',!av);$('#pg-avatar').classList.toggle('on',av);
   $('#nWork').classList.toggle('on',!av);$('#nAvatar').classList.toggle('on',av);
   const host=av?$('#avstage'):$('#pg-work');if(stage.parentNode!==host)host.insertBefore(stage,host.firstChild);
-  clothGroup.visible=!av;hiObj.forEach(o=>o.visible=!av);$('#ov3').style.display=av?'none':'';$('#tools3').style.display=av?'none':'';$('#help3').textContent=av?'ドラッグで回転・右ドラッグで移動・ホイールで拡大':HINTS3[app.tool3];
+  clothGroup.visible=!av;hiObj.forEach(o=>o.visible=!av);$('#ov3').style.display=av?'none':'';$('#tools3').style.display=av?'none':'';$('#help3').textContent=av?'右ドラッグで回転・左ドラッグで移動・ホイールで拡大':HINTS3[app.tool3];
   if(av){app.avPanel();$('#status').textContent='アバター編集'}else{app.panel();requestAnimationFrame(()=>{E.render();resize()})}resize()}
 addEventListener('hashchange',route);
 

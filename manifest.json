@@ -1,15 +1,15 @@
 {
- "version": "0.9.1",
+ "version": "0.9.2",
  "minShell": "0.5.0",
- "notes": "自動更新を始めました",
+ "notes": "ツールにマウスを乗せると説明が出るように・3Dと2Dの境目をドラッグで広さ調整・3Dだけ／2Dだけの大画面・プロパティ欄の幅調整・3Dは右ドラッグで回転、左ドラッグで移動",
  "files": [
   {
    "path": "index.html",
-   "sha256": "0fcd53e8a8aa0b600ae3bfa2fecd5d1e0035aa097e50be8335f9d83deab537c9"
+   "sha256": "b168c8fe28679ceafcb2a2d18b1c5bcc8a9774ff4f3a214b176f540eaced6e54"
   },
   {
    "path": "js/app.js",
-   "sha256": "03be367b0d896c7dd7bcd6bfe60fce7af218382eb2103a01fbac95381ca8fee3"
+   "sha256": "ce52083e1e07151849347c9e4d5ebd13545936c6e33a541c6311c0d05d292cda"
   },
   {
    "path": "js/body.js",

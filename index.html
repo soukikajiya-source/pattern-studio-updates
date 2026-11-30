@@ -29,7 +29,15 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:1500px){.btn kbd{display:none}.btn{padding:0 8px}}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #6a8cff;outline-offset:1px}
 .page{height:calc(100% - 52px);display:none}.page.on{display:grid}
-#pg-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#pg-work{grid-template-columns:minmax(0,var(--l,50%)) 7px minmax(0,1fr)}
+#pg-work.only3{grid-template-columns:minmax(0,1fr) 0 0}#pg-work.only3>.v2,#pg-work.only3>.split{display:none}
+#pg-work.only2{grid-template-columns:0 0 minmax(0,1fr)}#pg-work.only2>.v3,#pg-work.only2>.split{visibility:hidden}
+.split{background:var(--line);cursor:col-resize;position:relative;touch-action:none}.split:hover,.split.on{background:var(--sel)}
+.split::after{content:"";position:absolute;left:2px;top:50%;width:3px;height:36px;margin-top:-18px;border-left:1px solid #7d8594;border-right:1px solid #7d8594}
+.dock{position:relative}.dock .dgrip{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:3}.dock .dgrip:hover{background:rgba(255,184,77,.4)}
+.vbtns{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;gap:6px}.vbtns .btn{height:28px;font-size:12px;background:rgba(35,39,47,.9)}
+.tip{position:fixed;z-index:30;max-width:300px;background:#0e1014;border:1px solid #3a404c;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.55;color:#d6dae2;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}.tip b{color:#fff;font-size:13px}.tip kbd{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid #4a5160;border-radius:4px;font:11px/18px ui-monospace,Menlo,monospace;color:#ffb84d}.tip p{margin:4px 0 0}
 .v3{position:relative;overflow:hidden;background:radial-gradient(110% 80% at 50% 25%,#3a3f4a 0%,#23262d 55%,#17191e 100%);border-right:1px solid var(--line);min-height:0}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .v2{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;background:#1a1d22;min-height:0}
@@ -48,7 +56,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .cmd input{flex:1;height:28px;border:1px solid var(--line);border-radius:6px;background:#121418;padding:0 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 .cmd output{color:var(--mute);font-size:12px;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov{position:absolute;font-size:12px;color:var(--mute);pointer-events:none}
-.ov.tl{left:10px;top:8px}.ov.bl{left:10px;bottom:8px;right:10px}.ov.tr{right:8px;top:8px;pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ov.tl{left:10px;top:8px}.ov.bl{left:10px;bottom:8px;right:10px}.ov.tr{right:8px;top:8px;left:200px;pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .ov .btn{height:28px;font-size:12px}
 #status{color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:999px}
 #hint{color:#cfd4dd;background:rgba(22,24,29,.7);padding:2px 6px;border-radius:4px}
@@ -131,11 +139,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <main class="page on" id="pg-work">
   <section class="v3" id="v3" aria-label="3Dビュー"><canvas id="gl"></canvas><div class="pal pal3" id="tools3" role="toolbar" aria-label="3Dツール" aria-orientation="vertical"></div><div class="ov tl" style="left:58px"><span id="status">準備中…</span></div>
     <div class="ov tr" id="ov3"><button class="btn" id="tStrain" title="布の伸びを色で表示（青0%→赤12%以上）">ストレイン</button><button class="btn" id="tSelf" title="布どうしの衝突">布の衝突</button><button class="btn" id="tSeam">縫い線</button><button class="btn" id="tPins">ピンを全解除</button><button class="btn" id="tFront">正面</button><button class="btn" id="tShot" title="3Dを高解像度のPNG画像で保存">画像を保存</button></div>
+    <div class="vbtns"><button class="btn" id="max3" title="3Dだけを大きく表示（Ctrl+1）／もう一度で元に戻す">3Dだけ</button></div>
     <div class="ov bl" id="help3" style="left:58px">布をドラッグで引っぱる・Shift＋クリックでピン留め・空白をドラッグで回転・右ドラッグで移動・ホイールで拡大・Spaceで再生／停止</div></section>
+  <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="3Dと2Dの境目（ドラッグで広さを変える・ダブルクリックで半分ずつ）" tabindex="0"></div>
   <section class="v2" aria-label="2D型紙">
     <div class="pal" id="tools" role="toolbar" aria-label="2Dツール" aria-orientation="vertical"></div>
-    <div class="cv" id="cv"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="ov tl">2D 型紙（cm）<select id="sizeSel" class="szs" aria-label="表示サイズ" hidden></select></div><button class="btn dockbtn" id="dockT" title="プロパティを表示／隠す">プロパティ</button><div class="ov bl" id="hint"></div></div>
-    <div class="dock" id="dock"><aside class="panel" id="panel" aria-label="プロパティ"></aside></div>
+    <div class="cv" id="cv"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="ov tl">2D 型紙（cm）<select id="sizeSel" class="szs" aria-label="表示サイズ" hidden></select></div><button class="btn dockbtn" id="dockT" title="プロパティを表示／隠す">プロパティ</button><div class="vbtns" style="right:auto;left:8px;bottom:auto;top:30px"><button class="btn" id="max2" title="2Dだけを大きく表示（Ctrl+2）／もう一度で元に戻す">2Dだけ</button></div><div class="ov bl" id="hint"></div></div>
+    <div class="dock" id="dock"><div class="dgrip" id="dgrip" title="ドラッグでプロパティ欄の幅を変える"></div><aside class="panel" id="panel" aria-label="プロパティ"></aside></div>
     <form class="cmd" id="cmdf" autocomplete="off"><label for="cmd">&gt;</label><input id="cmd" placeholder="コマンド（例：rect 40 60 ／ help で一覧）  / キーで入力" spellcheck="false"><output id="cmdo"></output></form>
   </section>
 </main>
@@ -144,6 +154,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <aside class="avp" id="avpanel" aria-label="アバターの寸法"></aside>
 </main>
 <div class="toast" id="toast" role="status"></div>
+<div class="tip" id="tip" role="tooltip"></div>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
 <script src="js/geom.js"></script>
