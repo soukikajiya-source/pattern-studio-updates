@@ -1,13 +1,38 @@
 /* 布シミュレーション：型紙パーツを格子でメッシュ化 → 体の周りに配置 → 縫製ペアで引き寄せ → Verlet＋位置拘束で落ち着かせる */
 (()=>{
 const G=PS.G;
+/* 生地：物性（重さ g/m²・曲げ・せん断・伸び〈小さいほど伸びる〉・減衰・厚み mm）と見た目（vis：織り・つや・透け） */
 const FAB={
-  silk:{name:'シルク・シフォン',weight:60,bend:.008,shear:.35,stretch:1,damp:.993,limit:true},
-  cotton:{name:'コットン',weight:150,bend:.1,shear:.8,stretch:1,damp:.986,limit:true},
-  linen:{name:'リネン',weight:180,bend:.22,shear:.9,stretch:1,damp:.984,limit:true},
-  wool:{name:'ウール',weight:260,bend:.3,shear:.85,stretch:1,damp:.982,limit:true},
-  denim:{name:'デニム',weight:360,bend:.55,shear:1,stretch:1,damp:.978,limit:true},
-  knit:{name:'ニット（伸びる）',weight:200,bend:.04,shear:.3,stretch:.35,damp:.988,limit:false}
+  cotton:{name:'コットン（ブロード）',cat:'薄手・普通',weight:150,bend:.1,shear:.8,stretch:1,damp:.986,limit:true,thick:.4,vis:{w:'plain',r:.88,sh:.35}},
+  oxford:{name:'オックスフォード',cat:'薄手・普通',weight:160,bend:.14,shear:.85,stretch:1,damp:.985,limit:true,thick:.5,vis:{w:'basket',r:.9,sh:.3}},
+  gauze:{name:'ダブルガーゼ',cat:'薄手・普通',weight:110,bend:.025,shear:.4,stretch:.9,damp:.989,limit:true,thick:.8,vis:{w:'gauze',r:.95,sh:.45}},
+  linen:{name:'リネン',cat:'薄手・普通',weight:180,bend:.22,shear:.9,stretch:1,damp:.984,limit:true,thick:.5,vis:{w:'slub',r:.92,sh:.25}},
+  poly:{name:'ポリエステル',cat:'薄手・普通',weight:120,bend:.06,shear:.6,stretch:1,damp:.988,limit:true,thick:.3,vis:{w:'plain',r:.6,sh:.5}},
+  silk:{name:'シルク',cat:'薄手・とろみ',weight:60,bend:.008,shear:.35,stretch:1,damp:.993,limit:true,thick:.2,vis:{w:'fine',r:.42,sh:.9,shr:.35}},
+  chiffon:{name:'シフォン',cat:'薄手・とろみ',weight:45,bend:.004,shear:.3,stretch:.95,damp:.994,limit:true,thick:.15,vis:{w:'fine',r:.6,sh:.7,op:.55}},
+  georgette:{name:'ジョーゼット',cat:'薄手・とろみ',weight:70,bend:.006,shear:.32,stretch:.9,damp:.993,limit:true,thick:.2,vis:{w:'crepe',r:.8,sh:.5,op:.8}},
+  satin:{name:'サテン',cat:'薄手・とろみ',weight:120,bend:.03,shear:.5,stretch:1,damp:.99,limit:true,thick:.3,vis:{w:'satin',r:.28,sh:1,shr:.25,coat:.15}},
+  organza:{name:'オーガンジー',cat:'透ける・ネット',weight:40,bend:.05,shear:.7,stretch:1,damp:.99,limit:true,thick:.15,vis:{w:'fine',r:.35,sh:.9,op:.42}},
+  tulle:{name:'チュール',cat:'透ける・ネット',weight:25,bend:.02,shear:.5,stretch:.8,damp:.992,limit:true,thick:.2,vis:{w:'net',r:.6,sh:.5,alpha:'net'}},
+  lace:{name:'レース',cat:'透ける・ネット',weight:90,bend:.02,shear:.4,stretch:.85,damp:.99,limit:true,thick:.4,vis:{w:'lace',r:.7,sh:.4,alpha:'lace'}},
+  wool:{name:'ウール',cat:'厚手・ジャケット',weight:260,bend:.3,shear:.85,stretch:1,damp:.982,limit:true,thick:1,vis:{w:'wool',r:.95,sh:.6,shr:.8}},
+  gabardine:{name:'ギャバジン',cat:'厚手・ジャケット',weight:240,bend:.32,shear:.9,stretch:1,damp:.982,limit:true,thick:.6,vis:{w:'twill',r:.82,sh:.35}},
+  tweed:{name:'ツイード',cat:'厚手・ジャケット',weight:380,bend:.45,shear:.92,stretch:1,damp:.98,limit:true,thick:1.6,vis:{w:'tweed',r:.98,sh:.5,shr:.9}},
+  denim:{name:'デニム',cat:'厚手・ジャケット',weight:360,bend:.55,shear:1,stretch:1,damp:.978,limit:true,thick:.9,vis:{w:'twill',r:.95,sh:.25}},
+  sdenim:{name:'ストレッチデニム',cat:'厚手・ジャケット',weight:330,bend:.45,shear:.8,stretch:.6,damp:.98,limit:false,thick:.8,vis:{w:'twill',r:.93,sh:.25}},
+  canvas:{name:'キャンバス（帆布）',cat:'厚手・ジャケット',weight:420,bend:.9,shear:1,stretch:1,damp:.976,limit:true,thick:1.2,vis:{w:'basket',r:.97,sh:.2}},
+  corduroy:{name:'コーデュロイ',cat:'起毛・ふわふわ',weight:320,bend:.35,shear:.85,stretch:1,damp:.981,limit:true,thick:1.5,vis:{w:'cord',r:.95,sh:.8,shr:.5}},
+  velvet:{name:'ベルベット',cat:'起毛・ふわふわ',weight:300,bend:.2,shear:.7,stretch:1,damp:.984,limit:true,thick:1.4,vis:{w:'pile',r:1,sh:1,shr:.3}},
+  fleece:{name:'フリース',cat:'起毛・ふわふわ',weight:280,bend:.12,shear:.5,stretch:.6,damp:.985,limit:false,thick:2.5,vis:{w:'fleece',r:1,sh:.7,shr:.9}},
+  suede:{name:'スエード',cat:'起毛・ふわふわ',weight:500,bend:.8,shear:.95,stretch:1,damp:.978,limit:true,thick:1.2,vis:{w:'suede',r:1,sh:.5,shr:.6}},
+  knit:{name:'ニット（天竺・ジャージー）',cat:'伸びる',weight:200,bend:.04,shear:.3,stretch:.35,damp:.988,limit:false,thick:.6,vis:{w:'knit',r:.9,sh:.4}},
+  rib:{name:'リブ',cat:'伸びる',weight:260,bend:.06,shear:.25,stretch:.25,damp:.987,limit:false,thick:1,vis:{w:'rib',r:.9,sh:.4}},
+  sweat:{name:'スウェット（裏毛）',cat:'伸びる',weight:300,bend:.15,shear:.5,stretch:.5,damp:.985,limit:false,thick:1.4,vis:{w:'knit',r:.95,sh:.45}},
+  spandex:{name:'ストレッチ（スパンデックス）',cat:'伸びる',weight:180,bend:.02,shear:.2,stretch:.2,damp:.99,limit:false,thick:.4,vis:{w:'fine',r:.5,sh:.6,coat:.1}},
+  leather:{name:'レザー（本革）',cat:'革・特殊',weight:900,bend:1.2,shear:1,stretch:1,damp:.975,limit:true,thick:1.2,friction:1.3,vis:{w:'leather',r:.55,sh:.2,coat:.3}},
+  fauxlea:{name:'フェイクレザー',cat:'革・特殊',weight:600,bend:.9,shear:1,stretch:.9,damp:.976,limit:true,thick:1,vis:{w:'leather',r:.4,sh:.15,coat:.5}},
+  nylon:{name:'ナイロン（タフタ）',cat:'革・特殊',weight:70,bend:.05,shear:.6,stretch:1,damp:.99,limit:true,thick:.15,friction:.7,vis:{w:'fine',r:.32,sh:.5,coat:.25}},
+  down:{name:'ダウン（キルト）',cat:'革・特殊',weight:220,bend:.4,shear:.6,stretch:1,damp:.98,limit:true,thick:6,friction:.7,vis:{w:'quilt',r:.35,sh:.5,coat:.3}}
 };
 const SLOTS={front:'体の前',back:'体の後ろ',armL:'左腕',armR:'右腕'};
 function placer(pc,F){

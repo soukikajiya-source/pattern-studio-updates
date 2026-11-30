@@ -124,7 +124,10 @@ app.panel=()=>{
     if(s.type==='edge'){const n=P.pts.length,a=P.pts[s.i],c=P.pts[(s.i+1)%n],cv=G.curve(a,c),L=G.polyLen([...G.segPts(P.pts,s.i),c]);h+=`<h3>辺${cv?'（曲線）':''}</h3>`+num('edge.len','長さ (cm)',L)+`<p class="note">長さを入力すると終点側のアンカーが辺の向きに沿って動きます。</p>`+num('edge.sa','この辺の縫い代 (cm)',(P.saE||{})[a.id]??(P.sa??1))+num('edge.el','ゴム（縮んだ長さ %）',(P.elastic||{})[a.id]??100,1)+`<div class="btns"><button class="btn" data-a="straight">直線にする</button><button class="btn" data-a="split">中点にアンカー追加</button></div>`}
     h+=`<h3>パーツ</h3><div class="row"><label for="f-name">名前</label><input type="text" id="f-name" data-k="name" value="${esc(P.name)}"></div>`;
     h+=sel('slot','配置',C.SLOTS,P.slot)+rng('top','配置の高さ',.3,1.9,.01,P.top??1.6,' m')+rng('shift','周方向ずらし',-40,40,.5,P.shift||0,' cm');
-    h+=sel('fabric','生地',Object.fromEntries(Object.entries(C.FAB).map(([k,v])=>[k,v.name])),P.fabric)+sel('print','柄',PRINTS,P.print||'plain');
+    {const cats={};for(const [k,v] of Object.entries(C.FAB))(cats[v.cat||'その他']||(cats[v.cat||'その他']=[])).push([k,v.name]);
+      h+=`<div class="row"><label for="f-fabric">生地</label><select id="f-fabric" data-k="fabric">${Object.entries(cats).map(([c,L])=>`<optgroup label="${esc(c)}">${L.map(([k,n])=>`<option value="${k}"${k===P.fabric?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div>`}
+    h+=sel('print','柄',PRINTS,P.print||'plain');
+    h+=`<div class="row"><label>生地の画像</label><div class="btns" style="margin:0"><label class="btn" for="f-teximg" style="cursor:pointer">${P.texImg?'画像を変える':'画像を読み込む'}</label><input type="file" id="f-teximg" accept="image/*" hidden>${P.texImg?'<button class="btn" data-a="texx">外す</button>':''}</div></div>`+(P.texImg?rng('texCm','画像1枚の大きさ',1,100,.5,P.texCm||20,' cm'):'');
     h+=`<div class="row"><label>色</label><div class="sws">${COLORS.map(c=>`<button class="sw${c===P.color?' on':''}" data-color="${c}" style="background:${c}" aria-label="色 ${c}"></button>`).join('')}</div></div>`;
     h+=rng('layer','重ね順（0が内側）',0,5,1,P.layer||0,'')+rng('grain','地の目',-90,90,1,P.grain||0,'°')+rng('sa','縫い代',0,4,.1,P.sa??1,' cm');
     {const fb={...C.FAB[P.fabric]},ph=P.phys||{},val=k=>ph[k]??fb[k]??{friction:1,thick:.5}[k];
@@ -245,8 +248,10 @@ function onPanel(e,final){
     if(k==='pt.x'||k==='pt.y'){P.pts[s.i][k.slice(3)]=v;return true}
     if(k==='edge.len'){const n=P.pts.length,a=P.pts[s.i],c=P.pts[(s.i+1)%n],L=G.polyLen([...G.segPts(P.pts,s.i),c])||1;if(v<=0)return false;c.x=a.x+(c.x-a.x)*v/L;c.y=a.y+(c.y-a.y)*v/L;return true}
     P[k]=v;return true});
-  if(k==='color'||k==='print'||k==='grain')refreshMats();
+  if(k==='color'||k==='print'||k==='grain'||k==='fabric'||k==='texCm')refreshMats();
 }
+$('#panel').addEventListener('change',e=>{if(e.target.id!=='f-teximg'||!e.target.files[0])return;const P=piece(app.sel.p);if(!P)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,512/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const url=c.toDataURL('image/jpeg',.88);app.apply(()=>{P.texImg=url;P.texCm=P.texCm||20;return true});refreshMats();toast('生地の画像を読み込みました（「画像1枚の大きさ」で柄の大きさを変えられます）')};im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
 $('#panel').addEventListener('change',e=>{if(e.target.id!=='f-primg'||!e.target.files[0])return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,512/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   app.printImg={src:c.toDataURL('image/png'),w:c.width,h:c.height};toast('画像を読み込みました。パーツの中をクリックして置いてください');app.panel()};im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
 for(const el of [$('#panel'),$('#avpanel'),$('#setpanel')]){new MutationObserver(()=>unitize(el)).observe(el,{childList:true});el.addEventListener('input',e=>onPanel(e,false));el.addEventListener('change',e=>onPanel(e,true))}
@@ -264,6 +269,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='pivReset'){E.pivot=null;E.render()}
   if(a==='phReset'&&P)app.apply(()=>{delete P.phys;return true});
   if(a==='primgx'){app.printImg=null;app.panel()}
+  if(a==='texx'&&P){app.apply(()=>{delete P.texImg;delete P.texCm;return true});refreshMats()}
   if(a==='grOn')app.apply(()=>{app.st.grading={sizes:['S','M','L','XL'],base:'M',active:'M'};return true});
   if(a==='grOff')app.apply(()=>{delete app.st.grading;for(const Q of app.st.pieces)for(const p of Q.pts)delete p.g;return true});
   if(a==='grAuto'){const gr=app.st.grading;app.apply(()=>{for(const Q of (P?[P]:app.st.pieces))G.autoGrade(Q,gr.sizes,gr.base,app.opt.grW,app.opt.grH);return true});toast('グレーディングしました')}
@@ -313,7 +319,7 @@ function ctxMenu(x,y,pid,gid,eidx){document.querySelectorAll('.ctx').forEach(m=>
       +it('mirror','左右反転')+it('flipv','上下反転')+it('r90','90°回す')+it('r-90','-90°回す')+it('r180','180°回す')+it('rotT','回転ツールで回す','R')+hr
       +it('front','前面へ（重ね順）')+it('back','背面へ（重ね順）')+it('lock',P.locked?'ロックを解除':'ロック（動かないように）')+it('hide','隠す')+(app.st.pieces.some(q=>q.hidden)?it('showAll','隠したパーツをすべて表示'):'')+hr
       +it('freeze',P.frozen?'フリーズを解除（布を動かす）':'フリーズ（3Dで形を固定）')+it('simoff',P.simOff?'シミュレーションに戻す':'シミュレーションから外す')+it('re3d','3Dの配置をリセット')+it('resim','着せ直す')+hr
-      +it('sa',(P.sa||0)>0?'縫い代を外す':'縫い代 1cm を付ける')+`<div class="ch sub">生地</div><div class="cfab">${Object.entries(C.FAB).map(([k,f])=>`<button data-c="fab" data-f="${k}" class="${P.fabric===k?'on':''}">${esc(f.name.replace(/（.*?）/,''))}</button>`).join('')}</div>`+hr
+      +it('sa',(P.sa||0)>0?'縫い代を外す':'縫い代 1cm を付ける')+`<div class="ch sub">生地</div><div class="cfab">${Object.entries(C.FAB).filter(([k])=>['cotton','linen','silk','chiffon','satin','wool','denim','knit','rib','fleece','leather','nylon'].includes(k)||k===P.fabric).map(([k,f])=>`<button data-c="fab" data-f="${k}" class="${P.fabric===k?'on':''}">${esc(f.name.replace(/（.*?）/,''))}</button>`).join('')}</div>`+hr
       +it('guide','ガイドに変換','⌘5')+it('del','削除','Del')}
   else if(gid){app.select({type:'guide',g:gid});h+=`<div class="ch">ガイド</div>`+it('gdel','このガイドを削除','Del')+it('grel','ガイドを解除（パーツに戻す）','⌘⌥5')+it('glock',app.opt.glock?'ガイドのロックを解除':'ガイドをロック','⌘⌥;')+it('ghide','ガイドを隠す','⌘;')+it('gclear','ガイドをすべて削除')}
   else h+=it('fit','全体を表示','F')+(app.st.pieces.some(q=>q.hidden)?it('showAll','隠したパーツをすべて表示'):'')+it('rul',app.opt.rulers?'定規を隠す':'定規を表示','⌘R')+it('ghide',app.opt.guides===false?'ガイドを表示':'ガイドを隠す','⌘;')+(clip?it('paste','貼り付け','⌘V'):'')+it('resim','着せ直す');
@@ -538,6 +544,7 @@ let bt=null;function scheduleBody(){clearTimeout(bt);bt=setTimeout(()=>{buildBod
 /* 布の見た目：パーツごとの素材と柄テクスチャ */
 const mats=new Map();
 function tileFor(P){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),col=P.color;
+  if(P.texImg){const im=imgCache.get(P.texImg);if(im&&im.complete&&im.naturalWidth){g.drawImage(im,0,0,256,256);return c}if(!im){const n=new Image();n.onload=()=>{const m=mats.get(P.id);if(m)m.userData.key=null;refreshMats()};n.src=P.texImg;imgCache.set(P.texImg,n)}}
   const lum=parseInt(col.slice(1,3),16)*.3+parseInt(col.slice(3,5),16)*.59+parseInt(col.slice(5,7),16)*.11,ink=lum>165?'rgba(30,34,48,.75)':'rgba(255,255,255,.8)';
   g.fillStyle=col;g.fillRect(0,0,256,256);g.fillStyle=ink;const pr=P.print||'plain';
   if(pr==='stripe'){g.fillRect(20,0,26,256);g.fillRect(148,0,26,256)}
@@ -551,7 +558,7 @@ function tileFor(P){const c=document.createElement('canvas');c.width=c.height=25
 const imgCache=new Map();
 /* パーツ全体の布テクスチャ：10cmごとの柄を地の目の向きに敷き、プリントを重ねる（UVはパーツの外接矩形） */
 function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(10,2048/Math.max(b.w,b.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(b.w*ppc));c.height=Math.max(8,Math.ceil(b.h*ppc));
-  const g=c.getContext('2d'),pat=g.createPattern(tileFor(P),'repeat'),k=10*ppc/256,gr=(P.grain||0)*Math.PI/180;pat.setTransform(new DOMMatrix().rotate(-(P.grain||0)).scale(k));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);
+  const g=c.getContext('2d'),pat=g.createPattern(tileFor(P),'repeat'),k=(P.texImg?(P.texCm||20):10)*ppc/256,gr=(P.grain||0)*Math.PI/180;pat.setTransform(new DOMMatrix().rotate(-(P.grain||0)).scale(k));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
   const draw=()=>{for(const R of P.prints||[]){g.save();g.translate((R.x-b.x0)*ppc,(R.y-b.y0)*ppc);g.rotate((R.rot||0)*Math.PI/180);
       if(R.img){const im=imgCache.get(R.img);if(im&&im.complete)g.drawImage(im,-R.w/2*ppc,-R.h/2*ppc,R.w*ppc,R.h*ppc)}else{g.fillStyle=R.color;g.font=`700 ${R.h*ppc}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(R.text,0,0,R.w*ppc)}g.restore()}t.needsUpdate=true};
@@ -559,8 +566,40 @@ function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(10,2
   draw();return t}
 const simPiece=P=>{const gr=app.st.grading;return gr?G.graded(P,gr.active):P};
 function matFor(P){const fab=P.fabric;let m=mats.get(P.id);if(!m){m=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,roughness:.9,sheenRoughness:.7,sheenColor:new THREE.Color(0xffffff)});mats.set(P.id,m)}
-  const key=JSON.stringify([P.color,P.print,P.grain,P.prints||[],G.bbox(G.flat(simPiece(P).pts))]);if(m.userData.key!==key){if(m.map)m.map.dispose();m.map=texFor(P);m.userData.key=key;m.needsUpdate=true}
-  m.sheen=fab==='silk'?.9:fab==='knit'||fab==='wool'?.6:.35;m.roughness=fab==='silk'?.45:fab==='denim'?.95:.88;return m}
+  const bb=G.bbox(G.flat(simPiece(P).pts)),key=JSON.stringify([P.color,P.print,P.grain,P.prints||[],bb,P.texImg?P.texImg.length:0,P.texCm,fab]);
+  const f=C.FAB[fab]||C.FAB.cotton,vs=f.vis||{};
+  if(m.userData.key!==key){if(m.map)m.map.dispose();m.map=texFor(P);m.userData.key=key;
+    if(m.normalMap)m.normalMap.dispose();const W=weaveTex(vs.w||'plain');m.normalMap=bakeTile(W.n.image,W.cm,bb,P.grain);m.normalScale.set(W.k,W.k);
+    if(m.alphaMap){m.alphaMap.dispose();m.alphaMap=null}if(vs.alpha){const A=weaveTex(vs.alpha);m.alphaMap=bakeTile(A.a.image,A.cm,bb,P.grain);m.alphaTest=.45}else m.alphaTest=0;m.needsUpdate=true}
+  m.roughness=vs.r??.88;m.sheen=vs.sh??.35;m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=.35;
+  const op=vs.op??1;if((op<1)!==m.transparent){m.transparent=op<1;m.needsUpdate=true}m.opacity=op;m.depthWrite=op>=1;return m}
+/* 織りの模様をパーツの大きさの画像に敷き詰める（three.js r147 は地図ごとの繰り返し設定が効かないため） */
+function bakeTile(img,cm,bb,grain){const ppc=Math.min(14,2048/Math.max(bb.w,bb.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(bb.w*ppc));c.height=Math.max(8,Math.ceil(bb.h*ppc));const g=c.getContext('2d'),pat=g.createPattern(img,'repeat'),tp=Math.max(10,cm*ppc);
+  pat.setTransform(new DOMMatrix().rotate(-(grain||0)).scale(tp/img.width));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+/* 織り・編みの凹凸（法線マップ）と透かし（チュール・レース）。1枚が何cmかも返す */
+const WEAVE={};
+function weaveTex(w){if(WEAVE[w])return WEAVE[w];const N=128,h=new Float32Array(N*N),rnd=(sd=>()=>(sd=(sd*16807)%2147483647)/2147483647)(w.length*97+11),cmOf={plain:.6,basket:.8,gauze:1,slub:1.2,fine:.3,crepe:.8,satin:.6,net:.8,lace:6,wool:1.5,twill:.8,tweed:2,cord:1.2,pile:1,fleece:1.5,suede:1,knit:.8,rib:1,leather:2.5,quilt:16}[w]||1;
+  const H=(fn)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)h[y*N+x]=fn(x/N,y/N)};const s2=t=>Math.sin(t*Math.PI*2);
+  const noise=(()=>{const g=new Float32Array(16*16).map(()=>rnd());return(u,v)=>{const X=u*16,Y=v*16,x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0,G2=(i,j)=>g[((j+16)%16)*16+((i+16)%16)];const a=G2(x0,y0),b=G2(x0+1,y0),c=G2(x0,y0+1),d=G2(x0+1,y0+1),sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}})();
+  let k=.6,alpha=null;
+  if(w==='plain'||w==='fine'||w==='basket'||w==='gauze'||w==='slub'){const n=w==='basket'?4:4;H((u,v)=>{const cu=Math.floor(u*n*2),cv=Math.floor(v*n*2),over=(cu+cv)%2;return(over?Math.abs(s2(v*n)):Math.abs(s2(u*n)))*.8+(w==='slub'?noise(u,v*.2)*.6:0)+(w==='gauze'?noise(u,v)*.5:0)});k=w==='fine'?.25:w==='gauze'?.9:.6}
+  else if(w==='twill'){H((u,v)=>{const t=(u*8+v*8)%1;return Math.abs(s2(t))*.9+noise(u,v)*.15});k=.8}
+  else if(w==='satin'){H((u,v)=>Math.abs(s2(u*8))*.3+noise(u,v)*.1);k=.2}
+  else if(w==='crepe'){H((u,v)=>noise(u,v)*.7+noise(u*2%1,v*2%1)*.5);k=.5}
+  else if(w==='cord'){H((u,v)=>Math.pow(Math.abs(s2(u*4)),.5));k=.65}
+  else if(w==='rib'){H((u,v)=>Math.pow(Math.abs(s2(u*6)),.6)+Math.abs(s2(v*10))*.2);k=1.2}
+  else if(w==='knit'){H((u,v)=>{const cu=u*8,cv=v*10,o=Math.floor(cu)%2?.5:0;return Math.abs(Math.sin((cv+o+(cu%1-.5)*1.2)*Math.PI))*.9});k=.8}
+  else if(w==='wool'||w==='tweed'||w==='pile'||w==='fleece'||w==='suede'){H((u,v)=>noise(u,v)*.6+noise(u*4%1,v*4%1)*.4+(w==='tweed'?Math.abs(s2((u+v)*6))*.4:0));k=w==='tweed'?1:w==='suede'||w==='pile'?.15:w==='fleece'?.35:.5}
+  else if(w==='leather'){H((u,v)=>{let m=1e9;for(let i=0;i<5;i++)for(let j=0;j<5;j++){const px=(i+noise(i/5,j/5))/5,py=(j+noise(j/5,i/5))/5;const dx=Math.min(Math.abs(u-px),1-Math.abs(u-px)),dy=Math.min(Math.abs(v-py),1-Math.abs(v-py));m=Math.min(m,Math.hypot(dx,dy))}return Math.min(1,m*7)});k=.5}
+  else if(w==='quilt'){H((u,v)=>{const a=Math.abs(((u+v)%1)-.5),b=Math.abs(((u-v+1)%1)-.5);return Math.min(a,b)*2});k=2.2}
+  else if(w==='net'){H((u,v)=>{const a=Math.min(Math.abs(s2(u*4+v*2)),Math.abs(s2(u*4-v*2)));return a});alpha=(u,v)=>{const a=Math.abs(s2(u*4+v*2)),b=Math.abs(s2(u*4-v*2));return Math.min(a,b)<.35?1:0};k=.5}
+  else if(w==='lace'){const fl=(u,v)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);return r<.12+.07*Math.cos(a*6)?1:0};H((u,v)=>fl(u,v)*.6+Math.abs(s2(u*12+v*12))*.2);
+    alpha=(u,v)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx),petal=r<.16+.09*Math.cos(a*6),ring=Math.abs(r-.36)<.035,net=Math.min(Math.abs(s2(u*10+v*5)),Math.abs(s2(u*10-v*5)))<.3,corner=Math.hypot(Math.min(u,1-u),Math.min(v,1-v))<.1;return petal||ring||net||corner?1:0};k=.6}
+  const cn=document.createElement('canvas');cn.width=cn.height=N;const g=cn.getContext('2d'),im=g.createImageData(N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const hx=h[y*N+(x+1)%N]-h[y*N+(x-1+N)%N],hy=h[((y+1)%N)*N+x]-h[((y-1+N)%N)*N+x],nx=-hx*2,ny=-hy*2,nz=1,l=Math.hypot(nx,ny,nz),i=(y*N+x)*4;im.data[i]=(nx/l*.5+.5)*255;im.data[i+1]=(ny/l*.5+.5)*255;im.data[i+2]=(nz/l*.5+.5)*255;im.data[i+3]=255}
+  g.putImageData(im,0,0);const tn=new THREE.CanvasTexture(cn);tn.wrapS=tn.wrapT=THREE.RepeatWrapping;tn.anisotropy=4;
+  let ta=null;if(alpha){const ca=document.createElement('canvas');ca.width=ca.height=N;const ga=ca.getContext('2d'),ia=ga.createImageData(N,N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=alpha(x/N,y/N)*255,i=(y*N+x)*4;ia.data[i]=ia.data[i+1]=ia.data[i+2]=v;ia.data[i+3]=255}ga.putImageData(ia,0,0);ta=new THREE.CanvasTexture(ca);ta.wrapS=ta.wrapT=THREE.RepeatWrapping}
+  return WEAVE[w]={n:tn,a:ta,cm:cmOf,k}}
 function refreshMats(){if(!S)return;for(const p of S.pieces){const P=piece(p.pc.id);if(P&&p.mesh)p.mesh.material=matFor(P)}}
 let seamLines=null,pinPts=null,btnMeshes=[],stLines=[],zipMeshes=[];
 const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s=new THREE.Vector3(1,1,1),_p=new THREE.Vector3(),_d=new THREE.Vector3(),_x=new THREE.Vector3(1,0,0);
