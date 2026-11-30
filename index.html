@@ -18,7 +18,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hiragino Sans
 button,input,select{font:inherit;color:inherit}
 .top{height:52px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--pane);overflow-x:auto;scrollbar-width:none}
 .brand{font-weight:700;letter-spacing:.02em;margin-right:6px;white-space:nowrap}
-.brand b{color:var(--acc)}a.brand{color:var(--ink);text-decoration:none;padding:4px 6px;border-radius:6px}a.brand:hover{background:var(--pane2)}
+.brand b{color:var(--acc)}details.pdet{margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:6px 10px}details.pdet summary{cursor:pointer;color:var(--mute)}
+.hcol{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.hcol .sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.hcol .sw.on{border-color:var(--sel);box-shadow:0 0 0 2px var(--bg) inset}
+a.brand{color:var(--ink);text-decoration:none;padding:4px 6px;border-radius:6px}a.brand:hover{background:var(--pane2)}
 .home{height:100%;overflow:auto;display:grid;grid-template-columns:230px minmax(0,1fr)}
 .hside{border-right:1px solid var(--line);background:var(--pane);padding:22px 16px;display:flex;flex-direction:column;gap:8px}
 .hside .hlogo{font-weight:700;font-size:20px;margin:0 0 14px}.hside .hlogo b{color:var(--acc)}
@@ -189,7 +191,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <script src="js/geom.js"></script>
 <script src="js/presets.js"></script>
 <script src="js/body.js"></script>
-<script src="js/mhdata.js"></script>
+<script src="js/mhdata.js"></script><script src="js/mhface.js"></script>
 <script src="js/bodymh.js"></script>
 <script src="js/cloth.js"></script>
 <script src="js/editor2d.js"></script>

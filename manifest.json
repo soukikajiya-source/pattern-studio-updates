@@ -1,15 +1,15 @@
 {
- "version": "0.9.9",
+ "version": "0.10.0",
  "minShell": "0.5.0",
- "notes": "ホーム画面（ロゴで戻る・新規作成・最近使ったもの・ファイルを開く）／長さの単位を設定で選べる（cm・mm・inch・px・pt）／線の太さを px・pt・mm で指定",
+ "notes": "アバター：髪型7種と髪色10色・顔の形／顔立ち／鼻・口・あごの調整・顔の表現（マネキン風〜ナチュラル）・ポーズ追加（歩く・片足重心・腰に手など）となめらかな切り替え",
  "files": [
   {
    "path": "index.html",
-   "sha256": "1caa843fc683b53d03442ef0ce9ca67b2d0c3ea5990e37e5056d24269cbf6ae5"
+   "sha256": "1e055a16608c5ac7e495cd663810a63b4ed29e3f4d6589a52a69d9235ac39ab6"
   },
   {
    "path": "js/app.js",
-   "sha256": "c257994795e78d6a590bca4c59756b775cbedfe138dad6083737d7f841501aac"
+   "sha256": "1a4299b2f32c3574f99b69abbba5f22a4594a62b21aaa5a3a1820772f3265d2b"
   },
   {
    "path": "js/body.js",
@@ -17,7 +17,7 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "14a40aac639663b7cc0381557131aca2f995d4e1265d90db59457e55264712fc"
+   "sha256": "7bebf06db9f23fb389bd8a10c386b35fc40c01e7d2a555b3bb7c4afb481b989f"
   },
   {
    "path": "js/cloth.js",
@@ -38,6 +38,10 @@
   {
    "path": "js/mhdata.js",
    "sha256": "9a06d353e2b392dade0a8dc5a689ee90a4a058441212bc7616d0c85b81e8a697"
+  },
+  {
+   "path": "js/mhface.js",
+   "sha256": "4cb6c2e0a08b3496f894f218601564772842d15e77197b9afd7d8a6ec409ff61"
   },
   {
    "path": "js/presets.js",
