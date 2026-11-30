@@ -18,7 +18,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hiragino Sans
 button,input,select{font:inherit;color:inherit}
 .top{height:52px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--pane);overflow-x:auto;scrollbar-width:none}
 .brand{font-weight:700;letter-spacing:.02em;margin-right:6px;white-space:nowrap}
-.brand b{color:var(--acc)}
+.brand b{color:var(--acc)}a.brand{color:var(--ink);text-decoration:none;padding:4px 6px;border-radius:6px}a.brand:hover{background:var(--pane2)}
+.home{height:100%;overflow:auto;display:grid;grid-template-columns:230px minmax(0,1fr)}
+.hside{border-right:1px solid var(--line);background:var(--pane);padding:22px 16px;display:flex;flex-direction:column;gap:8px}
+.hside .hlogo{font-weight:700;font-size:20px;margin:0 0 14px}.hside .hlogo b{color:var(--acc)}
+.hside .btn{justify-content:flex-start;width:100%;height:auto;padding:9px 12px;line-height:1.4;text-align:left;display:flex;align-items:center}.hside .note{margin-top:auto;color:var(--mute);font-size:12px}
+.hmain{padding:26px 34px 40px;overflow:auto}.hmain h2{margin:0 0 4px;font-size:22px}.hmain h3{margin:28px 0 12px;font-size:15px;color:var(--mute);font-weight:600;display:flex;align-items:center;gap:12px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.hcard{position:relative;background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:0;cursor:pointer;text-align:left;overflow:hidden;display:flex;flex-direction:column}
+.hcard:hover,.hcard:focus-visible{border-color:var(--sel);outline:none}
+.hcard .hth{aspect-ratio:4/3;background:#111317 repeating-linear-gradient(0deg,transparent 0 19px,#1c1f25 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,#1c1f25 19px 20px);display:flex;align-items:center;justify-content:center}
+.hcard .hth img{max-width:86%;max-height:86%}.hcard .hth .blank{font-size:34px;color:var(--mute)}
+.hcard .hnm{padding:8px 10px 2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hcard .hmt{padding:0 10px 9px;color:var(--mute);font-size:12px}
+.hcard .hx{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--pane2);color:var(--mute);display:none;cursor:pointer}
+.hcard:hover .hx{display:block}.hcard.cur{border-color:var(--acc)}.hcard .tag{position:absolute;top:6px;left:6px;background:var(--acc);color:#fff;font-size:11px;border-radius:4px;padding:1px 6px}
+.hempty{color:var(--mute);padding:14px 0}
+.hsearch{margin-left:auto;background:var(--pane2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:200px;font-weight:400}
 .btn,.top select{height:34px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--pane2);cursor:pointer;white-space:nowrap;flex:none}
 .btn:hover{border-color:#4a5160}
 .btn.on{background:#3a2f22;border-color:var(--sel);color:#fff}
@@ -141,7 +156,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </head>
 <body>
 <header class="top">
-  <div class="brand">Pattern <b>Studio</b></div>
+  <a class="brand" href="#home" id="brand" title="ホームに戻る">Pattern <b>Studio</b></a>
   <nav class="tabs" aria-label="ページ"><a href="#work" id="nWork" class="on">型紙・3D</a><a href="#avatar" id="nAvatar">アバター編集</a><a href="#settings" id="nSet">設定</a></nav>
   <select id="preset" aria-label="ひな形"></select>
   <button class="btn" id="undo" title="元に戻す (Ctrl+Z)">元に戻す</button><button class="btn" id="redo" title="やり直す (Ctrl+Shift+Z)">やり直す</button>
@@ -156,11 +171,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="3Dと2Dの境目（ドラッグで広さを変える・ダブルクリックで半分ずつ）" tabindex="0"></div>
   <section class="v2" aria-label="2D型紙">
     <div class="pal" id="tools" role="toolbar" aria-label="2Dツール" aria-orientation="vertical"></div>
-    <div class="cv" id="cv"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="ov tl">2D 型紙（cm）<select id="sizeSel" class="szs" aria-label="表示サイズ" hidden></select></div><button class="btn dockbtn" id="dockT" title="プロパティを表示／隠す">プロパティ</button><div class="vbtns" style="right:auto;left:8px;bottom:auto;top:30px"><button class="btn" id="max2" title="2Dだけを大きく表示（Ctrl+2）／もう一度で元に戻す">2Dだけ</button></div><div class="ov bl" id="hint"></div></div>
+    <div class="cv" id="cv"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="ov tl">2D 型紙（<span id="u2d">cm</span>）<select id="sizeSel" class="szs" aria-label="表示サイズ" hidden></select></div><button class="btn dockbtn" id="dockT" title="プロパティを表示／隠す">プロパティ</button><div class="vbtns" style="right:auto;left:8px;bottom:auto;top:30px"><button class="btn" id="max2" title="2Dだけを大きく表示（Ctrl+2）／もう一度で元に戻す">2Dだけ</button></div><div class="ov bl" id="hint"></div></div>
     <div class="dock" id="dock"><div class="dgrip" id="dgrip" title="ドラッグでプロパティ欄の幅を変える"></div><aside class="panel" id="panel" aria-label="プロパティ"></aside></div>
     <form class="cmd" id="cmdf" autocomplete="off"><label for="cmd">&gt;</label><input id="cmd" placeholder="コマンド（例：rect 40 60 ／ help で一覧）  / キーで入力" spellcheck="false"><output id="cmdo"></output></form>
   </section>
 </main>
+<main class="page" id="pg-home"><div id="home" class="home"></div></main>
 <main class="page" id="pg-settings"><div id="setpanel" class="setwrap"></div></main>
 <main class="page" id="pg-avatar">
   <section id="avstage" aria-label="アバター3D"></section>

@@ -1,15 +1,15 @@
 {
- "version": "0.9.8",
+ "version": "0.9.9",
  "minShell": "0.5.0",
- "notes": "展開ツール：Vで選んだパーツだけを展開（1回目のクリックで軸・2回目のクリックかドラッグで線）／全ツールで選んだパーツだけを編集／右クリック→接続で別パーツも一緒に編集・形の連動",
+ "notes": "ホーム画面（ロゴで戻る・新規作成・最近使ったもの・ファイルを開く）／長さの単位を設定で選べる（cm・mm・inch・px・pt）／線の太さを px・pt・mm で指定",
  "files": [
   {
    "path": "index.html",
-   "sha256": "0348edc00d20de0650f96d9b84714fef63a89cb32fb5bbb190209b2547bd8b68"
+   "sha256": "1caa843fc683b53d03442ef0ce9ca67b2d0c3ea5990e37e5056d24269cbf6ae5"
   },
   {
    "path": "js/app.js",
-   "sha256": "fcd2cb2992c0856f04f8c0d41867f12c8c79170082df6f3d5fa840ab432fa114"
+   "sha256": "c257994795e78d6a590bca4c59756b775cbedfe138dad6083737d7f841501aac"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "c3ce48109b93939983089a9907d9c70f3643fbea3fab4a07f17f377214a9ff82"
+   "sha256": "2dfe814d3ed1876cc669a51d17b104a6ef82e17c4ead6e59e6b5fd59fbc417b9"
   },
   {
    "path": "js/geom.js",

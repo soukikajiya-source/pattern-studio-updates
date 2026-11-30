@@ -46,10 +46,10 @@ app.select=s=>{app.sel=s;E.render();app.panel();if(app.onSel)app.onSel()};
 app.clonePiece=(P,dx,dy)=>{const Q=JSON.parse(JSON.stringify(P));Q.id=G.uid('pc');Q.pts.forEach(p=>p.id=G.uid('p'));(Q.lines||[]).forEach(l=>l.id=G.uid('l'));Q.ox+=dx;Q.oy+=dy;return Q};
 app.dialog=(title,fields,cb)=>{const d=document.createElement('div');d.className='dlg';
   d.innerHTML=`<form><h3>${esc(title)}</h3>${fields.map(([k,l,v])=>`<div class="row"><label for="dl-${k}">${esc(l)}</label><input type="number" step="0.1" id="dl-${k}" name="${k}" value="${v}"></div>`).join('')}<div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">OK</button></div></form>`;
-  document.body.appendChild(d);const f=d.querySelector('form'),close=()=>d.remove();f.querySelector('input').select();
+  document.body.appendChild(d);unitize(d);const f=d.querySelector('form'),close=()=>d.remove();f.querySelector('input').select();
   d.querySelector('[data-x]').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  f.onsubmit=e=>{e.preventDefault();const v={};for(const [k] of fields)v[k]=+f.elements[k].value;close();if(Object.values(v).every(x=>x>0))cb(v)}};
-app.commit=(snap,rebuild)=>{syncLinks();undo.push(snap);if(undo.length>80)undo.shift();redo.length=0;store.set('st',app.st);E.render();app.panel();if(rebuild!==false)scheduleRebuild()};
+  f.onsubmit=e=>{e.preventDefault();const v={};for(const [k] of fields){const el=f.elements[k];v[k]=el.dataset.u?app.parseL(el.value):+el.value;if(v[k]==null||isNaN(v[k]))v[k]=0}close();if(Object.values(v).every(x=>x>0))cb(v)}};
+app.commit=(snap,rebuild)=>{syncLinks();if(app.queueRecent)app.queueRecent();undo.push(snap);if(undo.length>80)undo.shift();redo.length=0;store.set('st',app.st);E.render();app.panel();if(rebuild!==false)scheduleRebuild()};
 app.apply=fn=>{const snap=JSON.stringify(app.st);const ok=fn();if(ok===false)return;app.commit(snap,true)};
 app.addSeam=(a,b,kind)=>{if(a.p===b.p&&a.from===b.from&&a.to===b.to&&!a.line){app.hint('同じ辺どうしは縫えません');return}
   app.apply(()=>{const s={id:G.uid('s'),a,b,rev:null};if(kind)s.kind=kind;app.st.seams.push(s);app.select({type:'seam',s:s.id});return true});app.hint('縫い合わせました（もう1組続けて選べます）')};
@@ -71,7 +71,7 @@ app.multiNext=()=>{const m=app.multi;if(!m)return false;
   if(m.stage==='a'){if(!m.a.length){app.hint('まず縫いたい線をクリックしてください');return true}m.stage='b';app.hint('次に相手側の線をクリックし、Enterで縫い合わせ');E.render();return true}
   if(!m.b.length){app.hint('相手側の線をクリックしてください');return true}
   const pack=L=>L.length===1?L[0]:{list:L};app.multi=null;app.apply(()=>{const s={id:G.uid('s'),a:pack(m.a),b:pack(m.b),rev:null};app.st.seams.push(s);app.select({type:'seam',s:s.id});return true});app.hint('複数の線を縫い合わせました');return true};
-function load(st){app.st=st;app.sel={type:null};app.pending=null;E.fit();E.render();app.panel();scheduleRebuild(false)}
+function load(st){app.st=st;app.sel={type:null};app.pending=null;if(!$('#svg').clientWidth)app.needFit=true;E.fit();E.render();app.panel();scheduleRebuild(false)}
 function fromPreset(k){const snap=app.st?JSON.stringify(app.st):null;load(PS.presets[k].make());if(snap){undo.push(snap);redo.length=0}store.set('st',app.st)}
 function doUndo(){if(!undo.length){toast('これ以上戻せません');return}redo.push(JSON.stringify(app.st));app.st=JSON.parse(undo.pop());app.sel={type:null};store.set('st',app.st);E.render();app.panel();scheduleRebuild()}
 function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(app.st));app.st=JSON.parse(redo.pop());store.set('st',app.st);E.render();app.panel();scheduleRebuild()}
@@ -90,6 +90,19 @@ function delSel(){const s=app.sel;
   else if(s.type==='piece')app.apply(()=>{app.st.pieces=app.st.pieces.filter(p=>p.id!==s.p);app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>q.p===s.p)));app.sel={type:null};return true})}
 
 /* ---------- パネル ---------- */
+/* ---------- 単位（中身はいつも cm。表示と入力だけを選んだ単位にする） ---------- */
+const UF={cm:1,mm:10,in:1/2.54,px:96/2.54,pt:72/2.54},UL={cm:'cm',mm:'mm',in:'inch',px:'px',pt:'pt'},UD={cm:1,mm:0,in:2,px:0,pt:0};
+app.unit=()=>UF[app.opt.unit]?app.opt.unit:'cm';app.uLabel=()=>UL[app.unit()];
+app.fmtN=(cm,extra)=>{const u=app.unit(),d=UD[u]+(extra||0);return (+(cm*UF[u]).toFixed(d)).toString()};
+app.fmtL=(cm,extra)=>app.fmtN(cm,extra)+' '+app.uLabel();
+app.parseL=str=>{const m=String(str).trim().replace(/,/g,'.').match(/^(-?\d*\.?\d+)\s*(cm|mm|m|inch|in|"|px|pt)?$/i);if(!m)return null;const n=+m[1];let u=(m[2]||'').toLowerCase();
+  if(!u)u=app.unit();if(u==='m')return n*100;if(u==='inch'||u==='"')u='in';return n/UF[u]};
+const unitize=root=>{if(!root)return;const u=app.unit(),L=UL[u];for(const inp of root.querySelectorAll('input[type=number]')){if(inp.dataset.u)continue;
+  const row=inp.closest('.row'),lab=row&&row.querySelector('label'),sp=inp.parentNode.querySelector(':scope>span');
+  const byLab=lab&&/\(cm\)|（cm）/.test(lab.textContent),bySp=sp&&sp.textContent.trim()==='cm';if(!byLab&&!bySp)continue;
+  const v=+inp.value;inp.type='text';inp.inputMode='decimal';inp.dataset.u='1';inp.value=app.fmtN(v,1);inp.title=`${L} で入力（5mm・2cm・1in のように単位を付けても入力できます）`;
+  if(byLab)lab.textContent=lab.textContent.replace(/\(cm\)|（cm）/,`(${L})`);if(bySp)sp.textContent=L}};
+app.unitize=unitize;
 const rng=(k,label,min,max,step,val,unit)=>`<div class="row"><label for="f-${k}">${label}</label><div class="nu"><input type="number" id="f-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+val).toFixed(3)}"><span>${unit.trim()}</span></div></div>`;
 const num=(k,label,val,step)=>`<div class="row"><label for="f-${k}">${label}</label><input type="number" id="f-${k}" data-k="${k}" step="${step||.1}" value="${(+val).toFixed(1)}"></div>`;
 const sel=(k,label,opts,val)=>`<div class="row"><label for="f-${k}">${label}</label><select id="f-${k}" data-k="${k}">${Object.entries(opts).map(([v,t])=>`<option value="${v}"${v===val?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
@@ -159,9 +172,10 @@ app.setGender=g=>{if((app.body.form==='m'?'m':'f')===g&&app.body.height!==130)re
 function syncGender(){document.querySelectorAll('[data-gender]').forEach(b=>b.classList.toggle('on',(app.body.form==='m'?'m':'f')===b.dataset.gender))}
 /* ---------- 設定ページ ---------- */
 app.setPanel=()=>{const o=app.opt,ck=(k,l,on,note)=>`<div class="row"><label for="f-${k}">${l}</label><input type="checkbox" id="f-${k}" data-k="${k}"${on?' checked':''}></div>${note?`<p class="note">${note}</p>`:''}`;
-  let h=`<h2>設定</h2><div class="setcols"><section><h3>2D 型紙の表示</h3>`+rng('o.lineW','型紙の線の太さ',.2,3,.1,o.lineW??.6,'倍')+`<p class="note">1 が以前の太さです。細くするほど小さな値にします。</p>`
+  let h=`<h2>設定</h2><div class="setcols"><section><h3>2D 型紙の表示</h3>`+sel('o.unit','長さの単位',{cm:'cm（センチ）',mm:'mm（ミリ）',in:'inch（インチ）',px:'px（ピクセル・96dpi）',pt:'pt（ポイント）'},app.unit())+`<p class="note">寸法・長さ・縫い代・定規・入力欄が、すべてこの単位になります。入力欄には「5mm」「1in」のように単位を付けて入れることもできます。</p>`
+    +`<div class="row"><label for="f-o.lineWv">型紙の線の太さ</label><div class="nu"><input type="number" id="f-o.lineWv" data-k="o.lineWv" min="0.05" max="20" step="0.05" value="${E.lineWv()}"><select data-k="o.lineWu" aria-label="線の太さの単位">${['px','pt','mm'].map(x=>`<option${x===(o.lineWu||'px')?' selected':''}>${x}</option>`).join('')}</select></div></div><p class="note">画面上の線の太さです（拡大縮小しても同じ太さ）。選んだパーツの線は少し太く出ます。</p>`
     +ck('o.grid','方眼を表示',o.grid!==false)+ck('o.snap','方眼にスナップ（0.5cm）',!!o.snap)+ck('o.saShow','縫い代の線を表示',o.saShow!==false)+ck('o.rulers','定規を表示（Ctrl/⌘+R）',!!o.rulers)+ck('o.guides','ガイドを表示（Ctrl/⌘+;）',o.guides!==false)+ck('o.glock','ガイドをロック（Ctrl/⌘+Alt+;）',!!o.glock)
-    +`<h3>操作</h3>`+ck('o.tips','ツールにマウスを乗せたとき説明を出す',o.tips!==false)
+    +`<h3>操作</h3>`+ck('o.tips','ツールにマウスを乗せたとき説明を出す',o.tips!==false)+ck('o.homeStart','起動したときホームを表示',o.homeStart!==false)
     +`<h3>ショートカット（おもなもの）</h3><p class="note">V 選択・A ダイレクト選択・P ペン・M 長方形・L 楕円・R 回転・E 縫い代・G 内部線・N 縫製・Y プリント／Alt+ドラッグで複製／Ctrl+5 ガイドにする・Ctrl+Alt+5 戻す／Ctrl+1 3Dだけ・Ctrl+2 2Dだけ・Ctrl+3 元に戻す／右クリックでメニュー</p></section>`
     +`<section><h3>アバターの寸法</h3><div class="seg gsw"><button class="btn${app.body.form!=='m'?' on':''}" data-gender="f">女性</button><button class="btn${app.body.form==='m'?' on':''}" data-gender="m">男性</button></div>`
     +MEAS.map(([k,l,mn,mx])=>`<div class="row"><label for="s-b${k}">${l}</label><div class="nu"><input type="number" id="s-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="0.5" value="${app.body[k]}"><span>${['armAngle','elbow','armFwd','legSpread'].includes(k)?'°':'cm'}</span></div></div>`).join('')
@@ -174,9 +188,9 @@ app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変�
   h+=`<div class="btns" style="margin-top:16px"><a class="btn primary" href="#work" style="display:inline-flex;align-items:center;text-decoration:none">服の編集に戻る</a></div>`;
   $('#avpanel').innerHTML=h};
 function onPanel(e,final){
-  const t=e.target,k=t.dataset.k;if(!k||!final)return;if(t.type==='number'&&(t.value===''||isNaN(+t.value)))return;const v=t.type==='checkbox'?t.checked:t.type==='range'||t.type==='number'?+t.value:t.value;
+  const t=e.target,k=t.dataset.k;if(!k||!final)return;if(t.type==='number'&&(t.value===''||isNaN(+t.value)))return;if(t.dataset.u&&app.parseL(t.value)==null){toast('数字（と単位）を入れてください：例 5mm');return}const v=t.dataset.u?+app.parseL(t.value).toFixed(4):t.type==='checkbox'?t.checked:t.type==='range'||t.type==='number'?+t.value:t.value;
   if(t.type==='range'){const o=t.parentNode.querySelector('output');if(o)o.textContent=(+v).toFixed(+t.step<1?(+t.step<.1?2:1):0)+o.textContent.replace(/^[-\d.]+/,'')}
-  if(k.startsWith('o.')){app.opt[k.slice(2)]=v;store.set('opt',app.opt);E.render();if(k==='o.tips'&&!v)$('#tip').classList.remove('on');return}
+  if(k.startsWith('o.')){if(k==='o.lineWu'){const cur=E.lineWpx();app.opt.lineWu=v;app.opt.lineWv=+(cur/{px:1,pt:96/72,mm:96/25.4}[v]).toFixed(2)}else app.opt[k.slice(2)]=v;store.set('opt',app.opt);E.render();if(k==='o.unit'||k==='o.lineWu'){app.setPanel();app.panel();const h=$('#u2d');if(h)h.textContent=app.uLabel()}if(k==='o.tips'&&!v)$('#tip').classList.remove('on');return}
   if(k.startsWith('b.')){const kk=k.slice(2);app.body[kk]=kk==='skin'||kk==='form'||kk==='model'?v:Math.max(+t.min||0,Math.min(+t.max||999,+v));store.set('body',app.body);
     t.value=app.body[kk];
     if(kk==='skin'){skinMat();scheduleBody()}else scheduleBody();return}
@@ -207,7 +221,7 @@ function onPanel(e,final){
 }
 $('#panel').addEventListener('change',e=>{if(e.target.id!=='f-primg'||!e.target.files[0])return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,512/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   app.printImg={src:c.toDataURL('image/png'),w:c.width,h:c.height};toast('画像を読み込みました。パーツの中をクリックして置いてください');app.panel()};im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
-for(const el of [$('#panel'),$('#avpanel'),$('#setpanel')]){el.addEventListener('input',e=>onPanel(e,false));el.addEventListener('change',e=>onPanel(e,true))}
+for(const el of [$('#panel'),$('#avpanel'),$('#setpanel')]){new MutationObserver(()=>unitize(el)).observe(el,{childList:true});el.addEventListener('input',e=>onPanel(e,false));el.addEventListener('change',e=>onPanel(e,true))}
 $('#avpanel').addEventListener('click',e=>{const ps=e.target.closest('[data-pose]');if(ps){const v=POSES[ps.dataset.pose];if(app.opt.poseKeep)animatePose(v);else{PK.forEach(k=>app.body[k]=v[k]||0);store.set('body',app.body);app.avPanel();scheduleBody()}return}
   const gb=e.target.closest('[data-gender]');if(gb){app.setGender(gb.dataset.gender);return}
   const b=e.target.closest('[data-bp]');if(!b)return;const v=BODYP[b.dataset.bp];Object.assign(app.body,v);delete app.body.name;store.set('body',app.body);app.avPanel();scheduleBody()});
@@ -301,7 +315,7 @@ app.ctxMenu=ctxMenu;
 
 /* ---------- ツールバー ---------- */
 $('#preset').innerHTML='<option value="">ひな形から新規…</option>'+Object.entries(PS.presets).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
-$('#preset').onchange=e=>{if(e.target.value)fromPreset(e.target.value);e.target.value=''};
+$('#preset').onchange=e=>{if(e.target.value)app.newFrom(e.target.value);e.target.value=''};
 app.grp=store.get('grp',{});
 function drawPal(){$('#tools').innerHTML=TOOLS.map(t0=>{if(!t0)return'<hr>';const g=GROUPS[t0[0]],cur=g?(app.grp[t0[0]]||t0[0]):t0[0],t=TL.find(x=>x[0]===cur);
   return `<button class="tb${app.tool===cur?' on':''}${g?' grp':''}" data-tool="${t[0]}"${g?` data-grp="${t0[0]}"`:''} aria-label="${t[1]}">${'<svg viewBox="0 0 24 24">'+ICON[t[0]]+'</svg>'}<span class="k">${t[2]}</span></button>`}).join('')}
@@ -624,8 +638,8 @@ if(window.desktop){let cur=null;const title=()=>document.title=(cur?cur.split(/[
   const valid=d=>d&&Array.isArray(d.pieces)&&Array.isArray(d.seams)&&d.pieces.every(p=>Array.isArray(p.pts));
   const save=async asNew=>{const r=await window.desktop.savePattern(JSON.stringify({app:'pattern-studio',version:2,...app.st,body:app.body},null,1),asNew?null:cur);if(r){cur=r;title();toast('保存しました')}};
   window.desktop.onMenu(async cmd=>{
-    if(cmd==='new'){fromPreset('empty');cur=null;title()}
-    else if(cmd==='open'){const r=await window.desktop.openPattern();if(!r)return;try{const d=JSON.parse(r.text);if(!valid(d))throw 0;if(d.body){Object.assign(app.body,d.body);buildBody()}undo.push(JSON.stringify(app.st));load({pieces:d.pieces,seams:d.seams});cur=r.path;title();toast('読み込みました')}catch(e){toast('型紙ファイルとして読み込めませんでした')}}
+    if(cmd==='new'){location.hash='#home';cur=null;title()}
+    else if(cmd==='open'){app.onOpened=p=>{cur=p;title()};app.openFile()}
     else if(cmd==='save')save(false);else if(cmd==='saveAs')save(true);else if(cmd==='svg')$('#export').click();
     else if(cmd==='pdf'){const out=svgString();if(!out)return;const r=await window.desktop.exportPDF(out);if(r)toast('PDFを書き出しました：'+r)}
     else if(cmd==='undo')doUndo();else if(cmd==='redo')doRedo()});$('#export').textContent='SVGを書き出す'}else $('#export').textContent='SVGをコピー';
@@ -661,19 +675,70 @@ applyLayout();
 
 /* ---------- ページ（服の編集 ⇔ アバター編集） ---------- */
 let page='work';
-function route(){const set=location.hash==='#settings';if(set){page='settings';['pg-work','pg-avatar'].forEach(i=>$('#'+i).classList.remove('on'));$('#pg-settings').classList.add('on');$('#nWork').classList.remove('on');$('#nAvatar').classList.remove('on');$('#nSet').classList.add('on');app.setPanel();return}
+function route(){const home=location.hash==='#home';$('#pg-home').classList.toggle('on',home);if(home){page='home';['pg-work','pg-avatar','pg-settings'].forEach(i=>$('#'+i).classList.remove('on'));['nWork','nAvatar','nSet'].forEach(i=>$('#'+i).classList.remove('on'));saveRecent();app.homePanel();return}
+  const set=location.hash==='#settings';if(set){page='settings';['pg-work','pg-avatar'].forEach(i=>$('#'+i).classList.remove('on'));$('#pg-settings').classList.add('on');$('#nWork').classList.remove('on');$('#nAvatar').classList.remove('on');$('#nSet').classList.add('on');app.setPanel();return}
   $('#pg-settings').classList.remove('on');$('#nSet').classList.remove('on');
   const av=location.hash==='#avatar';page=av?'avatar':'work';$('#pg-work').classList.toggle('on',!av);$('#pg-avatar').classList.toggle('on',av);
   $('#nWork').classList.toggle('on',!av);$('#nAvatar').classList.toggle('on',av);
   const host=av?$('#avstage'):$('#pg-work');if(stage.parentNode!==host)host.insertBefore(stage,host.firstChild);
   clothGroup.visible=!av;hiObj.forEach(o=>o.visible=!av);$('#ov3').style.display=av?'none':'';$('#tools3').style.display=av?'none':'';$('#help3').textContent=av?'右ドラッグで回転・左ドラッグで移動・ホイールで拡大':HINTS3[app.tool3];
-  if(av){app.avPanel();$('#status').textContent='アバター編集'}else{app.panel();requestAnimationFrame(()=>{E.render();resize()})}resize()}
+  if(av){app.avPanel();$('#status').textContent='アバター編集'}else{app.panel();requestAnimationFrame(()=>{if(app.needFit&&$('#svg').clientWidth){app.needFit=false;E.fit()}E.render();resize()})}resize()}
 addEventListener('hashchange',route);
+
+/* ---------- ホーム（新規作成・最近使ったもの・開く） ---------- */
+const thumbOf=st=>{const ps=(st.pieces||[]).filter(P=>!P.hidden&&P.pts&&P.pts.length>2);if(!ps.length)return'';let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const P of ps){const b=G.bbox(G.flat(P.pts));x0=Math.min(x0,b.x0+P.ox);y0=Math.min(y0,b.y0+P.oy);x1=Math.max(x1,b.x0+b.w+P.ox);y1=Math.max(y1,b.y0+b.h+P.oy)}
+  const w=x1-x0,h=y1-y0,m=Math.max(w,h)*.04,sw=Math.max(w,h)/160;
+  const body=ps.map(P=>`<path transform="translate(${(P.ox-x0+m).toFixed(1)} ${(P.oy-y0+m).toFixed(1)})" d="${E.pathD(P.pts,true)}" fill="${P.color||'#777'}" fill-opacity=".55" stroke="#e7e9ee" stroke-width="${sw.toFixed(2)}"/>`).join('');
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${(w+2*m).toFixed(1)} ${(h+2*m).toFixed(1)}">${body}</svg>`)};
+const recents=()=>store.get('recent',[]);
+app.docId=store.get('docId',null)||('d'+Date.now().toString(36));store.set('docId',app.docId);
+app.docName=store.get('docName','無題の型紙');
+let recentT=0;
+function saveRecent(){if(!app.st||!app.st.pieces||!app.st.pieces.length)return;let L=recents().filter(r=>r.id!==app.docId);
+  L.unshift({id:app.docId,name:app.docName,t:Date.now(),n:app.st.pieces.length,thumb:thumbOf(app.st),st:app.st});L=L.slice(0,12);
+  for(let k=0;k<6;k++){try{localStorage.setItem('ps2.recent',JSON.stringify(L));break}catch(e){L.pop()}}}
+app.queueRecent=()=>{clearTimeout(recentT);recentT=setTimeout(saveRecent,1500)};
+const newDoc=name=>{app.docId='d'+Date.now().toString(36);app.docName=name;store.set('docId',app.docId);store.set('docName',name)};
+app.newFrom=k=>{saveRecent();fromPreset(k);newDoc(k==='empty'?'無題の型紙':PS.presets[k].name.replace(/（.*?）/,''));saveRecent();location.hash='#work'};
+app.openRecent=id=>{const r=recents().find(x=>x.id===id);if(!r)return;if(id!==app.docId){saveRecent();undo.push(JSON.stringify(app.st));redo.length=0;load(r.st);store.set('st',app.st);app.docId=r.id;app.docName=r.name;store.set('docId',r.id);store.set('docName',r.name)}location.hash='#work'};
+const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'たった今':s<3600?Math.floor(s/60)+'分前':s<86400?Math.floor(s/3600)+'時間前':s<86400*7?Math.floor(s/86400)+'日前':new Date(t).toLocaleDateString('ja-JP')};
+const PTH={};
+app.homePanel=()=>{if(app.st&&!recents().some(r=>r.id===app.docId))saveRecent();const q=(($('#hq')||{}).value||'').trim();const L=recents().filter(r=>!q||r.name.includes(q));
+  const tpl=Object.entries(PS.presets).map(([k,v])=>{if(!(k in PTH))try{PTH[k]=k==='empty'?'':thumbOf(v.make())}catch(e){PTH[k]=''}
+    return `<button class="hcard" data-new="${k}"><div class="hth">${PTH[k]?`<img src="${PTH[k]}" alt="">`:'<span class="blank">＋</span>'}</div><div class="hnm">${esc(k==='empty'?'白紙から':v.name.replace(/（.*?）/,''))}</div><div class="hmt">${k==='empty'?'何もない型紙':'ひな形'}</div></button>`}).join('');
+  const rc=L.map(r=>`<div class="hcard${r.id===app.docId?' cur':''}" role="button" tabindex="0" data-open="${r.id}">${r.id===app.docId?'<span class="tag">作業中</span>':''}<button class="hx" data-del="${r.id}" title="一覧から消す" aria-label="一覧から消す">✕</button><div class="hth">${r.thumb?`<img src="${r.thumb}" alt="">`:'<span class="blank">—</span>'}</div><div class="hnm" title="ダブルクリックで名前を変える">${esc(r.name)}</div><div class="hmt">${r.n}パーツ・${ago(r.t)}</div></div>`).join('');
+  const had=document.activeElement&&document.activeElement.id==='hq';
+  $('#home').innerHTML=`<aside class="hside"><div class="hlogo">Pattern <b>Studio</b></div>
+    <button class="btn primary" data-new="empty">＋ 新規作成</button><button class="btn" data-h="open">ファイルを開く…</button><button class="btn" data-h="cont">続きから編集</button>
+    <button class="btn" data-h="avatar">アバター編集</button><button class="btn" data-h="settings">設定</button>
+    <p class="note">左上の「Pattern Studio」を押すと、いつでもこのホームに戻れます。作業中の型紙は自動で「最近使ったもの」に残ります。</p></aside>
+    <section class="hmain"><h2>ようこそ</h2><p class="note">ひな形を選んで始めるか、最近の型紙を開いてください。</p>
+    <h3>新規作成</h3><div class="hgrid">${tpl}</div>
+    <h3>最近使ったもの<input id="hq" class="hsearch" type="search" placeholder="名前で探す" value="${esc(q)}" aria-label="最近使ったものを名前で探す"></h3>${rc?`<div class="hgrid">${rc}</div>`:`<p class="hempty">${q?'見つかりませんでした':'まだありません'}</p>`}</section>`;
+  if(had){const i=$('#hq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}};
+$('#home').addEventListener('input',e=>{if(e.target.id==='hq')app.homePanel()});
+$('#home').addEventListener('click',async e=>{const t=e.target;const d=t.closest('[data-del]');if(d){e.stopPropagation();store.set('recent',recents().filter(r=>r.id!==d.dataset.del));app.homePanel();return}
+  const n=t.closest('[data-new]');if(n){app.newFrom(n.dataset.new);return}const o=t.closest('[data-open]');if(o){app.openRecent(o.dataset.open);return}
+  const h=t.closest('[data-h]');if(!h)return;const a=h.dataset.h;if(a==='cont')location.hash='#work';if(a==='avatar')location.hash='#avatar';if(a==='settings')location.hash='#settings';if(a==='open')app.openFile()});
+$('#home').addEventListener('keydown',e=>{if(e.key==='Enter'){const o=e.target.closest('[data-open]');if(o&&e.target===o)app.openRecent(o.dataset.open)}});
+$('#home').addEventListener('dblclick',e=>{const nm=e.target.closest('.hnm'),o=e.target.closest('[data-open]');if(!nm||!o)return;e.stopPropagation();
+  const inp=document.createElement('input');inp.value=nm.textContent;inp.className='hsearch';inp.style.width='100%';inp.setAttribute('aria-label','名前');nm.replaceWith(inp);inp.focus();inp.select();
+  const done=()=>{const v=inp.value.trim()||'無題の型紙',L=recents(),r=L.find(x=>x.id===o.dataset.open);if(r){r.name=v;store.set('recent',L)}if(o.dataset.open===app.docId){app.docName=v;store.set('docName',v)}app.homePanel()};
+  inp.addEventListener('keydown',k=>{if(k.key==='Enter')done();if(k.key==='Escape')app.homePanel()});inp.addEventListener('blur',done);inp.addEventListener('click',k=>k.stopPropagation())});
+/* ファイルを開く（デスクトップ版はOSのダイアログ、Web版はファイル選択） */
+const validSt=d=>d&&Array.isArray(d.pieces)&&Array.isArray(d.seams)&&d.pieces.every(p=>Array.isArray(p.pts));
+app.openText=(text,name)=>{try{const d=JSON.parse(text);if(!validSt(d))throw 0;saveRecent();if(d.body){Object.assign(app.body,d.body);buildBody()}undo.push(JSON.stringify(app.st));load({pieces:d.pieces,seams:d.seams,guides:d.guides||[]});store.set('st',app.st);
+  newDoc((name||'読み込んだ型紙').replace(/\.[^.]+$/,''));saveRecent();location.hash='#work';toast('読み込みました');return true}catch(e){toast('型紙ファイルとして読み込めませんでした');return false}};
+app.openFile=async()=>{if(window.desktop&&window.desktop.openPattern){const r=await window.desktop.openPattern();if(r&&app.openText(r.text,r.path.split(/[\\/]/).pop())&&app.onOpened)app.onOpened(r.path);return}
+  const i=document.createElement('input');i.type='file';i.accept='.json,.psp,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>app.openText(t,f.name))};i.click()};
+addEventListener('beforeunload',saveRecent);
 
 /* ---------- 起動 ---------- */
 E.init($('#svg'),app);setTool('select');setTool3('grab');
 const saved=store.get('st',null);
-setTimeout(()=>{buildBody();load(saved&&saved.pieces?saved:PS.presets.tshirt.make());$('#status').textContent='縫い合わせ中…'},30);
+setTimeout(()=>{buildBody();load(saved&&saved.pieces?saved:PS.presets.tshirt.make());if(page==='home')app.homePanel();$('#status').textContent='縫い合わせ中…'},30);
+if(app.opt.homeStart!==false&&!location.hash)location.hash='#home';
 route();
 let acc=0;(function loop(){requestAnimationFrame(loop);if(ironing)iron();if(page==='work'&&S&&playing&&!S.settled){C.step(S,F);updateMeshes();status()}else if(page==='work'&&S&&acc++%30===0)status();controls.update();renderer.render(scene,camera)})();
 /* 3D画面の上の「女性｜男性」ボタン */

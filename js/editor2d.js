@@ -13,6 +13,9 @@ const px=()=>E.view.w/Math.max(1,svg.clientWidth);
 const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
 const local=(P,q)=>({x:q.x-P.ox,y:q.y-P.oy});
 /* 編集できるのは「Vで選んでいるパーツ」と、それに接続／連動しているパーツだけ */
+/* 線の太さ：画面上の px（設定で px・pt・mm を選べる）。旧設定（倍率）は px に置き換え */
+E.lineWv=()=>app.opt.lineWv??+(((app.opt.lineW??.6)*1.2)).toFixed(2);
+E.lineWpx=()=>Math.max(.05,E.lineWv()*({px:1,pt:96/72,mm:96/25.4}[app.opt.lineWu||'px']||1));
 const selP=()=>app.sel&&app.sel.p?pc(app.sel.p):null;
 const mates=P=>P?app.st.pieces.filter(Q=>Q===P||(P.conn&&Q.conn===P.conn)||(P.link&&Q.link===P.link)):[];
 const canEdit=Q=>{const S=selP();return !S||mates(S).includes(Q)};
@@ -41,7 +44,8 @@ const segD=(a,b,ox,oy)=>{const c=G.curve(a,b),f=v=>v.toFixed(2);return c?`M${f(a
 const pathD=(pts,closed)=>{if(!pts.length)return'';let d=`M${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;const n=pts.length,m=closed?n:n-1;
   for(let i=0;i<m;i++){const a=pts[i],b=pts[(i+1)%n],c=G.curve(a,b);d+=c?`C${c[1].x.toFixed(2)} ${c[1].y.toFixed(2)} ${c[2].x.toFixed(2)} ${c[2].y.toFixed(2)} ${b.x.toFixed(2)} ${b.y.toFixed(2)}`:`L${b.x.toFixed(2)} ${b.y.toFixed(2)}`}return d+(closed?'Z':'')};
 function render(){
-  E.view.h=E.view.w*svg.clientHeight/Math.max(1,svg.clientWidth);const v=E.view,S=app.sel,st=app.st,u=px(),sw=k=>(k*u).toFixed(3),LW=app.opt.lineW??.6,lw=k=>(k*u*LW).toFixed(3),fs=k=>(k*u).toFixed(2);
+  {const u2=document.getElementById('u2d');if(u2&&u2.textContent!==app.uLabel())u2.textContent=app.uLabel()}
+  E.view.h=E.view.w*svg.clientHeight/Math.max(1,svg.clientWidth);const v=E.view,S=app.sel,st=app.st,u=px(),sw=k=>(k*u).toFixed(3),LW=E.lineWpx()/1.2,lw=k=>(k*u*LW).toFixed(3),fs=k=>(k*u).toFixed(2);
   svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);
   let s='';const step=v.w>600?10:v.w>180?5:1,maj=step===1?10:step===5?10:50;
   if(app.opt.grid!==false)for(let x=Math.floor(v.x/step)*step;x<v.x+v.w;x+=step)s+=`<line class="${Math.abs(x%maj)<1e-6?'g2':'g1'}" x1="${x}" y1="${v.y}" x2="${x}" y2="${v.y+v.h}"/>`;
@@ -58,7 +62,7 @@ function render(){
     s+=`<path class="pc${sel?' on':''}${mate?' mate':''}" data-p="${P.id}" d="${pathD(pts,true)}" style="fill:${P.color}${P.conn?';stroke:'+connColor(P.conn):''}" stroke-width="${lw(sel||mate?2:1.2)}"/>`;
     const gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cx=b.cx,cy=b.cy+b.h*.12;
     s+=`<line class="gl" x1="${cx-gx}" y1="${cy-gy}" x2="${cx+gx}" y2="${cy+gy}" stroke-width="${sw(1)}" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
-    s+=`<text class="nm" x="${cx}" y="${b.cy-b.h*.08}" font-size="${fs(13)}">${esc(P.name)}</text><text class="dm" x="${cx}" y="${b.cy-b.h*.08+15*u}" font-size="${fs(11)}">${P.locked?'🔒 ':''}${P.frozen?'❄ ':''}${b.w.toFixed(1)} × ${b.h.toFixed(1)} cm</text>`;
+    s+=`<text class="nm" x="${cx}" y="${b.cy-b.h*.08}" font-size="${fs(13)}">${esc(P.name)}</text><text class="dm" x="${cx}" y="${b.cy-b.h*.08+15*u}" font-size="${fs(11)}">${P.locked?'🔒 ':''}${P.frozen?'❄ ':''}${app.fmtN(b.w)} × ${app.fmtN(b.h)} ${app.uLabel()}</text>`;
     for(const T of P.stitches||[]){const sp=G.stitchPts(P,T);if(!sp)continue;const on=S.type==='stitch'&&S.t===T.id;
       s+=`<polyline class="st${on?' on':''}" points="${sp.map(p=>`${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')}" style="stroke:${on?'':T.color}" stroke-width="${sw(on?2.4:1.4)}" stroke-dasharray="${T.len} ${T.len*.6}"/><polyline class="sth" data-p="${P.id}" data-t="${T.id}" points="${sp.map(p=>`${p.x},${p.y}`).join(' ')}" stroke-width="${sw(10)}"/>`}
     for(const R of P.prints||[]){const on=S.type==='prt'&&S.r===R.id,tr=`translate(${R.x} ${R.y}) rotate(${R.rot||0})`;
@@ -79,7 +83,7 @@ function render(){
       s+=`<path class="il${on?' on':''}" d="${d}" fill="none" ${st}/><path class="ish" data-p="${P.id}" data-s="${Sh.id}" d="${d}" fill="none" stroke-width="${sw(12)}"/>`}
     for(const L of P.lines||[]){const on=S.type==='line'&&S.l===L.id;s+=`<line class="il${on?' on':''}" x1="${L.a.x}" y1="${L.a.y}" x2="${L.b.x}" y2="${L.b.y}" stroke-width="${lw(on?2.5:1.4)}" stroke-dasharray="${sw(6)} ${sw(3)}"/><line class="ilh" data-p="${P.id}" data-l="${L.id}" x1="${L.a.x}" y1="${L.a.y}" x2="${L.b.x}" y2="${L.b.y}" stroke-width="${sw(12)}"/>`}
     pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length],on=S.type==='edge'&&S.p===P.id&&S.i===i;s+=`<path class="eh${on?' on':''}" data-p="${P.id}" data-e="${i}" d="${segD(p,q,0,0)}" stroke-width="${sw(12)}"/>`;
-      if(on){const m=G.segPts(pts,i),mm=m[Math.floor(m.length/2)]||p,L=G.polyLen([...m,q]);s+=`<text class="len" x="${(mm.x+q.x)/2}" y="${(mm.y+q.y)/2-8*u}" font-size="${fs(12)}">${L.toFixed(1)} cm</text>`}});
+      if(on){const m=G.segPts(pts,i),mm=m[Math.floor(m.length/2)]||p,L=G.polyLen([...m,q]);s+=`<text class="len" x="${(mm.x+q.x)/2}" y="${(mm.y+q.y)/2-8*u}" font-size="${fs(12)}">${app.fmtL(L)}</text>`}});
     if(direct||sel)pts.forEach((p,i)=>{const on=S.type==='point'&&S.p===P.id&&S.i===i;
       if(direct&&S.p===P.id&&(on||(S.type==='point'&&Math.abs(S.i-i)<=1)||(S.type==='point'&&((S.i===0&&i===pts.length-1)||(i===0&&S.i===pts.length-1))))){
         for(const hk of ['hi','ho'])if(p[hk]){const hx=p.x+p[hk].x,hy=p.y+p[hk].y;s+=`<line class="hl" x1="${p.x}" y1="${p.y}" x2="${hx}" y2="${hy}" stroke-width="${sw(1)}"/><circle class="hd" data-p="${P.id}" data-i="${i}" data-h="${hk}" cx="${hx}" cy="${hy}" r="${sw(4)}" stroke-width="${sw(1.2)}"/>`}}
@@ -103,15 +107,15 @@ function render(){
     all.forEach((p,i)=>{const sq=6*u;s+=`<rect class="pt${i===0&&pen.cur&&pen.cur.first?' on':''}" x="${p.x-sq/2}" y="${p.y-sq/2}" width="${sq}" height="${sq}" stroke-width="${sw(1.2)}"/>`;
       for(const hk of ['hi','ho'])if(p[hk]&&i>=all.length-1)s+=`<line class="hl" x1="${p.x}" y1="${p.y}" x2="${p.x+p[hk].x}" y2="${p.y+p[hk].y}" stroke-width="${sw(1)}"/><circle class="hd" cx="${p.x+p[hk].x}" cy="${p.y+p[hk].y}" r="${sw(3.5)}" stroke-width="${sw(1.2)}"/>`})}
   if(pre){if(pre.k==='rect'||pre.k==='ell'){const r=pre.r;s+=pre.k==='rect'?`<rect class="prev" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" stroke-width="${sw(1.5)}"/>`:`<ellipse class="prev" cx="${r.x+r.w/2}" cy="${r.y+r.h/2}" rx="${r.w/2}" ry="${r.h/2}" stroke-width="${sw(1.5)}"/>`;
-      s+=`<text class="len" x="${r.x+r.w}" y="${r.y-6*u}" font-size="${fs(12)}">${r.w.toFixed(1)} × ${r.h.toFixed(1)} cm</text>`}
-    if(pre.k==='line'){const L=Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y),ang=Math.atan2(-(pre.b.y-pre.a.y),pre.b.x-pre.a.x)*180/Math.PI;s+=`<line class="${pre.tool==='knife'?'cut':'prev'}" x1="${pre.a.x}" y1="${pre.a.y}" x2="${pre.b.x}" y2="${pre.b.y}" stroke-width="${sw(2)}"/><text class="len" x="${pre.b.x}" y="${pre.b.y-8*u}" font-size="${fs(12)}">${L.toFixed(1)} cm  ${ang.toFixed(0)}°</text>`}
+      s+=`<text class="len" x="${r.x+r.w}" y="${r.y-6*u}" font-size="${fs(12)}">${app.fmtN(r.w)} × ${app.fmtN(r.h)} ${app.uLabel()}</text>`}
+    if(pre.k==='line'){const L=Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y),ang=Math.atan2(-(pre.b.y-pre.a.y),pre.b.x-pre.a.x)*180/Math.PI;s+=`<line class="${pre.tool==='knife'?'cut':'prev'}" x1="${pre.a.x}" y1="${pre.a.y}" x2="${pre.b.x}" y2="${pre.b.y}" stroke-width="${sw(2)}"/><text class="len" x="${pre.b.x}" y="${pre.b.y-8*u}" font-size="${fs(12)}">${app.fmtL(L)}  ${ang.toFixed(0)}°</text>`}
     if(pre.k==='zoom'){const r=pre.r;s+=`<rect class="prev" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" stroke-width="${sw(1)}"/>`}}
   if(app.tool==='rotate'&&S.type==='piece'&&pc(S.p)){const P=pc(S.p),b=G.bbox(G.flat(P.pts)),c=E.pivot||{x:b.cx+P.ox,y:b.cy+P.oy},r=7*u;s+=`<g class="pivot"><circle cx="${c.x}" cy="${c.y}" r="${r}" stroke-width="${sw(1.5)}"/><path d="M${c.x-r*1.8} ${c.y}H${c.x+r*1.8}M${c.x} ${c.y-r*1.8}V${c.y+r*1.8}" stroke-width="${sw(1.2)}"/></g>`;
     if(drag&&drag.k==='rot')s+=`<text class="len" x="${c.x+r*2}" y="${c.y-r*2}" font-size="${fs(12)}">${(-drag.deg||0).toFixed(1)}°</text>`}
   if(pre&&pre.k==='guide')s+=pre.dir==='h'?`<line class="gdl on" x1="${v.x}" y1="${pre.pos}" x2="${v.x+v.w}" y2="${pre.pos}" stroke-width="${sw(1.2)}"/>`:`<line class="gdl on" x1="${pre.pos}" y1="${v.y}" x2="${pre.pos}" y2="${v.y+v.h}" stroke-width="${sw(1.2)}"/>`;
   if(app.opt.rulers){const R=18*u;s+=`<rect class="rul" data-r="h" x="${v.x}" y="${v.y}" width="${v.w}" height="${R}"/><rect class="rul" data-r="v" x="${v.x}" y="${v.y}" width="${R}" height="${v.h}"/>`;
-    const st2=v.w>600?50:v.w>180?10:v.w>60?5:1;for(let x=Math.ceil(v.x/st2)*st2;x<v.x+v.w;x+=st2){s+=`<line class="rt" x1="${x}" y1="${v.y+R*.55}" x2="${x}" y2="${v.y+R}" stroke-width="${sw(1)}"/><text class="rtx" x="${x+2*u}" y="${v.y+R*.5}" font-size="${fs(9)}">${x}</text>`}
-    for(let y=Math.ceil(v.y/st2)*st2;y<v.y+v.h;y+=st2){s+=`<line class="rt" x1="${v.x+R*.55}" y1="${y}" x2="${v.x+R}" y2="${y}" stroke-width="${sw(1)}"/><text class="rtx" x="${v.x+2*u}" y="${y-2*u}" font-size="${fs(9)}">${y}</text>`}
+    const uf=+app.fmtN(1,4)||1,raw=v.w*uf/12,p10=Math.pow(10,Math.floor(Math.log10(raw))),stU=[1,2,5,10].map(k=>k*p10).find(k=>k>=raw)||10*p10,st2=stU/uf,lb=x=>+(x*uf).toFixed(4);for(let x=Math.ceil(v.x/st2)*st2;x<v.x+v.w;x+=st2){s+=`<line class="rt" x1="${x}" y1="${v.y+R*.55}" x2="${x}" y2="${v.y+R}" stroke-width="${sw(1)}"/><text class="rtx" x="${x+2*u}" y="${v.y+R*.5}" font-size="${fs(9)}">${lb(x)}</text>`}
+    for(let y=Math.ceil(v.y/st2)*st2;y<v.y+v.h;y+=st2){s+=`<line class="rt" x1="${v.x+R*.55}" y1="${y}" x2="${v.x+R}" y2="${y}" stroke-width="${sw(1)}"/><text class="rtx" x="${v.x+2*u}" y="${y-2*u}" font-size="${fs(9)}">${lb(y)}</text>`}
     s+=`<rect class="rulc" x="${v.x}" y="${v.y}" width="${R}" height="${R}"/>`}
   if(hover&&hover.snapped)s+=`<circle class="snap" cx="${hover.x}" cy="${hover.y}" r="${sw(6)}" stroke-width="${sw(1.5)}"/>`;
   svg.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker></defs>`+s;
@@ -262,7 +266,7 @@ function up(e){
   if(d.k==='btn'){if(d.moved||d.dup)app.commit(d.snap,true);return}
   if(d.k==='line'&&pre.tool==='knife'&&Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y)<.5){pre.click=true;app.hint('展開：線の終わりをクリック（Shiftで45°・Escでやめる）');render();return}
   if(d.k==='line'){const a=pre.a,b=pre.b,tool=pre.tool,P0=pre.P;pre=null;d.P=P0;
-    if(tool==='measure'){const L=Math.hypot(b.x-a.x,b.y-a.y),ang=Math.atan2(-(b.y-a.y),b.x-a.x)*180/Math.PI;app.hint(`距離 ${L.toFixed(1)} cm ／ 角度 ${ang.toFixed(1)}° ／ 横 ${Math.abs(b.x-a.x).toFixed(1)} cm ／ 縦 ${Math.abs(b.y-a.y).toFixed(1)} cm`);render();return}
+    if(tool==='measure'){const L=Math.hypot(b.x-a.x,b.y-a.y),ang=Math.atan2(-(b.y-a.y),b.x-a.x)*180/Math.PI;app.hint(`距離 ${app.fmtL(L,1)} ／ 角度 ${ang.toFixed(1)}° ／ 横 ${app.fmtL(Math.abs(b.x-a.x),1)} ／ 縦 ${app.fmtL(Math.abs(b.y-a.y),1)}`);render();return}
     /* 展開するのは「選んでいるパーツ」だけ（ほかのパーツには絶対に触れない） */
     const P=d.P||(app.sel.p&&pc(app.sel.p))||pieceAt(a)||pieceAt({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
     if(!P){app.hint('先に V で展開したいパーツを選んでください');render();return}
@@ -279,7 +283,7 @@ function rotPiece(P,orig,c,deg){const a=deg*Math.PI/180,co=Math.cos(a),si=Math.s
   P.grain=+(((orig.grain||0)-deg+540)%360-180).toFixed(1)}
 E.rotPiece=rotPiece;
 /* 辺ごとの縫い代を数字で入れる */
-E.saEdge=(P,i)=>{const a=P.pts[i],cur=((P.saE||{})[a.id]??(P.sa??1));app.dialog('縫い代（この辺）',[['v','縫い代 (cm)',cur],['all','ほかの辺も同じにする（1=はい）',0]],v=>{app.apply(()=>{const val=Math.max(0,+v.v||0);if(+v.all===1){P.sa=val;delete P.saE}else{(P.saE||(P.saE={}))[a.id]=val}return true});app.hint(`縫い代を ${(+v.v).toFixed(1)} cm にしました`)})};
+E.saEdge=(P,i)=>{const a=P.pts[i],cur=((P.saE||{})[a.id]??(P.sa??1));app.dialog('縫い代（この辺）',[['v','縫い代 (cm)',cur],['all','ほかの辺も同じにする（1=はい）',0]],v=>{app.apply(()=>{const val=Math.max(0,+v.v||0);if(+v.all===1){P.sa=val;delete P.saE}else{(P.saE||(P.saE={}))[a.id]=val}return true});app.hint(`縫い代を ${app.fmtL(+v.v,1)} にしました`)})};
 E.penPath=()=>pen&&pen.pts.length>=2?pen.pts.map(p=>({...p})):null;
 function closePen(){const pts=pen.pts;pen=null;if(pts.length<3){render();return}const b=G.bbox(G.flat(pts));
   app.apply(()=>{const P=PS.newPiece('パーツ'+(app.st.pieces.length+1),[],{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45});P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});app.hint('パーツを作成しました')}
