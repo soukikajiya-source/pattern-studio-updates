@@ -329,6 +329,8 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});rende
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,1,.05,50);
 const controls=new THREE.OrbitControls(camera,canvas);controls.enableDamping=true;controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};controls.screenSpacePanning=true;controls.minDistance=.6;controls.maxDistance=7;controls.maxPolarAngle=1.65;
+/* ホイールを上に回すと拡大（逆向きのズーム） */
+canvas.parentNode.addEventListener('wheel',e=>{if(e.target!==canvas)return;e.preventDefault();e.stopPropagation();const off=camera.position.clone().sub(controls.target),d=off.length(),nd=Math.max(controls.minDistance||.2,Math.min(controls.maxDistance===Infinity?20:controls.maxDistance,d*Math.exp(-e.deltaY*.0012)));off.multiplyScalar(nd/d);camera.position.copy(controls.target).add(off);controls.update()},{capture:true,passive:false});
 const front=()=>{camera.position.set(0,1.15,3.6);controls.target.set(0,.98,0);controls.update()};front();
 scene.add(new THREE.HemisphereLight(0xeef2ff,0x30281f,.55));
 const key=new THREE.DirectionalLight(0xfff4e8,1.6);key.position.set(1.6,3.2,2.4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-1,right:1,top:2,bottom:-.1,near:.5,far:8});key.shadow.bias=-.0004;key.shadow.normalBias=.015;scene.add(key);

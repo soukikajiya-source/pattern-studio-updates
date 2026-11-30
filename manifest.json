@@ -1,7 +1,7 @@
 {
- "version": "0.9.5",
+ "version": "0.9.6",
  "minShell": "0.5.0",
- "notes": "アバターの顔をマネキン風のやさしい顔に・体の凸凹をなめらかに・ポーズ追加（自然に立つ・腕を前に・脚を開く）と腕・肘・脚の角度を数値で調整・2Dも何もない所を左ドラッグで画面移動",
+ "notes": "マウスのスクロールを上にすると拡大（2D・3Dとも）",
  "files": [
   {
    "path": "index.html",
@@ -9,7 +9,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "fb5966c73ec2550a688ce24091664dc6285fd3425542a548499800b1ffc53e76"
+   "sha256": "384179cb16ec95f6b5721c7740b6b67fdd629ab40310cbb5b47d3582e75dca09"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "61fb228c5f73ddbfbc82ad41180b21ecf6bfcd12fcec8c56cf599234f0d41d17"
+   "sha256": "be42b4365576d966e98d6c4f97c6b0574f522af892f9a97a7f609f03a08fd446"
   },
   {
    "path": "js/geom.js",

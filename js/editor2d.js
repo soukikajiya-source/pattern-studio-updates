@@ -206,7 +206,7 @@ E.init=(el,a)=>{svg=el;app=a;
   svg.addEventListener('dblclick',e=>{const h=H(e);if(app.tool==='pen'&&pen){pen.pts.pop();closePen();return}
     if(app.tool==='direct'&&h.eh){const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e;app.apply(()=>{G.splitAt(P,i,.5);app.select({type:'point',p:P.id,i:i+1});return true})}
     if(app.tool==='select'&&(h.pc||h.eh)){app.setTool('direct')}});
-  svg.addEventListener('wheel',e=>{e.preventDefault();const q=toSvg(e);E.zoom(Math.exp(e.deltaY*.0015),q)},{passive:false});
+  svg.addEventListener('wheel',e=>{e.preventDefault();const q=toSvg(e);E.zoom(Math.exp(-e.deltaY*.0015),q)},{passive:false});
   new ResizeObserver(()=>E.render()).observe(svg)};
 PS.editor=E;
 })();
