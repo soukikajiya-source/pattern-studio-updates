@@ -66,7 +66,7 @@ function build(st,F,opt){
   for(const pc of st.pieces){
     if(pc.hidden||pc.simOff)continue;
     const poly=G.flat(pc.pts);if(pc.pts.length<2||poly.length<3||Math.abs(G.area(poly))<4)continue;
-    const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})};if(pc.strong){fab.bend=Math.max(fab.bend*8,.6);fab.shear=1;fab.stretch=1;fab.limit=true}const bb=G.bbox(poly),place=withT3(placer(pc,F),pc,bb),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
+    const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})};if(pc.fuse){fab.bend=Math.min(1,fab.bend*3+.05);fab.shear=Math.max(fab.shear,.9);fab.stretch=Math.max(fab.stretch,.95)}if(pc.strong){fab.bend=Math.max(fab.bend*8,.6);fab.shear=1;fab.stretch=1;fab.limit=true}const bb=G.bbox(poly),place=withT3(placer(pc,F),pc,bb),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
     const g=new Int32Array(NX*NY).fill(-1),start=X.length,gr=(pc.grain||0)*Math.PI/180,cg=Math.cos(gr),sg=Math.sin(gr),uv=[];
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let x=x0+i*h,y=y0+j*h;
       if(!G.inside(poly,x,y)){const q=G.nearestEdge(poly,x,y);if(q.d>h*.55)continue;x=q.x;y=q.y}

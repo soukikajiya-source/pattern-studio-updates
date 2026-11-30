@@ -138,17 +138,28 @@ function matchSeam(id){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x.id==
   app.apply(()=>{for(let it=0;it<6;it++){const have=L(s.b),diff=want-have;if(Math.abs(diff)<.02)break;const i1=g.idx(P,s.b.to),n=P.pts.length,i0=(i1-1+n)%n,a=P.pts[i0],b=P.pts[i1],l=Math.hypot(b.x-a.x,b.y-a.y)||1;
       const k=diff/l;b.x=+(b.x+(b.x-a.x)*k).toFixed(3);b.y=+(b.y+(b.y-a.y)*k).toFixed(3)}return true});toast('縫い目の長さを合わせました');return true}
 
+
+/* ---------- サイズ表（サイズごとの寸法） ---------- */
+function sizeChart(){const app=X.app,st=app.st,g=G(),GR=st.grading,sizes=GR?GR.sizes:['いま'];if(!st.pieces.length){toast('パーツがありません');return}
+  const pc=(P,z)=>GR?g.graded(P,z):P,rows=[];
+  for(const P of st.pieces.filter(q=>!q.hidden)){const v=sizes.map(z=>{const Q=pc(P,z),b=g.bbox(g.flat(Q.pts));return[b.w,b.h,g.perim(g.flat(Q.pts))]});rows.push([`${P.name}：幅`,v.map(x=>x[0])],[`${P.name}：丈`,v.map(x=>x[1])],[`${P.name}：外周`,v.map(x=>x[2])])}
+  st.seams.forEach((s,i)=>{if(s.kind)return;const v=sizes.map(z=>g.parts(s.a).reduce((t,q)=>{const P=st.pieces.find(y=>y.id===q.p);if(!P)return t;const sp=g.sidePts(pc(P,z),q);return t+(sp?g.polyLen(sp):0)},0));rows.push([`縫製 ${i+1}（${[...new Set(g.parts(s.a).map(q=>(st.pieces.find(y=>y.id===q.p)||{}).name))].join('＋')}）`,v])});
+  const f=v=>app.fmtL?app.fmtL(v,1):v.toFixed(1),base=GR?sizes.indexOf(GR.base):0;
+  const tbl=`<table class="sct"><tr><th>寸法</th>${sizes.map((z,i)=>`<th${i===base?' class="b"':''}>${esc(z)}</th>`).join('')}${GR?'<th>ピッチ</th>':''}</tr>${rows.map(([l,v])=>`<tr><td>${esc(l)}</td>${v.map((x,i)=>`<td${i===base?' class="b"':''}>${f(x)}</td>`).join('')}${GR?`<td>${sizes.length>1?f((v[v.length-1]-v[0])/(sizes.length-1)):''}</td>`:''}</tr>`).join('')}</table>`;
+  const csv=[['寸法',...sizes].join(','),...rows.map(([l,v])=>[`"${l}"`,...v.map(x=>x.toFixed(2))].join(','))].join('\n');
+  const d=document.createElement('div');d.className='prowrap';d.innerHTML=`<div class="probox"><div class="prohead"><h2>サイズ表</h2><span class="note">${GR?`基準 ${esc(GR.base)}・単位 ${app.opt.unit||'cm'}`:'グレーディングを始めると、サイズごとの列が出ます'}</span><button class="btn" data-c>CSVで保存</button><button class="btn" data-x>閉じる</button></div><div class="probody">${tbl}</div></div>`;
+  document.body.appendChild(d);d.querySelector('[data-x]').onclick=()=>d.remove();d.querySelector('[data-c]').onclick=()=>download('﻿'+csv,fname('csv').replace(/\.csv$/,'_sizes.csv'),'text/csv');d.addEventListener('pointerdown',e=>{if(e.target===d)d.remove()})}
 /* ---------- 書き出しメニュー ---------- */
 function menu(btn){document.querySelectorAll('.ctx').forEach(m=>m.remove());const m=document.createElement('div');m.className='ctx';m.setAttribute('role','menu');
   const it=(k,l,sub)=>`<button data-x="${k}" role="menuitem">${l}${sub?`<kbd>${sub}</kbd>`:''}</button>`;
-  m.innerHTML=`<div class="ch">型紙</div>`+it('svg','SVG（型紙）')+it('dxf','DXF（CAD・カッティング用）','mm')+it('yd','用尺・マーカーを計算…')+it('tp','テックパック（仕様書・PDF）…')+'<hr><div class="ch">3D</div>'+it('obj','OBJ（3Dの服）')+it('glb','GLB / glTF（3Dの服）')+it('png','画像（PNG）')+it('vid','ターンテーブル動画（WebM・6秒）');
+  m.innerHTML=`<div class="ch">型紙</div>`+it('svg','SVG（型紙）')+it('dxf','DXF（CAD・カッティング用）','mm')+it('yd','用尺・マーカーを計算…')+it('tp','テックパック（仕様書・PDF）…')+it('sz','サイズ表（CSV）…')+'<hr><div class="ch">3D</div>'+it('obj','OBJ（3Dの服）')+it('glb','GLB / glTF（3Dの服）')+it('png','画像（PNG）')+it('vid','ターンテーブル動画（WebM・6秒）');
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-6,r.left)+'px';m.style.top=r.bottom+4+'px';
   const off=e=>{if(!m.contains(e.target)&&e.target!==btn){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
-  m.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;m.remove();const k=b.dataset.x;({svg:()=>$('#export').click(),dxf,yd:yardageDlg,tp:techPack,obj,glb,png:()=>$('#tShot').click(),vid:video})[k]()}}
+  m.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;m.remove();const k=b.dataset.x;({svg:()=>$('#export').click(),sz:sizeChart,dxf,yd:yardageDlg,tp:techPack,obj,glb,png:()=>$('#tShot').click(),vid:video})[k]()}}
 
 function init(x){X=x;const head=$('#export');if(head&&!$('#expBtn')){const b=document.createElement('button');b.className='btn';b.id='expBtn';b.textContent='書き出し ▾';b.title='DXF・OBJ・GLB・用尺・テックパック・動画';head.after(b);b.onclick=()=>menu(b);
     const h=document.createElement('button');h.className='btn';h.id='histBtn';h.textContent='履歴';h.title='編集の履歴（クリックでその時点に戻る）';b.after(h);h.onclick=history}
   const ov=$('#tShot');if(ov&&!$('#tSpin')){const s=document.createElement('button');s.className='btn';s.id='tSpin';s.textContent='回転';s.title='ターンテーブル：服をゆっくり回して見る';ov.before(s);s.onclick=()=>turntable()}
   watchHist();setInterval(()=>{const S=X.S;const o=X.app.opt;if(S&&((S.wind?S.wind.s:0)!==(o.wind||0)||(S.wind&&S.wind.dir!==(o.windDir||0))))applyWind()},500)}
-PS.pro={init,dxf,obj,glb,marker,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,histLabel};
+PS.pro={init,sizeChart,dxf,obj,glb,marker,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,histLabel};
 })();

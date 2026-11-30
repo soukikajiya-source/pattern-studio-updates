@@ -1,15 +1,15 @@
 {
- "version": "0.11.0",
+ "version": "0.11.1",
  "minShell": "0.5.0",
- "notes": "書き出しメニュー（DXF・OBJ・GLB・ターンテーブル動画）、用尺マーカー、テックパック、履歴パネル、風、縫い目の長さチェックと長さ合わせ、メモ",
+ "notes": "カラーウェイ、オフセット・角の丸め、接着芯、断面表示、体のメジャー、ショートカット設定、歩くアニメ、サイズ表（CSV）、パーツのメモ",
  "files": [
   {
    "path": "index.html",
-   "sha256": "33649835147a25ad0242cfa0b856639d2da37f781ded7747d03dd78bce68445d"
+   "sha256": "8363f27bf5b78380814330dc0e651fc0d873dede7b26b680263a46f2edb97063"
   },
   {
    "path": "js/app.js",
-   "sha256": "e241e3bcde0db07547b0e58a2e7263f5713e9ffba0684ebdb5bd59a64e041e59"
+   "sha256": "2767d6af3b206cf07690dc8527eac09facb529a6d6090adeaa579eefa65ac739"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/cloth.js",
-   "sha256": "5c598c76be0b7b74e62838509a3c93137a0a4d37e0cccb068630eadff52aa919"
+   "sha256": "3f02e8f1069df7a63c6493657ffb18ebca81ba49be0205d0afb0b6f2e1fdc2c3"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "17fceb27436a1621eb450bc9771dae9257b9603b6db163662c7a302387374171"
+   "sha256": "8eb7d659a1e8d0478800f8924bcc493a12be3f57048d4e46f88860d66a0d578b"
   },
   {
    "path": "js/geom.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "ebc4c2f0657d1d9236505300b71bd6923b1bba3c9495e2b7dc57d4d8d652f61a"
+   "sha256": "73179edf795b443eef88928cdb12100b10422ebbeff4621470f7948b81beabc7"
   },
   {
    "path": "vendor/OrbitControls.js",

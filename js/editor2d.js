@@ -59,7 +59,7 @@ function render(){
     s+=`<g transform="translate(${P.ox} ${P.oy})">`;
     if(app.opt.saShow!==false){const SP=F.length>2?G.saPoly(P):[];if(SP.length)s+=`<polygon class="sa" points="${SP.map(p=>`${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')}" stroke-width="${sw(1)}" stroke-dasharray="${sw(5)} ${sw(4)}"/>`}
     const mate=!sel&&((S.p&&pc(S.p)&&mates(pc(S.p)).includes(P))||(S.multi||[]).includes(P.id));
-    s+=`<path class="pc${sel?' on':''}${mate?' mate':''}" data-p="${P.id}" d="${pathD(pts,true)}" style="fill:${P.color}${P.conn?';stroke:'+connColor(P.conn):''}" stroke-width="${lw(sel||mate?2:1.2)}"/>`;
+    s+=`<path class="pc${sel?' on':''}${mate?' mate':''}" data-p="${P.id}" d="${pathD(pts,true)}" style="fill:${P.color}${P.conn?';stroke:'+connColor(P.conn):''}" stroke-width="${lw(sel||mate?2:1.2)}"/>`;if(P.fuse)s+=`<path d="${pathD(pts,true)}" fill="url(#fuseH)" pointer-events="none"/>`;
     const gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cx=b.cx,cy=b.cy+b.h*.12;
     s+=`<line class="gl" x1="${cx-gx}" y1="${cy-gy}" x2="${cx+gx}" y2="${cy+gy}" stroke-width="${sw(1)}" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
     s+=`<text class="nm" x="${cx}" y="${b.cy-b.h*.08}" font-size="${fs(13)}">${esc(P.name)}</text><text class="dm" x="${cx}" y="${b.cy-b.h*.08+15*u}" font-size="${fs(11)}">${P.locked?'🔒 ':''}${P.frozen?'❄ ':''}${app.fmtN(b.w)} × ${app.fmtN(b.h)} ${app.uLabel()}</text>`;
@@ -132,7 +132,7 @@ function render(){
     for(let y=Math.ceil(v.y/st2)*st2;y<v.y+v.h;y+=st2){s+=`<line class="rt" x1="${v.x+R*.55}" y1="${y}" x2="${v.x+R}" y2="${y}" stroke-width="${sw(1)}"/><text class="rtx" x="${v.x+2*u}" y="${y-2*u}" font-size="${fs(9)}">${lb(y)}</text>`}
     s+=`<rect class="rulc" x="${v.x}" y="${v.y}" width="${R}" height="${R}"/>`}
   if(hover&&hover.snapped)s+=`<circle class="snap" cx="${hover.x}" cy="${hover.y}" r="${sw(6)}" stroke-width="${sw(1.5)}"/>`;
-  svg.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker></defs>`+s;
+  svg.innerHTML=`<defs><pattern id="fuseH" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.2" stroke="#ffffff" stroke-opacity=".35" stroke-width=".25"/></pattern><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker></defs>`+s;
   svg.dataset.tool=app.tool+(space?' pan':'');
 }
 E.pathD=pathD;
