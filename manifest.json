@@ -1,15 +1,15 @@
 {
- "version": "0.10.5",
+ "version": "0.10.6",
  "minShell": "0.5.0",
- "notes": "服の圧力（きつい所）を色とkPaで表示・凡例・きつい所の一覧",
+ "notes": "服のライブラリ（保存・フォルダ整理・まとめて開く・重ね着）をホームと上のボタンから開けるように",
  "files": [
   {
    "path": "index.html",
-   "sha256": "ae51d7f8c8a20c3f2e0aba7b7d0f3c0181393f69d51811435acbc6cb446ccfac"
+   "sha256": "8ebf21463984a7beb2d4dab04845f299763526a7b1d0a31ea5b66377ccbad397"
   },
   {
    "path": "js/app.js",
-   "sha256": "475161fd444ca0cd8bc054e206d8c13475ce30bb6c6714a9dd0a50ffb13abc6a"
+   "sha256": "c488401e3646f524605d646cb12364ac133a9ece337c706effe1902b68cff66f"
   },
   {
    "path": "js/body.js",

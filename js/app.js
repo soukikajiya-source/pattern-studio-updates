@@ -902,7 +902,7 @@ app.homePanel=()=>{if(app.st&&!recents().some(r=>r.id===app.docId))saveRecent();
   const had=document.activeElement&&document.activeElement.id==='hq';
   $('#home').innerHTML=`<aside class="hside"><div class="hlogo">Pattern <b>Studio</b></div>
     <button class="btn primary" data-new="empty">＋ 新規作成</button><button class="btn" data-h="open">ファイルを開く…</button><button class="btn" data-h="cont">続きから編集</button>
-    <button class="btn" data-h="avatar">アバター編集</button><button class="btn" data-h="settings">設定</button>
+    <button class="btn" data-h="lib">服のライブラリ</button><button class="btn" data-h="avatar">アバター編集</button><button class="btn" data-h="settings">設定</button>
     <p class="note">左上の「Pattern Studio」を押すと、いつでもこのホームに戻れます。作業中の型紙は自動で「最近使ったもの」に残ります。</p></aside>
     <section class="hmain"><h2>ようこそ</h2><p class="note">ひな形を選んで始めるか、最近の型紙を開いてください。</p>
     <h3>新規作成</h3><div class="hgrid">${tpl}</div>
@@ -911,7 +911,7 @@ app.homePanel=()=>{if(app.st&&!recents().some(r=>r.id===app.docId))saveRecent();
 $('#home').addEventListener('input',e=>{if(e.target.id==='hq')app.homePanel()});
 $('#home').addEventListener('click',async e=>{const t=e.target;const d=t.closest('[data-del]');if(d){e.stopPropagation();store.set('recent',recents().filter(r=>r.id!==d.dataset.del));app.homePanel();return}
   const n=t.closest('[data-new]');if(n){app.newFrom(n.dataset.new);return}const o=t.closest('[data-open]');if(o){app.openRecent(o.dataset.open);return}
-  const h=t.closest('[data-h]');if(!h)return;const a=h.dataset.h;if(a==='cont')location.hash='#work';if(a==='avatar')location.hash='#avatar';if(a==='settings')location.hash='#settings';if(a==='open')app.openFile()});
+  const h=t.closest('[data-h]');if(!h)return;const a=h.dataset.h;if(a==='cont')location.hash='#work';if(a==='avatar')location.hash='#avatar';if(a==='settings')location.hash='#settings';if(a==='open')app.openFile();if(a==='lib')app.openLibrary()});
 $('#home').addEventListener('keydown',e=>{if(e.key==='Enter'){const o=e.target.closest('[data-open]');if(o&&e.target===o)app.openRecent(o.dataset.open)}});
 $('#home').addEventListener('dblclick',e=>{const nm=e.target.closest('.hnm'),o=e.target.closest('[data-open]');if(!nm||!o)return;e.stopPropagation();
   const inp=document.createElement('input');inp.value=nm.textContent;inp.className='hsearch';inp.style.width='100%';inp.setAttribute('aria-label','名前');nm.replaceWith(inp);inp.focus();inp.select();
@@ -924,6 +924,19 @@ app.openText=(text,name)=>{try{const d=JSON.parse(text);if(!validSt(d))throw 0;s
 app.openFile=async()=>{if(window.desktop&&window.desktop.openPattern){const r=await window.desktop.openPattern();if(r&&app.openText(r.text,r.path.split(/[\\/]/).pop())&&app.onOpened)app.onOpened(r.path);return}
   const i=document.createElement('input');i.type='file';i.accept='.json,.psp,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>app.openText(t,f.name))};i.click()};
 addEventListener('beforeunload',saveRecent);
+/* 服のライブラリ（js/library.js）とのつなぎ */
+app.combine=(parts,mode,names)=>{const snap=JSON.stringify(app.st);let base=mode==='add'&&app.st?JSON.parse(snap):{pieces:[],seams:[],guides:[]};base.pieces=base.pieces||[];base.seams=base.seams||[];base.guides=base.guides||[];
+  const right=st=>{let x1=-1e9;for(const P of st.pieces){if(!P.pts||!P.pts.length)continue;const b=G.bbox(G.flat(P.pts));x1=Math.max(x1,b.x0+b.w+P.ox)}return x1};
+  const left=st=>{let x0=1e9;for(const P of st.pieces){if(!P.pts||!P.pts.length)continue;const b=G.bbox(G.flat(P.pts));x0=Math.min(x0,b.x0+P.ox)}return x0};
+  for(const raw of parts){const st=PS.library.remapIds({pieces:raw.pieces||[],seams:raw.seams||[],guides:raw.guides||[]},G.uid);
+    if(base.pieces.length&&st.pieces.length){const dx=right(base)+20-left(st);for(const P of st.pieces)P.ox+=dx}
+    base.pieces.push(...st.pieces);base.seams.push(...st.seams);base.guides.push(...(st.guides||[]))}
+  saveRecent();undo.push(snap);if(undo.length>80)undo.shift();redo.length=0;load(base);store.set('st',app.st);
+  if(mode!=='add')newDoc(names.join('＋').slice(0,60));saveRecent();location.hash='#work';
+  toast(mode==='add'?`「${names.join('」「')}」を重ね着に追加しました`:`「${names.join('」「')}」を開きました`)};
+PS.library.init({getState:()=>JSON.parse(JSON.stringify(app.st||{pieces:[],seams:[],guides:[]})),getBody:()=>({...app.body}),thumb:()=>thumbOf(app.st||{}),toast,defaultName:()=>app.docName&&app.docName!=='無題の型紙'?app.docName:'新しい服',combine:app.combine,
+  exportFile:it=>{const d=JSON.parse(it.data);d.body=it.body;const b=new Blob([JSON.stringify(d)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(it.name||'pattern').replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}});
+app.openLibrary=()=>PS.library.open();$('#libBtn').onclick=app.openLibrary;
 
 /* ---------- 起動 ---------- */
 E.init($('#svg'),app);setTool('select');setTool3('grab');

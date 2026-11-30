@@ -135,6 +135,24 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .pal3{position:absolute;left:0;top:0;bottom:0;width:46px;z-index:2;background:rgba(29,32,38,.92)}
 .nu{display:grid;grid-template-columns:minmax(0,1fr) 2.6em;gap:6px;align-items:center}.nu input{width:100%;height:32px;border-radius:6px;border:1px solid var(--line);background:var(--pane2);padding:0 8px;text-align:right;font-variant-numeric:tabular-nums}.nu span{color:var(--mute);font-size:12px}
 #svg .pend.b{stroke:#6a8cff}
+.libwrap{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:30}
+.libbox{width:min(1100px,94vw);height:min(760px,90vh);background:var(--pane);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.lib-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}.lib-head h2{margin:0 8px 0 0;font-size:17px}
+.lib-save{display:flex;gap:6px;flex:1;min-width:360px}.lib-save input{flex:1}.lib-head select{height:30px;background:var(--pane2);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+#libQ{width:160px}
+.lib-body{flex:1;display:flex;min-height:0}.lib-side{width:190px;border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:3px;overflow:auto}
+.lf{display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--ink);text-align:left;padding:7px 9px;border-radius:6px;cursor:pointer;font-size:13px}
+.lf span{color:var(--mute);font-size:11px}.lf:hover{background:var(--pane2)}.lf.on{background:var(--pane2);box-shadow:inset 3px 0 0 var(--sel)}.lf.add{color:var(--mute);font-size:12px}.lf.danger{color:#f0776c}
+.lib-main{flex:1;overflow:auto;padding:12px 16px}.lib-tip{color:var(--mute);font-size:12px;margin:0 0 10px}
+.lib-multi{display:flex;align-items:center;gap:8px;background:var(--pane2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:10px;font-size:13px}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.lc{position:relative;background:var(--pane2);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px}.lc.on{border-color:var(--sel)}
+.lck{position:absolute;left:8px;top:8px;z-index:1}.lth{height:130px;display:grid;place-items:center;background:var(--bg);border-radius:6px;overflow:hidden}.lth img{max-width:92%;max-height:92%}.lth span{color:var(--mute);font-size:12px}
+.lnm{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmeta{color:var(--mute);font-size:11px}
+.lbt{display:flex;gap:4px}.lbt .btn{height:26px;font-size:12px;padding:0 8px}.lbt .btn:nth-child(2){flex:1}
+.lempty{color:var(--mute);padding:30px;text-align:center}
+.lmenu{position:fixed;z-index:35;background:var(--pane);border:1px solid var(--line);border-radius:8px;padding:4px;display:flex;flex-direction:column;min-width:190px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.lmenu button{background:none;border:0;color:var(--ink);text-align:left;padding:7px 10px;border-radius:5px;cursor:pointer;font-size:13px}.lmenu button:hover{background:var(--pane2)}.lmenu .danger{color:#f0776c}.lmh{color:var(--mute);font-size:11px;padding:6px 10px 2px}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:20}
 .dlg form{background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:16px 18px;width:300px}
 .dlg h3{margin:0 0 10px;font-size:15px}
@@ -171,7 +189,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <select id="preset" aria-label="ひな形"></select>
   <button class="btn" id="undo" title="元に戻す (Ctrl+Z)">元に戻す</button><button class="btn" id="redo" title="やり直す (Ctrl+Shift+Z)">やり直す</button>
   <div class="sp"></div>
-  <button class="btn primary" id="play">■ 停止</button><button class="btn" id="reset">着せ直す</button><button class="btn" id="export">SVGを書き出す</button>
+  <button class="btn primary" id="play">■ 停止</button><button class="btn" id="reset">着せ直す</button><button class="btn" id="libBtn" title="作った服を保存・整理して、開き直したり重ね着したりする">ライブラリ</button><button class="btn" id="export">SVGを書き出す</button>
 </header>
 <main class="page on" id="pg-work">
   <section class="v3" id="v3" aria-label="3Dビュー"><canvas id="gl"></canvas><div class="pal pal3" id="tools3" role="toolbar" aria-label="3Dツール" aria-orientation="vertical"></div><div class="ov tl" style="left:58px"><span id="status">準備中…</span></div>
@@ -203,6 +221,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <script src="js/bodymh.js"></script>
 <script src="js/cloth.js"></script>
 <script src="js/editor2d.js"></script>
+<script src="js/library.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
