@@ -68,11 +68,14 @@ function build(st,F,opt){
     const poly=G.flat(pc.pts);if(pc.pts.length<2||poly.length<3||Math.abs(G.area(poly))<4)continue;
     const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})};if(pc.fuse){fab.bend=Math.min(1,fab.bend*3+.05);fab.shear=Math.max(fab.shear,.9);fab.stretch=Math.max(fab.stretch,.95)}if(pc.strong){fab.bend=Math.max(fab.bend*8,.6);fab.shear=1;fab.stretch=1;fab.limit=true}const bb=G.bbox(poly),place=withT3(placer(pc,F),pc,bb),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
     const g=new Int32Array(NX*NY).fill(-1),start=X.length,gr=(pc.grain||0)*Math.PI/180,cg=Math.cos(gr),sg=Math.sin(gr),uv=[];
+    const cuts=(pc.shapes||[]).filter(q=>q.cut).map(q=>{const cx=q.x+q.w/2,cy=q.y+q.h/2;if(q.k==='rect')return(x,y)=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h;if(q.k==='ell')return(x,y)=>((x-cx)/(q.w/2))**2+((y-cy)/(q.h/2))**2<1;
+      const n=q.n||6,P=[];for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n;P.push({x:cx+q.w/2*Math.cos(a),y:cy+q.h/2*Math.sin(a)})}return(x,y)=>G.inside(P,x,y)});
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let x=x0+i*h,y=y0+j*h;
       if(!G.inside(poly,x,y)){const q=G.nearestEdge(poly,x,y);if(q.d>h*.55)continue;x=q.x;y=q.y}
+      if(cuts.length&&cuts.some(f=>f(x,y)))continue;
       g[j*NX+i]=X.length;PX.push(x);PY.push(y);const w=place(x,y),lay=(pc.layer||0)*.012;if(lay){const r=Math.hypot(w[0],w[2])||1;w[0]*=(r+lay)/r;w[2]*=(r+lay)/r}X.push(w[0]);LAY.push(pc.layer||0);Y.push(w[1]);Z.push(w[2]);DAMP.push(fab.damp);GM.push(Math.max(.3,Math.min(2.5,(fab.weight||150)/150)));FR.push(fab.friction??1);TH.push((fab.thick??.5)/1000);PID.push(pieces.length);uv.push((x-bb.x0)/(bb.w||1),1-(y-bb.y0)/(bb.h||1))}
     /* 2D編集後も3Dの状態を引き継ぐ：同じパーツ・同じ配置なら、型紙上でいちばん近い旧粒子の位置をコピー */
-    const sig=[pc.slot,pc.top,pc.shift,pc.ax,pc.yref,pc.aroundBack,JSON.stringify(pc.t3||0),pc.rf||0,pc.layer||0].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
+    const sig=[pc.slot,pc.top,pc.shift,pc.ax,pc.yref,pc.aroundBack,JSON.stringify(pc.t3||0),pc.rf||0,pc.layer||0,JSON.stringify((pc.shapes||[]).filter(q=>q.cut))].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
     if(op){reused=true;for(let k=start;k<X.length;k++){let bi=-1,bd=1e9;for(let q=op.start;q<op.end;q++){const d=(prev.PX[q]-PX[k])**2+(prev.PY[q]-PY[k])**2;if(d<bd){bd=d;bi=q}}
       if(bi>=0){const bd1=Math.sqrt(bd);X[k]=prev.x[bi];Y[k]=prev.y[bi];Z[k]=prev.z[bi];
         if(bd1>h*.6){/* 新しく増えた部分：旧メッシュの局所的な向き（ヤコビアン）で外挿する */

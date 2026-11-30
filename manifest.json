@@ -1,7 +1,7 @@
 {
- "version": "0.11.1",
+ "version": "0.11.2",
  "minShell": "0.5.0",
- "notes": "カラーウェイ、オフセット・角の丸め、接着芯、断面表示、体のメジャー、ショートカット設定、歩くアニメ、サイズ表（CSV）、パーツのメモ",
+ "notes": "原型（アバターの寸法から）、カットアウト、ドローコード、柄合わせ、下絵トレース、3Dペン、名前から自動配置、縫い方、シミュレーションの速さ",
  "files": [
   {
    "path": "index.html",
@@ -9,7 +9,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2767d6af3b206cf07690dc8527eac09facb529a6d6090adeaa579eefa65ac739"
+   "sha256": "dbde5e8d914f7bbcd849be2da00cf49c8dde1bd45de1e89275a99224a70c0634"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/cloth.js",
-   "sha256": "3f02e8f1069df7a63c6493657ffb18ebca81ba49be0205d0afb0b6f2e1fdc2c3"
+   "sha256": "7a54daf27d34bf247c0c9f272640772ab46c000672dd9141d8ce629946570a39"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "8eb7d659a1e8d0478800f8924bcc493a12be3f57048d4e46f88860d66a0d578b"
+   "sha256": "91c2513bc86558c13584665a5598ad0925cae4aad51cb11bb00e7cf4174fbcfc"
   },
   {
    "path": "js/geom.js",
@@ -45,11 +45,11 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "6df7ebde5a41286b8f2a8fa85f0bc93b962211b8faae454bceb07dc212e9e1d4"
+   "sha256": "ef76271ed7d8d9b11248ad886f6d0b2d99129642ad242a43dcb2268e063f2427"
   },
   {
    "path": "js/pro.js",
-   "sha256": "73179edf795b443eef88928cdb12100b10422ebbeff4621470f7948b81beabc7"
+   "sha256": "8566b6be2535f5f2f72c4ebd31b367bfa49187e7e1423168152b9a761b5aaa6d"
   },
   {
    "path": "vendor/OrbitControls.js",

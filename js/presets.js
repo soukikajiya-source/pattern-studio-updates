@@ -46,7 +46,16 @@ function pants(){
   ];
   return{pieces:[FR,FL,BL,BR],seams};
 }
+/* 原型（身頃）：アバターの寸法から前後身頃の基本形を作る（ゆとり 8cm・袖なし） */
+function block(){const bd=(window.__ps&&window.__ps.app&&window.__ps.app.body)||{},B=bd.bust||84,W=bd.waist||66,H=bd.height||160,SH=bd.shoulder||38;
+  const r=v=>+v.toFixed(1),hb=(B+8)/4,L=H*.25+5,ad=B/12+12,nw=B/24+4.5,sw=SH/2,hw=Math.max(hb-3,(W+6)/4);
+  const half=(back)=>{const sd=(sw-nw)*Math.tan((back?18:22)*Math.PI/180),cw=B/8+(back?6.8:5.6),nd=back?2.5:nw+1,len=back?L-1.5:L;
+    return[[-hw,len],[-hb,ad],[-(hb-1.2),ad-3.2],[-cw,ad*.58],[-sw,sd],[-nw,0],[-nw*(back?.55:.72),back?nd*.85:nd*.62],[0,nd]].map(([x,y])=>[r(x),r(y)])};
+  const full=h=>[...h,...h.slice(0,-1).reverse().map(([x,y])=>[-x,y])];
+  const c='#8a7f6a',F=piece('前身頃（原型）',full(half(false)),{ox:-30,slot:'front',color:c}),Bk=piece('後ろ身頃（原型）',full(half(true)),{ox:30,slot:'back',color:c});
+  const s=[seam(F,0,1,Bk,13,14),seam(F,13,14,Bk,0,1),seam(F,4,5,Bk,9,10),seam(F,9,10,Bk,4,5)];return{pieces:[F,Bk],seams:s}}
 PS.presets={
+  block:{name:'原型（身頃・アバターの寸法から）',make:block},
   tshirt:{name:'Tシャツ（セットインスリーブ）',make:()=>top('tshirt')},
   dress:{name:'ワンピース',make:()=>top('dress')},
   skirt:{name:'ダーツ入りタイトスカート',make:skirt},
