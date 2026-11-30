@@ -68,7 +68,7 @@ function render(){
       s+=`<polyline class="sm${on?' on':''}" data-s="${m.id}" points="${sp.map(p=>`${(p.x+P.ox).toFixed(2)},${(p.y+P.oy).toFixed(2)}`).join(' ')}" style="stroke:${c}" stroke-width="${sw(on?6:3.5)}"/>`;
       const mp=G.sample(sp,3)[1];mids.push({x:mp.x+P.ox,y:mp.y+P.oy})}
     if(mids.length>=2){if(on)s+=`<line class="cn" x1="${mids[0].x}" y1="${mids[0].y}" x2="${mids[mids.length-1].x}" y2="${mids[mids.length-1].y}" style="stroke:${c}" stroke-width="${sw(1.5)}" stroke-dasharray="${sw(5)} ${sw(4)}"/>`;
-      if(!['dart','tuck','pleat'].includes(m.kind))for(const q of mids)s+=`<text class="tg" x="${q.x}" y="${q.y}" font-size="${fs(11)}" style="fill:${c}" dy="${-7*u}">${k+1}</text>`}});
+      if(!['dart','tuck','pleat'].includes(m.kind)&&(['sew','msew'].includes(app.tool)||['sew','msew'].includes(app.tool3)))for(const q of mids)s+=`<text class="tg" x="${q.x}" y="${q.y}" font-size="${fs(11)}" style="fill:${c}" dy="${-7*u}">${k+1}</text>`}});
   const drawSide=(side,cls)=>{for(const part of G.parts(side)){const P=pc(part.p),sp=P&&G.sidePts(P,part);if(sp)s+=`<polyline class="${cls}" points="${sp.map(p=>`${p.x+P.ox},${p.y+P.oy}`).join(' ')}" stroke-width="${sw(6)}"/>`}};
   (st.tacks||[]).forEach(T=>{const A=pc(T.a.p),B=pc(T.b.p);if(!A||!B)return;const a={x:T.a.x+A.ox,y:T.a.y+A.oy},b={x:T.b.x+B.ox,y:T.b.y+B.oy},on=S.type==='tack'&&S.k===T.id,r=1.2*u*3;
     s+=`<line class="tk${on?' on':''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke-width="${sw(on?2:1)}" stroke-dasharray="${sw(4)} ${sw(3)}"/>`;

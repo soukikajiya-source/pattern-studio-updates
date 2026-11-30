@@ -1,7 +1,7 @@
 {
- "version": "0.9.3",
+ "version": "0.9.4",
  "minShell": "0.5.0",
- "notes": "リアルな人体モデルに変更（顔・手・体つき）・男性／女性をワンタッチで切り替え・短い髪と目・袖や服の着せ付けを新しい体に合わせて調整",
+ "notes": "縫い合わせの番号は縫製ツール・複数縫製ツールを使っているときだけ表示",
  "files": [
   {
    "path": "index.html",
@@ -9,7 +9,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "0118626d9afe8e8f2e3e87a2a1ad0bd6124ec030e0f4756eeb74f48c301dcf8c"
+   "sha256": "c5fe822a4c15789433cb4f579ac5e4211b587ee7c46ca81d55826bd060620267"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,15 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "c6f9929fe2eb18f2f3b20aec120bcb7524da1a30803305c8acf4b5fa03ded225"
+   "sha256": "a7234b98910b2486359d8902662b05abbd688543df265848bb622ce5493dfa42"
   },
   {
    "path": "js/geom.js",
    "sha256": "9e8e68b29af04b372a34ea45daa5df175ec966a71e9f0c7ad36b0fd13e9dc47d"
+  },
+  {
+   "path": "js/library.js",
+   "sha256": "e6cb76b0c55cf45ecec484da8c86ab7ae9ceb254eadcd1bf442f4c8827421b41"
   },
   {
    "path": "js/mhdata.js",
