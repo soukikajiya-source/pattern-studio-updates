@@ -1,0 +1,136 @@
+/* 幾何ユーティリティ：多角形・辺・縫い代・ダーツ・タック・切り開き展開 */
+(()=>{
+const G={};
+let seq=0;G.uid=p=>(p||'i')+(++seq).toString(36)+Math.random().toString(36).slice(2,6);
+G.P=(x,y)=>({id:G.uid('p'),x,y});
+G.area=pts=>{let a=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];a+=p.x*q.y-q.x*p.y}return a/2};
+G.perim=pts=>{let s=0;for(let i=0;i<pts.length;i++)s+=G.dist(pts[i],pts[(i+1)%pts.length]);return s};
+G.dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+G.inside=(pts,x,y)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c}return c};
+G.proj=(a,b,x,y)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1e-12;let t=((x-a.x)*dx+(y-a.y)*dy)/L;t=Math.max(0,Math.min(1,t));const qx=a.x+dx*t,qy=a.y+dy*t;return{x:qx,y:qy,t,d:Math.hypot(x-qx,y-qy)}};
+G.nearestEdge=(pts,x,y)=>{let best=null;for(let i=0;i<pts.length;i++){const q=G.proj(pts[i],pts[(i+1)%pts.length],x,y);if(!best||q.d<best.d){best=q;best.i=i}}return best};
+G.bbox=pts=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of pts){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}return{x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}};
+G.fp=pc=>G.flat(pc.pts);
+G.idx=(pc,id)=>pc.pts.findIndex(p=>p.id===id);
+/* 縫製の片側：辺の連なり（from→to を前向きにたどる）または内部線 */
+G.sidePts=(pc,s)=>{
+  if(s.line){const l=(pc.lines||[]).find(q=>q.id===s.line);return l?[l.a,l.b]:null}
+  const i0=G.idx(pc,s.from),i1=G.idx(pc,s.to);if(i0<0||i1<0||i0===i1)return null;
+  const n=pc.pts.length,out=[];let guard=0;for(let i=i0;i!==i1;i=(i+1)%n){out.push(...G.segPts(pc.pts,i));if(++guard>n)return null}out.push(pc.pts[i1]);return out};
+G.parts=s=>s.list||[s];
+/* 点(x,y)に一番近いアンカー間の辺 {e,t,d,x,y} */
+G.nearestAnchorEdge=(pc,x,y)=>{const n=pc.pts.length;let best=null;for(let e=0;e<n;e++){const sp=G.segPts(pc.pts,e),b=pc.pts[(e+1)%n],all=[...sp,{x:b.x,y:b.y,t:1}];
+  for(let k=0;k<all.length-1;k++){const pr=G.proj(all[k],all[k+1],x,y);if(!best||pr.d<best.d)best={e,d:pr.d,t:all[k].t+((all[k+1].t??1)-all[k].t)*pr.t,x:pr.x,y:pr.y}}}return best};
+G.edgeSide=(pc,e)=>({p:pc.id,from:pc.pts[e].id,to:pc.pts[(e+1)%pc.pts.length].id});
+G.polyLen=pts=>{let s=0;for(let i=1;i<pts.length;i++)s+=G.dist(pts[i-1],pts[i]);return s};
+G.sample=(pts,N)=>{const L=G.polyLen(pts),out=[];let k=0,acc=0;
+  for(let j=0;j<N;j++){const target=L*j/(N-1);while(k<pts.length-2&&acc+G.dist(pts[k],pts[k+1])<target){acc+=G.dist(pts[k],pts[k+1]);k++}
+    const a=pts[k],b=pts[k+1]||a,sl=G.dist(a,b)||1,t=Math.max(0,Math.min(1,(target-acc)/sl));out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t})}return out};
+/* 縫い代：外側へのマイター・オフセット */
+G.offset=(pts,d)=>{const n=pts.length,s=Math.sign(G.area(pts))||1,out=[];
+  for(let i=0;i<n;i++){const p=pts[(i-1+n)%n],c=pts[i],q=pts[(i+1)%n];
+    const n1=G.nrm(p,c,s),n2=G.nrm(c,q,s);let mx=n1.x+n2.x,my=n1.y+n2.y;const dot=1+n1.x*n2.x+n1.y*n2.y;
+    let ox=mx/(dot||1)*d,oy=my/(dot||1)*d;const ml=Math.hypot(ox,oy);if(ml>3*d){ox*=3*d/ml;oy*=3*d/ml}
+    out.push({x:c.x+ox,y:c.y+oy})}return out};
+G.nrm=(a,b,s)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return{x:s*dy/l,y:-s*dx/l}};
+/* 内向きの法線（辺の中点から） */
+G.inward=(pts,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;let nx=-dy/l,ny=dx/l;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(!G.inside(pts,mx+nx*.3,my+ny*.3)){nx=-nx;ny=-ny}return{x:nx,y:ny}};
+/* 辺 e の位置 t の点・接線・内向き法線（曲線対応） */
+G.frameAt=(pc,e,t)=>{const n=pc.pts.length,a=pc.pts[e],b=pc.pts[(e+1)%n],c=G.curve(a,b);let M,T;
+  if(c){M=G.bez(c,t);T=G.bezD(c,t)}else{M={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};T={x:b.x-a.x,y:b.y-a.y}}
+  const l=Math.hypot(T.x,T.y)||1;T={x:T.x/l,y:T.y/l};let N={x:-T.y,y:T.x};const F=G.flat(pc.pts);if(!G.inside(F,M.x+N.x*.3,M.y+N.y*.3))N={x:-N.x,y:-N.y};return{M,T,N,curved:!!c}};
+/* ダーツ：辺 e 上の位置 t に V 字の切り込みを入れ、両脚を縫う */
+G.dart=(pc,e,t,w,depth)=>{const n=pc.pts.length;t=Math.max(.05,Math.min(.95,t));const f=G.frameAt(pc,e,t);
+  let M;if(f.curved){M=G.splitAt(pc,e,t)}else{const a=pc.pts[e],b=pc.pts[(e+1)%n];if(G.dist(a,b)<w+.5)return null;M=G.P(f.M.x,f.M.y);pc.pts.splice(e+1,0,M)}
+  const l1=G.P(f.M.x-f.T.x*w/2,f.M.y-f.T.y*w/2),ap=G.P(f.M.x+f.N.x*depth,f.M.y+f.N.y*depth),l2=G.P(f.M.x+f.T.x*w/2,f.M.y+f.T.y*w/2);
+  if(M.hi)l1.hi=M.hi;if(M.ho)l2.ho=M.ho;pc.pts.splice(e+1,1,l1,ap,l2);
+  return{id:G.uid('s'),a:{p:pc.id,from:l1.id,to:ap.id},b:{p:pc.id,from:ap.id,to:l2.id},rev:null,kind:'dart'}};
+/* タック：辺から内側へ2本の内部線を引き、それどうしを縫う（たたみ分は布が残る） */
+G.tuck=(pc,e,t,w,depth)=>{t=Math.max(.05,Math.min(.95,t));const f=G.frameAt(pc,e,t);
+  const mk=s=>({id:G.uid('l'),kind:'tuck',a:{x:f.M.x+f.T.x*s+f.N.x*.15,y:f.M.y+f.T.y*s+f.N.y*.15},b:{x:f.M.x+f.T.x*s+f.N.x*depth,y:f.M.y+f.T.y*s+f.N.y*depth}});
+  const L1=mk(-w/2),L2=mk(w/2);(pc.lines=pc.lines||[]).push(L1,L2);
+  return{id:G.uid('s'),a:{p:pc.id,line:L1.id},b:{p:pc.id,line:L2.id},rev:false,kind:'tuck'}};
+/* 切り開き展開（スラッシュ＆スプレッド）：P1→P2 の線で切り、P2 側をヒンジに回転（または平行に移動）して開く */
+G.slash=(pc,P1,P2,amount,mode)=>{
+  G.flatten(pc);const pts=pc.pts,n=pts.length,dx=P2.x-P1.x,dy=P2.y-P1.y,hits=[];
+  for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n],ex=b.x-a.x,ey=b.y-a.y,den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)continue;
+    const t=((a.x-P1.x)*ey-(a.y-P1.y)*ex)/den,s=((a.x-P1.x)*dy-(a.y-P1.y)*dx)/den;if(s>=0&&s<1)hits.push({i,t,s,x:P1.x+dx*t,y:P1.y+dy*t})}
+  if(hits.length<2)return false;
+  hits.sort((p,q)=>Math.abs(p.t)-Math.abs(q.t));const h1=hits[0];
+  const rest=hits.filter(h=>h!==h1).sort((p,q)=>Math.abs(p.t-1)-Math.abs(q.t-1));const h2=rest[0];
+  if(!h2||h1.i===h2.i||G.dist(h1,h2)<1)return false;
+  const E1=G.P(h1.x,h1.y),E2=G.P(h2.x,h2.y);
+  const ins=[[h1.i,h1.s,E1],[h2.i,h2.s,E2]].sort((p,q)=>q[0]-p[0]);const arr=pts.slice();for(const [i,,P] of ins)arr.splice(i+1,0,P);
+  const N=arr.length,i1=arr.indexOf(E1),i2=arr.indexOf(E2),C1=[],C2=[];
+  for(let i=i1;;i=(i+1)%N){C1.push(arr[i]);if(i===i2)break}
+  for(let i=(i2+1)%N;i!==i1;i=(i+1)%N)C2.push(arr[i]);
+  const build=sg=>{
+    if(mode==='parallel'){let nx=-dy,ny=dx;const l=Math.hypot(nx,ny);nx/=l;ny/=l;
+      const c=C2.length?C2[Math.floor(C2.length/2)]:{x:0,y:0};if((c.x-E1.x)*nx+(c.y-E1.y)*ny<0){nx=-nx;ny=-ny}
+      const v={x:nx*amount,y:ny*amount},mv=p=>({id:p.id,x:p.x+v.x,y:p.y+v.y});
+      return[...C1,G.P(E2.x+v.x,E2.y+v.y),...C2.map(mv),G.P(E1.x+v.x,E1.y+v.y)]}
+    const R=G.dist(E1,E2),th=sg*amount/R,c=Math.cos(th),s=Math.sin(th),rot=p=>({id:p.id,x:E2.x+(p.x-E2.x)*c-(p.y-E2.y)*s,y:E2.y+(p.x-E2.x)*s+(p.y-E2.y)*c});
+    const r1=rot(E1);r1.id=G.uid('p');return[...C1,...C2.map(rot),r1]};
+  const A=build(1),B=build(-1);pc.pts=Math.abs(G.area(A))>=Math.abs(G.area(B))?A:B;
+  if(mode!=='parallel'){/* 切り開いた線を内部線（目印）として残す */}
+  return true};
+G.mirror=pc=>{pc.pts=pc.pts.map(p=>{const q={id:p.id,x:-p.x,y:p.y};if(p.ho)q.hi={x:-p.ho.x,y:p.ho.y};if(p.hi)q.ho={x:-p.hi.x,y:p.hi.y};if(p.smooth)q.smooth=true;return q}).reverse();(pc.lines||[]).forEach(l=>{l.a={x:-l.a.x,y:l.a.y};l.b={x:-l.b.x,y:l.b.y}})};
+/* ---------- ベジェ曲線（イラストレーター式：アンカー＋ハンドル） ---------- */
+G.curve=(a,b)=>a.ho||b.hi?[a,{x:a.x+(a.ho?a.ho.x:0),y:a.y+(a.ho?a.ho.y:0)},{x:b.x+(b.hi?b.hi.x:0),y:b.y+(b.hi?b.hi.y:0)},b]:null;
+G.bez=(c,t)=>{const u=1-t;return{x:u*u*u*c[0].x+3*u*u*t*c[1].x+3*u*t*t*c[2].x+t*t*t*c[3].x,y:u*u*u*c[0].y+3*u*u*t*c[1].y+3*u*t*t*c[2].y+t*t*t*c[3].y}};
+G.bezD=(c,t)=>{const u=1-t;return{x:3*u*u*(c[1].x-c[0].x)+6*u*t*(c[2].x-c[1].x)+3*t*t*(c[3].x-c[2].x),y:3*u*u*(c[1].y-c[0].y)+6*u*t*(c[2].y-c[1].y)+3*t*t*(c[3].y-c[2].y)}};
+/* 辺 e を折れ線に（終点は含まない） */
+G.segPts=(pts,e)=>{const n=pts.length,a=pts[e],b=pts[(e+1)%n],c=G.curve(a,b);if(!c)return[{x:a.x,y:a.y,e,t:0}];
+  const L=G.dist(a,c[1])+G.dist(c[1],c[2])+G.dist(c[2],b),k=Math.max(4,Math.min(64,Math.ceil(L/1.2))),out=[];for(let i=0;i<k;i++){const q=G.bez(c,i/k);q.e=e;q.t=i/k;out.push(q)}return out};
+G.flat=pts=>{const out=[];for(let e=0;e<pts.length;e++)out.push(...G.segPts(pts,e));return out};
+G.hasCurve=pts=>pts.some(p=>p.hi||p.ho);
+/* 曲線上の位置 t で分割して新しいアンカーを入れる（形を保つ） */
+G.splitAt=(pc,e,t)=>{const n=pc.pts.length,a=pc.pts[e],b=pc.pts[(e+1)%n],c=G.curve(a,b);let P;
+  if(!c){P=G.P(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t)}else{const L=(p,q,s)=>({x:p.x+(q.x-p.x)*s,y:p.y+(q.y-p.y)*s}),p01=L(c[0],c[1],t),p12=L(c[1],c[2],t),p23=L(c[2],c[3],t),q0=L(p01,p12,t),q1=L(p12,p23,t),m=L(q0,q1,t);
+    P=G.P(m.x,m.y);a.ho={x:p01.x-a.x,y:p01.y-a.y};P.hi={x:q0.x-m.x,y:q0.y-m.y};P.ho={x:q1.x-m.x,y:q1.y-m.y};b.hi={x:p23.x-b.x,y:p23.y-b.y};P.smooth=true}
+  pc.pts.splice(e+1,0,P);return P};
+/* 曲線を含むパーツを折れ線化（アンカーIDは保つ） */
+G.flatten=pc=>{if(!G.hasCurve(pc.pts))return;const f=[];const n=pc.pts.length;for(let e=0;e<n;e++){const sp=G.segPts(pc.pts,e);sp.forEach((q,i)=>f.push(i===0?{id:pc.pts[e].id,x:q.x,y:q.y}:G.P(q.x,q.y)))}pc.pts=f};
+G.transform=(pc,fn,lin)=>{const b=G.bbox(G.flat(pc.pts)),c={x:b.cx,y:b.cy};for(const p of pc.pts){const q=fn(p.x-c.x,p.y-c.y);p.x=q.x+c.x;p.y=q.y+c.y;if(p.hi)p.hi=lin(p.hi);if(p.ho)p.ho=lin(p.ho)}
+  for(const l of pc.lines||[])for(const k of ['a','b']){const q=fn(l[k].x-c.x,l[k].y-c.y);l[k]={x:q.x+c.x,y:q.y+c.y}}};
+
+/* 外周上の位置：アンカー a から順方向に距離 d (cm) → {x,y,nx,ny}（n は外向き法線） */
+G.atDist=(pc,a,d)=>{let i0=G.idx(pc,a);if(i0<0)return null;const n=pc.pts.length,ring=[];for(let k=0;k<n;k++)ring.push(...G.segPts(pc.pts,(i0+k)%n));ring.push(pc.pts[i0]);
+  const ccw=G.area(G.flat(pc.pts))>0;let acc=0;for(let k=0;k<ring.length-1;k++){const A=ring[k],B=ring[k+1],L=G.dist(A,B);if(acc+L>=d||k===ring.length-2){const t=L?Math.max(0,Math.min(1,(d-acc)/L)):0,tx=(B.x-A.x)/(L||1),ty=(B.y-A.y)/(L||1);
+    return{x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t,nx:ccw?ty:-ty,ny:ccw?-tx:tx}}acc+=L}return null};
+/* 点(x,y)に近い外周の位置を {a,d} で */
+G.distOf=(pc,x,y)=>{const q=G.nearestAnchorEdge(pc,x,y);if(!q)return null;const sp=G.segPts(pc.pts,q.e),b=pc.pts[(q.e+1)%pc.pts.length],all=[...sp,{x:b.x,y:b.y,t:1}];let d=0;
+  for(let k=0;k<all.length-1;k++){const t1=all[k+1].t??1;if(q.t<=t1){const f=(q.t-all[k].t)/((t1-all[k].t)||1);d+=G.dist(all[k],all[k+1])*Math.max(0,Math.min(1,f));break}d+=G.dist(all[k],all[k+1])}return{a:pc.pts[q.e].id,d,dist:q.d}};
+/* グレーディング：サイズごとの差分（p.g[size]={x,y}）を足した型紙 */
+G.graded=(pc,size)=>{if(!size)return pc;const has=pc.pts.some(p=>p.g&&p.g[size]);if(!has)return pc;const q={...pc,pts:pc.pts.map(p=>{const g=p.g&&p.g[size];return g?{...p,x:p.x+g.x,y:p.y+g.y}:p})};return q};
+/* 自動グレーディング：パーツの中心から、1サイズあたり幅 w cm・丈 h cm ずつ広げる差分を作る */
+G.autoGrade=(pc,sizes,base,w,h)=>{const bi=sizes.indexOf(base),b=G.bbox(G.flat(pc.pts));for(const p of pc.pts){p.g={};sizes.forEach((sz,i)=>{const k=i-bi;if(!k)return;
+  p.g[sz]={x:+((p.x-b.cx)/(b.w||1)*w*k).toFixed(2),y:+((p.y-b.y0)/(b.h||1)*h*k).toFixed(2)}})}};
+/* 左右対称の連動：src の形を dst へ（向きが違えば反転して）写す。アンカーの対応表を保つ */
+G.linkSync=(src,dst)=>{const mir=!!src.mir!==!!dst.mir,map=dst.lmap||(dst.lmap={}),b0=G.bbox(G.flat(dst.pts));
+  const tmp={pts:src.pts.map(p=>{const q={id:p.id,x:p.x,y:p.y};if(p.hi)q.hi={...p.hi};if(p.ho)q.ho={...p.ho};if(p.smooth)q.smooth=true;if(p.g)q.g=JSON.parse(JSON.stringify(p.g));return q}),lines:(src.lines||[]).map(l=>({...l,a:{...l.a},b:{...l.b}}))};
+  if(mir){G.mirror(tmp);for(const p of tmp.pts)if(p.g)for(const k in p.g)p.g[k].x=-p.g[k].x}
+  const inv={};for(const k in map)inv[map[k]]=k;
+  dst.pts=tmp.pts.map(p=>{const id=map[p.id]||(map[p.id]=G.uid('p'));return{...p,id}});
+  dst.lines=tmp.lines.map(l=>({...l,id:map[l.id]||(map[l.id]=G.uid('l'))}));
+  const b1=G.bbox(G.flat(dst.pts)),dx=b0.cx-b1.cx,dy=b0.cy-b1.cy;if(isFinite(dx)){dst.pts.forEach(p=>{p.x+=dx;p.y+=dy});dst.lines.forEach(l=>{l.a.x+=dx;l.a.y+=dy;l.b.x+=dx;l.b.y+=dy})}
+  dst.notches=(src.notches||[]).map(n=>{const q=G.atDist(src,n.a,n.d);if(!q)return null;const r=G.distOf(dst,(mir?-q.x:q.x)+(isFinite(dx)?dx:0),q.y+(isFinite(dy)?dy:0));return r&&{id:map[n.id]||(map[n.id]=G.uid('n')),a:r.a,d:r.d}}).filter(Boolean);
+  for(const k of ['fabric','color','print','sa'])dst[k]=src[k];dst.grain=mir?-(src.grain||0):src.grain||0};
+
+/* 辺ごとに幅が違う縫い代の外形（P.saE[アンカーid] = その辺の縫い代 cm） */
+G.saPoly=pc=>{const base=pc.sa||0,E=pc.saE||{};const n=pc.pts.length;if(!Object.keys(E).length)return base>0?G.offset(G.flat(pc.pts),base):[];
+  const P=[],W=[];for(let e=0;e<n;e++){const w=E[pc.pts[e].id]??base;for(const q of G.segPts(pc.pts,e)){P.push(q);W.push(w)}}
+  const m=P.length,sg=Math.sign(G.area(P))||1,out=[];if(W.every(w=>w<=0))return[];
+  const line=i=>{const a=P[i],b=P[(i+1)%m],nn=G.nrm(a,b,sg);return{x:a.x+nn.x*W[i],y:a.y+nn.y*W[i],dx:b.x-a.x,dy:b.y-a.y}};
+  for(let i=0;i<m;i++){const L1=line((i-1+m)%m),L2=line(i),den=L1.dx*L2.dy-L1.dy*L2.dx;
+    if(Math.abs(den)<1e-9){out.push({x:L2.x,y:L2.y});continue}const t=((L2.x-L1.x)*L2.dy-(L2.y-L1.y)*L2.dx)/den,X=L1.x+L1.dx*t,Y=L1.y+L1.dy*t;
+    const lim=3*Math.max(W[i],W[(i-1+m)%m],.01);if(Math.hypot(X-P[i].x,Y-P[i].y)>lim){out.push({x:L1.x+L1.dx,y:L1.y+L1.dy});out.push({x:L2.x,y:L2.y})}else out.push({x:X,y:Y})}return out};
+/* プリーツ：辺に等間隔で n 本のタック */
+G.pleats=(pc,e,n,w,depth)=>{const out=[];for(let k=0;k<n;k++){const s=G.tuck(pc,e,(k+1)/(n+1),w,depth);s.kind='pleat';out.push(s)}return out};
+
+/* ステッチ線：辺（または内部線）から内側へ off cm の線 */
+G.stitchPts=(pc,st)=>{const sp=G.sidePts(pc,st.side);if(!sp||sp.length<2)return null;if(st.side.line||!st.off)return sp.map(p=>({x:p.x,y:p.y}));
+  const F=G.flat(pc.pts),out=[];for(let i=0;i<sp.length;i++){const a=sp[Math.max(0,i-1)],b=sp[Math.min(sp.length-1,i+1)],L=G.dist(a,b)||1;let nx=-(b.y-a.y)/L,ny=(b.x-a.x)/L;
+    const m=sp[i];if(!G.inside(F,m.x+nx*.05,m.y+ny*.05)){nx=-nx;ny=-ny}out.push({x:m.x+nx*st.off,y:m.y+ny*st.off})}return out};
+window.PS=window.PS||{};PS.G=G;
+})();

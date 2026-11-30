@@ -1,0 +1,162 @@
+/* 布シミュレーション：型紙パーツを格子でメッシュ化 → 体の周りに配置 → 縫製ペアで引き寄せ → Verlet＋位置拘束で落ち着かせる */
+(()=>{
+const G=PS.G;
+const FAB={
+  silk:{name:'シルク・シフォン',weight:60,bend:.008,shear:.35,stretch:1,damp:.993,limit:true},
+  cotton:{name:'コットン',weight:150,bend:.1,shear:.8,stretch:1,damp:.986,limit:true},
+  linen:{name:'リネン',weight:180,bend:.22,shear:.9,stretch:1,damp:.984,limit:true},
+  wool:{name:'ウール',weight:260,bend:.3,shear:.85,stretch:1,damp:.982,limit:true},
+  denim:{name:'デニム',weight:360,bend:.55,shear:1,stretch:1,damp:.978,limit:true},
+  knit:{name:'ニット（伸びる）',weight:200,bend:.04,shear:.3,stretch:.35,damp:.988,limit:false}
+};
+const SLOTS={front:'体の前',back:'体の後ろ',armL:'左腕',armR:'右腕'};
+function placer(pc,F){
+  const bb=G.bbox(G.flat(pc.pts)),rows=F.M.rows,zs=Math.max(.12,...rows.map(r=>r.rz))+.025,ea=Math.max(...rows.map(r=>r.rx))+.12,tab=[[0,0]];
+  for(let k=1,s=0;k<=200;k++){const f0=(k-1)/200*Math.PI/2,f1=k/200*Math.PI/2;s+=Math.hypot(ea*(Math.sin(f1)-Math.sin(f0)),zs*(Math.cos(f1)-Math.cos(f0)));tab.push([s,f1])}
+  const Q=tab[200][0];
+  const wrap=(xm,side)=>{const s=Math.abs(xm),sg=xm<0?-1:1;if(s>=Q)return[sg*(ea+s-Q),side*.004];let k=1;while(tab[k][0]<s)k++;const [sA,fA]=tab[k-1],[sB,fB]=tab[k],f=fA+(fB-fA)*(s-sA)/((sB-sA)||1);return[sg*ea*Math.sin(f),side*zs*Math.cos(f)]};
+  const sh=(pc.shift||0)/100,top=F.M.map(pc.top??1.6),cx0=pc.ax??bb.cx;
+  if(pc.slot==='armL'||pc.slot==='armR'){
+    const A=F.M.arm.find(a=>a.s===(pc.slot==='armL'?1:-1)),d=A.dw,n1=A.s>0?[-d[1],d[0],0]:[d[1],-d[0],0],rc=Math.max(.058,bb.w/100/(2*Math.PI*.9));
+    return(x,y)=>{const u=(x-bb.cx)/100+sh,v=(y-bb.y0)/100,th=u/rc,c=Math.cos(th),s=Math.sin(th);
+      return[A.Sw[0]+d[0]*v+rc*c*n1[0],A.Sw[1]+d[1]*v+rc*c*n1[1],A.Sw[2]+rc*s]}}
+  const side=pc.slot==='back'?-1:1;
+  /* 肩より上にはみ出す部分は肩越しに前後から折り返して置く（肩線をはじめから体の真上に近づける） */
+  const yS=F.M.map(1.40);
+  return(x,y)=>{const u=(x-cx0)/100+sh,w=wrap(side*u,side),Y=top-(y-bb.y0)/100,a=Y-yS,R=Math.max(.06,Math.abs(w[1]));
+    if(a<=0)return[w[0],Y,w[1]];const ph=Math.min(a/R,Math.PI/2),rest=a-ph*R;return[w[0],yS+R*Math.sin(ph)+rest,w[1]*Math.cos(ph)]};
+}
+function build(st,F,opt){
+  const h=opt.h||2,GM=[],FR=[],TH=[],LAY=[],X=[],Y=[],Z=[],PX=[],PY=[],DAMP=[],BND=[],PID=[],ca=[],cb=[],cr=[],ck=[],pieces=[],prev=opt.prev;let reused=false;
+  for(const pc of st.pieces){
+    const poly=G.flat(pc.pts);if(pc.pts.length<2||poly.length<3||Math.abs(G.area(poly))<4)continue;
+    const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})},bb=G.bbox(poly),place=placer(pc,F),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
+    const g=new Int32Array(NX*NY).fill(-1),start=X.length,gr=(pc.grain||0)*Math.PI/180,cg=Math.cos(gr),sg=Math.sin(gr),uv=[];
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let x=x0+i*h,y=y0+j*h;
+      if(!G.inside(poly,x,y)){const q=G.nearestEdge(poly,x,y);if(q.d>h*.55)continue;x=q.x;y=q.y}
+      g[j*NX+i]=X.length;PX.push(x);PY.push(y);const w=place(x,y),lay=(pc.layer||0)*.012;if(lay){const r=Math.hypot(w[0],w[2])||1;w[0]*=(r+lay)/r;w[2]*=(r+lay)/r}X.push(w[0]);LAY.push(pc.layer||0);Y.push(w[1]);Z.push(w[2]);DAMP.push(fab.damp);GM.push(Math.max(.3,Math.min(2.5,(fab.weight||150)/150)));FR.push(fab.friction??1);TH.push((fab.thick??.5)/1000);PID.push(pieces.length);uv.push((x-bb.x0)/(bb.w||1),1-(y-bb.y0)/(bb.h||1))}
+    /* 2D編集後も3Dの状態を引き継ぐ：同じパーツ・同じ配置なら、型紙上でいちばん近い旧粒子の位置をコピー */
+    const sig=[pc.slot,pc.top,pc.shift,pc.ax].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
+    if(op){reused=true;for(let k=start;k<X.length;k++){let bi=-1,bd=1e9;for(let q=op.start;q<op.end;q++){const d=(prev.PX[q]-PX[k])**2+(prev.PY[q]-PY[k])**2;if(d<bd){bd=d;bi=q}}
+      if(bi>=0){const bd1=Math.sqrt(bd);X[k]=prev.x[bi];Y[k]=prev.y[bi];Z[k]=prev.z[bi];
+        if(bd1>h*.6){/* 新しく増えた部分：旧メッシュの局所的な向き（ヤコビアン）で外挿する */
+          const nr=(tx,ty)=>{let b2=-1,d2=1e9;for(let q=op.start;q<op.end;q++){const d=(prev.PX[q]-tx)**2+(prev.PY[q]-ty)**2;if(d<d2){d2=d;b2=q}}return b2};
+          const px=prev.PX[bi],py=prev.PY[bi],dxp=PX[k]-px,dyp=PY[k]-py;
+          const qx=nr(px+(dxp>=0?h:-h),py),qy=nr(px,py+(dyp>=0?h:-h));
+          const sx=qx>=0&&qx!==bi?(prev.PX[qx]-px):0,sy=qy>=0&&qy!==bi?(prev.PY[qy]-py):0;
+          if(Math.abs(sx)>1e-6){X[k]+=(prev.x[qx]-prev.x[bi])*dxp/sx;Y[k]+=(prev.y[qx]-prev.y[bi])*dxp/sx;Z[k]+=(prev.z[qx]-prev.z[bi])*dxp/sx}
+          if(Math.abs(sy)>1e-6){X[k]+=(prev.x[qy]-prev.x[bi])*dyp/sy;Y[k]+=(prev.y[qy]-prev.y[bi])*dyp/sy;Z[k]+=(prev.z[qy]-prev.z[bi])*dyp/sy}
+          else Y[k]-=dyp/100}}}}
+    const Gi=(i,j)=>i<0||j<0||i>=NX||j>=NY?-1:g[j*NX+i];
+    const add=(a,b,k)=>{if(a<0||b<0)return;ca.push(a);cb.push(b);cr.push(Math.hypot(PX[a]-PX[b],PY[a]-PY[b])/100);ck.push(k)};
+    const tris=[];
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=Gi(i,j),b=Gi(i+1,j),c=Gi(i,j+1),d=Gi(i+1,j+1);
+      if(a>=0){add(a,b,fab.stretch);add(a,c,fab.stretch);add(a,d,fab.shear);add(a,Gi(i-1,j+1),fab.shear);add(a,Gi(i+2,j),fab.bend);add(a,Gi(i,j+2),fab.bend);
+        if(fab.limit)for(const q of [3,7,15]){let o1=1,o2=1;for(let r=1;r<=q;r++){if(Gi(i+r,j)<0)o1=0;if(Gi(i,j+r)<0)o2=0}if(o1)add(a,Gi(i+q,j),-1);if(o2)add(a,Gi(i,j+q),-1)}
+        BND[a]=[[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>Gi(i+p,j+q)<0)}
+      const T=(p,q,r)=>tris.push(p-start,q-start,r-start),n=(a>=0)+(b>=0)+(c>=0)+(d>=0);
+      if(n===4){T(a,c,b);T(b,c,d)}else if(n===3){if(d<0)T(a,c,b);else if(a<0)T(b,c,d);else if(b<0)T(a,c,d);else T(a,d,b)}}
+    pieces.push({pc,start,end:X.length,tris,uv,sig});
+  }
+  /* ゴム：辺や内部線に沿った布を縮める（P.elastic[アンカーid または 内部線id] = 縮んだ長さの割合 %） */
+  for(const pp of pieces){const pc=pp.pc,el=pc.elastic||{};for(const key in el){const r=Math.max(.3,Math.min(1,el[key]/100));let pl=null;
+      const L=(pc.lines||[]).find(l=>l.id===key);if(L)pl=[L.a,L.b];else{const e=G.idx(pc,key);if(e>=0)pl=[...G.segPts(pc.pts,e),pc.pts[(e+1)%pc.pts.length]]}if(!pl)continue;
+      const on=new Set();for(let i=pp.start;i<pp.end;i++){let d=1e9;for(let k=0;k<pl.length-1;k++)d=Math.min(d,G.proj(pl[k],pl[k+1],PX[i],PY[i]).d);if(d<h*.6)on.add(i)}
+      for(let c=0;c<ca.length;c++)if(on.has(ca[c])&&on.has(cb[c]))cr[c]*=r}}
+  /* パッカリング：縫い目のまわりの布を少し縮めて、細かいしわを寄せる（s.pucker = 縮み %） */
+  for(const sm of st.seams){if(!sm.pucker)continue;const r=1-Math.min(30,sm.pucker)/100;for(const side of [sm.a,sm.b])for(const q of G.parts(side)){const pp=pieces.find(x=>x.pc.id===q.p);if(!pp)continue;const pl=G.sidePts(pp.pc,q);if(!pl)continue;
+      const on=new Set();for(let i=pp.start;i<pp.end;i++){let d=1e9;for(let k=0;k<pl.length-1;k++)d=Math.min(d,G.proj(pl[k],pl[k+1],PX[i],PY[i]).d);if(d<h*1.2)on.add(i)}
+      for(let c=0;c<ca.length;c++)if(on.has(ca[c])&&on.has(cb[c])&&ck[c]>0)cr[c]*=r}}
+  /* 折り目：内部線をまたぐ曲げの拘束を短くして、その角度に折る（L.fold 度） */
+  const cross=(a,b,c,d)=>{const o=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
+  for(const pp of pieces)for(const L of pp.pc.lines||[]){if(!L.fold)continue;const th=Math.min(170,Math.abs(L.fold))*Math.PI/180,f=Math.cos(th/2);
+    const ex=G.dist(L.a,L.b)||1,ux=(L.b.x-L.a.x)/ex,uy=(L.b.y-L.a.y)/ex,A={x:L.a.x-ux*h,y:L.a.y-uy*h},B={x:L.b.x+ux*h,y:L.b.y+uy*h};
+    for(let c=0;c<ca.length;c++){const a=ca[c],b=cb[c];if(PID[a]!==pieces.indexOf(pp)||ck[c]<0)continue;const P1={x:PX[a],y:PY[a]},P2={x:PX[b],y:PY[b]};if(!cross(A,B,P1,P2))continue;
+      const da=Math.abs((P1.x-L.a.x)*uy-(P1.y-L.a.y)*ux),db=Math.abs((P2.x-L.a.x)*uy-(P2.y-L.a.y)*ux);/* 折れ線の両側の距離から折った後の長さを出す */
+      cr[c]=Math.sqrt(da*da+db*db-2*da*db*Math.cos(Math.PI-th))/100||cr[c]*f;if(ck[c]<.5)ck[c]=.5}}
+  /* ボタン・ボタンホール：最寄りの布の点にくっつける */
+  const BTN=[];for(const pp of pieces)for(const B of pp.pc.buttons||[]){let bi=-1,bd=1e9;for(let i=pp.start;i<pp.end;i++){const d=(PX[i]-B.x)**2+(PY[i]-B.y)**2;if(d<bd){bd=d;bi=i}}if(bi>=0)BTN.push({i:bi,kind:B.kind,d:B.d,id:B.id,y:Y[bi],pi:pieces.indexOf(pp)})}
+  const n=X.length,S={n,x:new Float32Array(X),y:new Float32Array(Y),z:new Float32Array(Z),ox:new Float32Array(X),oy:new Float32Array(Y),oz:new Float32Array(Z),
+    w:new Float32Array(n).fill(1),damp:new Float32Array(DAMP),ca:Int32Array.from(ca),cb:Int32Array.from(cb),cr:Float32Array.from(cr),ck:Float32Array.from(ck),
+    pieces,t:0,wake:0,settled:false,grab:null,pins:new Set(),PX,PY,seamOf:[],pid:Int16Array.from(PID),h,rad:Math.min(.016,h*.0058),partner:new Set()};
+  if(reused){S.t=S.wake=2}
+  /* 縫製：両側の線を同じ数の点で等分し、最寄りの布の点どうしをペアにする（長さが違えば自動で「いせ込み」になる） */
+  const sa=[],sb=[],seen=new Set();
+  const near=(P,line,pt)=>{let bi=-1,bd=1e9;for(let i=P.start;i<P.end;i++){if(!line&&!BND[i])continue;const d=(PX[i]-pt.x)**2+(PY[i]-pt.y)**2;if(d<bd){bd=d;bi=i}}return bi};
+  /* 片側（1本または複数の線）を、長さに比例した数の布の点の列にする */
+  const sideIdx=(side,N)=>{const parts=[];for(const q of G.parts(side)){const P=pieces.find(p=>p.pc.id===q.p);if(!P)return null;const pts=G.sidePts(P.pc,q);if(!pts)return null;parts.push({P,q,pts,L:G.polyLen(pts)})}
+    const L=parts.reduce((a,b)=>a+b.L,0)||1,out=[];for(const r of parts){const k=Math.max(2,Math.round(N*r.L/L));for(const pt of G.sample(r.pts,k)){const i=near(r.P,!!r.q.line,pt);if(i<0)return null;out.push(i)}}return out};
+  const sideLen=side=>{let L=0;for(const q of G.parts(side)){const P=pieces.find(p=>p.pc.id===q.p);const pts=P&&G.sidePts(P.pc,q);if(pts)L+=G.polyLen(pts)}return L};
+  for(const s of st.seams){if(s.kind==='zipper'&&s.open)continue;
+    const N=Math.max(2,Math.ceil(Math.max(sideLen(s.a),sideLen(s.b))/(h*.9))+1),ia=sideIdx(s.a,N),ib=sideIdx(s.b,N);if(!ia||!ib)continue;
+    const NA=ia.length,NB=ib.length,M=Math.max(NA,NB),at=(arr,k)=>arr[Math.round(k*(arr.length-1)/(M-1))];
+    const d3=(i,j)=>Math.hypot(S.x[i]-S.x[j],S.y[i]-S.y[j],S.z[i]-S.z[j]);
+    let rev=s.rev;if(rev==null)rev=d3(ia[0],ib[0])+d3(ia[NA-1],ib[NB-1])>d3(ia[0],ib[NB-1])+d3(ia[NA-1],ib[0]);s._rev=rev;
+    const ua=new Set(),ub=new Set();
+    for(let k=0;k<M;k++){const a=at(ia,k),b=at(ib,rev?M-1-k:k),key=a<b?a*1e6+b:b*1e6+a;if(a===b||seen.has(key)||ua.has(a)||ub.has(b))continue;ua.add(a);ub.add(b);seen.add(key);sa.push(a);sb.push(b);S.seamOf.push(s.id);S.partner.add(key)}}
+  /* 留める：ボタンとボタンホールを上から順に組にして縫い止める */
+  if(st.fasten){const bs=BTN.filter(b=>b.kind!=='hole').sort((a,b)=>b.y-a.y),hs=BTN.filter(b=>b.kind==='hole').sort((a,b)=>b.y-a.y);
+    for(let k=0;k<Math.min(bs.length,hs.length);k++){const a=bs[k].i,b=hs[k].i;if(a===b)continue;sa.push(a);sb.push(b);S.seamOf.push('btn');S.partner.add(a<b?a*1e6+b:b*1e6+a)}}
+  S.btn=BTN;
+  /* タック止め：2点を縫い止める（st.tacks=[{a:{p,x,y},b:{p,x,y}}]） */
+  const nearPt=(pid,x,y)=>{const pp=pieces.find(q=>q.pc.id===pid);if(!pp)return -1;let bi=-1,bd=1e9;for(let i=pp.start;i<pp.end;i++){const d=(PX[i]-x)**2+(PY[i]-y)**2;if(d<bd){bd=d;bi=i}}return bi};
+  for(const t of st.tacks||[]){const a=nearPt(t.a.p,t.a.x,t.a.y),b=nearPt(t.b.p,t.b.x,t.b.y);if(a<0||b<0||a===b)continue;sa.push(a);sb.push(b);S.seamOf.push(t.id||'tack');S.partner.add(a<b?a*1e6+b:b*1e6+a)}
+  S.lay=Float32Array.from(LAY);S.gm=Float32Array.from(GM);S.fr=Float32Array.from(FR);S.th=Float32Array.from(TH);
+  S.bnd=BND;S.sa=Int32Array.from(sa);S.sb=Int32Array.from(sb);S.onSeam=new Uint8Array(n);for(const i of sa)S.onSeam[i]=1;for(const i of sb)S.onSeam[i]=1;
+  return S;
+}
+const SUB=3,ITER=14;
+function collide(S,F,fric){
+  const {n,x,y,z,ox,oy,oz,w}=S,m0=.006,g=F.g,LY=S.lay;
+  for(let i=0;i<n;i++){if(w[i]===0)continue;let px=x[i],py=y[i],pz=z[i];const d=F.sample(px,py,pz);let hit=false;const m=(LY?m0+LY[i]*.004:m0)+(S.th?Math.max(0,S.th[i]-.0005):0);
+    if(d<m){const k=m-d;px+=g[0]*k;py+=g[1]*k;pz+=g[2]*k;hit=true}
+    if(py<.002){py=.002;hit=true}
+    if(!hit)continue;
+    if(fric){const dx=px-x[i],dy=py-y[i],dz=pz-z[i],dl=Math.sqrt(dx*dx+dy*dy+dz*dz);
+      if(dl>1e-7){const nx=dx/dl,ny=dy/dl,nz=dz/dl,vx=px-ox[i],vy=py-oy[i],vz=pz-oz[i],vn=vx*nx+vy*ny+vz*nz,tx=vx-vn*nx,ty=vy-vn*ny,tz=vz-vn*nz,tl=Math.sqrt(tx*tx+ty*ty+tz*tz),lim=fric*(S.fr?S.fr[i]:1)*dl,s=tl<=lim?1:lim/tl;
+        ox[i]+=tx*s;oy[i]+=ty*s;oz[i]+=tz*s}}
+    x[i]=px;y[i]=py;z[i]=pz}
+}
+/* 布どうしの衝突：空間ハッシュで近い粒子を押し離す（同じパーツの近傍と縫い合わせ相手は除外） */
+function selfCollide(S){
+  const {n,x,y,z,w,pid,PX,PY}=S,r=S.rad,r2=r*r,inv=1/r,T=8191,skip=(2.2*S.h)**2;
+  if(!S.cs){S.cs=new Int32Array(T+2);S.ce=new Int32Array(n);S.hc=new Int32Array(n)}
+  const cs=S.cs,ce=S.ce,hc=S.hc;cs.fill(0);
+  const H=(a,b,c)=>(((a*92837111)^(b*689287499)^(c*283923481))>>>0)%T;
+  for(let i=0;i<n;i++){const k=H(Math.floor(x[i]*inv),Math.floor(y[i]*inv),Math.floor(z[i]*inv));hc[i]=k;cs[k+1]++}
+  for(let k=1;k<=T+1;k++)cs[k]+=cs[k-1];const fillp=cs.slice(0,T+1);for(let i=0;i<n;i++)ce[fillp[hc[i]]++]=i;
+  for(let i=0;i<n;i++){const ix=Math.floor(x[i]*inv),iy=Math.floor(y[i]*inv),iz=Math.floor(z[i]*inv);
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const k=H(ix+a,iy+b,iz+c);
+      for(let q=cs[k];q<cs[k+1];q++){const j=ce[q];if(j<=i)continue;const dx=x[j]-x[i],dy=y[j]-y[i],dz=z[j]-z[i],d2=dx*dx+dy*dy+dz*dz;if(d2>=r2||d2<1e-12)continue;
+        if(pid[i]===pid[j]&&(PX[i]-PX[j])**2+(PY[i]-PY[j])**2<skip)continue;if(S.onSeam[i]&&S.onSeam[j]&&pid[i]!==pid[j])continue;if(S.partner.has(i<j?i*1e6+j:j*1e6+i))continue;
+        const ws=w[i]+w[j];if(ws===0)continue;const d=Math.sqrt(d2),f=(r-d)/d/ws;
+        x[i]-=dx*f*w[i];y[i]-=dy*f*w[i];z[i]-=dz*f*w[i];x[j]+=dx*f*w[j];y[j]+=dy*f*w[j];z[j]+=dz*f*w[j]}}}
+}
+/* ストレイン（布の伸び率）：粒子ごとに縦横の拘束の最大伸び */
+function strain(S,out){out.fill(0);const {ca,cb,cr,ck,x,y,z}=S;for(let c=0;c<ca.length;c++){if(ck[c]<.7)continue;const a=ca[c],b=cb[c],L=Math.hypot(x[b]-x[a],y[b]-y[a],z[b]-z[a]),e=L/cr[c]-1;if(e>out[a])out[a]=e;if(e>out[b])out[b]=e}return out}
+function step(S,F){
+  const {n,x,y,z,ox,oy,oz,w,damp,ca,cb,cr,ck,sa,sb}=S,dt=1/60/SUB;let maxV=0;
+  for(let s=0;s<SUB;s++){S.t+=dt;const age=S.t;
+    const gg=9.8*dt*dt*Math.max(0,Math.min(1,(age-.8)/.8)),early=age<1.6;
+    for(let i=0;i<n;i++){if(w[i]===0){ox[i]=x[i];oy[i]=y[i];oz[i]=z[i];continue}const dm=early?.93:damp[i],vx=(x[i]-ox[i])*dm,vy=(y[i]-oy[i])*dm,vz=(z[i]-oz[i])*dm;
+      ox[i]=x[i];oy[i]=y[i];oz[i]=z[i];x[i]+=vx;y[i]+=vy-gg*(S.gm?S.gm[i]:1);z[i]+=vz;const v=Math.abs(vx)+Math.abs(vy)+Math.abs(vz);if(v>maxV)maxV=v}
+    const G0=S.grab;if(G0){x[G0.i]=G0.x;y[G0.i]=G0.y;z[G0.i]=G0.z}
+    const sk=Math.min(1,age/1.0);
+    for(let it=0;it<ITER;it++){
+      for(let c=0;c<sa.length;c++){const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
+        x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
+      for(let c=0;c<ca.length;c++){const a=ca[c],b=cb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,k0=ck[c];
+        if(k0<0&&L<=cr[c])continue;const f=(L-cr[c])/L*(k0<0?-k0:k0)/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}
+      for(let c=0;c<sa.length;c++){const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
+        x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
+      if(it%4===3)collide(S,F,0)}
+    if(age>1.2&&S.self!==false)selfCollide(S);
+    collide(S,F,.9)}
+  if(!S.grab&&S.t-S.wake>4&&maxV<1.2e-4)S.settled=true;if(S.t-S.wake>30)S.settled=true;
+}
+/* 型紙上の点 (x,y) が布のどの三角形のどこにあるか（ステッチやプリントを布に貼り付けるため） */
+function bary(S,k,x,y){const p=S.pieces[k],T=p.tris,PX=S.PX,PY=S.PY;let best=null,bd=1e9;
+  for(let t=0;t<T.length;t+=3){const a=p.start+T[t],b=p.start+T[t+1],c=p.start+T[t+2],x1=PX[a],y1=PY[a],x2=PX[b],y2=PY[b],x3=PX[c],y3=PY[c],det=(y2-y3)*(x1-x3)+(x3-x2)*(y1-y3);if(Math.abs(det)<1e-9)continue;
+    const u=((y2-y3)*(x-x3)+(x3-x2)*(y-y3))/det,v=((y3-y1)*(x-x3)+(x1-x3)*(y-y3))/det,w=1-u-v,out=Math.max(0,-u,-v,-w);if(out<bd){bd=out;best=[a,b,c,u,v,w]}if(out===0)break}return best}
+PS.cloth={build,step,strain,FAB,SLOTS,bary};
+})();

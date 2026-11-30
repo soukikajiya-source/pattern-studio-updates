@@ -1,0 +1,43 @@
+{
+ "version": "0.9.1",
+ "minShell": "0.5.0",
+ "notes": "自動更新を始めました",
+ "files": [
+  {
+   "path": "index.html",
+   "sha256": "0fcd53e8a8aa0b600ae3bfa2fecd5d1e0035aa097e50be8335f9d83deab537c9"
+  },
+  {
+   "path": "js/app.js",
+   "sha256": "03be367b0d896c7dd7bcd6bfe60fce7af218382eb2103a01fbac95381ca8fee3"
+  },
+  {
+   "path": "js/body.js",
+   "sha256": "5c96ba5d4fffc42e945563736e37742b7b236c6fbe9a8b9081f75d860fdcab44"
+  },
+  {
+   "path": "js/cloth.js",
+   "sha256": "2e8de5501cf89d12b7fa3733a5bcc08b514628490e2568c287abec4f862d6d18"
+  },
+  {
+   "path": "js/editor2d.js",
+   "sha256": "c6f9929fe2eb18f2f3b20aec120bcb7524da1a30803305c8acf4b5fa03ded225"
+  },
+  {
+   "path": "js/geom.js",
+   "sha256": "9e8e68b29af04b372a34ea45daa5df175ec966a71e9f0c7ad36b0fd13e9dc47d"
+  },
+  {
+   "path": "js/presets.js",
+   "sha256": "6df7ebde5a41286b8f2a8fa85f0bc93b962211b8faae454bceb07dc212e9e1d4"
+  },
+  {
+   "path": "vendor/OrbitControls.js",
+   "sha256": "b4c6e53f98538535b11fd6655627d47fb5877b3ad972568bff0a7026c4b6d5c4"
+  },
+  {
+   "path": "vendor/three.min.js",
+   "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
+  }
+ ]
+}
