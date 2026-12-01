@@ -1,15 +1,19 @@
 {
- "version": "0.12.1",
+ "version": "0.12.2",
  "minShell": "0.5.0",
- "notes": "3Dでパーツにマウスを乗せると光る・布の表示をなめらかに（しわの輪郭）・生地ごとの照りを自然に",
+ "notes": "イラレ連携（.ai/SVG保存・読み込み・自動連携）・ストップ位置（ずり落ち防止）・拡大アイコン・3Dの解像感アップ（表示16分割・高精細テクスチャ・超精密）",
  "files": [
   {
    "path": "index.html",
-   "sha256": "970b5e34f38c549097ba65371a5d26c3c54b7146c16d7ffb700487a6292e3198"
+   "sha256": "0397950f401fa447aaa6bc05823c9a46ae77aad5fcab1fab882a299d469b08e2"
+  },
+  {
+   "path": "js/ai.js",
+   "sha256": "f9ed6d1566ea049e6a5c5304f3b521a1453a47bc493e1207889441e07c4f2cef"
   },
   {
    "path": "js/app.js",
-   "sha256": "bd992034201f6308468d5a96f56d9163a5c5e20bd078b9076a63f8d65847e18e"
+   "sha256": "80a792e9138d715c0e38c7129a0b3c2cedd9ef42e4f733409af0cd37d70a0284"
   },
   {
    "path": "js/body.js",
@@ -21,11 +25,11 @@
   },
   {
    "path": "js/cloth.js",
-   "sha256": "5e459c07e8bb3b100b1766d20cce1f68bdc079bb5262efc023a2b3f2098f5141"
+   "sha256": "7e67afbc657510a8470b85250ef66fef335fa1e36651d2be623f593c88e2a2dc"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "2c2567f231da5b3bc5a85f490bc19d19b6dc0447b06917006fef11fbb60113df"
+   "sha256": "228f3212866467786aad914c7bdb6501c5db94db7e68c51fb012873cd8823103"
   },
   {
    "path": "js/geom.js",
@@ -49,7 +53,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "597712a84e6a1485dc7a480577f84811b740fb5f99004662c56faf467590c0b6"
+   "sha256": "e579cdec235aec5b13c796370ae7db981f54481cc166b91ef80b3f26e9027ba9"
   },
   {
    "path": "vendor/OrbitControls.js",

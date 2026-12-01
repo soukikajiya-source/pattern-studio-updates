@@ -105,6 +105,9 @@ function build(st,F,opt){
       const L=(pc.lines||[]).find(l=>l.id===key);if(L)pl=[L.a,L.b];else{const e=G.idx(pc,key);if(e>=0)pl=[...G.segPts(pc.pts,e),pc.pts[(e+1)%pc.pts.length]]}if(!pl)continue;
       const on=new Set();for(let i=pp.start;i<pp.end;i++){let d=1e9;for(let k=0;k<pl.length-1;k++)d=Math.min(d,G.proj(pl[k],pl[k+1],PX[i],PY[i]).d);if(d<h*.6)on.add(i)}
       for(let c=0;c<ca.length;c++)if(on.has(ca[c])&&on.has(cb[c]))cr[c]*=r}}
+  /* ストップ位置：P.stopE[アンカーid] の辺の布は、体に触れた高さより下へずり落ちない（パンツやスカートのウエストを体のウエストで止める） */
+  const STOP=new Uint8Array(PX.length);for(const pp of pieces){const pc=pp.pc;for(const key in pc.stopE||{}){const e=G.idx(pc,key);if(e<0)continue;const pl=[...G.segPts(pc.pts,e),pc.pts[(e+1)%pc.pts.length]];
+      for(let i=pp.start;i<pp.end;i++){let d=1e9;for(let k=0;k<pl.length-1;k++)d=Math.min(d,G.proj(pl[k],pl[k+1],PX[i],PY[i]).d);if(d<h*.75)STOP[i]=1}}}
   /* パッカリング：縫い目のまわりの布を少し縮めて、細かいしわを寄せる（s.pucker = 縮み %） */
   for(const sm of st.seams){if(!sm.pucker)continue;const r=1-Math.min(30,sm.pucker)/100;for(const side of [sm.a,sm.b])for(const q of G.parts(side)){const pp=pieces.find(x=>x.pc.id===q.p);if(!pp)continue;const pl=G.sidePts(pp.pc,q);if(!pl)continue;
       const on=new Set();for(let i=pp.start;i<pp.end;i++){let d=1e9;for(let k=0;k<pl.length-1;k++)d=Math.min(d,G.proj(pl[k],pl[k+1],PX[i],PY[i]).d);if(d<h*1.2)on.add(i)}
@@ -165,6 +168,7 @@ function build(st,F,opt){
   S.bnd=BND;S.sa=Int32Array.from(sa);S.sb=Int32Array.from(sb);S.onSeam=new Uint8Array(n);for(const i of sa)S.onSeam[i]=1;for(const i of sb)S.onSeam[i]=1;for(const i of S.onSeamX)S.onSeam[i]=1;delete S.onSeamX;S.ea=Int32Array.from(ea);if(process_pairs_as_ties)S.pairOn=Uint8Array.from(S.seamOf,id=>tied.has(id)?0:1);S.e0=Int32Array.from(e0);S.e1=Int32Array.from(e1);S.eu=Float32Array.from(eu);
   /* フリーズしたパーツは動かさない */
   S.flatP=new Uint8Array(S.n);for(const pp of pieces){if(pp.pc.frozen||pp.pc.flat3)for(let i=pp.start;i<pp.end;i++)S.w[i]=0;if(pp.pc.flat3)S.flatP.fill(1,pp.start,pp.end)}
+  if(STOP.some(v=>v)){S.stopP=STOP;S.stopY=new Float32Array(S.n).fill(NaN)}
   return S;
 }
 const SUB=3,ITER=14;
@@ -225,6 +229,8 @@ function step(S,F){
       if(it%4===3)collide(S,F,0)}
     if(age>1.2&&S.self!==false)selfCollide(S);
     collide(S,F,.9);
+    if(S.stopP){const sp=S.stopP,sy=S.stopY;for(let i=0;i<n;i++){if(!sp[i]||w[i]===0)continue;if(sy[i]!==sy[i]){if(age>1.6&&(F.sample(x[i],y[i],z[i])<.014||age>3.2))sy[i]=y[i];continue}
+      if(y[i]<sy[i]){y[i]=sy[i];if(oy[i]<y[i])oy[i]=y[i]}}}
     /* 最後にもう一度縫い目を閉じる（体との当たりで縫い目が開いたままにならないように） */if(ea&&!globalThis.__NOFINAL){tieSeams(S,sk,0);tieSeams(S,sk,0)}}
   if(!S.grab&&S.t-S.wake>4&&maxV<1.2e-4)S.settled=true;
   /* 実際の動き（20フレームでの移動量）でも落ち着いたか判定する：縫い目の補正で速さの値だけが残っても止められるように */

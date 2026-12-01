@@ -68,7 +68,7 @@ const HINTS={curve:'カーブ：辺をドラッグすると曲がり、点を足
   tuck:'辺の上をクリックしてタックを入れる（幅・深さはプロパティかコマンド tuck 幅 深さ）',scissors:'はさみ：Vで選んだパーツを、外周を2か所横切る線で2枚に切る（ドラッグ、またはクリック2回・Shiftで45°）。切り口は縫い合わせたままになります',knife:'展開：Vで選んだパーツだけを展開。1回目のクリックで軸、2回目のクリックで線（ドラッグでも可・Shiftで45°・開き量はプロパティかコマンド slash 量）',
   measure:'ドラッグで距離と角度を計測（Shiftで45°）',zip:'1本目の辺 → 2本目の辺をクリックでファスナー（開閉はプロパティ）',stitch:'辺か内部線をクリックでステッチ（飾り縫い）を入れる・幅や針目、糸の色はプロパティで',print:'パーツの中をクリックでプリント（文字や画像）を置く・ドラッグで移動・内容と大きさはプロパティで',iline:'パーツの中をドラッグで内部線を引く（Shiftで45°）・内部線は縫製やゴム、折り目に使えます',button:'パーツの中をクリックでボタン（またはボタンホール）を付ける・種類と大きさはプロパティで・ドラッグで移動',pleat:'辺をクリックでプリーツを入れる（本数・幅・深さはプロパティかコマンド pleat 本数 幅 深さ）',notch:'辺をクリックで合印（ノッチ）を入れる・合印をクリックで選択して位置を数値で調整・Deleteで削除',msew:'縫い合わせたい辺を何本でもクリック → Enter → 相手側の辺をクリック → Enterで縫製（長さの合計で合わせます・Escで中止）',hand:'ドラッグで画面を動かす（どのツールでもSpaceを押しながらドラッグで同じ操作）',zoom:'クリックで拡大・Alt＋クリックで縮小・ドラッグで範囲を拡大'};
 const app={st:null,sel:{type:null},tool:'select',tool3:'grab',multi:null,pending:null,opt:Object.assign({dartW:2.5,dartD:9,tuckW:3,tuckD:6,slashAmt:4,slashMode:'rotate',snap:true,ironR:6,ironK:.5,btnD:1.5,btnKind:'button',stOff:.6,stLen:.4,stColor:'#f2e9d8',stRows:1,prText:'LOGO',prH:4,prW:10,prColor:'#ffffff',pleatN:6,pleatW:3,pleatD:20,nest:true,grW:2,grH:1},store.get('opt',{})),
-  body:Object.assign({},PS.body.DEF,{skin:'skin'},store.get('body',{})),sim:Object.assign({h:2.5,seams:true},store.get('sim',{}))};
+  body:Object.assign({},PS.body.DEF,{skin:'skin'},store.get('body',{})),sim:Object.assign({h:2.2,seams:true},store.get('sim',{}))};
 const undo=[],redo=[];
 const BODYP={f:{name:'女性 M',height:165,inseam:72,shoulder:38,arm:53,neck:34,B:84,W:66,H:90,thigh:52,upperArm:26,form:'f'},
   m:{name:'男性 M',height:172,inseam:78,shoulder:44,arm:57,neck:38,B:92,W:78,H:94,thigh:54,upperArm:29,form:'m'},
@@ -214,7 +214,7 @@ app.panel=()=>{
   h+=`<h3>風</h3>`+rng('o.wind','風の強さ',0,10,.5,app.opt.wind||0,'')+rng('o.windDir','風向き（0=前から後ろへ）',-180,180,5,app.opt.windDir||0,'°');
   {const U=st.under;h+=`<h3>下絵（トレース用）</h3>`+(U?num('und.w','幅 (cm)',U.w)+num('und.x','X (cm)',U.x)+num('und.y','Y (cm)',U.y)+rng('und.op','濃さ',.1,1,.05,U.op??.5,'')+`<div class="btns"><button class="btn" data-a="und-h">${U.hide?'表示する':'隠す'}</button><label class="btn" for="f-und" style="cursor:pointer">画像を変える</label><button class="btn" data-a="und-x">下絵を消す</button></div>`:`<p class="note">写真やスケッチを型紙の下に敷いて、ペンでなぞれます。</p><div class="btns"><label class="btn" for="f-und" style="cursor:pointer">画像を読み込む</label></div>`)+`<input type="file" id="f-und" accept="image/*" hidden>`}
   h+=`<h3>配置</h3><div class="btns"><button class="btn" data-a="autoArr" title="パーツ名（前・後ろ・袖・左右・スカート・パンツ）から体のどこに置くかを自動で決める">名前から自動で配置</button></div>`;
-  h+=`<h3>シミュレーション</h3>`+rng('m.h','布の細かさ',1.5,4,.1,app.sim.h,' cm')+`<div class="btns"><button class="btn${app.sim.h>=3?' on':''}" data-a="simq-fast">速い</button><button class="btn${app.sim.h<3&&app.sim.h>2?' on':''}" data-a="simq-norm">標準</button><button class="btn${app.sim.h<=2?' on':''}" data-a="simq-fine">精密</button></div>`+`<p class="note">数値が小さいほど細かく正確ですが重くなります。</p>`+`<div class="row"><label for="f-fas">ボタンを留める</label><input type="checkbox" id="f-fas" data-k="st.fasten"${st.fasten?' checked':''}></div>`+`<div class="row"><label for="f-snap">方眼スナップ</label><input type="checkbox" id="f-snap" data-k="o.snap"${app.opt.snap?' checked':''}></div>`;
+  h+=`<h3>シミュレーション</h3>`+rng('m.h','布の細かさ',1,4,.1,app.sim.h,' cm')+`<div class="btns"><button class="btn${app.sim.h>=3?' on':''}" data-a="simq-fast">速い</button><button class="btn${app.sim.h<3&&app.sim.h>2?' on':''}" data-a="simq-norm">標準</button><button class="btn${app.sim.h<=2&&app.sim.h>1.3?' on':''}" data-a="simq-fine">精密</button><button class="btn${app.sim.h<=1.3?' on':''}" data-a="simq-ultra">超精密</button></div>`+`<p class="note">数値が小さいほど細かく正確ですが重くなります。</p>`+`<div class="row"><label for="f-fas">ボタンを留める</label><input type="checkbox" id="f-fas" data-k="st.fasten"${st.fasten?' checked':''}></div>`+`<div class="row"><label for="f-snap">方眼スナップ</label><input type="checkbox" id="f-snap" data-k="o.snap"${app.opt.snap?' checked':''}></div>`;
   $('#panel').innerHTML=h;
   const gr=st.grading,ss=$('#sizeSel');ss.hidden=!gr;if(gr){ss.innerHTML=gr.sizes.map(z=>`<option${z===gr.active?' selected':''}>${esc(z)}</option>`).join('')}
 };
@@ -345,7 +345,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(['balx','baly','bdist','bgap'].includes(a)&&P&&app.sel.type==='btn'){const B0=P.buttons.find(b=>b.id===app.sel.b),L=P.buttons.slice();app.apply(()=>{
       if(a==='balx')L.forEach(b=>b.x=B0.x);if(a==='baly')L.forEach(b=>b.y=B0.y);
       if(a==='bdist'||a==='bgap'){const vert=Math.abs(L[L.length-1].y-L[0].y)>=Math.abs(L[L.length-1].x-L[0].x)||a==='bgap',k2=vert?'y':'x';L.sort((p,q)=>p[k2]-q[k2]);const n=L.length,g=a==='bgap'?(app.opt.bgap||8):(L[n-1][k2]-L[0][k2])/(n-1);L.forEach((b,i)=>b[k2]=+(L[0][k2]+g*i).toFixed(2));if(a==='bgap')L.forEach(b=>b.x=L[0].x)}return true});toast('ボタンを整列しました')}
-  if(a==='pmatch'){app.matchPattern(b.dataset.s);return}if(a==='autoArr'){app.autoArrange();return}if(a&&a.startsWith('simq-')){app.sim.h={fast:3.2,norm:2.5,fine:1.8}[a.slice(5)];store.set('sim',app.sim);scheduleRebuild(false);app.panel();toast('シミュレーションの細かさを変えました');return}
+  if(a==='pmatch'){app.matchPattern(b.dataset.s);return}if(a==='autoArr'){app.autoArrange();return}if(a&&a.startsWith('simq-')){app.sim.h={fast:3.2,norm:2.2,fine:1.6,ultra:1.2}[a.slice(5)];store.set('sim',app.sim);scheduleRebuild(false);app.panel();toast('シミュレーションの細かさを変えました');return}
   if(a==='und-x'){app.apply(()=>{delete app.st.under;return true});return}if(a==='und-h'){app.apply(()=>{app.st.under.hide=!app.st.under.hide;return true});return}
   if(a==='cw-save'){app.cwSave();return}if(a==='cw-ap'){app.cwApply(b.dataset.cw);return}if(a==='cw-del'){app.cwDel(b.dataset.cw);return}
   if(a==='sk-sel'){app.select({type:'seam',s:e.target.closest('[data-s]').dataset.s});return}if(a==='sk-fix'){PS.pro.matchSeam(e.target.closest('[data-s]').dataset.s);return}
@@ -406,7 +406,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3){document.querySelectorAll('.ctx').forEach
       +grp('生地',fabs)+grp('配置のリセット',it('re3d','このパーツの配置をリセット')+it('resim','着せ直す'))+hr
       +it('hide','隠す')+it('del','削除','Del')}
   else if(P){if(app.sel.p!==P.id)app.select({type:'piece',p:P.id});
-    h+=`<div class="ch">${esc(P.name)}</div>`+(eidx!=null?it('saE',`この辺の縫い代…（今 ${((P.saE||{})[P.pts[eidx].id]??(P.sa??1))} cm）`,'E')+'<hr>':'')+it('dup','複製','⌘D')+it('dupm','左右反転コピー')+(P.link?it('unlink',P.lsame?'形の連動を解除':'左右の連動を解除'):it('link','左右対称の連動コピー'))+hr
+    h+=`<div class="ch">${esc(P.name)}</div>`+(eidx!=null?it('saE',`この辺の縫い代…（今 ${((P.saE||{})[P.pts[eidx].id]??(P.sa??1))} cm）`,'E')+it('stopE',(P.stopE||{})[P.pts[eidx].id]?'ストップ位置を外す':'この辺をストップ位置にする（体で止めてずり落ちない）')+'<hr>':'')+it('dup','複製','⌘D')+it('dupm','左右反転コピー')+(P.link?it('unlink',P.lsame?'形の連動を解除':'左右の連動を解除'):it('link','左右対称の連動コピー'))+hr
       +((app.sel.multi||[]).length?grp('複数のパーツ',it('join','連結（縫い目でつないで1枚に）','⌘J')+it('pf-union','合体')+it('pf-minus','前面で型抜き')+it('pf-intersect','交差')+it('pf-exclude','中マド')):'')
       +grp('変形',it('mirror','左右反転')+it('flipv','上下反転')+it('r90','90°回す')+it('r-90','-90°回す')+it('r180','180°回す')+it('rotT','回転ツールで回す','R')+it('offset','オフセット（パスをずらしたパーツを作る）…')+it('fillet','角を丸める…'))
       +grp('接続・連動',it('conn','接続…（次にクリックしたパーツと）')+it('lnkS','形を連動…（同じ向き）')+it('lnkM','形を連動…（左右対称）')+(P.conn?it('disc',`接続を解除（🔗${E.connLabel(P.conn)}）`):''))
@@ -441,6 +441,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3){document.querySelectorAll('.ctx').forEach
     if(c==='sa')ap(()=>{if((P.sa||0)>0){P.sa=0;delete P.saE}else P.sa=1});
     if(c==='fab'){ap(()=>{P.fabric=b.dataset.f;delete P.phys});refreshMats()}
     if(c==='saE')E.saEdge(P,eidx);
+    if(c==='stopE'){const id=P.pts[eidx].id;ap(()=>{P.stopE=P.stopE||{};if(P.stopE[id])delete P.stopE[id];else P.stopE[id]=1;if(!Object.keys(P.stopE).length)delete P.stopE});toast((P.stopE||{})[id]?'ストップ位置にしました。この辺は体に触れた高さより下にずり落ちません':'ストップ位置を外しました')}
     if(c==='guide')makeGuide();if(c==='del')delSel();
     if(c==='gdel')delSel();if(c==='grel')releaseGuide();if(c==='glock'){app.opt.glock=!app.opt.glock;store.set('opt',app.opt)}if(c==='ghide'){app.opt.guides=app.opt.guides===false;store.set('opt',app.opt);E.render()}
     if(c==='gclear')ap(()=>{app.st.guides=[];app.sel={type:null}});
@@ -667,7 +668,7 @@ function tileFor(P){const c=document.createElement('canvas');c.width=c.height=25
   return c}
 const imgCache=new Map();
 /* パーツ全体の布テクスチャ：10cmごとの柄を地の目の向きに敷き、プリントを重ねる（UVはパーツの外接矩形） */
-function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(10,2048/Math.max(b.w,b.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(b.w*ppc));c.height=Math.max(8,Math.ceil(b.h*ppc));
+function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(24,4096/Math.max(b.w,b.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(b.w*ppc));c.height=Math.max(8,Math.ceil(b.h*ppc));
   const g=c.getContext('2d'),pat=g.createPattern(tileFor(P),'repeat'),k=(P.texImg?(P.texCm||20):10)*ppc/256,gr=(P.grain||0)*Math.PI/180;pat.setTransform((P.texO?new DOMMatrix().translate((P.texO.x-b.x0)*ppc,(P.texO.y-b.y0)*ppc):new DOMMatrix()).rotate(-(P.grain||0)).scale(k));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const draw=()=>{for(const R of P.prints||[]){g.save();g.translate((R.x-b.x0)*ppc,(R.y-b.y0)*ppc);g.rotate((R.rot||0)*Math.PI/180);
@@ -768,11 +769,13 @@ function buildSim(keep){if(!F)buildBody();const old=S;
   clothGroup.children.slice().forEach(o=>{clothGroup.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose()})});
   for(const p of S.pieces){const n=p.end-p.start,g=new THREE.BufferGeometry();
     /* 表示用に三角形を4つに割り、辺の中点を曲面に沿って持ち上げる（しわの輪郭をなめらかに）。布の点（計算）は増やさない */
-    const T=p.tris,em=new Map(),E=[];const mid=(a,b)=>{const k=a<b?a*65536+b:b*65536+a;let v=em.get(k);if(v==null){v=n+E.length/2;em.set(k,v);E.push(a,b)}return v};const T2=[];
-    for(let t=0;t<T.length;t+=3){const a=T[t],b=T[t+1],c=T[t+2],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);T2.push(a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca)}
-    const N2=n+E.length/2,uv=new Float32Array(N2*2);uv.set(p.uv.slice(0,n*2));for(let k=0;k<E.length;k+=2){const v=n+k/2,a=E[k],b=E[k+1];uv[v*2]=(p.uv[a*2]+p.uv[b*2])/2;uv[v*2+1]=(p.uv[a*2+1]+p.uv[b*2+1])/2}
-    p.sub={E:Int32Array.from(E),n,cn:new Float32Array(n*3)};
-    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N2*3),3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(T2);
+    const levels=p.tris.length/3>5000?1:2;let T=p.tris,nv=n,uv=Float32Array.from(p.uv.slice(0,n*2));p.subs=[];
+    for(let L=0;L<levels;L++){const em=new Map(),E=[];const mid=(a,b)=>{const k=a<b?a*262144+b:b*262144+a;let v=em.get(k);if(v==null){v=nv+E.length/2;em.set(k,v);E.push(a,b)}return v};const T2=[];
+      for(let t=0;t<T.length;t+=3){const a=T[t],b=T[t+1],c=T[t+2],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);T2.push(a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca)}
+      const N2=nv+E.length/2,u2=new Float32Array(N2*2);u2.set(uv);for(let k=0;k<E.length;k+=2){const v=nv+k/2,a=E[k],b=E[k+1];u2[v*2]=(uv[a*2]+uv[b*2])/2;u2[v*2+1]=(uv[a*2+1]+uv[b*2+1])/2}
+      p.subs.push({E:Int32Array.from(E),n:nv,T:Int32Array.from(T),cn:new Float32Array(nv*3)});T=T2;nv=N2;uv=u2}
+    p.sub=p.subs[0];
+    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(nv*3),3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(T);
     p.mesh=new THREE.Mesh(g,matFor(piece(p.pc.id)));p.mesh.castShadow=p.mesh.receiveShadow=true;p.mesh.frustumCulled=false;p.mesh.userData.p=p;clothGroup.add(p.mesh);
     {const P=piece(p.pc.id);if(P&&P.backColor){p.back=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(P.backColor).convertSRGBToLinear(),roughness:.95,side:THREE.BackSide}));p.back.castShadow=true;p.back.frustumCulled=false;p.back.userData.p=p;clothGroup.add(p.back)}}}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(Math.max(1,S.sa.length)*6),3));
@@ -801,8 +804,8 @@ function pressReport(){const R={};for(let i=0;i<S.n;i++){const v=pressBuf[i];if(
   $('#pressList').innerHTML=L.length?L.slice(0,5).map(([r,k])=>{const [t,c]=lv(k);return`<div class="prow"><span>${r}</span><b>${k.toFixed(1)} kPa</b><i style="background:${c}">${t}</i></div>`}).join(''):'<div class="prow">体に触れている所がありません</div>'}
 function updateMeshes(){if(!S)return;const pressOn=app.sim.press,strainOn=app.sim.strain&&!pressOn;if(strainOn){if(!strainBuf||strainBuf.length!==S.n)strainBuf=new Float32Array(S.n);C.strain(S,strainBuf)}
   if(pressOn){computePress();const t=performance.now();if(t-pressT>400){pressT=t;pressReport()}}
-  for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}if(p.sub)subPos(p,arr);a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
-    if(strainOn||pressOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array;for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(pressOn?pc3(pressBuf[i]):sc(strainBuf[i]),k);if(p.sub){const E=p.sub.E,n=p.sub.n;for(let k=0;k<E.length;k+=2){const v=(n+k/2)*3,x=E[k]*3,y=E[k+1]*3;ca[v]=(ca[x]+ca[y])/2;ca[v+1]=(ca[x+1]+ca[y+1])/2;ca[v+2]=(ca[x+2]+ca[y+2])/2}}g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
+  for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}if(p.subs)subPos(p,arr);a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
+    if(strainOn||pressOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array;for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(pressOn?pc3(pressBuf[i]):sc(strainBuf[i]),k);if(p.subs)for(const L of p.subs){const E=L.E,n=L.n;for(let k=0;k<E.length;k+=2){const v=(n+k/2)*3,x=E[k]*3,y=E[k+1]*3;ca[v]=(ca[x]+ca[y])/2;ca[v+1]=(ca[x+1]+ca[y+1])/2;ca[v+2]=(ca[x+2]+ca[y+2])/2}}g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
     else if(p.mesh.material===strainMat)p.mesh.material=matFor(piece(p.pc.id));
     /* 表と裏の色：布の外側を向く面を一度だけ調べて、表／裏の材質を振り分ける（裏返すと逆） */
     if(p.back){p.back.visible=!(strainOn||pressOn);if(p.outer==null&&S.t>.3){const na=g.attributes.normal.array;let sum=0;for(let i=p.start,k=0;i<p.end;i++,k+=3)sum+=na[k]*S.x[i]+na[k+2]*S.z[i];p.outer=sum>=0?THREE.FrontSide:THREE.BackSide}
@@ -831,16 +834,17 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane();
 {let rd=null;canvas.addEventListener('pointerdown',e=>{if(e.button===2)rd={x:e.clientX,y:e.clientY}},true);canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('pointerup',e=>{if(e.button!==2||!rd)return;const mv=Math.hypot(e.clientX-rd.x,e.clientY-rd.y);rd=null;if(mv>5||page!=='work')return;const h=S&&pick(e);let pid=null;if(h){const p=S.pieces.find(q=>h.i>=q.start&&h.i<q.end);pid=p&&p.pc.id}ctxMenu(e.clientX,e.clientY,pid,null,null,true)})}
 /* 辺の中点：両端の点と面の向き（法線）から3次曲線の真ん中を求める（PN三角形と同じ考え方） */
-function subPos(p,arr){const {E,n,cn}=p.sub,T=p.tris;cn.fill(0);
+function subPos(p,arr){for(const L of p.subs){const {E,n,cn,T}=L;cn.fill(0);
   for(let t=0;t<T.length;t+=3){const a=T[t]*3,b=T[t+1]*3,c=T[t+2]*3,ux=arr[b]-arr[a],uy=arr[b+1]-arr[a+1],uz=arr[b+2]-arr[a+2],vx=arr[c]-arr[a],vy=arr[c+1]-arr[a+1],vz=arr[c+2]-arr[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
     for(const q of [a,b,c]){cn[q]+=nx;cn[q+1]+=ny;cn[q+2]+=nz}}
-  for(let i=0;i<n*3;i+=3){const L=Math.hypot(cn[i],cn[i+1],cn[i+2])||1;cn[i]/=L;cn[i+1]/=L;cn[i+2]/=L}
+  for(let i=0;i<n*3;i+=3){const l=Math.hypot(cn[i],cn[i+1],cn[i+2])||1;cn[i]/=l;cn[i+1]/=l;cn[i+2]/=l}
+  /* 中点 = (a+b)/2 − (wa·na + wb·nb)/8（PN三角形と同じ3次曲線の真ん中） */
   for(let k=0;k<E.length;k+=2){const a=E[k]*3,b=E[k+1]*3,v=(n+k/2)*3,dx=arr[b]-arr[a],dy=arr[b+1]-arr[a+1],dz=arr[b+2]-arr[a+2],wa=dx*cn[a]+dy*cn[a+1]+dz*cn[a+2],wb=-(dx*cn[b]+dy*cn[b+1]+dz*cn[b+2]);
-    /* 中点 = (a+b)/2 − (wa·na + wb·nb)/8 */
-    arr[v]=(arr[a]+arr[b])/2-(wa*cn[a]+wb*cn[b])/8;arr[v+1]=(arr[a+1]+arr[b+1])/2-(wa*cn[a+1]+wb*cn[b+1])/8;arr[v+2]=(arr[a+2]+arr[b+2])/2-(wa*cn[a+2]+wb*cn[b+2])/8}}
+    arr[v]=(arr[a]+arr[b])/2-(wa*cn[a]+wb*cn[b])/8;arr[v+1]=(arr[a+1]+arr[b+1])/2-(wa*cn[a+1]+wb*cn[b+1])/8;arr[v+2]=(arr[a+2]+arr[b+2])/2-(wa*cn[a+2]+wb*cn[b+2])/8}}}
+const subDown=(p,v)=>{if(!p.subs)return v;for(let L=p.subs.length-1;L>=0;L--){const s=p.subs[L];if(v>=s.n)v=s.E[(v-s.n)*2]}return v};
 const pick=e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
   const hit=ray.intersectObjects(S?S.pieces.map(p=>p.mesh):[],false)[0];if(!hit)return null;const p=hit.object.userData.p,f=hit.face;
-  let best=-1,bd=1e9;const vs=[];for(const v of [f.a,f.b,f.c]){if(p.sub&&v>=p.sub.n){const k=(v-p.sub.n)*2;vs.push(p.sub.E[k],p.sub.E[k+1])}else vs.push(v)}for(const v of vs){const i=p.start+v,d=(S.x[i]-hit.point.x)**2+(S.y[i]-hit.point.y)**2+(S.z[i]-hit.point.z)**2;if(d<bd){bd=d;best=i}}return{i:best,point:hit.point}};
+  let best=-1,bd=1e9;const vs=[f.a,f.b,f.c].map(v=>subDown(p,v));for(const v of vs){const i=p.start+v,d=(S.x[i]-hit.point.x)**2+(S.y[i]-hit.point.y)**2+(S.z[i]-hit.point.z)**2;if(d<bd){bd=d;best=i}}return{i:best,point:hit.point}};
 /* 3D側のツール */
 function drawPal3(){$('#tools3').innerHTML=TOOLS3.map(t=>t?`<button class="tb${app.tool3===t[0]?' on':''}" data-tool3="${t[0]}" aria-label="${t[1]}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg><span class="k">${t[2]}</span></button>`:'<hr>').join('')}drawPal3();
 const setTool3=t=>{app.tool3=t;setTimeout(()=>E.render());tackA=null;app.pending=null;app.multi=null;document.querySelectorAll('#tools3 .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool3===t));$('#help3').textContent=HINTS3[t];canvas.style.cursor=t==='grab'?'':t==='iron'?'cell':'crosshair';hoverSide=null;app.panel();E.render();updateHi()};app.setTool3=setTool3;
@@ -978,7 +982,7 @@ if(window.desktop&&window.desktop.onUpdate){window.desktop.onUpdate(info=>{let b
 /* ---------- 画面の広さ：境目のドラッグ・3Dだけ／2Dだけ・プロパティ欄の幅 ---------- */
 const lay=Object.assign({l:50,mode:'both',dock:290},store.get('layout',{}));
 function applyLayout(){const w=$('#pg-work');w.style.setProperty('--l',lay.l+'%');w.classList.toggle('only3',lay.mode==='3d');w.classList.toggle('only2',lay.mode==='2d');
-  $('#max3').textContent=lay.mode==='3d'?'元の表示に戻す':'3Dだけ';$('#max2').textContent=lay.mode==='2d'?'元の表示に戻す':'2Dだけ';$('#dock').style.width=$('#dock').classList.contains('off')?'':lay.dock+'px';store.set('layout',lay);requestAnimationFrame(()=>{resize();E.render()})}
+  {const EXP='<svg viewBox="0 0 24 24" class="mxi"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',SHR='<svg viewBox="0 0 24 24" class="mxi"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg>';for(const [id,m,l] of [['#max3','3d','3D'],['#max2','2d','2D']]){const on=lay.mode===m,b=$(id);b.innerHTML=on?SHR:EXP;b.title=on?'元の表示に戻す':l+'を大きく表示（Ctrl+'+(m==='3d'?1:2)+'）';b.setAttribute('aria-label',b.title);b.classList.add('mxb')}}$('#dock').style.width=$('#dock').classList.contains('off')?'':lay.dock+'px';store.set('layout',lay);requestAnimationFrame(()=>{resize();E.render()})}
 app.layout=m=>{lay.mode=lay.mode===m?'both':m;applyLayout()};
 {const nb=$('#nmTog');const upd=()=>nb.classList.toggle('off',app.opt.names===false);nb.onclick=()=>{app.opt.names=app.opt.names===false;store.set('opt',app.opt);upd();E.render();nb.blur()};upd()}
 $('#max3').onclick=()=>app.layout('3d');$('#max2').onclick=()=>app.layout('2d');
