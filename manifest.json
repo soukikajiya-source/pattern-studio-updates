@@ -1,15 +1,15 @@
 {
- "version": "0.11.7",
+ "version": "0.11.8",
  "minShell": "0.5.0",
- "notes": "カーブツール（Shift+C）：辺をドラッグで曲げる・クリックでなめらかな点を追加・新しいパーツを曲線で描く",
+ "notes": "デザイン刷新：ツールアイコンを全部描き直し・文字を締まったシステム書体に・選択色を青に統一",
  "files": [
   {
    "path": "index.html",
-   "sha256": "e867da4c0a5caee5f17a19165a3d06121294887912e8a0eab05e6429eb9a3faf"
+   "sha256": "0a29eac247b612ae12a46d41506fbb430d5757cc0809d6f174f85a87ae38dcef"
   },
   {
    "path": "js/app.js",
-   "sha256": "1c391129ed24e1d821a7c0486920bed3bd4401f21c357407a55e317e9a422a08"
+   "sha256": "8d21d72380cd7fcf4c1cb05d98d45ad751d43661a6e58218249e916c5bbc05fe"
   },
   {
    "path": "js/body.js",
