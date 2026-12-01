@@ -109,14 +109,15 @@ function histLabel(a,b){try{const A=JSON.parse(a),B=typeof b==='string'?JSON.par
   if(A.seams.length!==B.seams.length)return B.seams.length>A.seams.length?'縫製を追加':'縫製を削除';
   for(const p of B.pieces){const q=ia.get(p.id);if(JSON.stringify(q)!==JSON.stringify(p)){const k=Object.keys({...p,...q}).filter(k=>JSON.stringify(p[k])!==JSON.stringify(q[k]));const KN={pts:'形',ox:'位置',oy:'位置',fabric:'生地',color:'色',buttons:'ボタン',lines:'内部線',t3:'3Dの配置',layer:'重ね順',sa:'縫い代',name:'名前',notches:'ノッチ',stitches:'ステッチ',prints:'プリント'};return`「${p.name}」の${[...new Set(k.map(x=>KN[x]||'設定'))].slice(0,2).join('・')}`}}
   return JSON.stringify(A.seams)!==JSON.stringify(B.seams)?'縫製を変更':'その他の変更'}catch(e){return'変更'}}
-function history(){let d=$('#histP');if(d){d.remove();return}d=document.createElement('div');d.id='histP';d.className='histp';document.body.appendChild(d);
+function history(){const tb=document.querySelector('#dtabs [data-t=hist]');if(tb){tb.click();return}let d=$('#histP');if(d){d.remove();return}d=document.createElement('div');d.id='histP';d.className='histp';document.body.appendChild(d);histInto(d)}
+function histInto(d){
   const draw=()=>{const U=X.undo,R=X.redo,cur=JSON.stringify(X.app.st),L=[];for(let i=0;i<U.length;i++)L.push({k:'u',i,label:histLabel(U[i],i+1<U.length?U[i+1]:cur)});
     const RR=[];for(let i=R.length-1;i>=0;i--){const prev=i===R.length-1?cur:R[i+1];RR.push({k:'r',i,label:histLabel(prev,R[i])})}
-    d.innerHTML=`<div class="hph"><b>履歴</b><span>${U.length} 手</span><button class="btn" data-x>×</button></div><div class="hpl">${U.length?'':'<p class="note" style="padding:8px">まだ編集していません</p>'}<button class="hpi" data-u="${U.length}">${U.length?'はじめの状態':'今'}</button>${L.map((e,k)=>`<button class="hpi" data-u="${U.length-1-k}">${k+1}. ${esc(e.label)}</button>`).join('')}<div class="hpcur">▶ 今ここ</div>${RR.map((e,k)=>`<button class="hpi redo" data-r="${k+1}">${esc(e.label)}（やり直す）</button>`).join('')}</div>`};
+    d.innerHTML=`<div class="hph"><b>編集の履歴</b><span>${U.length} 手・クリックでその時点へ</span>${d.id==='histP'?'<button class="btn" data-x>×</button>':''}</div><div class="hpl">${U.length?'':'<p class="note" style="padding:8px">まだ編集していません</p>'}<button class="hpi" data-u="${U.length}">${U.length?'はじめの状態':'今'}</button>${L.map((e,k)=>`<button class="hpi" data-u="${U.length-1-k}">${k+1}. ${esc(e.label)}</button>`).join('')}<div class="hpcur">▶ 今ここ</div>${RR.map((e,k)=>`<button class="hpi redo" data-r="${k+1}">${esc(e.label)}（やり直す）</button>`).join('')}</div>`};
   d.addEventListener('click',e=>{if(e.target.closest('[data-x]')){d.remove();return}const u=e.target.closest('[data-u]'),r=e.target.closest('[data-r]');if(u){const n=+u.dataset.u;for(let k=0;k<n;k++)X.doUndo()}if(r){const n=+r.dataset.r;for(let k=0;k<n;k++)X.doRedo()}if(u||r)draw()});
   draw();d.__draw=draw}
 /* 編集のたびに開いている履歴を更新 */
-const watchHist=()=>{const c=X.app.commit;X.app.commit=(...a)=>{c(...a);const d=$('#histP');if(d&&d.__draw)setTimeout(d.__draw)}};
+const watchHist=()=>{const c=X.app.commit;X.app.commit=(...a)=>{c(...a);for(const d of [$('#histP'),$('#histTab')])if(d&&d.__draw&&!d.hidden)setTimeout(d.__draw)}};PS.histInto=histInto;
 
 /* ---------- ターンテーブル（自動で回す）と動画 ---------- */
 let spin=false;function turntable(on){spin=on??!spin;const c=X.controls;c.autoRotate=spin;c.autoRotateSpeed=4;const b=$('#tSpin');if(b)b.classList.toggle('on',spin);}

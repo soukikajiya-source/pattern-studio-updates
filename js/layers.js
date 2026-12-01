@@ -105,11 +105,11 @@ function wireLayers(){const el=$('#layers');if(!el||el.dataset.w)return;el.datas
     const r=e.target.closest('.lyr[data-p]');if(!r||r.dataset.p===d.p)return;const a=st.pieces,from=a.findIndex(P=>P.id===d.p),to=a.findIndex(P=>P.id===r.dataset.p);
     app.apply(()=>{const [P]=a.splice(from,1);P.lyr=a[to>from?to-1:to]?.lyr||P.lyr;a.splice(to,0,P);sortByLayer(st);return true});redraw()})}
 
-function tabs(){const dock=$('#dock');if(!dock||$('#dtabs'))return;const t=document.createElement('div');t.id='dtabs';t.className='dtabs';t.innerHTML='<button data-t="panel" class="on">プロパティ</button><button data-t="layers">レイヤー</button><button data-t="changes">更新<i class="ndot" hidden></i></button>';
+function tabs(){const dock=$('#dock');if(!dock||$('#dtabs'))return;const t=document.createElement('div');t.id='dtabs';t.className='dtabs';t.innerHTML='<button data-t="panel" class="on">プロパティ</button><button data-t="layers">レイヤー</button><button data-t="hist">履歴</button><button data-t="changes">更新<i class="ndot" hidden></i></button>';
   const ly=document.createElement('aside');ly.id='layers';ly.className='panel layers';ly.hidden=true;ly.setAttribute('aria-label','レイヤー');
   const panel=$('#panel');panel.before(t);panel.after(ly);
-  const ch=document.createElement('aside');ch.id='changes';ch.className='panel changes';ch.hidden=true;ly.after(ch);
-  t.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;t.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));panel.hidden=b.dataset.t!=='panel';ly.hidden=b.dataset.t!=='layers';ch.hidden=b.dataset.t!=='changes';X().store.set('dtab',b.dataset.t);if(b.dataset.t==='changes'){changes();const d=t.querySelector('.ndot');if(d)d.hidden=true;if(PS.changes)X().store.set('seenVer',PS.changes.done[0].v)}layers()};
+  const ch=document.createElement('aside');ch.id='changes';ch.className='panel changes';ch.hidden=true;ly.after(ch);const hs=document.createElement('aside');hs.id='histTab';hs.className='panel histtab';hs.hidden=true;ch.after(hs);
+  t.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;t.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));panel.hidden=b.dataset.t!=='panel';ly.hidden=b.dataset.t!=='layers';ch.hidden=b.dataset.t!=='changes';hs.hidden=b.dataset.t!=='hist';if(b.dataset.t==='hist'&&PS.histInto){if(hs.__draw)hs.__draw();else PS.histInto(hs)}X().store.set('dtab',b.dataset.t);if(b.dataset.t==='changes'){changes();const d=t.querySelector('.ndot');if(d)d.hidden=true;if(PS.changes)X().store.set('seenVer',PS.changes.done[0].v)}layers()};
   if(X().store.get('dtab')==='layers')t.querySelector('[data-t=layers]').click()}
 
 /* ---------- プロパティ・レイヤーの見出しを押して開閉（閉じた見出しは覚えておく） ---------- */

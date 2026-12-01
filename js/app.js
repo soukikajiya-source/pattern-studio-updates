@@ -243,6 +243,7 @@ app.panel=()=>{
   css.push('#svg[data-tool="hand"],#svg[data-tool$=" pan"]{cursor:grab}#svg[data-tool="hand"]:active,#svg[data-tool$=" pan"]:active{cursor:grabbing}');
   /* 3D のツール */
   for(const k of ['move3','arr','pin','sew','msew','dart','tuck','tack','iron','pen3'])if(ICON[k])put(`#gl[data-tool3="${k}"]`,tool(k),6,6,'crosshair');
+  css.push('#gl[data-tool3="grab"][data-on="p"]{cursor:grab}#gl[data-tool3="grab"][data-on="p"]:active{cursor:grabbing}#gl[data-tool3="move3"][data-on="p"]{cursor:move}#gl[data-on="d"]{cursor:pointer}');
   put('#gl[data-tool3="grab"]',arrow(false,`<g transform="translate(16 16) scale(.6)"><circle cx="12" cy="12" r="7" fill="#fff" stroke="#000" stroke-width="2"/></g>`),4,2,'default');
   const st=document.createElement('style');st.id='tcur';st.textContent=css.join('\n');document.head.appendChild(st)})();
 
@@ -673,7 +674,7 @@ const eyeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128
   g.fillStyle='#050505';g.beginPath();g.arc(64,64,10,0,7);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(56,56,4,0,7);g.fill();const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
 const eyeMat=new THREE.MeshPhysicalMaterial({map:eyeTex,roughness:.15,clearcoat:1,clearcoatRoughness:.05});
 function geo(m){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(m.nrm,3));if(m.col)g.setAttribute('color',new THREE.BufferAttribute(m.col,3));if(m.uv)g.setAttribute('uv',new THREE.BufferAttribute(m.uv,2));g.setIndex(new THREE.BufferAttribute(m.idx,1));return g}
-function buildBody(){F=PS.body.bake(app.body);const m=PS.body.mesh(F);
+function buildBody(){setTimeout(()=>{if(app.tool3==='arr')arrDots(true)},0);F=PS.body.bake(app.body);const m=PS.body.mesh(F);
   for(const o of [bodyMesh,hairMeshObj,...eyeObjs])if(o){scene.remove(o);o.geometry.dispose()}
   if(bodyMat.vertexColors!==!!m.col){bodyMat.vertexColors=!!m.col;bodyMat.needsUpdate=true}bodyMesh=new THREE.Mesh(geo(m),bodyMat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;scene.add(bodyMesh);
   const real=app.body.skin!=='mannequin'&&app.body.skin!=='dark';hairMeshObj=null;eyeObjs=[];
@@ -901,7 +902,7 @@ const pick=e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)
   let best=-1,bd=1e9;const vs=[f.a,f.b,f.c].map(v=>subDown(p,v));for(const v of vs){const i=p.start+v,d=(S.x[i]-hit.point.x)**2+(S.y[i]-hit.point.y)**2+(S.z[i]-hit.point.z)**2;if(d<bd){bd=d;best=i}}return{i:best,point:hit.point}};
 /* 3D側のツール */
 setTimeout(()=>{const g=document.getElementById('gl');if(g)g.dataset.tool3=app.tool3});function drawPal3(){$('#tools3').innerHTML=TOOLS3.map(t=>t?`<button class="tb${app.tool3===t[0]?' on':''}" data-tool3="${t[0]}" aria-label="${t[1]}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg><span class="k">${t[2]}</span></button>`:'<hr>').join('')}drawPal3();
-const setTool3=t=>{app.tool3=t;{const g=document.getElementById('gl');if(g)g.dataset.tool3=t}setTimeout(()=>E.render());tackA=null;app.pending=null;app.multi=null;document.querySelectorAll('#tools3 .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool3===t));$('#help3').textContent=HINTS3[t];canvas.style.cursor=t==='grab'?'':t==='iron'?'cell':'crosshair';hoverSide=null;app.panel();E.render();updateHi()};app.setTool3=setTool3;
+const setTool3=t=>{app.tool3=t;arrDots(t==='arr');{const g=document.getElementById('gl');if(g)g.dataset.tool3=t}setTimeout(()=>E.render());tackA=null;app.pending=null;app.multi=null;document.querySelectorAll('#tools3 .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool3===t));$('#help3').textContent=HINTS3[t];canvas.style.cursor=t==='grab'?'':t==='iron'?'cell':'crosshair';hoverSide=null;app.panel();E.render();updateHi()};app.setTool3=setTool3;
 $('#tools3').onclick=e=>{const b=e.target.closest('[data-tool3]');if(b)setTool3(b.dataset.tool3)};
 /* 3Dでクリックした布の点 → 型紙のどの辺か */
 const edgeAt=i=>{const p=S.pieces[S.pid[i]],P=piece(p.pc.id);if(!P)return null;const q=G.nearestAnchorEdge(P,S.PX[i],S.PY[i]);return q&&{P,...q}};
@@ -928,6 +929,7 @@ const ndcOf=e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left
 stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas||page!=='work')return;if(gizDown(e)){e.stopPropagation();e.preventDefault();return}
   if(app.tool3==='pen3'){const h0=pick(e);if(!h0)return;const p=S.pieces[S.pid[h0.i]];pen3={p,pts:[{x:S.PX[h0.i],y:S.PY[h0.i]}],w:[h0.point.clone()]};controls.enabled=false;canvas.setPointerCapture(e.pointerId);pen3Draw();e.stopPropagation();e.preventDefault();return}
   if(app.tool3==='arr'){const h0=pick(e);const P0=app.sel&&app.sel.p&&piece(app.sel.p);if(h0){const p=S.pieces[S.pid[h0.i]];app.select({type:'piece',p:p.pc.id});$('#help3').textContent=`「${p.pc.name}」を選びました。体の上の置きたい場所をクリック`;e.stopPropagation();e.preventDefault();return}
+    {const d=arrPick(e);if(d){if(!P0){toast('先に置きたいパーツ（布か2Dの型紙）をクリックで選んでください');e.stopPropagation();e.preventDefault();return}arrangeAt(P0,d.userData.hit);e.stopPropagation();e.preventDefault();return}}
     if(P0&&bodyMesh){ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];if(hb){arrangeAt(P0,hb);e.stopPropagation();e.preventDefault();return}}return}
   const h=pick(e);if(!h)return;const t=app.tool3;e.stopPropagation();e.preventDefault();
   {const p=S.pieces[S.pid[h.i]],P0=p&&piece(p.pc.id);if(P0&&(t==='move3'||(t==='grab'&&(P0.flat3||!playing)))){app.select({type:'piece',p:P0.id});
@@ -947,7 +949,7 @@ stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas|
     app.apply(()=>{const r=t==='dart'?G.dart(q.P,q.e,q.t,app.opt.dartW,app.opt.dartD):G.tuck(q.P,q.e,q.t,app.opt.tuckW,app.opt.tuckD);if(!r){$('#help3').textContent='辺が短すぎます';return false}app.st.seams.push(r);app.select({type:'seam',s:r.id});return true});return}
   grabbing=true;controls.enabled=false;canvas.setPointerCapture(e.pointerId);const n=new THREE.Vector3();camera.getWorldDirection(n);plane.setFromNormalAndCoplanarPoint(n,new THREE.Vector3(S.x[h.i],S.y[h.i],S.z[h.i]));
   S.grab={i:h.i,x:S.x[h.i],y:S.y[h.i],z:S.z[h.i],w0:S.w[h.i]};S.w[h.i]=0;S.settled=false;S.wake=S.t},true);
-canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;if(!e.buttons){const h=pick(e),pid=h?S.pieces[S.pid[h.i]].pc.id:null;if(pid!==hoverPid){hoverPid=pid;glow();canvas.style.cursor=pid?'pointer':''}}if(gdrag){gizMove(e);return}if(pdrag){ndcOf(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(pdrag.pl,q))return;const d=q.clone().sub(pdrag.last);if(e.shiftKey){d.x=0;d.z=0}else if(e.ctrlKey||e.metaKey){const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const k=-(e.movementY||0)*.003;d.copy(f.multiplyScalar(k))}pdrag.last.copy(q);pdrag.tot.add(d);move3(pdrag.P,{x:d.x,y:d.y,z:d.z});$('#help3').textContent=`移動 ${app.fmtL(pdrag.tot.length()*100,1)}`;return}if(pen3){const h=pick(e);if(h&&S.pieces[S.pid[h.i]]===pen3.p){const q={x:S.PX[h.i],y:S.PY[h.i]},l=pen3.pts[pen3.pts.length-1];if(Math.hypot(q.x-l.x,q.y-l.y)>.8){pen3.pts.push(q);pen3.w.push(h.point.clone());pen3Draw()}}return}
+canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;if(!e.buttons){const h=pick(e),pid=h?S.pieces[S.pid[h.i]].pc.id:null;if(pid!==hoverPid){hoverPid=pid;glow()}let on=pid?'p':'';if(arrG){const d=arrPick(e);if(d!==arrHov){if(arrHov){arrHov.scale.setScalar(1);arrHov.material.color.set(0x2f7bff)}arrHov=d;if(d){d.scale.setScalar(1.6);d.material.color.set(0x7fb2ff)}}if(d)on='d'}if(canvas.dataset.on!==on)canvas.dataset.on=on}if(gdrag){gizMove(e);return}if(pdrag){ndcOf(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(pdrag.pl,q))return;const d=q.clone().sub(pdrag.last);if(e.shiftKey){d.x=0;d.z=0}else if(e.ctrlKey||e.metaKey){const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const k=-(e.movementY||0)*.003;d.copy(f.multiplyScalar(k))}pdrag.last.copy(q);pdrag.tot.add(d);move3(pdrag.P,{x:d.x,y:d.y,z:d.z});$('#help3').textContent=`移動 ${app.fmtL(pdrag.tot.length()*100,1)}`;return}if(pen3){const h=pick(e);if(h&&S.pieces[S.pid[h.i]]===pen3.p){const q={x:S.PX[h.i],y:S.PY[h.i]},l=pen3.pts[pen3.pts.length-1];if(Math.hypot(q.x-l.x,q.y-l.y)>.8){pen3.pts.push(q);pen3.w.push(h.point.clone());pen3Draw()}}return}
   if(ironing){ndcOf(e);const hit=ray.intersectObjects(S.pieces.map(p=>p.mesh),false)[0];ironing.pt=hit?hit.point.clone():null;return}
   if(grabbing&&S.grab){ndcOf(e);const q=new THREE.Vector3();if(ray.ray.intersectPlane(plane,q)){S.grab.x=q.x;S.grab.y=Math.max(.01,q.y);S.grab.z=q.z}return}
   if(['sew','msew'].includes(app.tool3)&&!e.buttons){const h=pick(e),q=h&&edgeAt(h.i),ns=q&&q.d<=Math.max(3,S.h*1.6)?G.edgeSide(q.P,q.e):null;
@@ -990,6 +992,17 @@ function gizUp(){if(!gdrag)return false;const {P,u,tot,snap,dup,c}=gdrag;gdrag=n
     app.st.pieces.push(Q);app.sel={type:'piece',p:Q.id};app.commit(snap,true);toast(`「${P.name}」を複製しました`);return true}
   if(P.flat3)P.t3f=T;else P.t3=T;app.commit(snap,false);return true}
 /* 配置点：体の上の場所をクリックすると、そこに体へ向けて置き直す */
+/* 配置点（青い点）：配置ツールのとき体のまわりに表示。クリックで選んだパーツをそこに体へ沿わせて置く */
+let arrG=null,arrHov=null;
+function arrDots(on){if(arrG){scene.remove(arrG);arrG.traverse(o=>{if(o.geometry)o.geometry.dispose()});arrG=null}if(!on||!bodyMesh)return;
+  arrG=new THREE.Group();const bb=new THREE.Box3().setFromObject(bodyMesh),H=bb.max.y-bb.min.y,y0=bb.min.y,rc=new THREE.Raycaster(),geo=new THREE.SphereGeometry(.018,16,12);
+  const mat=new THREE.MeshBasicMaterial({color:0x2f7bff,transparent:true,opacity:.95,depthTest:true}),ring=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9});
+  const add=(o,d)=>{rc.set(o,d);const h=rc.intersectObject(bodyMesh,false)[0];if(!h)return;const n=h.face.normal.clone().transformDirection(bodyMesh.matrixWorld);for(const q of arrG.children)if(q.position.distanceTo(h.point)<.06)return;
+    const m=new THREE.Mesh(geo,mat.clone());m.position.copy(h.point).addScaledVector(n,.012);m.userData.hit={point:h.point.clone(),face:{normal:h.face.normal.clone()}};m.renderOrder=5;const r=new THREE.Mesh(new THREE.RingGeometry(.02,.026,24),ring);r.lookAt(n);m.add(r);arrG.add(m)};
+  for(const f of [.74,.66,.6,.53,.45,.36,.27,.17])for(const a of [0,40,-40,90,-90,140,-140,180]){const t=a*Math.PI/180,y=y0+H*f;add(new THREE.Vector3(Math.sin(t)*2,y,Math.cos(t)*2),new THREE.Vector3(-Math.sin(t),0,-Math.cos(t)))}
+  scene.add(arrG)}
+function arrPick(e){if(!arrG)return null;ndcOf(e);const h=ray.intersectObjects(arrG.children,false)[0];return h?h.object:null}
+app.arrDots=arrDots;
 function arrangeAt(P,hit){const r=pcRange(P);if(!r)return;const c=pcCenter(P),pt=hit.point,n=hit.face.normal.clone().transformDirection(bodyMesh.matrixWorld);n.y=0;if(n.lengthSq()<1e-4)n.set(0,0,1);n.normalize();
   /* 布の今の向き（面の平均の法線）を体の外向きにそろえる（Y軸まわり） */
   const pn=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3();const tr=r.tris||[];for(let k=0;k<tr.length;k+=3){const i0=r.start+tr[k],i1=r.start+tr[k+1],i2=r.start+tr[k+2];a.set(S.x[i1]-S.x[i0],S.y[i1]-S.y[i0],S.z[i1]-S.z[i0]);b.set(S.x[i2]-S.x[i0],S.y[i2]-S.y[i0],S.z[i2]-S.z[i0]);pn.add(a.cross(b))}

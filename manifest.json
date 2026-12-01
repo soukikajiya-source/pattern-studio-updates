@@ -1,11 +1,11 @@
 {
- "version": "0.12.6",
+ "version": "0.12.7",
  "minShell": "0.5.0",
- "notes": "文字ツール（T）でメモ／数字キー1〜0で3D視点（1正面）／生地の裏を別の色に／3D右クリックに服を再配置／自動更新と「更新」タブ",
+ "notes": "着せ直すで服が上に飛ばないように／配置点（青い点）を表示／3Dのツール別カーソル／履歴タブ",
  "files": [
   {
    "path": "index.html",
-   "sha256": "8188e1eefd529da17445b61d4c0aa0b8834df81dace41a13b35d8b41b81565c7"
+   "sha256": "8f6f2967a3ddd99a8d39b29a9c0d8fba5c57590b89deae2dd78f8d683eafcfb8"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "395633b3bdb21626b0440b6e88db44992b11da90725e7b4fd88873de63c6820f"
+   "sha256": "c89c14041b133da65d2d109267b5f8ae8fe2b7714800792a9bd5b0074d12266c"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "3ce606ab9748ffc26657fd7b57babe7d6854578e841e5b5be5f7c1e75bfec16e"
+   "sha256": "7881d949771628c2f5993bf6036bdae194345e247077cafc19dff8a93f937b3e"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "7e67afbc657510a8470b85250ef66fef335fa1e36651d2be623f593c88e2a2dc"
+   "sha256": "85d8b51b10cb69ea7933fc94f5a8f0f87b3e4df833a7897a1b3a1f26722f64d8"
   },
   {
    "path": "js/editor2d.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "400baeb193c07874edaabfdddebaca12c75796f3d48de3e5270e475a9c5b5b93"
+   "sha256": "9f7c16ee36d5dad41719c144a09525a2a21ca0b14ae5d82527396d0ff19e4ddc"
   },
   {
    "path": "js/library.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "e579cdec235aec5b13c796370ae7db981f54481cc166b91ef80b3f26e9027ba9"
+   "sha256": "b506b59e9239a68adbcd8f01fc520bbc7ffcb357623fd882a55b3b0f70e69f38"
   },
   {
    "path": "vendor/OrbitControls.js",
