@@ -1,7 +1,7 @@
 {
- "version": "0.11.6",
+ "version": "0.11.7",
  "minShell": "0.5.0",
- "notes": "縫い目の隙間を解消・停止中は触っても再生しない・Spaceで再生/停止・右クリックメニュー整理・線を細く・Shift複数選択・パーツ名の表示切替",
+ "notes": "カーブツール（Shift+C）：辺をドラッグで曲げる・クリックでなめらかな点を追加・新しいパーツを曲線で描く",
  "files": [
   {
    "path": "index.html",
@@ -9,7 +9,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "922e39a0b3449ea09fa481ca153628427f86930ce7592201b84d52ff3c1789ba"
+   "sha256": "1c391129ed24e1d821a7c0486920bed3bd4401f21c357407a55e317e9a422a08"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "07f548c6e69a220cd5030aaded7dd6c765bc55e4e4906f39538c929f21e8ebb3"
+   "sha256": "a4ebb90bb2fc967fc43c229df72d529ea25c0cc08cbe564b036aaee813219fe3"
   },
   {
    "path": "js/geom.js",
