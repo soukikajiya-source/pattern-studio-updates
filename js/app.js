@@ -388,6 +388,7 @@ app.connectPieces=(a,b,mode)=>{const A=piece(a),B=piece(b);if(!A||!B||A===B)retu
     A.lmap={};B.lmap={};G.linkSync(A,B);for(const k in B.lmap)A.lmap[B.lmap[k]]=k;app.select({type:'piece',p:A.id});return true});
   toast(mode==='mir'?`「${B.name}」を「${A.name}」と左右対称に連動しました`:`「${B.name}」を「${A.name}」と同じ形で連動しました`)};
 app.disconnect=pid=>{const P=piece(pid);if(!P||!P.conn)return;app.apply(()=>{const g=P.conn;delete P.conn;const rest=app.st.pieces.filter(Q=>Q.conn===g);if(rest.length<2)rest.forEach(Q=>delete Q.conn);return true});toast('接続を解除しました')};
+app.panelAct=a=>panelAct(a);app.onPanel=(e,f)=>onPanel(e,f);
 const panelAct=a=>{const b=document.createElement('button');b.dataset.a=a;b.hidden=true;$('#panel').appendChild(b);b.click();b.remove()};
 function ctxMenu(x,y,pid,gid,eidx,in3){document.querySelectorAll('.ctx').forEach(m=>m.remove());const P=piece(pid),m=document.createElement('div');m.className='ctx';m.setAttribute('role','menu');
   const it=(k,l,key)=>`<button data-c="${k}" role="menuitem">${l}${key?`<kbd>${key}</kbd>`:''}</button>`,hr='<hr>';let h='';

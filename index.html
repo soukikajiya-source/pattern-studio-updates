@@ -227,6 +227,17 @@ body{font:12.5px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino S
 kbd{font-family:ui-monospace,Menlo,monospace}
 .mxb{width:28px;padding:0!important;display:inline-grid;place-items:center}.mxi{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #svg .stp{fill:none;stroke:#ff5ec4;stroke-linecap:round;pointer-events:none}
+
+.dtabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);background:#1b1c20}.dtabs button{flex:1;height:28px;border:0;border-radius:6px 6px 0 0;background:transparent;color:var(--mute);font-size:12px;cursor:pointer}.dtabs button.on{background:var(--pane);color:#fff;box-shadow:inset 0 2px 0 var(--sel)}
+.layers{padding:6px 0!important}.lyh{display:flex;justify-content:space-between;padding:10px 14px 4px;color:#c9ccd3;font-size:11.5px;font-weight:600;letter-spacing:.06em}.lyh .cnt{color:var(--mute);font-weight:400}
+.lyl{list-style:none;margin:0;padding:0 6px}.lyr{display:flex;align-items:center;gap:4px;height:28px;padding:0 6px;border-radius:5px;cursor:pointer;font-size:12.5px;border:1px solid transparent}.lyr:hover{background:#26282d}.lyr.on{background:var(--selbg);border-color:var(--selln)}.lyr.hid .lyn{opacity:.45}.lyr.dz{box-shadow:inset 0 2px 0 var(--sel)}
+.lyb{width:22px;height:22px;border:0;background:none;color:#8e939d;display:grid;place-items:center;border-radius:4px;cursor:pointer;padding:0}.lyb:hover{color:#fff;background:#30333a}.lyb.act{color:var(--sel)}.lyb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lysw{width:12px;height:12px;border-radius:3px;flex:none;margin:0 4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.lysw.sm{height:4px;border-radius:2px;width:14px}.lyn{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lyk{color:var(--mute);font-size:11px}.lytag{font-size:10px;padding:0 4px;border-radius:3px;background:#3a3d45;color:#ddd}.lyin{flex:1;height:22px;background:#16171a;border:1px solid var(--sel);border-radius:4px;color:#fff;padding:0 6px;font:inherit}
+.cbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:4px;height:36px;padding:0 8px 0 10px;background:#1f2024;border-bottom:1px solid #2f3238;z-index:4;overflow-x:auto;scrollbar-width:none;white-space:nowrap}.cbar>*{flex:none}#cv .ov.tl{top:44px}#cv #dockT{top:44px!important}#cv #svg{top:36px;height:calc(100% - 36px)}
+.cbar .cnm{font-size:12px;font-weight:600;margin-right:6px;max-width:140px;overflow:hidden;text-overflow:ellipsis}.cbar .cnm.dim{color:var(--mute);font-weight:400}.cbar .hintc{color:var(--mute);font-size:11.5px;margin-right:6px}
+.cbar .cn{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mute)}.cbar .cn input{width:62px;height:24px;background:#16171a;border:1px solid #30333a;border-radius:4px;color:#fff;padding:0 6px;font-size:12px;font-variant-numeric:tabular-nums}.cbar .cn input:focus{outline:none;border-color:var(--sel)}
+.cbar .sep{width:1px;height:18px;background:#3a3d45;margin:0 4px}.cbar .cb{width:26px;height:26px;border:0;background:none;color:#b4b9c3;border-radius:5px;display:grid;place-items:center;cursor:pointer;padding:0}.cbar .cb:hover{background:#2e3036;color:#fff}.cbar .cb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.cbar .cbt{height:24px;border:1px solid #3a3d45;background:#25272c;color:#ddd;border-radius:5px;font-size:12px;padding:0 8px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -246,7 +257,7 @@ kbd{font-family:ui-monospace,Menlo,monospace}
   <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="3Dと2Dの境目（ドラッグで広さを変える・ダブルクリックで半分ずつ）" tabindex="0"></div>
   <section class="v2" aria-label="2D型紙">
     <div class="pal" id="tools" role="toolbar" aria-label="2Dツール" aria-orientation="vertical"></div>
-    <div class="cv" id="cv"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="ov tl">2D 型紙（<span id="u2d">cm</span>）<select id="sizeSel" class="szs" aria-label="表示サイズ" hidden></select></div><button class="btn dockbtn" id="dockT" title="プロパティを表示／隠す">プロパティ</button><div class="vbtns" style="right:auto;left:8px;bottom:auto;top:30px"><button class="btn" id="nmTog" title="パーツ名とサイズの表示／非表示">名前</button> <button class="btn" id="max2" title="2Dだけを大きく表示（Ctrl+2）／もう一度で元に戻す">2Dだけ</button></div><div class="ov bl" id="hint"></div></div>
+    <div class="cv" id="cv"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="ov tl">2D 型紙（<span id="u2d">cm</span>）<select id="sizeSel" class="szs" aria-label="表示サイズ" hidden></select></div><button class="btn dockbtn" id="dockT" title="プロパティを表示／隠す">プロパティ</button><div class="vbtns" style="right:auto;left:8px;bottom:auto;top:66px"><button class="btn" id="nmTog" title="パーツ名とサイズの表示／非表示">名前</button> <button class="btn" id="max2" title="2Dだけを大きく表示（Ctrl+2）／もう一度で元に戻す">2Dだけ</button></div><div class="ov bl" id="hint"></div></div>
     <div class="dock" id="dock"><div class="dgrip" id="dgrip" title="ドラッグでプロパティ欄の幅を変える"></div><aside class="panel" id="panel" aria-label="プロパティ"></aside></div>
     <form class="cmd" id="cmdf" autocomplete="off"><label for="cmd">&gt;</label><input id="cmd" placeholder="コマンド（例：rect 40 60 ／ help で一覧）  / キーで入力" spellcheck="false"><output id="cmdo"></output></form>
   </section>
@@ -272,5 +283,6 @@ kbd{font-family:ui-monospace,Menlo,monospace}
 <script src="js/pro.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/app.js"></script>
+<script src="js/layers.js"></script>
 </body>
 </html>

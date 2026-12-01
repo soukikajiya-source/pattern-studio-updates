@@ -1,11 +1,11 @@
 {
- "version": "0.12.2",
+ "version": "0.12.3",
  "minShell": "0.5.0",
- "notes": "イラレ連携（.ai/SVG保存・読み込み・自動連携）・ストップ位置（ずり落ち防止）・拡大アイコン・3Dの解像感アップ（表示16分割・高精細テクスチャ・超精密）",
+ "notes": "2D画面をイラレ風に：上のコントロールバー（X/Y/W/H・反転・整列・パスファインダー・点の角/なめらか）とレイヤーパネル（表示/ロック/名前変更/ドラッグで重ね順・縫い合わせ一覧）",
  "files": [
   {
    "path": "index.html",
-   "sha256": "0397950f401fa447aaa6bc05823c9a46ae77aad5fcab1fab882a299d469b08e2"
+   "sha256": "6793bb17e5e300257c5804d386a6d51ad45f59988504ecb70b13a90d4448c7ff"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "80a792e9138d715c0e38c7129a0b3c2cedd9ef42e4f733409af0cd37d70a0284"
+   "sha256": "b13da66f5a67500c9d4b311ec5327ad507ef1fcce4dc4239ff48a2839287392f"
   },
   {
    "path": "js/body.js",
@@ -34,6 +34,10 @@
   {
    "path": "js/geom.js",
    "sha256": "748d1d3f7344ea7d824367623e044135a1e5ad2f7a7e6223658b8bcb6d0605a5"
+  },
+  {
+   "path": "js/layers.js",
+   "sha256": "80c3c0d94d95ea4a6e6780948083e0baca1d0198b5988ffd10d18be4fc70b233"
   },
   {
    "path": "js/library.js",
