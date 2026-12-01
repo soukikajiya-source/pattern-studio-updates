@@ -11,6 +11,8 @@ const I={eye:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"
   corner:'<path d="M4 20L12 6l8 14"/><rect x="10.3" y="4.3" width="3.4" height="3.4" fill="currentColor" stroke="none"/>',smooth:'<path d="M3 18c3-12 15-12 18 0"/><path d="M5 9h14"/><rect x="10.3" y="7.3" width="3.4" height="3.4" fill="currentColor" stroke="none"/>',
   mirror:'<path d="M12 3v18" stroke-dasharray="2 1.8"/><path d="M9 7v10L3.5 17zM15 7v10l5.5 0z"/>',flipv:'<path d="M3 12h18" stroke-dasharray="2 1.8"/><path d="M7 9h10L7 3.5zM7 15h10L7 20.5z"/>',r90:'<path d="M19.5 12a7.5 7.5 0 11-2.2-5.3"/><path d="M19.8 3.8v3.6h-3.6"/>',
   join:'<path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/>',dup:'<rect x="4" y="8" width="11" height="12" rx="1.2"/><path d="M9 8V5a1 1 0 011-1h9a1 1 0 011 1v10a1 1 0 01-1 1h-4"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'};
+Object.assign(I,{sgStr:'<path d="M4 18L20 6"/><rect x="2.5" y="16.5" width="3" height="3"/><rect x="18.5" y="4.5" width="3" height="3"/>',sgSm:'<path d="M3 17c4 0 5-10 9-10s5 10 9 10"/><circle cx="12" cy="7" r="1.6" fill="currentColor"/>',sgFlip:'<path d="M4 10c4-5 12-5 16 0"/><path d="M4 14c4 5 12 5 16 0" stroke-dasharray="2 1.8"/><path d="M12 8v8M10 14l2 2 2-2"/>',sgH:'<path d="M3 12h18"/><rect x="2" y="10.5" width="3" height="3"/><rect x="19" y="10.5" width="3" height="3"/><path d="M8 8l-2-2M16 8l2-2" opacity=".5"/>',sgV:'<path d="M12 3v18"/><rect x="10.5" y="2" width="3" height="3"/><rect x="10.5" y="19" width="3" height="3"/>',sgDiv:'<path d="M3 12h18"/><rect x="2" y="10.5" width="3" height="3"/><rect x="8" y="10.5" width="3" height="3"/><rect x="13" y="10.5" width="3" height="3"/><rect x="19" y="10.5" width="3" height="3"/>'});
+Object.assign(I,{lnew:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/>',grp:'<rect x="3.5" y="3.5" width="10" height="10" rx="1"/><rect x="10.5" y="10.5" width="10" height="10" rx="1"/>',kline:'<path d="M4 18L20 6"/>'});
 const svg=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;
 const piece=id=>A().st.pieces.find(P=>P.id===id);
 
@@ -21,50 +23,103 @@ function cbar(){const el=$('#cbar');if(!el)return;const app=A(),s=app.sel;let h=
     h+=`<span class="cnm">${multi?`${multi+1} パーツ`:esc(P.name)}</span>`+num('tf.x','X',b.x0+P.ox)+num('tf.y','Y',b.y0+P.oy)+num('tf.w','W',b.w)+num('tf.h','H',b.h)+'<i class="sep"></i>'+ib('mirror','mirror','左右反転')+ib('flipv','flipv','上下反転')+ib('dup','dup','複製')+ib('del','del','削除');
     if(multi)h+='<i class="sep"></i>'+ib('pal-l','al','左揃え')+ib('pal-c','ac','左右中央')+ib('pal-r','ar','右揃え')+ib('pal-t','at','上揃え')+ib('pal-m','am','上下中央')+ib('pal-b','ab','下揃え')+'<i class="sep"></i>'+ib('pf-union','union','合体')+ib('pf-minus','minus','前面で型抜き')+ib('pf-intersect','inter','交差')+ib('pf-exclude','excl','中マド')+ib('join','join','連結（⌘J）')}
   else if(s.type==='point'&&piece(s.p)){const P=piece(s.p),p=P.pts[s.i];if(p){const n=1+(s.more||[]).length;h+=`<span class="cnm">アンカー${n>1?` ${n}点`:''}</span>`+(n===1?num('pt.x','X',p.x)+num('pt.y','Y',p.y):'')+'<i class="sep"></i>'+ib('corner','corner','角にする')+ib('smooth','smooth','なめらかにする')+ib('del','del','削除')}}
-  else if(s.type==='edge'&&piece(s.p)){const P=piece(s.p),n=P.pts.length,a=P.pts[s.i],c=P.pts[(s.i+1)%n],L=G().polyLen([...G().segPts(P.pts,s.i),c]);h+=`<span class="cnm">辺</span>`+num('edge.len','長さ',L)+'<i class="sep"></i>'+ib('straight','corner','直線にする')+`<button class="cbt" data-a="split">中点にアンカー</button>`}
+  else if(s.type==='edge'&&piece(s.p)){const P=piece(s.p),Gg=G(),L=Gg.segLen(P,s.i),pv=app.opt.segPivot||'a',more=(s.more||[]).length;
+    if(more){let tot=L;for(const m of s.more){const Q=piece(m.p);if(Q)tot+=Gg.segLen(Q,m.i)}h+=`<span class="cnm">辺 ${more+1}本</span><span class="hintc">合計 ${f(tot)} ${app.uLabel?app.uLabel():'cm'}</span>`}
+    else{const pvb=(k,l,t)=>`<button class="cbt sg${pv===k?' on':''}" data-a="seg-pv-${k}" title="${t}">${l}</button>`;
+    h+=`<span class="cnm">セグメント</span>`+num('edge.len','長さ',L)+`<label class="cn"><span>角度</span><input data-k="edge.ang" value="${Gg.segAng(P,s.i).toFixed(1)}"><i class="u">°</i></label>`+num('edge.bulge','カーブ',Gg.segBulge(P,s.i))+num('edge.off','平行移動',0)
+      +`<span class="cseg" title="長さ・角度を変える時の基準点">${pvb('a','始','始点を固定')}${pvb('m','中','中央を固定')}${pvb('b','終','終点を固定')}</span><i class="sep"></i>`
+      +ib('straight','sgStr','直線にする')+ib('seg-smooth','sgSm','となりとなめらかにつなぐ')+ib('seg-flip','sgFlip','カーブの向きを反転')+ib('seg-h','sgH','水平にする')+ib('seg-v','sgV','垂直にする')
+      +`<i class="sep"></i><label class="cn sm"><span>分割</span><input data-k="edge.div" value="${app.opt.segDiv||2}"></label>`+ib('seg-div','sgDiv','同じ長さに分割（アンカーを均等に置く）')}}
   else if(s.type==='seam'){h+=`<span class="cnm">縫い合わせ</span><button class="cbt" data-a="del">削除</button>`}
   else h+=`<span class="cnm dim">何も選んでいません</span><span class="hintc">V で選択・A で点や線・P ペン・⇧C カーブ</span>`;
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
 function wireCbar(){const el=$('#cbar');if(!el||el.dataset.w)return;el.dataset.w=1;
-  el.addEventListener('change',e=>A().onPanel(e,true));el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.target.blur()}e.stopPropagation()});
+  el.addEventListener('change',e=>A().onPanel(e,true));el.addEventListener('keydown',e=>{if(!e.target.matches('input'))return;if(e.key==='Enter'){e.target.blur()}e.stopPropagation()});
   el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,app=A(),s=app.sel;
     if(a==='del'){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',code:'Delete',bubbles:true}));return}
     if(a==='mirror'||a==='flipv'){app.run&&app.run(a);return}
     if(a==='dup'){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'d',code:'KeyD',metaKey:true,ctrlKey:true,bubbles:true}));return}
     if(a==='join'){app.joinPieces&&app.joinPieces();return}if(a.startsWith('pf-')){app.pathfinder&&app.pathfinder(a.slice(3));return}
+    if(a.startsWith('seg-pv-')){app.opt.segPivot=a.slice(7);el.dataset.h='';cbar();return}
+    if(a.startsWith('seg-')&&s.type==='edge'){const P=piece(s.p),Gg=G();if(!P)return;if(P.locked){X().toast('ロックされたパーツは編集できません');return}
+      const ok=app.apply(()=>{const i=s.i;if(a==='seg-smooth')return Gg.segSmooth(P,i);if(a==='seg-flip')return Gg.segFlip(P,i);
+        if(a==='seg-h'||a==='seg-v'){const g=Gg.segAng(P,i),t=a==='seg-h'?(Math.abs(g)>90?180:0):(g<0?-90:90);return Gg.segRotate(P,i,t,app.opt.segPivot||'a')}
+        if(a==='seg-div'){const N=app.opt.segDiv||2;return Gg.segDivide(P,i,N)}return false});
+      if(a==='seg-flip'&&!Gg.curve(...Gg.segEnds(P,s.i)))X().toast('直線の辺です（カーブにしてから反転できます）');return}
     app.panelAct(a)})}
 
-/* ---------- レイヤーパネル ---------- */
+/* ---------- レイヤーパネル（イラレ式：レイヤー ▸ グループ ▸ パーツ ▸ 内部線） ---------- */
+const LC=['#4f8bff','#ff5b5b','#3ccf7a','#ffb02e','#b673ff','#22c5d6','#ff6fb5','#9aa3b5'];
+const lyOpen=new Set(['*']);let lyActive=null;
+function ensureLayers(st){if(!st.layers||!st.layers.length)st.layers=[{id:'ly1',name:'レイヤー 1',color:LC[0]}];const ids=st.layers.map(L=>L.id);if(!lyActive||!ids.includes(lyActive))lyActive=ids[0];for(const P of st.pieces)if(!P.lyr||!ids.includes(P.lyr))P.lyr=lyActive;return st.layers}
+/* 重ね順：上のレイヤーほど前面（st.pieces は後ろ→前の順） */
+function sortByLayer(st){const ord=st.layers.map(L=>L.id);const ix=P=>ord.indexOf(P.lyr);const a=st.pieces.map((P,i)=>({P,i}));a.sort((p,q)=>ix(q.P)-ix(p.P)||p.i-q.i);st.pieces.splice(0,st.pieces.length,...a.map(x=>x.P))}
 function layers(){const el=$('#layers');if(!el||el.hidden)return;const app=A(),st=app.st;if(!st)return;const s=app.sel,sel=s.type==='piece'?[s.p,...(s.multi||[])]:s.p?[s.p]:[];
-  const SC=['#ff6b5b','#ffb84d','#5bc0ff','#7ddc7a','#c58bff','#ff7ac8','#4de0c8','#f2e35b'];const nm=id=>{const P=piece(id);return P?P.name:'?'};
-  let h=`<div class="lyh"><span>パーツ</span><span class="cnt">${st.pieces.length}</span></div><ul class="lyl">`;
-  for(const P of st.pieces.slice().reverse()){const on=sel.includes(P.id);h+=`<li class="lyr${on?' on':''}${P.hidden?' hid':''}" data-p="${P.id}" draggable="true"><button class="lyb" data-v="hide" title="${P.hidden?'表示する':'隠す'}">${svg(P.hidden?'eyeoff':'eye')}</button><button class="lyb${P.locked?' act':''}" data-v="lock" title="${P.locked?'ロック解除':'ロック'}">${svg(P.locked?'lock':'unlock')}</button><span class="lysw" style="background:${esc(P.color||'#888')}"></span><span class="lyn" title="ダブルクリックで名前を変える">${esc(P.name)}</span>${P.stopE?'<span class="lytag" title="ストップ位置あり">止</span>':''}${P.flat3?'<span class="lytag">平</span>':''}</li>`}
-  h+=`</ul><div class="lyh"><span>縫い合わせ</span><span class="cnt">${st.seams.length}</span></div><ul class="lyl">`;
-  st.seams.forEach((m,k)=>{const a=G().parts(m.a)[0],b=G().parts(m.b)[0],on=s.type==='seam'&&s.s===m.id;h+=`<li class="lyr${on?' on':''}" data-s="${m.id}"><span class="lysw sm" style="background:${SC[k%SC.length]}"></span><span class="lyn">${k+1}. ${esc(nm(a&&a.p))}${b&&b.p!==(a&&a.p)?' ⇄ '+esc(nm(b.p)):''}</span><span class="lyk">${m.kind&&m.kind!=='sew'?esc({dart:'ダーツ',tuck:'タック',pleat:'プリーツ',zipper:'ファスナー'}[m.kind]||m.kind):''}</span></li>`});
+  const LYS=ensureLayers(st);const SC=['#ff6b5b','#ffb84d','#5bc0ff','#7ddc7a','#c58bff','#ff7ac8','#4de0c8','#f2e35b'];const nm=id=>{const P=piece(id);return P?P.name:'?'};
+  const car=(k,open)=>`<button class="lyc" data-tg="${k}" aria-label="${open?'たたむ':'ひらく'}">${open?'▾':'▸'}</button>`;
+  const eye=(h,t)=>`<button class="lyb" data-v="hide" title="${h?'表示する':'隠す'}${t||''}">${h?'':svg('eye')}</button>`,lk=(l,t)=>`<button class="lyb${l?' act':''}" data-v="lock" title="${l?'ロック解除':'ロック'}${t||''}">${l?svg('lock'):''}</button>`;
+  const tgt=(on,c)=>`<span class="lyt${on?' on':''}" style="--lc:${c}"></span>`;
+  let h=`<div class="lyh"><span>レイヤー</span><span class="lyhb"><button class="lyb" data-ly="new" title="新規レイヤー">${svg('lnew')}</button><button class="lyb" data-ly="del" title="選んでいるレイヤーを削除（中身は下のレイヤーへ）">${svg('del')}</button></span></div><ul class="lyl">`;
+  for(const L of LYS){const ps=st.pieces.filter(P=>P.lyr===L.id).slice().reverse(),open=lyOpen.has(L.id)||lyOpen.has('*'),c=L.color||LC[0],anyS=ps.some(P=>sel.includes(P.id));
+    h+=`<li class="lyr lyL${lyActive===L.id?' act':''}${L.hidden?' hid':''}" data-ly="${L.id}" draggable="true" style="--lc:${c}">${eye(L.hidden,'（レイヤー全体）')}${lk(L.locked,'（レイヤー全体）')}${car(L.id,open)}<span class="lyn" title="ダブルクリックで名前を変える">${esc(L.name)}</span><span class="cnt">${ps.length}</span>${tgt(anyS,c)}</li>`;
+    if(!open)continue;const seen=new Set();
+    for(const P of ps){if(P.grp){if(seen.has(P.grp))continue;seen.add(P.grp);const G2=ps.filter(Q=>Q.grp===P.grp),go=lyOpen.has(P.grp),gs=G2.some(Q=>sel.includes(Q.id));
+        h+=`<li class="lyr lyG" data-g="${P.grp}" style="--lc:${c}">${eye(G2.every(Q=>Q.hidden))}${lk(G2.every(Q=>Q.locked))}${car(P.grp,go)}<span class="lyic">${svg('grp')}</span><span class="lyn">グループ（${G2.length}）</span>${tgt(gs,c)}</li>`;
+        if(go)for(const Q of G2)h+=prow(Q,2)}
+      else h+=prow(P,1)}}
+  function prow(P,d){const on=sel.includes(P.id),po=lyOpen.has(P.id),kids=[...(P.lines||[]).map(l=>({t:'line',id:l.id,n:'内部線'})),...(P.shapes||[]).map(x=>({t:'ishape',id:x.id,n:{rect:'内部長方形',ell:'内部楕円'}[x.k]||'内部図形'}))];
+    let r=`<li class="lyr lyP d${d}${on?' on':''}${P.hidden?' hid':''}" data-p="${P.id}" draggable="true" style="--lc:${(LYS.find(L=>L.id===P.lyr)||{}).color||LC[0]}">${eye(P.hidden)}${lk(P.locked)}${kids.length?car(P.id,po):'<span class="lyc"></span>'}<span class="lysw" style="background:${esc(P.color||'#888')}"></span><span class="lyn" title="ダブルクリックで名前を変える">${esc(P.name)}</span>${P.stopE?'<span class="lytag" title="ストップ位置あり">止</span>':''}${P.flat3?'<span class="lytag">平</span>':''}${tgt(on,(LYS.find(L=>L.id===P.lyr)||{}).color||LC[0])}</li>`;
+    if(po)for(const k of kids){const ko=(s.type==='line'&&s.l===k.id)||(s.type==='ishape'&&s.s===k.id);r+=`<li class="lyr lyK d${d+1}${ko?' on':''}" data-p="${P.id}" data-kt="${k.t}" data-kid="${k.id}"><span class="lyb"></span><span class="lyb"></span><span class="lyc"></span><span class="lyic">${svg('kline')}</span><span class="lyn">${k.n}</span></li>`}return r}
+  const sf=X().store.get('lySeamFold',false);h+=`</ul><ul class="lyl"><li class="lyr lyL lyS${st.seamsHidden?' hid':''}" data-sall="1" style="--lc:#ff9f43">${eye(st.seamsHidden,'（縫い合わせ全部）')}${lk(st.seamsLocked,'（縫い合わせ全部）')}<button class="lyc" data-fold="seam">${sf?'▸':'▾'}</button><span class="lyn">縫い合わせ</span><span class="cnt">${st.seams.length}</span></li></ul><ul class="lyl"${sf?' hidden':''}>`;
+  st.seams.forEach((m,k)=>{const a=G().parts(m.a)[0],b=G().parts(m.b)[0],on=s.type==='seam'&&s.s===m.id;h+=`<li class="lyr${on?' on':''}${m.hidden?' hid':''}" data-s="${m.id}">${eye(m.hidden)}${lk(m.locked)}<span class="lyc"></span><span class="lysw sm" style="background:${SC[k%SC.length]}"></span><span class="lyn">${k+1}. ${esc(nm(a&&a.p))}${b&&b.p!==(a&&a.p)?' ⇄ '+esc(nm(b.p)):''}</span><span class="lyk">${m.kind&&m.kind!=='sew'?esc({dart:'ダーツ',tuck:'タック',pleat:'プリーツ',zipper:'ファスナー'}[m.kind]||m.kind):''}</span></li>`});
   h+='</ul>';const sig=h;if(el.dataset.h!==sig){el.dataset.h=sig;el.innerHTML=h}}
-function wireLayers(){const el=$('#layers');if(!el||el.dataset.w)return;el.dataset.w=1;
-  el.addEventListener('click',e=>{const app=A(),row=e.target.closest('.lyr');if(!row)return;const v=e.target.closest('[data-v]');
-    if(row.dataset.s){app.select({type:'seam',s:row.dataset.s});return}
-    const P=piece(row.dataset.p);if(!P)return;
-    if(v){app.apply(()=>{if(v.dataset.v==='hide'){P.hidden=!P.hidden;if(!P.hidden)delete P.hidden}else{P.locked=!P.locked;if(!P.locked)delete P.locked}return true});return}
+function wireLayers(){const el=$('#layers');if(!el||el.dataset.w)return;el.dataset.w=1;const redraw=()=>{el.dataset.h='';layers()};
+  el.addEventListener('click',e=>{const app=A(),st=app.st;ensureLayers(st);
+    if(e.target.closest('[data-fold=seam]')){X().store.set('lySeamFold',!X().store.get('lySeamFold',false));redraw();return}
+    const hb=e.target.closest('.lyhb [data-ly]');if(hb){if(hb.dataset.ly==='new'){const n=st.layers.length+1,id=G().uid('ly');app.apply(()=>{st.layers.unshift({id,name:'レイヤー '+n,color:LC[(n-1)%LC.length]});return true});lyActive=id;lyOpen.add(id)}
+      else{if(st.layers.length<2){X().toast('最後のレイヤーは削除できません');return}const i=st.layers.findIndex(L=>L.id===lyActive),to=st.layers[i+1]||st.layers[i-1];app.apply(()=>{for(const P of st.pieces)if(P.lyr===lyActive)P.lyr=to.id;st.layers.splice(i,1);return true});lyActive=to.id}redraw();return}
+    const tg=e.target.closest('[data-tg]');if(tg){const k=tg.dataset.tg;if(lyOpen.has('*')){lyOpen.delete('*');st.layers.forEach(L=>lyOpen.add(L.id))}lyOpen.has(k)?lyOpen.delete(k):lyOpen.add(k);redraw();return}
+    const row=e.target.closest('.lyr');if(!row)return;const v=e.target.closest('[data-v]');
+    if(row.dataset.sall){if(v){app.apply(()=>{const k=v.dataset.v==='hide'?'seamsHidden':'seamsLocked';st[k]=!st[k];if(!st[k])delete st[k];return true})}return}
+    if(row.dataset.s){const m=st.seams.find(x=>x.id===row.dataset.s);if(!m)return;if(v){app.apply(()=>{const k=v.dataset.v==='hide'?'hidden':'locked';m[k]=!m[k];if(!m[k])delete m[k];return true});return}if(m.locked||st.seamsLocked){X().toast('ロック中の縫い合わせです');return}app.select({type:'seam',s:row.dataset.s});return}
+    if(row.dataset.ly){const L=st.layers.find(x=>x.id===row.dataset.ly);if(!L)return;
+      if(v){app.apply(()=>{const k=v.dataset.v==='hide'?'hidden':'locked',fl=k==='hidden'?'hidL':'lockL',on=!L[k];L[k]=on;if(!on)delete L[k];for(const P of st.pieces){if(P.lyr!==L.id)continue;if(on){if(!P[k]){P[k]=true;P[fl]=1}}else if(P[fl]){delete P[k];delete P[fl]}}return true});return}
+      lyActive=L.id;const ids=st.pieces.filter(P=>P.lyr===L.id&&!P.hidden).map(P=>P.id);if(e.altKey||e.metaKey||e.ctrlKey){if(ids.length)app.select({type:'piece',p:ids[0],multi:ids.slice(1)})}redraw();return}
+    if(row.dataset.g){const L2=st.pieces.filter(P=>P.grp===row.dataset.g);if(v){app.apply(()=>{const k=v.dataset.v==='hide'?'hidden':'locked',on=!L2.every(P=>P[k]);for(const P of L2){if(on)P[k]=true;else delete P[k]}return true});return}
+      app.select({type:'piece',p:L2[0].id,multi:L2.slice(1).map(P=>P.id)});return}
+    const P=piece(row.dataset.p);if(!P)return;lyActive=P.lyr||lyActive;
+    if(row.dataset.kt){app.select(row.dataset.kt==='line'?{type:'line',p:P.id,l:row.dataset.kid}:{type:'ishape',p:P.id,s:row.dataset.kid});return}
+    if(v){app.apply(()=>{if(v.dataset.v==='hide'){P.hidden=!P.hidden;if(!P.hidden)delete P.hidden;delete P.hidL}else{P.locked=!P.locked;if(!P.locked)delete P.locked;delete P.lockL}return true});return}
     if(e.shiftKey&&app.sel.type==='piece'){const cur=[app.sel.p,...(app.sel.multi||[])];const L=cur.includes(P.id)?cur.filter(x=>x!==P.id):[...cur,P.id];app.select(L.length?{type:'piece',p:L[0],multi:L.slice(1)}:{type:null})}
     else app.select({type:'piece',p:P.id})});
-  el.addEventListener('dblclick',e=>{const n=e.target.closest('.lyn'),row=e.target.closest('.lyr[data-p]');if(!n||!row)return;const P=piece(row.dataset.p);const inp=document.createElement('input');inp.value=P.name;inp.className='lyin';n.replaceWith(inp);inp.focus();inp.select();
-    const done=ok=>{if(ok&&inp.value.trim()&&inp.value!==P.name)A().apply(()=>{P.name=inp.value.trim();return true});el.dataset.h=''};inp.onkeydown=k=>{k.stopPropagation();if(k.key==='Enter')inp.blur();if(k.key==='Escape'){inp.value=P.name;inp.blur()}};inp.onblur=()=>done(true)});
-  /* ドラッグで重ね順を変える（上ほど前面） */
-  let dragId=null;el.addEventListener('dragstart',e=>{const r=e.target.closest('.lyr[data-p]');if(r){dragId=r.dataset.p;e.dataTransfer.effectAllowed='move'}});
-  el.addEventListener('dragover',e=>{if(dragId){e.preventDefault();el.querySelectorAll('.lyr.dz').forEach(x=>x.classList.remove('dz'));const r=e.target.closest('.lyr[data-p]');if(r)r.classList.add('dz')}});
-  el.addEventListener('drop',e=>{const r=e.target.closest('.lyr[data-p]');el.querySelectorAll('.lyr.dz').forEach(x=>x.classList.remove('dz'));if(!dragId||!r||r.dataset.p===dragId){dragId=null;return}e.preventDefault();const app=A(),a=app.st.pieces,from=a.findIndex(P=>P.id===dragId),to=a.findIndex(P=>P.id===r.dataset.p);
-    app.apply(()=>{const [P]=a.splice(from,1);a.splice(to,0,P);return true});dragId=null})}
+  el.addEventListener('dblclick',e=>{const n=e.target.closest('.lyn'),row=e.target.closest('.lyr[data-p],.lyr[data-ly]');if(!n||!row||row.dataset.kt)return;const st=A().st,O=row.dataset.ly?st.layers.find(L=>L.id===row.dataset.ly):piece(row.dataset.p);if(!O)return;const inp=document.createElement('input');inp.value=O.name;inp.className='lyin';n.replaceWith(inp);inp.focus();inp.select();
+    const done=ok=>{if(ok&&inp.value.trim()&&inp.value!==O.name)A().apply(()=>{O.name=inp.value.trim();return true});redraw()};inp.onkeydown=k=>{k.stopPropagation();if(k.key==='Enter')inp.blur();if(k.key==='Escape'){inp.value=O.name;inp.blur()}};inp.onblur=()=>done(true)});
+  /* ドラッグ：パーツ→別のパーツの位置（重ね順）やレイヤーの行（レイヤー移動）・レイヤー→レイヤー（レイヤーの順番） */
+  let drag=null;el.addEventListener('dragstart',e=>{const r=e.target.closest('.lyr[data-p]:not([data-kt]),.lyr[data-ly]');if(r){drag=r.dataset.ly?{ly:r.dataset.ly}:{p:r.dataset.p};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')}});
+  const clr=()=>el.querySelectorAll('.lyr.dz,.lyr.dzi').forEach(x=>x.classList.remove('dz','dzi'));
+  el.addEventListener('dragover',e=>{if(!drag)return;e.preventDefault();clr();const r=e.target.closest(drag.ly?'.lyr[data-ly]':'.lyr[data-p]:not([data-kt]),.lyr[data-ly]');if(r)r.classList.add(r.dataset.ly&&drag.p?'dzi':'dz')});
+  el.addEventListener('drop',e=>{clr();if(!drag)return;e.preventDefault();const app=A(),st=app.st,d=drag;drag=null;
+    if(d.ly){const r=e.target.closest('.lyr[data-ly]');if(!r||r.dataset.ly===d.ly)return;app.apply(()=>{const a=st.layers,f=a.findIndex(L=>L.id===d.ly),t=a.findIndex(L=>L.id===r.dataset.ly);const [L]=a.splice(f,1);a.splice(t,0,L);sortByLayer(st);return true});redraw();return}
+    const rl=e.target.closest('.lyr[data-ly]');if(rl){const P=piece(d.p);const ids=app.sel.type==='piece'&&[app.sel.p,...(app.sel.multi||[])].includes(d.p)?[app.sel.p,...(app.sel.multi||[])]:[d.p];app.apply(()=>{for(const id of ids){const Q=piece(id);if(Q)Q.lyr=rl.dataset.ly}sortByLayer(st);return true});lyActive=rl.dataset.ly;X().toast(`${ids.length}つのパーツを「${st.layers.find(L=>L.id===rl.dataset.ly).name}」へ移しました`);redraw();return}
+    const r=e.target.closest('.lyr[data-p]');if(!r||r.dataset.p===d.p)return;const a=st.pieces,from=a.findIndex(P=>P.id===d.p),to=a.findIndex(P=>P.id===r.dataset.p);
+    app.apply(()=>{const [P]=a.splice(from,1);P.lyr=a[to>from?to-1:to]?.lyr||P.lyr;a.splice(to,0,P);sortByLayer(st);return true});redraw()})}
 
 function tabs(){const dock=$('#dock');if(!dock||$('#dtabs'))return;const t=document.createElement('div');t.id='dtabs';t.className='dtabs';t.innerHTML='<button data-t="panel" class="on">プロパティ</button><button data-t="layers">レイヤー</button>';
   const ly=document.createElement('aside');ly.id='layers';ly.className='panel layers';ly.hidden=true;ly.setAttribute('aria-label','レイヤー');
   const panel=$('#panel');panel.before(t);panel.after(ly);
   t.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;t.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));panel.hidden=b.dataset.t!=='panel';ly.hidden=b.dataset.t!=='layers';X().store.set('dtab',b.dataset.t);layers()};
   if(X().store.get('dtab')==='layers')t.querySelector('[data-t=layers]').click()}
+
+/* ---------- プロパティ・レイヤーの見出しを押して開閉（閉じた見出しは覚えておく） ---------- */
+function folds(){const box=$('#panel');if(!box||box.dataset.fw)return;box.dataset.fw=1;const KEY='folds',get=()=>new Set(X().store.get(KEY,[])),put=S=>X().store.set(KEY,[...S]);
+  const key=h=>h.textContent.replace(/[0-9０-９]+/g,'#').replace(/[▾▸]/g,'').trim().slice(0,24);
+  const apply=()=>{const S=get();box.querySelectorAll('h3').forEach(h=>{h.classList.add('fh');const c=S.has(key(h));h.classList.toggle('cl',c);let n=h.nextElementSibling;while(n&&!/^H[23]$/.test(n.tagName)){n.classList.toggle('fold-hid',c);n=n.nextElementSibling}})};
+  new MutationObserver(apply).observe(box,{childList:true});
+  apply();
+  box.addEventListener('click',e=>{const h=e.target.closest('h3.fh');if(!h||e.target.closest('button,input,select,a'))return;const S=get(),k=key(h);S.has(k)?S.delete(k):S.add(k);put(S);apply()})}
 function bar(){const cv=$('#cv');if(!cv||$('#cbar'))return;const b=document.createElement('div');b.id='cbar';b.className='cbar';cv.appendChild(b)}
-function init(){if(!window.__ps||!A().st){setTimeout(init,200);return}tabs();bar();wireCbar();wireLayers();
-  let last='';setInterval(()=>{if(document.hidden)return;const app=A();if(!app.st)return;const k=JSON.stringify([app.sel,app.st.pieces.length,app.st.seams.length])+app.st.pieces.map(P=>P.name+P.hidden+P.locked+P.color+P.ox+P.oy+P.pts.length).join('|');if(k!==last||document.activeElement&&!document.activeElement.closest('#cbar')){if(!(document.activeElement&&document.activeElement.closest('#cbar,#layers input'))){cbar();layers()}last=k}},250)}
+function init(){if(!window.__ps||!A().st){setTimeout(init,200);return}tabs();bar();wireCbar();wireLayers();folds();
+  let last='';setInterval(()=>{if(document.hidden)return;const app=A();if(!app.st)return;const k=JSON.stringify([app.sel,app.st.pieces.length,app.st.seams.length])+app.st.pieces.map(P=>P.name+P.hidden+P.locked+P.color+P.ox+P.oy+P.pts.length+P.lyr+P.grp+(P.lines||[]).length).join('|')+JSON.stringify(app.st.layers||0)+app.st.seams.map(m=>(m.hidden?1:0)+''+(m.locked?1:0)).join('')+app.st.seamsHidden+app.st.seamsLocked;if(k!==last||document.activeElement&&!document.activeElement.closest('#cbar')){if(!(document.activeElement&&document.activeElement.closest('#cbar,#layers input'))){cbar();layers()}last=k}},250)}
 init();
 PS.layers={cbar,layers};
 })();

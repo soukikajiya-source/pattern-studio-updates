@@ -85,6 +85,30 @@ G.slash=(pc,P1,P2,amount,mode,side,hinge)=>{
     const out=[...F];if(H!==Eb){const r=rot(Eb);r.id=G.uid('p');out.push(r)}out.push(...M.map(rot));if(H!==Ea){const r=rot(Ea);r.id=G.uid('p');out.push(r)}return out};
   const A=build(1),B=build(-1);pc.pts=Math.abs(G.area(A))>=Math.abs(G.area(B))?A:B;
   return true};
+/* ---------- セグメント（辺）編集 ---------- */
+G.segEnds=(P,i)=>{const n=P.pts.length;return[P.pts[i],P.pts[(i+1)%n]]};
+G.segLen=(P,i)=>{const [a,c]=G.segEnds(P,i);return G.polyLen([...G.segPts(P.pts,i),c])};
+G.segPivot=(P,i,pv)=>{const [a,c]=G.segEnds(P,i);return pv==='a'?{x:a.x,y:a.y}:pv==='b'?{x:c.x,y:c.y}:{x:(a.x+c.x)/2,y:(a.y+c.y)/2}};
+G.segAng=(P,i)=>{const [a,c]=G.segEnds(P,i);return Math.atan2(-(c.y-a.y),c.x-a.x)*180/Math.PI};
+const xf=(p,f)=>{const q=f(p.x,p.y);p.x=q.x;p.y=q.y};
+G.segScale=(P,i,L,pv)=>{if(!(L>0))return false;for(let it=0;it<4;it++){const L0=G.segLen(P,i);if(!L0)return false;const k=L/L0;if(Math.abs(k-1)<1e-5)break;const [a,c]=G.segEnds(P,i),o=G.segPivot(P,i,pv),f=(x,y)=>({x:o.x+(x-o.x)*k,y:o.y+(y-o.y)*k});
+  xf(a,f);xf(c,f);if(a.ho)a.ho={x:a.ho.x*k,y:a.ho.y*k};if(c.hi)c.hi={x:c.hi.x*k,y:c.hi.y*k}}return true};
+G.segRotate=(P,i,deg,pv)=>{const d=(G.segAng(P,i)-deg)*Math.PI/180,cs=Math.cos(d),sn=Math.sin(d),o=G.segPivot(P,i,pv),[a,c]=G.segEnds(P,i),r=(x,y)=>({x:o.x+(x-o.x)*cs-(y-o.y)*sn,y:o.y+(x-o.x)*sn+(y-o.y)*cs}),rv=h=>h&&{x:h.x*cs-h.y*sn,y:h.x*sn+h.y*cs};
+  xf(a,r);xf(c,r);if(a.ho)a.ho=rv(a.ho);if(c.hi)c.hi=rv(c.hi);return true};
+/* 外向きの法線（パーツの外側が＋） */
+G.segNormal=(P,i)=>{const [a,c]=G.segEnds(P,i),dx=c.x-a.x,dy=c.y-a.y,l=Math.hypot(dx,dy)||1,sg=G.area(P.pts)>0?1:-1;return{x:dy/l*sg,y:-dx/l*sg}};
+G.segOffset=(P,i,d)=>{const nn=G.segNormal(P,i),[a,c]=G.segEnds(P,i);for(const p of [a,c]){p.x+=nn.x*d;p.y+=nn.y*d}return true};
+G.segBulge=(P,i)=>{const [a,c]=G.segEnds(P,i),cv=G.curve(a,c);if(!cv)return 0;const m=G.bez(cv,.5),nn=G.segNormal(P,i);return(m.x-(a.x+c.x)/2)*nn.x+(m.y-(a.y+c.y)/2)*nn.y};
+G.setBulge=(P,i,h)=>{const [a,c]=G.segEnds(P,i);if(Math.abs(h)<.01){delete a.ho;delete c.hi;return true}const nn=G.segNormal(P,i),k=h/.75;
+  a.ho={x:(c.x-a.x)/3+nn.x*k,y:(c.y-a.y)/3+nn.y*k};c.hi={x:(a.x-c.x)/3+nn.x*k,y:(a.y-c.y)/3+nn.y*k};delete a.auto;delete c.auto;return true};
+G.segFlip=(P,i)=>{const [a,c]=G.segEnds(P,i);if(!a.ho&&!c.hi)return false;const dx=c.x-a.x,dy=c.y-a.y,l2=dx*dx+dy*dy||1,rf=h=>{const t=(h.x*dx+h.y*dy)/l2;return{x:2*t*dx-h.x,y:2*t*dy-h.y}};if(a.ho)a.ho=rf(a.ho);if(c.hi)c.hi=rf(c.hi);return true};
+/* となりの辺となめらかにつながるようにハンドルを出す */
+G.segSmooth=(P,i)=>{const n=P.pts.length,pr=P.pts[(i-1+n)%n],[a,c]=G.segEnds(P,i),nx=P.pts[(i+2)%n];a.ho={x:(c.x-pr.x)/6,y:(c.y-pr.y)/6};c.hi={x:-(nx.x-a.x)/6,y:-(nx.y-a.y)/6};
+  if(a.hi){const l=Math.hypot(a.hi.x,a.hi.y),m=Math.hypot(a.ho.x,a.ho.y)||1;a.hi={x:-a.ho.x/m*l,y:-a.ho.y/m*l};a.smooth=true}if(c.ho){const l=Math.hypot(c.ho.x,c.ho.y),m=Math.hypot(c.hi.x,c.hi.y)||1;c.ho={x:-c.hi.x/m*l,y:-c.hi.y/m*l};c.smooth=true}return true};
+/* 長さが等しくなるように N 本に分ける */
+G.segDivide=(P,i,N)=>{N=Math.round(N);if(!(N>=2&&N<=50))return false;const [a,c]=G.segEnds(P,i),cv=G.curve(a,c),M=400,pts=[],acc=[0];for(let k=0;k<=M;k++){const t=k/M;pts.push(cv?G.bez(cv,t):{x:a.x+(c.x-a.x)*t,y:a.y+(c.y-a.y)*t});if(k)acc.push(acc[k-1]+Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y))}
+  const L=acc[M],ts=[];for(let j=1;j<N;j++){const tg=L*j/N;let k=1;while(k<M&&acc[k]<tg)k++;const f=(tg-acc[k-1])/((acc[k]-acc[k-1])||1);ts.push((k-1+f)/M)}
+  for(let j=ts.length-1;j>=0;j--){const t=j===ts.length-1?ts[j]:ts[j]/ts[j+1];G.splitAt(P,i,j===ts.length-1?ts[j]:t)}return true};
 G.mirror=pc=>{pc.pts=pc.pts.map(p=>{const q={id:p.id,x:-p.x,y:p.y};if(p.ho)q.hi={x:-p.ho.x,y:p.ho.y};if(p.hi)q.ho={x:-p.hi.x,y:p.hi.y};if(p.smooth)q.smooth=true;return q}).reverse();(pc.lines||[]).forEach(l=>{l.a={x:-l.a.x,y:l.a.y};l.b={x:-l.b.x,y:l.b.y}})};
 /* ---------- ベジェ曲線（イラストレーター式：アンカー＋ハンドル） ---------- */
 G.curve=(a,b)=>a.ho||b.hi?[a,{x:a.x+(a.ho?a.ho.x:0),y:a.y+(a.ho?a.ho.y:0)},{x:b.x+(b.hi?b.hi.x:0),y:b.y+(b.hi?b.hi.y:0)},b]:null;

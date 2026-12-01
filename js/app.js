@@ -218,6 +218,34 @@ app.panel=()=>{
   $('#panel').innerHTML=h;
   const gr=st.grading,ss=$('#sizeSel');ss.hidden=!gr;if(gr){ss.innerHTML=gr.sizes.map(z=>`<option${z===gr.active?' selected':''}>${esc(z)}</option>`).join('')}
 };
+/* ---------- ツールごとのマウスカーソル（イラレ式：ツールの形＋正確な照準点） ---------- */
+(function(){const css=[],enc=t=>'data:image/svg+xml;utf8,'+encodeURIComponent(t);
+  const glyph=(k,tf)=>{const g=(ICON[k]||'').replace(/currentColor/g,'#fff');return`<g transform="${tf}"><g fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${g.replace(/fill="#fff"/g,'fill="#000"').replace(/stroke="none"/g,'stroke="#000"')}</g><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${g}</g></g>`};
+  const cross=`<g stroke-linecap="round"><path d="M6 1v10M1 6h10" stroke="#000" stroke-width="3"/><path d="M6 1.5v9M1.5 6h9" stroke="#fff" stroke-width="1.2"/></g>`;
+  const arrow=(hollow,extra)=>`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 2l17 11.6-7.5 1.5 4.4 8.6-3.2 1.7-4.4-8.6L4.6 21.8z" fill="${hollow?'#fff':'#000'}" stroke="${hollow?'#000':'#fff'}" stroke-width="1.4" stroke-linejoin="round"/>${extra||''}</svg>`;
+  const tool=(k,extra)=>`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${cross}${glyph(k,'translate(11 11) scale(.82)')}${extra||''}</svg>`;
+  const put=(sel,svgT,x,y,fb)=>css.push(`${sel}{cursor:url("${enc(svgT)}") ${x} ${y},${fb||'crosshair'}}`);
+  const T=t=>`#svg[data-tool="${t}"]`;
+  put(T('select'),arrow(false),4,2,'default');put(T('direct'),arrow(true),4,2,'default');
+  put(T('direct')+'.onA',arrow(true,'<rect x="18" y="20" width="7" height="7" fill="#fff" stroke="#000" stroke-width="1.3"/>'),4,2,'default');
+  put(T('direct')+'.onE',arrow(true,'<path d="M17 25l9-6" stroke="#000" stroke-width="3"/><path d="M17 25l9-6" stroke="#fff" stroke-width="1.3"/>'),4,2,'default');
+  put(T('select')+'.onA',arrow(false,'<rect x="18" y="20" width="7" height="7" fill="#000" stroke="#fff" stroke-width="1.3"/>'),4,2,'default');
+  /* ペン系は先端が照準 */
+  const pen=extra=>`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${glyph('pen','translate(2 0) scale(1.05)')}${extra||''}</svg>`;
+  put(T('pen'),pen('<path d="M23 23l6 6M29 23l-6 6" stroke="#000" stroke-width="3"/><path d="M23 23l6 6M29 23l-6 6" stroke="#fff" stroke-width="1.2"/>'),14,3);
+  put(T('pen')+'.onA',pen('<circle cx="26" cy="26" r="3.5" fill="#fff" stroke="#000" stroke-width="1.3"/>'),14,3);
+  put(T('aadd'),pen('<path d="M26 21v10M21 26h10" stroke="#000" stroke-width="3.2"/><path d="M26 21.5v9M21.5 26h9" stroke="#fff" stroke-width="1.4"/>'),14,3);
+  put(T('adel'),pen('<path d="M21 26h10" stroke="#000" stroke-width="3.2"/><path d="M21.5 26h9" stroke="#fff" stroke-width="1.4"/>'),14,3);
+  put(T('aconv'),pen('<path d="M21 30l5-8 5 8" fill="none" stroke="#000" stroke-width="3"/><path d="M21 30l5-8 5 8" fill="none" stroke="#fff" stroke-width="1.3"/>'),14,3);
+  put(T('curve'),pen('<path d="M20 29c2-6 8-6 10 0" fill="none" stroke="#000" stroke-width="3"/><path d="M20 29c2-6 8-6 10 0" fill="none" stroke="#fff" stroke-width="1.3"/>'),14,3);
+  for(const k of ['rect','ellipse','sew','msew','zip','dart','tuck','pleat','knife','scissors','iline','irect','iell','ipoly','notch','button','stitch','print','rotate','reflect','scale','satool','measure','seg'])if(ICON[k])put(T(k),tool(k),6,6);
+  put(T('zoom'),`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="12" cy="12" r="8" fill="rgba(255,255,255,.15)" stroke="#000" stroke-width="4"/><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M18 18l9 9" stroke="#000" stroke-width="5" stroke-linecap="round"/><path d="M18 18l9 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M8 12h8M12 8v8" stroke="#fff" stroke-width="1.6"/></svg>`,12,12,'zoom-in');
+  css.push('#svg[data-tool="hand"],#svg[data-tool$=" pan"]{cursor:grab}#svg[data-tool="hand"]:active,#svg[data-tool$=" pan"]:active{cursor:grabbing}');
+  /* 3D のツール */
+  for(const k of ['move3','arr','pin','sew','msew','dart','tuck','tack','iron','pen3'])if(ICON[k])put(`#gl[data-tool3="${k}"]`,tool(k),6,6,'crosshair');
+  put('#gl[data-tool3="grab"]',arrow(false,`<g transform="translate(16 16) scale(.6)"><circle cx="12" cy="12" r="7" fill="#fff" stroke="#000" stroke-width="2"/></g>`),4,2,'default');
+  const st=document.createElement('style');st.id='tcur';st.textContent=css.join('\n');document.head.appendChild(st)})();
+
 $('#sizeSel').onchange=e=>{const gr=app.st.grading;if(!gr)return;app.apply(()=>{gr.active=e.target.value;return true})};
 const PK=['armAngle','elbow','armFwd','legSpread','abdL','abdR','swingL','swingR','elbowL','elbowR','elbowInL','elbowInR','legFwdL','legFwdR','kneeL','kneeR'];
 const POSES={a:{name:'Aポーズ',armAngle:50,elbow:0,armFwd:0,legSpread:0},t:{name:'Tポーズ',armAngle:85,elbow:0,armFwd:0,legSpread:0},down:{name:'腕を下ろす',armAngle:20,elbow:0,armFwd:0,legSpread:0},relax:{name:'自然に立つ',armAngle:24,elbow:12,armFwd:8,legSpread:3},
@@ -308,7 +336,11 @@ function onPanel(e,final){
   if(!P)return;
   app.apply(()=>{
     if(k==='pt.x'||k==='pt.y'){P.pts[s.i][k.slice(3)]=v;return true}
-    if(k==='edge.len'){const n=P.pts.length,a=P.pts[s.i],c=P.pts[(s.i+1)%n],L=G.polyLen([...G.segPts(P.pts,s.i),c])||1;if(v<=0)return false;c.x=a.x+(c.x-a.x)*v/L;c.y=a.y+(c.y-a.y)*v/L;return true}
+    if(k==='edge.len'){if(v<=0)return false;return G.segScale(P,s.i,v,app.opt.segPivot||'a')}
+    if(k==='edge.ang')return G.segRotate(P,s.i,+v,app.opt.segPivot||'a');
+    if(k==='edge.bulge')return G.setBulge(P,s.i,+v);
+    if(k==='edge.off'){if(!v)return false;return G.segOffset(P,s.i,+v)}
+    if(k==='edge.div'){app.opt.segDiv=Math.max(2,Math.min(50,Math.round(+v)||2));return false}
     P[k]=v;return true});
   if(k==='color'||k==='print'||k==='grain'||k==='fabric'||k==='texCm')refreshMats();
 }
@@ -472,6 +504,9 @@ const setTool=t=>{app.tool=t;app.pending=null;app.multi=null;E.cancel();for(cons
 $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(b)setTool(b.dataset.tool)};
 $('#undo').onclick=doUndo;$('#redo').onclick=doRedo;
 $('#dockT').onclick=()=>{$('#dock').classList.toggle('off');$('#dock').style.width=$('#dock').classList.contains('off')?'':lay.dock+'px';$('#dockT').classList.toggle('on',!$('#dock').classList.contains('off'));requestAnimationFrame(()=>E.render())};$('#dockT').classList.add('on');
+/* 「プロパティ」ボタンを矢印アイコンに：開いている時は ›（押すと右へしまう）、閉じている時は ‹（押すと開く） */
+{const b=$('#dockT'),upd=()=>{const open=!$('#dock').classList.contains('off');b.innerHTML=`<svg viewBox="0 0 24 24" class="mxi"><path d="${open?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}"/><path d="M20 4v16" opacity=".55"/></svg>`;b.dataset.tip=open?'パネルを閉じる':'パネルを開く（プロパティ・レイヤー）';b.removeAttribute('title');b.setAttribute('aria-label',b.dataset.tip)};
+  b.classList.add('mxb');upd();b.addEventListener('click',()=>setTimeout(upd));new MutationObserver(upd).observe($('#dock'),{attributes:true,attributeFilter:['class']})}
 /* マウスがどちらの画面上にあるか（Spaceの意味を切り替える） */
 let over='2d';$('.v2').addEventListener('pointerenter',()=>over='2d');$('#v3').addEventListener('pointerenter',()=>over='3d');
 let clip=null;
@@ -479,7 +514,10 @@ const nudge=(dx,dy)=>{const s=app.sel,P=piece(s.p);if(!P)return;app.apply(()=>{i
 function dup(P,dx,dy){const Q=app.clonePiece(P,dx,dy);Q.name=P.name+'（コピー）';app.apply(()=>{app.st.pieces.push(Q);app.select({type:'piece',p:Q.id});return true});return Q}
 addEventListener('keydown',e=>{
   if(location.hash==='#avatar')return;
-  if(e.target.matches('input,select,textarea'))return;
+  /* Space：チェックボックスやスライダー、ボタンにフォーカスが残っていても再生／着せ付けを優先（文字入力欄だけは除く） */
+  const typing=e.target.matches('textarea,select,[contenteditable],input:not([type]),input[type=text],input[type=number],input[type=search],input[type=email],input[type=password]');
+  if(e.code==='Space'&&!typing&&e.target.matches('input,select,button,summary,[role=button]'))e.target.blur();
+  else if(e.target.matches('input,select,textarea'))return;
   if(E.slashKey&&!e.ctrlKey&&!e.metaKey&&E.slashKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   /* グループ化（Ctrl/⌘+G）・解除（Ctrl/⌘+Shift+G） */
@@ -515,7 +553,7 @@ addEventListener('keydown',e=>{
   if(k==='f'){E.fit();E.render();return}
   if(over==='3d'){const t3=TL3.find(t=>t[2]===e.key.toUpperCase());if(t3)setTool3(t3[0]);return}
   {const K=e.key.toUpperCase(),combo=e.shiftKey&&K.length===1?'⇧'+K:K;const t=TL.find(t=>t[2]===combo)||TL.find(t=>t[2]===K);if(t)setTool(t[0])}});
-addEventListener('keyup',e=>{if(e.code==='Space'){/* 2Dの上でも Space を押してすぐ離せば再生／停止（押したままドラッグは画面の移動） */const tap=E.spaceT&&performance.now()-E.spaceT<350&&!E.spaceUsed;E.spaceT=0;E.setSpace(false);if(tap&&!e.target.matches('input,select,textarea'))spacePlay()}});
+addEventListener('keyup',e=>{if(e.code==='Space'){/* 2Dの上でも Space を押してすぐ離せば再生／停止（押したままドラッグは画面の移動） */const tap=E.spaceT&&performance.now()-E.spaceT<600&&!E.spaceUsed;E.spaceT=0;E.setSpace(false);if(tap&&!e.target.matches('input,select,textarea'))spacePlay()}});
 addEventListener('blur',()=>E.setSpace(false));
 
 /* ---------- コマンドライン ---------- */
@@ -819,9 +857,9 @@ function updateMeshes(){if(!S)return;const pressOn=app.sim.press,strainOn=app.si
   drawDeco();drawHi();const pa=pinPts.geometry.attributes.position,pins=[...S.pins].slice(0,64);pins.forEach((i,k)=>pa.array.set([S.x[i],S.y[i],S.z[i]],k*3));pinPts.geometry.setDrawRange(0,pins.length);pa.needsUpdate=true}
 function status(){if(!S){return}$('#status').textContent=!playing?'一時停止中':S.settled?`着せ付け完了・パーツ ${S.pieces.length}・布の点 ${S.n}`:S.t<1.4?'縫い合わせ中…':'ドレープ計算中…'}
 /* Space：止まっている時は縫い合わせ＋着せ付けまでまとめて実行（平面のパーツは体に戻す・着せ終わった後なら最初から着せ直す）。再生中なら停止 */
-function spacePlay(){if(playing){togglePlay();return}const fl=app.st.pieces.filter(q=>q.flat3&&!q.hidden);
+function spacePlay(){const fl=app.st.pieces.filter(q=>q.flat3&&!q.hidden);/* 平面のパーツがある時や、着せ終わって落ち着いている時は、再生中でも最初から縫い合わせ＋着せ付け。動いている途中なら停止 */if(playing&&S&&!S.settled&&!fl.length){togglePlay();return}if(playing)togglePlay();
   if(fl.length){app.setFlat(fl.map(q=>q.id),false);clearTimeout(rb);keepNext=true}
-  if(fl.length||!S||S.settled){buildSim(false);toast('縫い合わせて着せ付けます（もう一度 Space で停止）')}
+  /* 止まっている時の Space は毎回「縫い合わせ→着せ付け」を最初から（続きから動かすのは ▶ ボタン） */buildSim(false);toast('縫い合わせて着せ付けます（もう一度 Space で停止・続きから動かすのは ▶）')
   togglePlay()}
 app.spacePlay=spacePlay;
 function togglePlay(){playing=!playing;$('#play').textContent=playing?'■ 停止':'▶ シミュレーション';if(playing&&S){S.settled=false;S.wake=S.t}status()}
@@ -854,8 +892,8 @@ const pick=e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)
   const hit=ray.intersectObjects(S?S.pieces.map(p=>p.mesh):[],false)[0];if(!hit)return null;const p=hit.object.userData.p,f=hit.face;
   let best=-1,bd=1e9;const vs=[f.a,f.b,f.c].map(v=>subDown(p,v));for(const v of vs){const i=p.start+v,d=(S.x[i]-hit.point.x)**2+(S.y[i]-hit.point.y)**2+(S.z[i]-hit.point.z)**2;if(d<bd){bd=d;best=i}}return{i:best,point:hit.point}};
 /* 3D側のツール */
-function drawPal3(){$('#tools3').innerHTML=TOOLS3.map(t=>t?`<button class="tb${app.tool3===t[0]?' on':''}" data-tool3="${t[0]}" aria-label="${t[1]}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg><span class="k">${t[2]}</span></button>`:'<hr>').join('')}drawPal3();
-const setTool3=t=>{app.tool3=t;setTimeout(()=>E.render());tackA=null;app.pending=null;app.multi=null;document.querySelectorAll('#tools3 .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool3===t));$('#help3').textContent=HINTS3[t];canvas.style.cursor=t==='grab'?'':t==='iron'?'cell':'crosshair';hoverSide=null;app.panel();E.render();updateHi()};app.setTool3=setTool3;
+setTimeout(()=>{const g=document.getElementById('gl');if(g)g.dataset.tool3=app.tool3});function drawPal3(){$('#tools3').innerHTML=TOOLS3.map(t=>t?`<button class="tb${app.tool3===t[0]?' on':''}" data-tool3="${t[0]}" aria-label="${t[1]}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg><span class="k">${t[2]}</span></button>`:'<hr>').join('')}drawPal3();
+const setTool3=t=>{app.tool3=t;{const g=document.getElementById('gl');if(g)g.dataset.tool3=t}setTimeout(()=>E.render());tackA=null;app.pending=null;app.multi=null;document.querySelectorAll('#tools3 .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool3===t));$('#help3').textContent=HINTS3[t];canvas.style.cursor=t==='grab'?'':t==='iron'?'cell':'crosshair';hoverSide=null;app.panel();E.render();updateHi()};app.setTool3=setTool3;
 $('#tools3').onclick=e=>{const b=e.target.closest('[data-tool3]');if(b)setTool3(b.dataset.tool3)};
 /* 3Dでクリックした布の点 → 型紙のどの辺か */
 const edgeAt=i=>{const p=S.pieces[S.pid[i]],P=piece(p.pc.id);if(!P)return null;const q=G.nearestAnchorEdge(P,S.PX[i],S.PY[i]);return q&&{P,...q}};
@@ -906,7 +944,9 @@ canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;if(!e.butt
   if(grabbing&&S.grab){ndcOf(e);const q=new THREE.Vector3();if(ray.ray.intersectPlane(plane,q)){S.grab.x=q.x;S.grab.y=Math.max(.01,q.y);S.grab.z=q.z}return}
   if(['sew','msew'].includes(app.tool3)&&!e.buttons){const h=pick(e),q=h&&edgeAt(h.i),ns=q&&q.d<=Math.max(3,S.h*1.6)?G.edgeSide(q.P,q.e):null;
     if(JSON.stringify(ns)!==JSON.stringify(hoverSide)){hoverSide=ns;updateHi()}}});
-const endGrab=()=>{if(pdrag){const {P,tot,snap}=pdrag;pdrag=null;controls.enabled=true;$('#help3').textContent=HINTS3[app.tool3]||'';if(tot.lengthSq()<1e-8)return;const key=P.flat3?'t3f':'t3',T=Object.assign({x:0,y:0,z:0,rx:0,ry:0,rz:0},P[key]||{});T.x=+(T.x+tot.x*100).toFixed(2);T.y=+(T.y+tot.y*100).toFixed(2);T.z=+(T.z+tot.z*100).toFixed(2);P[key]=T;app.commit(snap,false);return}if(pen3){pen3End();return}if(gizUp())return;if(ironing){ironing=null;controls.enabled=true;return}if(!grabbing)return;grabbing=false;controls.enabled=true;if(S&&S.grab){S.w[S.grab.i]=S.pins.has(S.grab.i)?0:1;S.grab=null;S.wake=S.t}};
+const endGrab=()=>{if(pdrag){const {P,tot,snap}=pdrag,pdragAlt=pdrag.alt;pdrag=null;controls.enabled=true;$('#help3').textContent=HINTS3[app.tool3]||'';if(tot.lengthSq()<1e-8)return;const key=P.flat3?'t3f':'t3',T=Object.assign({x:0,y:0,z:0,rx:0,ry:0,rz:0},P[key]||{});T.x=+(T.x+tot.x*100).toFixed(2);T.y=+(T.y+tot.y*100).toFixed(2);T.z=+(T.z+tot.z*100).toFixed(2);
+  if(pdragAlt){/* Option(Alt)＋ドラッグで複製：元のパーツはそのまま、複製をドラッグ先に置く */const b=G.bbox(G.flat(P.pts)),Q=app.clonePiece(P,b.w+4,0);Q.name=P.name+' のコピー';Q[key]=T;P.rf=(P.rf||0)+1;app.st.pieces.push(Q);app.commit(snap,true);app.select({type:'piece',p:Q.id});toast(`「${P.name}」を複製しました`);return}
+  P[key]=T;app.commit(snap,false);return}if(pen3){pen3End();return}if(gizUp())return;if(ironing){ironing=null;controls.enabled=true;return}if(!grabbing)return;grabbing=false;controls.enabled=true;if(S&&S.grab){S.w[S.grab.i]=S.pins.has(S.grab.i)?0:1;S.grab=null;S.wake=S.t}};
 canvas.addEventListener('pointerup',endGrab);canvas.addEventListener('pointercancel',endGrab);
 
 /* ---------- 3Dの配置：矢印（移動）と輪（回転）・配置点 ---------- */
