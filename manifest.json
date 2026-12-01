@@ -1,7 +1,7 @@
 {
- "version": "0.12.9",
+ "version": "0.12.10",
  "minShell": "0.5.0",
- "notes": "イラレ形式（.ai）に型紙の情報を全部入れて保存・そのまま開き直せる",
+ "notes": "肌の色を本物の肌色に、顔（目・眉・唇・頬）をリアルに",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "370158e7e560e46975c15e75ef6b02390a2a9373ada94f83e13069434adfe6d3"
+   "sha256": "5bfda04a50e76c501385f38f8bff0fef998ddfb882c95fe6ec68b162187328d7"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "358afa494bb24b698fc409ab2d3e7992b005b6d896549701a68af3f2e03d173a"
+   "sha256": "ef6440cb2d06d497c49a2b06b30d457686d10abcc4df1fd818462050a3cc6477"
   },
   {
    "path": "js/cloth.js",
