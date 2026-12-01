@@ -1,7 +1,7 @@
 {
- "version": "0.11.8",
+ "version": "0.11.9",
  "minShell": "0.5.0",
- "notes": "デザイン刷新：ツールアイコンを全部描き直し・文字を締まったシステム書体に・選択色を青に統一",
+ "notes": "3Dの右クリックの一番上に「平面にする／すべて平面にする」を常に表示",
  "files": [
   {
    "path": "index.html",
@@ -9,7 +9,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "8d21d72380cd7fcf4c1cb05d98d45ad751d43661a6e58218249e916c5bbc05fe"
+   "sha256": "355f1b23015423505f409a5aedd5800cc72ac19faf77f826a06d0f9e3c877325"
   },
   {
    "path": "js/body.js",

@@ -395,14 +395,15 @@ function ctxMenu(x,y,pid,gid,eidx,in3){document.querySelectorAll('.ctx').forEach
   const grp=(t,body)=>body?`<details class="cgrp"><summary>${t}</summary><div class="cgb">${body}</div></details>`:'';
   const others=P?app.st.pieces.filter(q=>q!==P&&!q.hidden):[];
   const fabs=P?`<div class="cfab">${Object.entries(C.FAB).filter(([k])=>['cotton','linen','silk','chiffon','satin','wool','denim','knit','rib','fleece','leather','nylon'].includes(k)||k===P.fabric).map(([k,f])=>`<button data-c="fab" data-f="${k}" class="${P.fabric===k?'on':''}">${esc(f.name.replace(/（.*?）/,''))}</button>`).join('')}</div>`:'';
-  const flatAllIt=()=>(app.st.pieces.some(q=>q.flat3)?it('flatOff','すべて着せる'):'')+(app.st.pieces.some(q=>!q.flat3)?it('flatAll','すべて平面にする'):'');
+  const flatAllIt=()=>(app.st.pieces.some(q=>!q.flat3)?it('flatAll','すべてのパーツを平面にする'):'')+(app.st.pieces.some(q=>q.flat3)?it('flatOff','すべてのパーツを着せる'):'');
   if(P&&in3){if(app.sel.p!==P.id)app.select({type:'piece',p:P.id});
     h+=`<div class="ch">${esc(P.name)}</div>`
-      +it('flatOne',P.flat3?'このパーツを着せる（体に巻く）':'このパーツを平面にする')+it('mv3','移動（ドラッグ・矢印）','G')+it('arr3','配置点で置く（体の上をクリック）','A')+hr
+      +`<div class="ch sub">平面（2Dのように広げる）</div>`+it('flatOne',P.flat3?'このパーツを着せる（体に巻く）':'このパーツを平面にする')+flatAllIt()+hr
+      +it('mv3','移動（ドラッグ・矢印）','G')+it('arr3','配置点で置く（体の上をクリック）','A')+hr
       +it('strong',P.strong?'強化を解除':'強化（形をしっかり保つ）')+it('flat3','平らに戻す（3Dの形をリセット）')+it('freeze',P.frozen?'フリーズを解除（布を動かす）':'フリーズ（3Dで形を固定）')+it('simoff',P.simOff?'シミュレーションに戻す':'シミュレーションから外す')+hr
       +grp('重ねる（このパーツを上に着せる）',others.length?`<div class="cfab">${others.slice(0,12).map(q=>`<button data-c="sup" data-q="${q.id}">${esc(q.name)}</button>`).join('')}</div>`:'')
       +grp('内部線で折る',(P.lines||[]).length?`<div class="cfab">${P.lines.map((L,k)=>`<button data-c="fold" data-l="${L.id}">線${k+1}</button>`).join('')}</div>`:'')
-      +grp('生地',fabs)+grp('すべてのパーツ',flatAllIt()+it('re3d','このパーツの配置をリセット')+it('resim','着せ直す'))+hr
+      +grp('生地',fabs)+grp('配置のリセット',it('re3d','このパーツの配置をリセット')+it('resim','着せ直す'))+hr
       +it('hide','隠す')+it('del','削除','Del')}
   else if(P){if(app.sel.p!==P.id)app.select({type:'piece',p:P.id});
     h+=`<div class="ch">${esc(P.name)}</div>`+(eidx!=null?it('saE',`この辺の縫い代…（今 ${((P.saE||{})[P.pts[eidx].id]??(P.sa??1))} cm）`,'E')+'<hr>':'')+it('dup','複製','⌘D')+it('dupm','左右反転コピー')+(P.link?it('unlink',P.lsame?'形の連動を解除':'左右の連動を解除'):it('link','左右対称の連動コピー'))+hr
@@ -413,7 +414,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3){document.querySelectorAll('.ctx').forEach
       +grp('生地',fabs)+hr
       +it('sa',(P.sa||0)>0?'縫い代を外す':'縫い代 1cm を付ける')+it('guide','ガイドに変換','⌘5')+it('del','削除','Del')}
   else if(gid){app.select({type:'guide',g:gid});h+=`<div class="ch">ガイド</div>`+it('gdel','このガイドを削除','Del')+it('grel','ガイドを解除（パーツに戻す）','⌘⌥5')+it('glock',app.opt.glock?'ガイドのロックを解除':'ガイドをロック','⌘⌥;')+it('ghide','ガイドを隠す','⌘;')+it('gclear','ガイドをすべて削除')}
-  else if(in3)h+=it('resim','着せ直す')+flatAllIt()+(app.st.pieces.some(q=>q.hidden)?it('showAll','隠したパーツをすべて表示'):'');
+  else if(in3)h+=`<div class="ch sub">平面（2Dのように広げる）</div>`+flatAllIt()+hr+it('resim','着せ直す')+(app.st.pieces.some(q=>q.hidden)?it('showAll','隠したパーツをすべて表示'):'');
   else h+=it('fit','全体を表示','F')+(app.st.pieces.some(q=>q.hidden)?it('showAll','隠したパーツをすべて表示'):'')+it('rul',app.opt.rulers?'定規を隠す':'定規を表示','⌘R')+it('ghide',app.opt.guides===false?'ガイドを表示':'ガイドを隠す','⌘;')+(clip?it('paste','貼り付け','⌘V'):'')+it('resim','着せ直す');
   m.innerHTML=h;document.body.appendChild(m);const place=()=>{m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,x))+'px';m.style.top=Math.max(6,Math.min(innerHeight-m.offsetHeight-6,y))+'px'};place();m.addEventListener('toggle',place,true);
   const off=e=>{if(!m.contains(e.target)){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
