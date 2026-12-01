@@ -1,7 +1,7 @@
 {
- "version": "0.12.10",
+ "version": "0.12.11",
  "minShell": "0.5.0",
- "notes": "肌の色を本物の肌色に、顔（目・眉・唇・頬）をリアルに",
+ "notes": "プリーツをマーベラスと同じ手順に",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "5bfda04a50e76c501385f38f8bff0fef998ddfb882c95fe6ec68b162187328d7"
+   "sha256": "9dacb4d85fc07a8b19c2455ad25d19df5c810579e085ac98fd0688d83d8d52d9"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "ef6440cb2d06d497c49a2b06b30d457686d10abcc4df1fd818462050a3cc6477"
+   "sha256": "e2e0ede33487957fb7df94c4202239f377085bddafeea0cbe800b6ec73269d63"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "dbf3cfddec92b273541ff239f680ba42d5c575bce4bd4d4e0b46bf12ecc64924"
+   "sha256": "64f46279b646cba0fda45599e512bca76b8658d33534644fcff95207bee60355"
   },
   {
    "path": "js/geom.js",
