@@ -1,15 +1,15 @@
 {
- "version": "0.11.3",
+ "version": "0.11.4",
  "minShell": "0.5.0",
- "notes": "布の裏の色（表と裏で色を変える）と裏返し表示",
+ "notes": "マイサイズ（アバターの寸法を名前を付けて保存・呼び出し）、型紙ごとにアバターの寸法も保存、内部線を続けて引ける",
  "files": [
   {
    "path": "index.html",
-   "sha256": "8363f27bf5b78380814330dc0e651fc0d873dede7b26b680263a46f2edb97063"
+   "sha256": "0e064fa255717f844eeaeb2f55611cfe1f48dfaacbe4075d4cb371f3a54cc8de"
   },
   {
    "path": "js/app.js",
-   "sha256": "62f847d962102224706797f4d85f5345764ef940492707b859f8fb3e72dad7b1"
+   "sha256": "6c897b65f8f07d8efa7bb9656c179c7de36c8374e67a15f0fe3de881d82293a9"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "91c2513bc86558c13584665a5598ad0925cae4aad51cb11bb00e7cf4174fbcfc"
+   "sha256": "58ad944d3a81f7f8b3216245c7af2707b1d3d7ced603e386a96a41381bbcbe58"
   },
   {
    "path": "js/geom.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/library.js",
-   "sha256": "e6cb76b0c55cf45ecec484da8c86ab7ae9ceb254eadcd1bf442f4c8827421b41"
+   "sha256": "e3cef8f688d1a40b248ac5a1e5400b01a49a8c11a1fc98cfbc2b217f8b9dc29e"
   },
   {
    "path": "js/mhdata.js",
@@ -45,11 +45,11 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "ef76271ed7d8d9b11248ad886f6d0b2d99129642ad242a43dcb2268e063f2427"
+   "sha256": "477b319cc67449af1844c0630965b19f3eb009b2c22eefbfef3e5ca728decd84"
   },
   {
    "path": "js/pro.js",
-   "sha256": "8566b6be2535f5f2f72c4ebd31b367bfa49187e7e1423168152b9a761b5aaa6d"
+   "sha256": "597712a84e6a1485dc7a480577f84811b740fb5f99004662c56faf467590c0b6"
   },
   {
    "path": "vendor/OrbitControls.js",

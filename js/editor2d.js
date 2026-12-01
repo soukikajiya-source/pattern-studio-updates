@@ -311,8 +311,9 @@ function up(e){
   if(d.k==='zoom'){const r=pre.r;pre=null;if(r.w<2){E.zoom(1/1.6,{x:r.x,y:r.y});return}const k=r.w/E.view.w;E.view={x:r.x,y:r.y,w:r.w,h:r.h};render()}
   if(d.k==='line'&&pre.tool==='iline'){if(Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y)>=.5&&!pre.P){const m={x:(pre.a.x+pre.b.x)/2,y:(pre.a.y+pre.b.y)/2};pre.P=selP()||pieceAt(pre.b)||pieceAt(m)||nearestPiece(m)}
     if(!pre.P&&Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y)>=.5){pre=null;app.hint('パーツがありません');render();return}
-    const P=pre.P||nearestPiece(pre.a)||{ox:0,oy:0},A=local(P,pre.a),B=local(P,pre.b);if(Math.hypot(B.x-A.x,B.y-A.y)<.5){/* クリックだけ：1点目を置いて、次のクリックで終点 */pre.click=true;app.hint('内部線：終わりの点をクリック（Shiftで45°・Escでやめる）');render();return}pre=null;
-    app.apply(()=>{const L={id:G.uid('l'),kind:'internal',a:{x:+A.x.toFixed(2),y:+A.y.toFixed(2)},b:{x:+B.x.toFixed(2),y:+B.y.toFixed(2)}};(P.lines||(P.lines=[])).push(L);app.select({type:'line',p:P.id,l:L.id});return true});return}
+    const P=pre.P||nearestPiece(pre.a)||{ox:0,oy:0},A=local(P,pre.a),B=local(P,pre.b);if(Math.hypot(B.x-A.x,B.y-A.y)<.5){/* クリックだけ：1点目を置いて、次のクリックで終点 */pre.click=true;app.hint('内部線：終わりの点をクリック（Shiftで45°・Escでやめる）');render();return}const endAbs={x:pre.b.x,y:pre.b.y},PP=pre.P;pre=null;
+    app.apply(()=>{const L={id:G.uid('l'),kind:'internal',a:{x:+A.x.toFixed(2),y:+A.y.toFixed(2)},b:{x:+B.x.toFixed(2),y:+B.y.toFixed(2)}};(P.lines||(P.lines=[])).push(L);app.select({type:'line',p:P.id,l:L.id});return true});
+    /* 続けてクリックすると、いまの終点から次の線をつなげて引ける（ツールを替える・Esc・Enterで終了） */if(PP&&PP.id){pre={k:'line',tool:'iline',a:endAbs,b:endAbs,P:PP,click:true,chain:true};app.hint('内部線：続けてクリックで線をつなげる（Shiftで45°）・A／V など別のツールのキー、Esc、Enter、ダブルクリックで終わり');render()}return}
   if(d.k==='btn'){if(d.moved||d.dup)app.commit(d.snap,true);return}
   if(d.k==='line'&&pre.tool==='scissors'){const a=pre.a,b=pre.b,P=pre.P;if(Math.hypot(b.x-a.x,b.y-a.y)<.5){pre.click=true;app.hint('はさみ：切る線の終わりをクリック（Shiftで45°・Escでやめる）');render();return}pre=null;
     if(!P){app.hint('先に V で切りたいパーツを選んでください');render();return}if(P.locked){app.hint('ロックされたパーツは切れません');render();return}
@@ -346,14 +347,14 @@ E.saEdge=(P,i)=>{const a=P.pts[i],cur=((P.saE||{})[a.id]??(P.sa??1));app.dialog(
 E.penPath=()=>pen&&pen.pts.length>=2?pen.pts.map(p=>({...p})):null;
 function closePen(){const pts=pen.pts;pen=null;if(pts.length<3){render();return}const b=G.bbox(G.flat(pts));
   app.apply(()=>{const P=PS.newPiece('パーツ'+(app.st.pieces.length+1),[],{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45});P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});app.hint('パーツを作成しました')}
-E.cancel=()=>{app.connecting=null;pre=null;pen=null;E.pivot=null;app.pending=null;app.multi=null;E.render()};
+E.chaining=()=>!!(pre&&pre.chain);E.cancel=()=>{app.connecting=null;pre=null;pen=null;E.pivot=null;app.pending=null;app.multi=null;E.render()};
 E.finishPen=()=>{if(pen)closePen()};
 E.drawing=()=>!!pen;
 E.setSpace=v=>{space=v;if(svg)svg.dataset.tool=app.tool+(space?' pan':'')};
 E.init=(el,a)=>{svg=el;app=a;
   svg.addEventListener('pointerdown',down);svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   svg.addEventListener('contextmenu',e=>e.preventDefault());
-  svg.addEventListener('dblclick',e=>{const h=H(e);if(app.tool==='pen'&&pen){pen.pts.pop();closePen();return}
+  svg.addEventListener('dblclick',e=>{const h=H(e);if(app.tool==='iline'&&pre&&pre.chain){pre=null;app.hint('内部線を引き終わりました');render();return}if(app.tool==='pen'&&pen){pen.pts.pop();closePen();return}
     if(app.tool==='direct'&&h.eh){const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e;app.apply(()=>{G.splitAt(P,i,.5);app.select({type:'point',p:P.id,i:i+1});return true})}
     if(app.tool==='select'&&(h.pc||h.eh)){app.setTool('direct')}});
   svg.addEventListener('wheel',e=>{e.preventDefault();const q=toSvg(e);E.zoom(Math.exp(-e.deltaY*.0015),q)},{passive:false});

@@ -46,7 +46,7 @@ async function saveCurrent(){const name=$('#libName').value.trim()||A.defaultNam
   await lib.put(it);$('#libName').value='';A.toast(`「${name}」を「${folder}」に保存しました`);render()}
 
 async function openItems(ids,mode){const its=[];for(const id of ids){const it=await lib.get(id);if(it)its.push(it)}if(!its.length)return;
-  const parts=its.map(it=>JSON.parse(it.data));A.combine(parts,mode,its.map(i=>i.name));close()}
+  const parts=its.map(it=>JSON.parse(it.data));A.combine(parts,mode,its.map(i=>i.name),its[0].body);close()}
 
 function more(it,anchor){const m=document.createElement('div');m.className='lmenu';const fs=folders.get();
   m.innerHTML=`<button data-m="rename">名前を変える</button><button data-m="over" title="今の服でこの保存を上書き">今の服で上書き保存</button><div class="lmh">フォルダを移動</div>${fs.filter(f=>f!==it.folder).map(f=>`<button data-m="mv" data-f="${esc(f)}">→ ${esc(f)}</button>`).join('')||'<div class="lmh">（ほかのフォルダがありません）</div>'}<button data-m="file">ファイルに書き出す</button><button data-m="del" class="danger">削除</button>`;

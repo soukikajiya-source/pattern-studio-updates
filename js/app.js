@@ -226,7 +226,7 @@ $('#setpanel').addEventListener('input',e=>{const k=e.target.dataset.sc;if(!k)re
   const K=app.opt.keys||(app.opt.keys={});const clash=v&&Object.entries({...DEFK,...K}).find(([kk,vv])=>kk!==k&&kk[0]===k[0]&&(K[kk]??vv)===v&&(K[kk]!==''));if(clash){toast(`「${v}」はほかのツールで使っています`)}
   if(v&&v!==DEFK[k])K[k]=v;else delete K[k];store.set('opt',app.opt);applyKeys(K);drawPal();if(typeof drawPal3==='function')drawPal3()});
 $('#setpanel').addEventListener('click',e=>{if(e.target.id==='scReset'){app.opt.keys={};store.set('opt',app.opt);applyKeys({});drawPal();if(typeof drawPal3==='function')drawPal3();app.setPanel();toast('ショートカットを元に戻しました');return}const gb=e.target.closest('[data-gender]');if(gb){app.setGender(gb.dataset.gender);app.setPanel()}});
-app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変えると3Dの体がすぐ作り直されます。服の画面に戻ると新しい体で着せ直します。</p><h3>性別</h3><div class="seg gsw"><button class="btn${app.body.form!=='m'?' on':''}" data-gender="f">女性</button><button class="btn${app.body.form==='m'?' on':''}" data-gender="m">男性</button></div><p class="note">押すとその性別の標準の寸法に切り替わります（あとから寸法を変えられます）。</p><h3>体型プリセット</h3><div class="btns">${Object.entries(BODYP).map(([k,v])=>`<button class="btn" data-bp="${k}">${v.name}</button>`).join('')}</div><h3>ポーズ</h3><div class="btns">${Object.entries(POSES).map(([k,v])=>`<button class="btn" data-pose="${k}">${v.name}</button>`).join('')}</div><div class="row"><label for="f-posekeep">服を着たまま動かす</label><input type="checkbox" id="f-posekeep" data-k="o.poseKeep"${app.opt.poseKeep?' checked':''}></div><p class="note">入れておくと、服を着せたまま少しずつポーズを変えます（服の画面でも確認できます）。</p>
+app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変えると3Dの体がすぐ作り直されます。服の画面に戻ると新しい体で着せ直します。</p><h3>性別</h3><div class="seg gsw"><button class="btn${app.body.form!=='m'?' on':''}" data-gender="f">女性</button><button class="btn${app.body.form==='m'?' on':''}" data-gender="m">男性</button></div><p class="note">押すとその性別の標準の寸法に切り替わります（あとから寸法を変えられます）。</p><h3>体型プリセット</h3><div class="btns">${Object.entries(BODYP).map(([k,v])=>`<button class="btn" data-bp="${k}">${v.name}</button>`).join('')}</div><h3>マイサイズ（保存した寸法）</h3>${(()=>{const L=store.get('mySizes',[]);return L.length?`<div class="msl">${L.map(m=>`<span class="ms"><button class="btn" data-ms="${m.id}" title="このサイズで開く">${esc(m.name)}<small>${m.body.height||''}・B${m.body.B||''} W${m.body.W||''} H${m.body.H||''}</small></button><button class="btn msx" data-msx="${m.id}" title="削除">×</button></span>`).join('')}</div>`:'<p class="note">今の寸法に名前を付けて保存すると、次からワンクリックでそのサイズに戻せます。</p>'})()}<div class="btns"><button class="btn primary" data-mssave>＋ 今のサイズを保存</button></div><h3>ポーズ</h3><div class="btns">${Object.entries(POSES).map(([k,v])=>`<button class="btn" data-pose="${k}">${v.name}</button>`).join('')}</div><div class="row"><label for="f-posekeep">服を着たまま動かす</label><input type="checkbox" id="f-posekeep" data-k="o.poseKeep"${app.opt.poseKeep?' checked':''}></div><p class="note">入れておくと、服を着せたまま少しずつポーズを変えます（服の画面でも確認できます）。</p>
     <details class="pdet"><summary>細かいポーズ（左右べつべつ）</summary>${POSEX.map(([k,l,mn,mx])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="1" value="${+(app.body[k]||0).toFixed(1)}"><span>°</span></div></div>`).join('')}<div class="btns"><button class="btn" data-pose="a">Aポーズに戻す</button></div></details>
     <h3>顔</h3>${sel('b.faceLook','顔の表現',{mannequin:'マネキン風（なめらか）',soft:'やわらかい',natural:'ナチュラル（目・鼻・口がはっきり）'},app.body.faceLook||'mannequin')}
     ${sel('b.faceShape','顔の形',FACES,app.body.faceShape||'')}${sel('b.faceEth','顔立ち',{'':'標準',asian:'アジア系',african:'アフリカ系'},app.body.faceEth||'')}
@@ -291,6 +291,9 @@ for(const el of [$('#panel'),$('#avpanel'),$('#setpanel')]){new MutationObserver
 $('#avpanel').addEventListener('click',e=>{const hb=e.target.closest('[data-hair]');if(hb){app.body.hair=hb.dataset.hair;store.set('body',app.body);app.avPanel();buildBody();return}const hc=e.target.closest('[data-hc]');if(hc){app.body.hairColor=hc.dataset.hc;store.set('body',app.body);hairColorSet();app.avPanel();return}
   const ps=e.target.closest('[data-pose]');if(ps){animatePose(POSES[ps.dataset.pose]);return}
   const gb=e.target.closest('[data-gender]');if(gb){app.setGender(gb.dataset.gender);return}
+  if(e.target.closest('[data-mssave]')){app.askText('このサイズの名前',`マイサイズ ${store.get('mySizes',[]).length+1}`).then(n=>{if(!n)return;const L=store.get('mySizes',[]);const ex=L.find(m=>m.name===n);const body=JSON.parse(JSON.stringify(app.body));if(ex)ex.body=body;else L.push({id:'ms'+Date.now().toString(36),name:n,body});store.set('mySizes',L);app.avPanel();toast(`「${n}」を保存しました`)});return}
+  const ms=e.target.closest('[data-ms]');if(ms){const m=store.get('mySizes',[]).find(x=>x.id===ms.dataset.ms);if(m){Object.assign(app.body,m.body);store.set('body',app.body);app.avPanel();scheduleBody();toast(`「${m.name}」のサイズにしました`)}return}
+  const mx=e.target.closest('[data-msx]');if(mx){store.set('mySizes',store.get('mySizes',[]).filter(x=>x.id!==mx.dataset.msx));app.avPanel();return}
   const b=e.target.closest('[data-bp]');if(!b)return;const v=BODYP[b.dataset.bp];Object.assign(app.body,v);delete app.body.name;store.set('body',app.body);app.avPanel();scheduleBody()});
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.color){app.apply(()=>{piece(app.sel.p).color=b.dataset.color;return true});refreshMats();return}
@@ -455,6 +458,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();if(over==='3d'){if(!e.repeat)togglePlay()}else E.setSpace(true);return}
   if(e.key.startsWith('Arrow')){e.preventDefault();const d=e.shiftKey?1:.1;nudge(e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0);return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel();return}
+  if(e.key==='Enter'&&E.chaining&&E.chaining()){e.preventDefault();E.cancel();app.hint('内部線を引き終わりました');return}
   if(e.key==='Escape'){if(app.connecting){app.connecting=null;app.hint('接続をやめました');return}app.multi=null;E.cancel();app.select({type:null});return}
   if(e.key==='Enter'){if(app.multiNext())return;E.finishPen();return}
   if(e.key==='/'){e.preventDefault();$('#cmd').focus();return}
@@ -945,12 +949,12 @@ app.docId=store.get('docId',null)||('d'+Date.now().toString(36));store.set('docI
 app.docName=store.get('docName','無題の型紙');
 let recentT=0;
 function saveRecent(){if(!app.st||!app.st.pieces||!app.st.pieces.length)return;let L=recents().filter(r=>r.id!==app.docId);
-  L.unshift({id:app.docId,name:app.docName,t:Date.now(),n:app.st.pieces.length,thumb:thumbOf(app.st),st:app.st});L=L.slice(0,12);
+  L.unshift({id:app.docId,name:app.docName,t:Date.now(),n:app.st.pieces.length,thumb:thumbOf(app.st),st:app.st,body:app.body});L=L.slice(0,12);
   for(let k=0;k<6;k++){try{localStorage.setItem('ps2.recent',JSON.stringify(L));break}catch(e){L.pop()}}}
 app.queueRecent=()=>{clearTimeout(recentT);recentT=setTimeout(saveRecent,1500)};
 const newDoc=name=>{app.docId='d'+Date.now().toString(36);app.docName=name;store.set('docId',app.docId);store.set('docName',name)};
 app.newFrom=k=>{saveRecent();fromPreset(k);newDoc(k==='empty'?'無題の型紙':PS.presets[k].name.replace(/（.*?）/,''));saveRecent();location.hash='#work'};
-app.openRecent=id=>{const r=recents().find(x=>x.id===id);if(!r)return;if(id!==app.docId){saveRecent();undo.push(JSON.stringify(app.st));redo.length=0;load(r.st);store.set('st',app.st);app.docId=r.id;app.docName=r.name;store.set('docId',r.id);store.set('docName',r.name)}location.hash='#work'};
+app.openRecent=id=>{const r=recents().find(x=>x.id===id);if(!r)return;if(id!==app.docId){saveRecent();undo.push(JSON.stringify(app.st));redo.length=0;load(r.st);store.set('st',app.st);if(r.body){Object.assign(app.body,r.body);store.set('body',app.body);scheduleBody()}app.docId=r.id;app.docName=r.name;store.set('docId',r.id);store.set('docName',r.name)}location.hash='#work'};
 const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'たった今':s<3600?Math.floor(s/60)+'分前':s<86400?Math.floor(s/3600)+'時間前':s<86400*7?Math.floor(s/86400)+'日前':new Date(t).toLocaleDateString('ja-JP')};
 const PTH={};
 app.homePanel=()=>{if(app.st&&!recents().some(r=>r.id===app.docId))saveRecent();const q=(($('#hq')||{}).value||'').trim();const L=recents().filter(r=>!q||r.name.includes(q));
@@ -1138,17 +1142,19 @@ app.fold3=(P,lid)=>{const L=(P.lines||[]).find(l=>l.id===lid),r=pcRange(P);if(!L
 $('#tWalk').onclick=()=>walkAnim();
 {const run=()=>{const r=$('#f-girth');if(!r)return;const h=+r.value;app.opt.girthH=h;store.set('opt',app.opt);$('#o-girth').textContent=app.fmtL?app.fmtL(h,1):h+' cm';const L=app.girth(h);$('#girthV').textContent=L?(app.fmtL?app.fmtL(L,1):L.toFixed(1)+' cm'):'体がありません'};
   $('#avpanel').addEventListener('input',e=>{if(e.target.id==='f-girth')run()});$('#avpanel').addEventListener('click',e=>{if(e.target.id==='girthB')run();if(e.target.id==='girthX'){app.girthOff();$('#girthV').textContent='—'}})}$('#tClip').onclick=()=>setClip(clipK+1);
+app.askText=(label,def)=>new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<form><h3>${esc(label)}</h3><input class="nu2" style="width:100%" maxlength="40"><div class="btns" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn" data-x>やめる</button><button class="btn primary">保存</button></div></form>`;
+  document.body.appendChild(d);const i=d.querySelector('input');i.value=def||'';i.focus();i.select();d.querySelector('[data-x]').onclick=()=>{d.remove();res(null)};d.querySelector('form').onsubmit=e=>{e.preventDefault();d.remove();res(i.value.trim()||null)}});
 app.askNum=(label,def,unit)=>new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<form><h3>${esc(label)}</h3><div class="row"><input class="nu2" type="number" step="any" style="width:120px" value="${def}"> ${esc(unit||'')}</div><div class="btns" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn" data-x>やめる</button><button class="btn primary">OK</button></div></form>`;
   document.body.appendChild(d);const i=d.querySelector('input');i.focus();i.select();d.querySelector('[data-x]').onclick=()=>{d.remove();res(null)};d.querySelector('form').onsubmit=e=>{e.preventDefault();d.remove();const v=parseFloat(i.value);res(isNaN(v)?null:v)}});
 document.addEventListener('change',e=>{if(e.target.id==='f-notes'){const snap=JSON.stringify(app.st);app.st.notes=e.target.value;app.commit(snap,false);return}if(e.target.id==='o-cutSew'){app.opt.cutSew=e.target.checked;store.set('opt',app.opt)}});
 /* 服のライブラリ（js/library.js）とのつなぎ */
-app.combine=(parts,mode,names)=>{const snap=JSON.stringify(app.st);let base=mode==='add'&&app.st?JSON.parse(snap):{pieces:[],seams:[],guides:[]};base.pieces=base.pieces||[];base.seams=base.seams||[];base.guides=base.guides||[];
+app.combine=(parts,mode,names,bodyOf)=>{const snap=JSON.stringify(app.st);let base=mode==='add'&&app.st?JSON.parse(snap):{pieces:[],seams:[],guides:[]};base.pieces=base.pieces||[];base.seams=base.seams||[];base.guides=base.guides||[];
   const right=st=>{let x1=-1e9;for(const P of st.pieces){if(!P.pts||!P.pts.length)continue;const b=G.bbox(G.flat(P.pts));x1=Math.max(x1,b.x0+b.w+P.ox)}return x1};
   const left=st=>{let x0=1e9;for(const P of st.pieces){if(!P.pts||!P.pts.length)continue;const b=G.bbox(G.flat(P.pts));x0=Math.min(x0,b.x0+P.ox)}return x0};
   for(const raw of parts){const st=PS.library.remapIds({pieces:raw.pieces||[],seams:raw.seams||[],guides:raw.guides||[]},G.uid);
     if(base.pieces.length&&st.pieces.length){const dx=right(base)+20-left(st);for(const P of st.pieces)P.ox+=dx}
     base.pieces.push(...st.pieces);base.seams.push(...st.seams);base.guides.push(...(st.guides||[]))}
-  saveRecent();undo.push(snap);if(undo.length>80)undo.shift();redo.length=0;load(base);store.set('st',app.st);
+  saveRecent();undo.push(snap);if(undo.length>80)undo.shift();redo.length=0;load(base);store.set('st',app.st);if(mode!=='add'&&bodyOf){Object.assign(app.body,bodyOf);store.set('body',app.body);scheduleBody()}
   if(mode!=='add')newDoc(names.join('＋').slice(0,60));saveRecent();location.hash='#work';
   toast(mode==='add'?`「${names.join('」「')}」を重ね着に追加しました`:`「${names.join('」「')}」を開きました`)};
 PS.library.init({getState:()=>JSON.parse(JSON.stringify(app.st||{pieces:[],seams:[],guides:[]})),getBody:()=>({...app.body}),thumb:()=>thumbOf(app.st||{}),toast,defaultName:()=>app.docName&&app.docName!=='無題の型紙'?app.docName:'新しい服',combine:app.combine,
