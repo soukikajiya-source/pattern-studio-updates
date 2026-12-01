@@ -41,6 +41,9 @@ function placer(pc,F){
   const Q=tab[200][0];
   const wrap=(xm,side)=>{const s=Math.abs(xm),sg=xm<0?-1:1;if(s>=Q)return[sg*(ea+s-Q),side*.004];let k=1;while(tab[k][0]<s)k++;const [sA,fA]=tab[k-1],[sB,fB]=tab[k],f=fA+(fB-fA)*(s-sA)/((sB-sA)||1);return[sg*ea*Math.sin(f),side*zs*Math.cos(f)]};
   const sh=(pc.shift||0)/100,top=F.M.map(pc.top??1.6)+(F.M.dy||0),cx0=pc.ax??bb.cx,y0r=pc.yref??bb.y0;
+  /* 平面モード：体の前（後ろ・横）に平らな板のまま置く（シミュレーションしない） */
+  if(pc.flat3){if(pc.slot==='armL'||pc.slot==='armR'){const A=F.M.arm.find(a=>a.s===(pc.slot==='armL'?1:-1)),s=A.s;return(x,y)=>[s*(ea+.2),Math.max(.02,A.Sw[1]+.08-(y-y0r)/100),-s*((x-bb.cx)/100+sh)]}
+    const sd=pc.slot==='back'?-1:1,zf=sd*(zs+.16);return(x,y)=>[sd*((x-cx0)/100+sh),Math.max(.02,top+.04-(y-y0r)/100),zf]}
   if(pc.slot==='armL'||pc.slot==='armR'){
     const A=F.M.arm.find(a=>a.s===(pc.slot==='armL'?1:-1)),d=A.dw,n1=A.s>0?[-d[1],d[0],0]:[d[1],-d[0],0],rc=Math.max(.058,bb.w/100/(2*Math.PI*(PS.rcK||(F.mh?.8:.9))));
     return(x,y)=>{const u=(x-bb.cx)/100+sh,v=(y-y0r)/100,th=u/rc,c=Math.cos(th),s=Math.sin(th);
@@ -56,7 +59,7 @@ function placer(pc,F){
     if(a<=0)return[w[0],Y,w[1]];const ph=Math.min(a/R,Math.PI/2),rest=a-ph*R;return[w[0],yS+R*Math.sin(ph)+rest,w[1]*Math.cos(ph)]};
 }
 /* 3Dの配置（移動・回転）：配置した形の中心まわりに回して、そのあと平行移動。t3 = {x,y,z (cm), rx,ry,rz (°)} */
-function withT3(place,pc,bb){const T=pc.t3;if(!T||!(T.x||T.y||T.z||T.rx||T.ry||T.rz))return place;const c=place(bb.cx,bb.cy),d=Math.PI/180;
+function withT3(place,pc,bb){const T=pc.flat3?pc.t3f:pc.t3;if(!T||!(T.x||T.y||T.z||T.rx||T.ry||T.rz))return place;const c=place(bb.cx,bb.cy),d=Math.PI/180;
   const cx=Math.cos((T.rx||0)*d),sx=Math.sin((T.rx||0)*d),cy=Math.cos((T.ry||0)*d),sy=Math.sin((T.ry||0)*d),cz=Math.cos((T.rz||0)*d),sz=Math.sin((T.rz||0)*d);
   return(x,y)=>{const p=place(x,y);let X=p[0]-c[0],Y=p[1]-c[1],Z=p[2]-c[2];
     let t=Y*cx-Z*sx;Z=Y*sx+Z*cx;Y=t;t=X*cy+Z*sy;Z=-X*sy+Z*cy;X=t;t=X*cz-Y*sz;Y=X*sz+Y*cz;X=t;
@@ -75,7 +78,7 @@ function build(st,F,opt){
       if(cuts.length&&cuts.some(f=>f(x,y)))continue;
       g[j*NX+i]=X.length;PX.push(x);PY.push(y);const w=place(x,y),lay=(pc.layer||0)*.012;if(lay){const r=Math.hypot(w[0],w[2])||1;w[0]*=(r+lay)/r;w[2]*=(r+lay)/r}X.push(w[0]);LAY.push(pc.layer||0);Y.push(w[1]);Z.push(w[2]);DAMP.push(fab.damp);GM.push(Math.max(.3,Math.min(2.5,(fab.weight||150)/150)));FR.push(fab.friction??1);TH.push((fab.thick??.5)/1000);PID.push(pieces.length);uv.push((x-bb.x0)/(bb.w||1),1-(y-bb.y0)/(bb.h||1))}
     /* 2D編集後も3Dの状態を引き継ぐ：同じパーツ・同じ配置なら、型紙上でいちばん近い旧粒子の位置をコピー */
-    const sig=[pc.slot,pc.top,pc.shift,pc.ax,pc.yref,pc.aroundBack,JSON.stringify(pc.t3||0),pc.rf||0,pc.layer||0,JSON.stringify((pc.shapes||[]).filter(q=>q.cut))].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
+    const sig=[pc.slot,pc.top,pc.shift,pc.ax,pc.yref,pc.aroundBack,JSON.stringify(pc.t3||0),JSON.stringify(pc.flat3&&pc.t3f||0),pc.rf||0,pc.flat3?1:0,pc.layer||0,JSON.stringify((pc.shapes||[]).filter(q=>q.cut))].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
     if(op){reused=true;for(let k=start;k<X.length;k++){let bi=-1,bd=1e9;for(let q=op.start;q<op.end;q++){const d=(prev.PX[q]-PX[k])**2+(prev.PY[q]-PY[k])**2;if(d<bd){bd=d;bi=q}}
       if(bi>=0){const bd1=Math.sqrt(bd);X[k]=prev.x[bi];Y[k]=prev.y[bi];Z[k]=prev.z[bi];
         if(bd1>h*.6){/* 新しく増えた部分：旧メッシュの局所的な向き（ヤコビアン）で外挿する */
@@ -143,7 +146,7 @@ function build(st,F,opt){
   S.lay=Float32Array.from(LAY);S.gm=Float32Array.from(GM);S.fr=Float32Array.from(FR);S.th=Float32Array.from(TH);
   S.bnd=BND;S.sa=Int32Array.from(sa);S.sb=Int32Array.from(sb);S.onSeam=new Uint8Array(n);for(const i of sa)S.onSeam[i]=1;for(const i of sb)S.onSeam[i]=1;
   /* フリーズしたパーツは動かさない */
-  for(const pp of pieces)if(pp.pc.frozen)for(let i=pp.start;i<pp.end;i++)S.w[i]=0;
+  S.flatP=new Uint8Array(S.n);for(const pp of pieces){if(pp.pc.frozen||pp.pc.flat3)for(let i=pp.start;i<pp.end;i++)S.w[i]=0;if(pp.pc.flat3)S.flatP.fill(1,pp.start,pp.end)}
   return S;
 }
 const SUB=3,ITER=14;
@@ -179,7 +182,7 @@ function selfCollide(S){
 /* ストレイン（布の伸び率）：粒子ごとに縦横の拘束の最大伸び */
 function strain(S,out){out.fill(0);const {ca,cb,cr,ck,x,y,z}=S;for(let c=0;c<ca.length;c++){if(ck[c]<.7)continue;const a=ca[c],b=cb[c],L=Math.hypot(x[b]-x[a],y[b]-y[a],z[b]-z[a]),e=L/cr[c]-1;if(e>out[a])out[a]=e;if(e>out[b])out[b]=e}return out}
 function step(S,F){
-  const {n,x,y,z,ox,oy,oz,w,damp,ca,cb,cr,ck,sa,sb}=S,dt=1/60/SUB;let maxV=0;
+  const {n,x,y,z,ox,oy,oz,w,damp,ca,cb,cr,ck,sa,sb}=S,dt=1/60/SUB;let maxV=0;const fp=S.flatP;
   for(let s=0;s<SUB;s++){S.t+=dt;const age=S.t;
     const gg=9.8*dt*dt*Math.max(0,Math.min(1,(age-.8)/.8)),early=age<1.6;
     for(let i=0;i<n;i++){if(w[i]===0){ox[i]=x[i];oy[i]=y[i];oz[i]=z[i];continue}const dm=early?.93:damp[i],vx=(x[i]-ox[i])*dm,vy=(y[i]-oy[i])*dm,vz=(z[i]-oz[i])*dm;
@@ -188,11 +191,11 @@ function step(S,F){
     const G0=S.grab;if(G0){x[G0.i]=G0.x;y[G0.i]=G0.y;z[G0.i]=G0.z}
     const sk=Math.min(1,age/1.0);
     for(let it=0;it<ITER;it++){
-      for(let c=0;c<sa.length;c++){const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
+      for(let c=0;c<sa.length;c++){const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
         x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
       for(let c=0;c<ca.length;c++){const a=ca[c],b=cb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,k0=ck[c];
         if(k0<0&&L<=cr[c])continue;const f=(L-cr[c])/L*(k0<0?-k0:k0)/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}
-      for(let c=0;c<sa.length;c++){const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
+      for(let c=0;c<sa.length;c++){const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
         x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
       if(it%4===3)collide(S,F,0)}
     if(age>1.2&&S.self!==false)selfCollide(S);

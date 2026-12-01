@@ -1,15 +1,15 @@
 {
- "version": "0.11.4",
+ "version": "0.11.5",
  "minShell": "0.5.0",
- "notes": "マイサイズ（アバターの寸法を名前を付けて保存・呼び出し）、型紙ごとにアバターの寸法も保存、内部線を続けて引ける",
+ "notes": "3Dで布をつかんでパーツごと移動、平面で配置モード（1枚ずつ動かして着せる）、3Dの右クリックに配置メニュー",
  "files": [
   {
    "path": "index.html",
-   "sha256": "0e064fa255717f844eeaeb2f55611cfe1f48dfaacbe4075d4cb371f3a54cc8de"
+   "sha256": "1f87b9416ed46275d41d60118c26df8135a2b8491ded91a117cbec9e91f6d8ca"
   },
   {
    "path": "js/app.js",
-   "sha256": "6c897b65f8f07d8efa7bb9656c179c7de36c8374e67a15f0fe3de881d82293a9"
+   "sha256": "aaa4221462b46ac97c877be6a9ee59be08c7015411e215e6ece24de22019a0a8"
   },
   {
    "path": "js/body.js",
@@ -21,7 +21,7 @@
   },
   {
    "path": "js/cloth.js",
-   "sha256": "7a54daf27d34bf247c0c9f272640772ab46c000672dd9141d8ce629946570a39"
+   "sha256": "df1d88c1f9603699a23a9f481d249652f078bf37f4f06330f8ac3f14cacb6f29"
   },
   {
    "path": "js/editor2d.js",
