@@ -1,15 +1,15 @@
 {
- "version": "0.11.5",
+ "version": "0.11.6",
  "minShell": "0.5.0",
- "notes": "3Dで布をつかんでパーツごと移動、平面で配置モード（1枚ずつ動かして着せる）、3Dの右クリックに配置メニュー",
+ "notes": "縫い目の隙間を解消・停止中は触っても再生しない・Spaceで再生/停止・右クリックメニュー整理・線を細く・Shift複数選択・パーツ名の表示切替",
  "files": [
   {
    "path": "index.html",
-   "sha256": "1f87b9416ed46275d41d60118c26df8135a2b8491ded91a117cbec9e91f6d8ca"
+   "sha256": "e867da4c0a5caee5f17a19165a3d06121294887912e8a0eab05e6429eb9a3faf"
   },
   {
    "path": "js/app.js",
-   "sha256": "aaa4221462b46ac97c877be6a9ee59be08c7015411e215e6ece24de22019a0a8"
+   "sha256": "922e39a0b3449ea09fa481ca153628427f86930ce7592201b84d52ff3c1789ba"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/cloth.js",
-   "sha256": "df1d88c1f9603699a23a9f481d249652f078bf37f4f06330f8ac3f14cacb6f29"
+   "sha256": "5e459c07e8bb3b100b1766d20cce1f68bdc079bb5262efc023a2b3f2098f5141"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "58ad944d3a81f7f8b3216245c7af2707b1d3d7ced603e386a96a41381bbcbe58"
+   "sha256": "07f548c6e69a220cd5030aaded7dd6c765bc55e4e4906f39538c929f21e8ebb3"
   },
   {
    "path": "js/geom.js",

@@ -129,13 +129,31 @@ function build(st,F,opt){
   const sideIdx=(side,N)=>{const parts=[];for(const q of G.parts(side)){const P=pieces.find(p=>p.pc.id===q.p);if(!P)return null;const pts=G.sidePts(P.pc,q);if(!pts)return null;parts.push({P,q,pts,L:G.polyLen(pts)})}
     const L=parts.reduce((a,b)=>a+b.L,0)||1,out=[];for(const r of parts){const k=Math.max(2,Math.round(N*r.L/L));for(const pt of G.sample(r.pts,k)){const i=near(r.P,!!r.q.line,pt);if(i<0)return null;out.push(i)}}return out};
   const sideLen=side=>{let L=0;for(const q of G.parts(side)){const P=pieces.find(p=>p.pc.id===q.p);const pts=P&&G.sidePts(P.pc,q);if(pts)L+=G.polyLen(pts)}return L};
+  /* 片側の縁の点を、線に沿った順に重複なしで並べる（t=0..1 は線の上の位置） */
+  const denseIdx=side=>{const parts=[];for(const q of G.parts(side)){const P=pieces.find(p=>p.pc.id===q.p);if(!P)return null;const pts=G.sidePts(P.pc,q);if(!pts)return null;parts.push({P,q,pts,L:G.polyLen(pts)})}
+    const L=parts.reduce((a,b)=>a+b.L,0)||1,out=[];let acc=0;
+    for(const r of parts){const K=Math.max(3,Math.ceil(r.L/(h*.2))+1),sm=G.sample(r.pts,K);for(let k=0;k<K;k++){const i=near(r.P,!!r.q.line,sm[k]);if(i<0)return null;const t=(acc+r.L*k/(K-1))/L,last=out[out.length-1];
+      if(last&&last.i===i){last.s+=t;last.c++;}else if(!out.some(o=>o.i===i))out.push({i,s:t,c:1})}acc+=r.L}
+    for(const o of out)o.t=o.s/o.c;return out};
+  const ea=[],e0=[],e1=[],eu=[],tied=new Set(),process_pairs_as_ties=(typeof globalThis!=='undefined'&&globalThis.__PT!==undefined)?globalThis.__PT:true;S.onSeamX=[];
   for(const s of st.seams){if(s.kind==='zipper'&&s.open)continue;
     const N=Math.max(2,Math.ceil(Math.max(sideLen(s.a),sideLen(s.b))/(h*.9))+1),ia=sideIdx(s.a,N),ib=sideIdx(s.b,N);if(!ia||!ib)continue;
     const NA=ia.length,NB=ib.length,M=Math.max(NA,NB),at=(arr,k)=>arr[Math.round(k*(arr.length-1)/(M-1))];
     const d3=(i,j)=>Math.hypot(S.x[i]-S.x[j],S.y[i]-S.y[j],S.z[i]-S.z[j]);
     let rev=s.rev;if(rev==null)rev=d3(ia[0],ib[0])+d3(ia[NA-1],ib[NB-1])>d3(ia[0],ib[NB-1])+d3(ia[NA-1],ib[0]);s._rev=rev;
-    const ua=new Set(),ub=new Set();
-    for(let k=0;k<M;k++){const a=at(ia,k),b=at(ib,rev?M-1-k:k),key=a<b?a*1e6+b:b*1e6+a;if(a===b||seen.has(key)||ua.has(a)||ub.has(b))continue;ua.add(a);ub.add(b);seen.add(key);sa.push(a);sb.push(b);S.seamOf.push(s.id);S.partner.add(key)}}
+    const ua=new Set(),ub=new Set(),myPairs=[];
+    for(let k=0;k<M;k++){const a=at(ia,k),b=at(ib,rev?M-1-k:k),key=a<b?a*1e6+b:b*1e6+a;if(a===b||seen.has(key)||ua.has(a)||ub.has(b))continue;ua.add(a);ub.add(b);seen.add(key);sa.push(a);sb.push(b);myPairs.push([a,b]);S.seamOf.push(s.id);S.partner.add(key)}
+    /* 縫い目を閉じる：両側の縁の点を全部、相手側の縁（となり合う2点の間の位置）へ縫い付ける。点の数や長さが違っても隙間が開かない */
+    const da=['dart','tuck','pleat'].includes(s.kind)?null:denseIdx(s.a),db=da&&denseIdx(s.b);if(da&&db&&da.length>1&&db.length>1){
+      /* 組にした点どうしの位置（t）を目印にして、A側の位置→B側の位置の対応表を作る（組と矛盾しないように） */
+      const tA=new Map(da.map(o=>[o.i,o.t])),tB=new Map(db.map(o=>[o.i,o.t]));let an=[[0,rev?1:0],[1,rev?0:1]];
+      for(const [a,b] of myPairs)if(tA.has(a)&&tB.has(b))an.push([tA.get(a),tB.get(b)]);an.sort((p,q)=>p[0]-q[0]);
+      {const mono=[];for(const q of an){const L=mono[mono.length-1];if(!L||(q[0]>L[0]&&(rev?q[1]<L[1]:q[1]>L[1])))mono.push(q)}an=mono}
+      const mapT=(A,t)=>{let k=0;while(k<A.length-2&&A[k+1][0]<t)k++;const p=A[k],q=A[k+1]||p,u=(t-p[0])/((q[0]-p[0])||1e-9);return p[1]+(q[1]-p[1])*Math.max(0,Math.min(1,u))};
+      const anB=an.map(q=>[q[1],q[0]]).sort((p,q)=>p[0]-q[0]);
+      const tie=(src,dst,A,used)=>{for(const o of src){if(used.has(o.i))continue;const t=mapT(A,o.t);let j=0;while(j<dst.length-2&&dst[j+1].t<t)j++;const P0=dst[j],P1=dst[j+1],u=Math.max(0,Math.min(1,(t-P0.t)/((P1.t-P0.t)||1e-9)));
+        if(o.i===P0.i||o.i===P1.i)continue;ea.push(o.i);e0.push(P0.i);e1.push(P1.i);eu.push(u);S.onSeamX.push(o.i,P0.i,P1.i);S.partner.add(o.i<P0.i?o.i*1e6+P0.i:P0.i*1e6+o.i);S.partner.add(o.i<P1.i?o.i*1e6+P1.i:P1.i*1e6+o.i)}};
+      tie(da,db,an,ua);tie(db,da,anB,ub);if(process_pairs_as_ties)for(const [a,b] of myPairs){ea.push(a);e0.push(b);e1.push(b);eu.push(0)}tied.add(s.id)}}
   /* 留める：ボタンとボタンホールを上から順に組にして縫い止める */
   if(st.fasten){const bs=BTN.filter(b=>b.kind!=='hole').sort((a,b)=>b.y-a.y),hs=BTN.filter(b=>b.kind==='hole').sort((a,b)=>b.y-a.y);
     for(let k=0;k<Math.min(bs.length,hs.length);k++){const a=bs[k].i,b=hs[k].i;if(a===b)continue;sa.push(a);sb.push(b);S.seamOf.push('btn');S.partner.add(a<b?a*1e6+b:b*1e6+a)}}
@@ -144,12 +162,17 @@ function build(st,F,opt){
   const nearPt=(pid,x,y)=>{const pp=pieces.find(q=>q.pc.id===pid);if(!pp)return -1;let bi=-1,bd=1e9;for(let i=pp.start;i<pp.end;i++){const d=(PX[i]-x)**2+(PY[i]-y)**2;if(d<bd){bd=d;bi=i}}return bi};
   for(const t of st.tacks||[]){const a=nearPt(t.a.p,t.a.x,t.a.y),b=nearPt(t.b.p,t.b.x,t.b.y);if(a<0||b<0||a===b)continue;sa.push(a);sb.push(b);S.seamOf.push(t.id||'tack');S.partner.add(a<b?a*1e6+b:b*1e6+a)}
   S.lay=Float32Array.from(LAY);S.gm=Float32Array.from(GM);S.fr=Float32Array.from(FR);S.th=Float32Array.from(TH);
-  S.bnd=BND;S.sa=Int32Array.from(sa);S.sb=Int32Array.from(sb);S.onSeam=new Uint8Array(n);for(const i of sa)S.onSeam[i]=1;for(const i of sb)S.onSeam[i]=1;
+  S.bnd=BND;S.sa=Int32Array.from(sa);S.sb=Int32Array.from(sb);S.onSeam=new Uint8Array(n);for(const i of sa)S.onSeam[i]=1;for(const i of sb)S.onSeam[i]=1;for(const i of S.onSeamX)S.onSeam[i]=1;delete S.onSeamX;S.ea=Int32Array.from(ea);if(process_pairs_as_ties)S.pairOn=Uint8Array.from(S.seamOf,id=>tied.has(id)?0:1);S.e0=Int32Array.from(e0);S.e1=Int32Array.from(e1);S.eu=Float32Array.from(eu);
   /* フリーズしたパーツは動かさない */
   S.flatP=new Uint8Array(S.n);for(const pp of pieces){if(pp.pc.frozen||pp.pc.flat3)for(let i=pp.start;i<pp.end;i++)S.w[i]=0;if(pp.pc.flat3)S.flatP.fill(1,pp.start,pp.end)}
   return S;
 }
 const SUB=3,ITER=14;
+/* 縁の点 a を、相手の縁の2点 b0-b1 の間（割合 u）にぴったり合わせる */
+function tieSeams(S,sk,fix){const {x,y,z,w,ea,e0,e1,eu,ox,oy,oz}=S,fp=S.flatP;for(let c=0;c<ea.length;c++){const a=ea[c],b=e0[c],d=e1[c],u=eu[c],v=1-u,wa=w[a],wb=w[b]*v,wd=w[d]*u,ws=wa+wb*v+wd*u;if(ws<=0||(fp&&(fp[a]||fp[b]||fp[d])))continue;
+  const k=sk/ws,cx=(x[b]*v+x[d]*u-x[a])*k,cy=(y[b]*v+y[d]*u-y[a])*k,cz=(z[b]*v+z[d]*u-z[a])*k;
+  x[a]+=cx*wa;y[a]+=cy*wa;z[a]+=cz*wa;x[b]-=cx*wb;y[b]-=cy*wb;z[b]-=cz*wb;x[d]-=cx*wd;y[d]-=cy*wd;z[d]-=cz*wd;
+  /* fix：位置だけ直して速さは変えない（揺れの原因にしない） */if(fix){ox[a]+=cx*wa;oy[a]+=cy*wa;oz[a]+=cz*wa;ox[b]-=cx*wb;oy[b]-=cy*wb;oz[b]-=cz*wb;ox[d]-=cx*wd;oy[d]-=cy*wd;oz[d]-=cz*wd}}}
 function collide(S,F,fric){
   const {n,x,y,z,ox,oy,oz,w}=S,m0=.006,g=F.g,LY=S.lay;
   for(let i=0;i<n;i++){if(w[i]===0)continue;let px=x[i],py=y[i],pz=z[i];const d=F.sample(px,py,pz);let hit=false;const m=(LY?m0+LY[i]*.004:m0)+(S.th?Math.max(0,S.th[i]-.0005):0);
@@ -182,7 +205,7 @@ function selfCollide(S){
 /* ストレイン（布の伸び率）：粒子ごとに縦横の拘束の最大伸び */
 function strain(S,out){out.fill(0);const {ca,cb,cr,ck,x,y,z}=S;for(let c=0;c<ca.length;c++){if(ck[c]<.7)continue;const a=ca[c],b=cb[c],L=Math.hypot(x[b]-x[a],y[b]-y[a],z[b]-z[a]),e=L/cr[c]-1;if(e>out[a])out[a]=e;if(e>out[b])out[b]=e}return out}
 function step(S,F){
-  const {n,x,y,z,ox,oy,oz,w,damp,ca,cb,cr,ck,sa,sb}=S,dt=1/60/SUB;let maxV=0;const fp=S.flatP;
+  const {n,x,y,z,ox,oy,oz,w,damp,ca,cb,cr,ck,sa,sb,ea}=S,dt=1/60/SUB;let maxV=0;const fp=S.flatP,po=S.ea?S.pairOn:null;
   for(let s=0;s<SUB;s++){S.t+=dt;const age=S.t;
     const gg=9.8*dt*dt*Math.max(0,Math.min(1,(age-.8)/.8)),early=age<1.6;
     for(let i=0;i<n;i++){if(w[i]===0){ox[i]=x[i];oy[i]=y[i];oz[i]=z[i];continue}const dm=early?.93:damp[i],vx=(x[i]-ox[i])*dm,vy=(y[i]-oy[i])*dm,vz=(z[i]-oz[i])*dm;
@@ -191,16 +214,22 @@ function step(S,F){
     const G0=S.grab;if(G0){x[G0.i]=G0.x;y[G0.i]=G0.y;z[G0.i]=G0.z}
     const sk=Math.min(1,age/1.0);
     for(let it=0;it<ITER;it++){
-      for(let c=0;c<sa.length;c++){const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
+      for(let c=0;c<sa.length;c++){if(po&&!po[c])continue;const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
         x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
+      if(ea)tieSeams(S,sk);
       for(let c=0;c<ca.length;c++){const a=ca[c],b=cb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,k0=ck[c];
         if(k0<0&&L<=cr[c])continue;const f=(L-cr[c])/L*(k0<0?-k0:k0)/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}
-      for(let c=0;c<sa.length;c++){const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
+      for(let c=0;c<sa.length;c++){if(po&&!po[c])continue;const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
         x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
+      if(ea)tieSeams(S,sk);
       if(it%4===3)collide(S,F,0)}
     if(age>1.2&&S.self!==false)selfCollide(S);
-    collide(S,F,.9)}
-  if(!S.grab&&S.t-S.wake>4&&maxV<1.2e-4)S.settled=true;if(S.t-S.wake>30)S.settled=true;if(S.wind&&S.wind.s>0)S.settled=false;
+    collide(S,F,.9);
+    /* 最後にもう一度縫い目を閉じる（体との当たりで縫い目が開いたままにならないように） */if(ea&&!globalThis.__NOFINAL){tieSeams(S,sk,0);tieSeams(S,sk,0)}}
+  if(!S.grab&&S.t-S.wake>4&&maxV<1.2e-4)S.settled=true;
+  /* 実際の動き（20フレームでの移動量）でも落ち着いたか判定する：縫い目の補正で速さの値だけが残っても止められるように */
+  S.fc=(S.fc||0)+1;if(S.fc%20===0){if(S.snapX&&!S.grab&&S.t-S.wake>4){let m=0;for(let i=0;i<n;i++){const d=Math.abs(x[i]-S.snapX[i])+Math.abs(y[i]-S.snapY[i])+Math.abs(z[i]-S.snapZ[i]);if(d>m)m=d}if(m<6e-3)S.settled=true}
+    if(!S.snapX){S.snapX=new Float32Array(n);S.snapY=new Float32Array(n);S.snapZ=new Float32Array(n)}S.snapX.set(x);S.snapY.set(y);S.snapZ.set(z)}if(S.t-S.wake>30)S.settled=true;if(S.wind&&S.wind.s>0)S.settled=false;
 }
 /* 型紙上の点 (x,y) が布のどの三角形のどこにあるか（ステッチやプリントを布に貼り付けるため） */
 function bary(S,k,x,y){const p=S.pieces[k],T=p.tris,PX=S.PX,PY=S.PY;let best=null,bd=1e9;
