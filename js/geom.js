@@ -40,13 +40,13 @@ G.frameAt=(pc,e,t)=>{const n=pc.pts.length,a=pc.pts[e],b=pc.pts[(e+1)%n],c=G.cur
   if(c){M=G.bez(c,t);T=G.bezD(c,t)}else{M={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};T={x:b.x-a.x,y:b.y-a.y}}
   const l=Math.hypot(T.x,T.y)||1;T={x:T.x/l,y:T.y/l};let N={x:-T.y,y:T.x};const F=G.flat(pc.pts);if(!G.inside(F,M.x+N.x*.3,M.y+N.y*.3))N={x:-N.x,y:-N.y};return{M,T,N,curved:!!c}};
 /* ダーツ：辺 e 上の位置 t に V 字の切り込みを入れ、両脚を縫う */
-G.dart=(pc,e,t,w,depth)=>{const n=pc.pts.length;t=Math.max(.05,Math.min(.95,t));const f=G.frameAt(pc,e,t);
+G.dart=(pc,e,t,w,depth,dir)=>{const n=pc.pts.length;t=Math.max(.05,Math.min(.95,t));const f=G.frameAt(pc,e,t);if(dir)f.N=dir;
   let M;if(f.curved){M=G.splitAt(pc,e,t)}else{const a=pc.pts[e],b=pc.pts[(e+1)%n];if(G.dist(a,b)<w+.5)return null;M=G.P(f.M.x,f.M.y);pc.pts.splice(e+1,0,M)}
   const l1=G.P(f.M.x-f.T.x*w/2,f.M.y-f.T.y*w/2),ap=G.P(f.M.x+f.N.x*depth,f.M.y+f.N.y*depth),l2=G.P(f.M.x+f.T.x*w/2,f.M.y+f.T.y*w/2);
   if(M.hi)l1.hi=M.hi;if(M.ho)l2.ho=M.ho;pc.pts.splice(e+1,1,l1,ap,l2);
   return{id:G.uid('s'),a:{p:pc.id,from:l1.id,to:ap.id},b:{p:pc.id,from:ap.id,to:l2.id},rev:null,kind:'dart'}};
 /* タック：辺から内側へ2本の内部線を引き、それどうしを縫う（たたみ分は布が残る） */
-G.tuck=(pc,e,t,w,depth)=>{t=Math.max(.05,Math.min(.95,t));const f=G.frameAt(pc,e,t);
+G.tuck=(pc,e,t,w,depth,dir)=>{t=Math.max(.05,Math.min(.95,t));const f=G.frameAt(pc,e,t);if(dir)f.N=dir;
   const mk=s=>({id:G.uid('l'),kind:'tuck',a:{x:f.M.x+f.T.x*s+f.N.x*.15,y:f.M.y+f.T.y*s+f.N.y*.15},b:{x:f.M.x+f.T.x*s+f.N.x*depth,y:f.M.y+f.T.y*s+f.N.y*depth}});
   const L1=mk(-w/2),L2=mk(w/2);(pc.lines=pc.lines||[]).push(L1,L2);
   return{id:G.uid('s'),a:{p:pc.id,line:L1.id},b:{p:pc.id,line:L2.id},rev:false,kind:'tuck'}};
@@ -109,6 +109,18 @@ G.segSmooth=(P,i)=>{const n=P.pts.length,pr=P.pts[(i-1+n)%n],[a,c]=G.segEnds(P,i
 G.segDivide=(P,i,N)=>{N=Math.round(N);if(!(N>=2&&N<=50))return false;const [a,c]=G.segEnds(P,i),cv=G.curve(a,c),M=400,pts=[],acc=[0];for(let k=0;k<=M;k++){const t=k/M;pts.push(cv?G.bez(cv,t):{x:a.x+(c.x-a.x)*t,y:a.y+(c.y-a.y)*t});if(k)acc.push(acc[k-1]+Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y))}
   const L=acc[M],ts=[];for(let j=1;j<N;j++){const tg=L*j/N;let k=1;while(k<M&&acc[k]<tg)k++;const f=(tg-acc[k-1])/((acc[k]-acc[k-1])||1);ts.push((k-1+f)/M)}
   for(let j=ts.length-1;j>=0;j--){const t=j===ts.length-1?ts[j]:ts[j]/ts[j+1];G.splitAt(P,i,j===ts.length-1?ts[j]:t)}return true};
+/* ---------- 直角処理：角のアンカーで、片方の辺がもう片方に直角に入るようにハンドルを整える ---------- */
+G.rightAngle=(P,i,which)=>{const n=P.pts.length,p=P.pts[i],a=P.pts[(i-1+n)%n],b=P.pts[(i+1)%n],nv=v=>{const l=Math.hypot(v.x,v.y)||1;return{x:v.x/l,y:v.y/l}};
+  const tin=nv(p.hi&&(p.hi.x||p.hi.y)?{x:-p.hi.x,y:-p.hi.y}:a.ho&&!p.hi?{x:p.x-(a.x+a.ho.x),y:p.y-(a.y+a.ho.y)}:{x:p.x-a.x,y:p.y-a.y});
+  const tout=nv(p.ho&&(p.ho.x||p.ho.y)?p.ho:b.hi&&!p.ho?{x:b.x+b.hi.x-p.x,y:b.y+b.hi.y-p.y}:{x:b.x-p.x,y:b.y-p.y});
+  const cin=!!(p.hi||a.ho),cout=!!(p.ho||b.hi),la=Math.hypot(p.x-a.x,p.y-a.y),lb=Math.hypot(b.x-p.x,b.y-p.y);
+  if(!which)which=cout&&!cin?'out':cin&&!cout?'in':(cin&&cout)?(Math.abs(tin.x*tout.x+tin.y*tout.y)<.0001?'out':'out'):(lb<=la?'out':'in');
+  if(which==='out'){const c1={x:-tin.y,y:tin.x},c2={x:tin.y,y:-tin.x},d=(c1.x*tout.x+c1.y*tout.y)>=(c2.x*tout.x+c2.y*tout.y)?c1:c2,L=p.ho?Math.hypot(p.ho.x,p.ho.y):lb/3;p.ho={x:d.x*L,y:d.y*L}}
+  else{const want={x:-tin.x,y:-tin.y},c1={x:-tout.y,y:tout.x},c2={x:tout.y,y:-tout.x},d=(c1.x*want.x+c1.y*want.y)>=(c2.x*want.x+c2.y*want.y)?c1:c2,L=p.hi?Math.hypot(p.hi.x,p.hi.y):la/3;p.hi={x:d.x*L,y:d.y*L}}
+  p.smooth=false;delete p.auto;return which};
+/* パーツの縫い目の角（60〜120°の角）をまとめて直角処理 */
+G.rightAngleAll=(P,ends)=>{let k=0;const n=P.pts.length;P.pts.forEach((p,i)=>{if(ends&&!ends.has(p.id))return;const a=P.pts[(i-1+n)%n],b=P.pts[(i+1)%n],u={x:a.x-p.x,y:a.y-p.y},v={x:b.x-p.x,y:b.y-p.y},c=(u.x*v.x+u.y*v.y)/((Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))||1),ang=Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI;
+  if(ang>60&&ang<120&&Math.abs(ang-90)>.3){G.rightAngle(P,i);k++}});return k};
 G.mirror=pc=>{pc.pts=pc.pts.map(p=>{const q={id:p.id,x:-p.x,y:p.y};if(p.ho)q.hi={x:-p.ho.x,y:p.ho.y};if(p.hi)q.ho={x:-p.hi.x,y:p.hi.y};if(p.smooth)q.smooth=true;return q}).reverse();(pc.lines||[]).forEach(l=>{l.a={x:-l.a.x,y:l.a.y};l.b={x:-l.b.x,y:l.b.y}})};
 /* ---------- ベジェ曲線（イラストレーター式：アンカー＋ハンドル） ---------- */
 G.curve=(a,b)=>a.ho||b.hi?[a,{x:a.x+(a.ho?a.ho.x:0),y:a.y+(a.ho?a.ho.y:0)},{x:b.x+(b.hi?b.hi.x:0),y:b.y+(b.hi?b.hi.y:0)},b]:null;

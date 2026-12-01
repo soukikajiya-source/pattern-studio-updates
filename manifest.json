@@ -1,7 +1,7 @@
 {
- "version": "0.12.7",
+ "version": "0.12.8",
  "minShell": "0.5.0",
- "notes": "着せ直すで服が上に飛ばないように／配置点（青い点）を表示／3Dのツール別カーソル／履歴タブ",
+ "notes": "ガイド線をペン式に続けて引く／ダーツ・タックをマーベラス式に／直角処理",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "c89c14041b133da65d2d109267b5f8ae8fe2b7714800792a9bd5b0074d12266c"
+   "sha256": "45bb31b849cdfbca80eac78318182b0d79b176db97e41b9fcb8c337a091a5807"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "7881d949771628c2f5993bf6036bdae194345e247077cafc19dff8a93f937b3e"
+   "sha256": "c528604be4445096679dfb5a8b73328072ee78aab758b4cd865424c4e08c8f41"
   },
   {
    "path": "js/cloth.js",
@@ -33,15 +33,15 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "3b2efcd57feb071aae6572a97ebb45b5d1ad530dea49b74292b4d4fc86c70091"
+   "sha256": "dbf3cfddec92b273541ff239f680ba42d5c575bce4bd4d4e0b46bf12ecc64924"
   },
   {
    "path": "js/geom.js",
-   "sha256": "fbc42dfc3e41688d76a7004e186b0de7aec2ff00718a3738e9b5492c9a06dae0"
+   "sha256": "cfb46bf71330d2b31cdcb2f8c21e2c58295a42ea844050a8e2ee1d5428c66d4b"
   },
   {
    "path": "js/layers.js",
-   "sha256": "9f7c16ee36d5dad41719c144a09525a2a21ca0b14ae5d82527396d0ff19e4ddc"
+   "sha256": "b1a3122da5bb9077c6fd7f6fb7675f90ab6f4761a23faca68be3e615d08ce918"
   },
   {
    "path": "js/library.js",

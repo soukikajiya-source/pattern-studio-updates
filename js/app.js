@@ -64,8 +64,8 @@ const HINTS={text:'文字：何もない所をクリックしてメモを書く�
   direct:'アンカー・ハンドル・辺をドラッグ（辺のドラッグで曲がる）・Alt＋アンカーをドラッグでハンドルを引き出す／クリックで角⇔なめらか・何もない所をドラッグで範囲選択・辺のダブルクリックでアンカー追加',
   pen:'クリックで角、ドラッグで曲線のアンカー・Shiftで45°・最初の点をクリック／Enter／ダブルクリックで閉じる・Escで中止・既存の辺をクリックでアンカー追加',
   rect:'ドラッグで長方形（Shiftで正方形、Altで中心から）・クリックだけで寸法を入力',ellipse:'ドラッグで楕円（Shiftで正円、Altで中心から）・クリックだけで寸法を入力',
-  sew:'1本目の辺→2本目の辺の順にクリックで縫い合わせ・Shift＋クリックで1本目を隣の辺へ延長',dart:'辺の上をクリックしてダーツを入れる（幅・長さはプロパティかコマンド dart 幅 長さ）',
-  tuck:'辺の上をクリックしてタックを入れる（幅・深さはプロパティかコマンド tuck 幅 深さ）',scissors:'はさみ：Vで選んだパーツを、外周を2か所横切る線で2枚に切る（ドラッグ、またはクリック2回・Shiftで45°）。切り口は縫い合わせたままになります',knife:'展開：① パーツを横切る軸の線を引く（ドラッグかクリック2回・Shiftで45°）→ ② 広げる側をクリック → ③ マウスで幅を決めてクリック（数字＋Enterでも可・Tabで回転／平行）',
+  sew:'1本目の辺→2本目の辺の順にクリックで縫い合わせ・Shift＋クリックで1本目を隣の辺へ延長',dart:'ダーツ：① 辺の上をクリック（口の中心）→ ② マウスで先（止まり）の位置を決めてクリック（数字＋Enter かホイールで幅・Shiftで辺に直角）',
+  tuck:'タック：① 辺の上をクリック（たたむ位置）→ ② マウスで縫い止まりの位置を決めてクリック（数字＋Enter かホイールで幅・Shiftで辺に直角）',scissors:'はさみ：Vで選んだパーツを、外周を2か所横切る線で2枚に切る（ドラッグ、またはクリック2回・Shiftで45°）。切り口は縫い合わせたままになります',knife:'展開：① パーツを横切る軸の線を引く（ドラッグかクリック2回・Shiftで45°）→ ② 広げる側をクリック → ③ マウスで幅を決めてクリック（数字＋Enterでも可・Tabで回転／平行）',
   measure:'ドラッグで距離と角度を計測（Shiftで45°）',zip:'1本目の辺 → 2本目の辺をクリックでファスナー（開閉はプロパティ）',stitch:'辺か内部線をクリックでステッチ（飾り縫い）を入れる・幅や針目、糸の色はプロパティで',print:'パーツの中をクリックでプリント（文字や画像）を置く・ドラッグで移動・内容と大きさはプロパティで',iline:'パーツの中をドラッグで内部線を引く（Shiftで45°）・内部線は縫製やゴム、折り目に使えます',button:'パーツの中をクリックでボタン（またはボタンホール）を付ける・種類と大きさはプロパティで・ドラッグで移動',pleat:'辺をクリックでプリーツを入れる（本数・幅・深さはプロパティかコマンド pleat 本数 幅 深さ）',notch:'辺をクリックで合印（ノッチ）を入れる・合印をクリックで選択して位置を数値で調整・Deleteで削除',msew:'縫い合わせたい辺を何本でもクリック → Enter → 相手側の辺をクリック → Enterで縫製（長さの合計で合わせます・Escで中止）',hand:'ドラッグで画面を動かす（どのツールでもSpaceを押しながらドラッグで同じ操作）',zoom:'クリックで拡大・Alt＋クリックで縮小・ドラッグで範囲を拡大'};
 const app={st:null,sel:{type:null},tool:'select',tool3:'grab',multi:null,pending:null,opt:Object.assign({dartW:2.5,dartD:9,tuckW:3,tuckD:6,slashAmt:4,slashMode:'rotate',snap:true,ironR:6,ironK:.5,btnD:1.5,btnKind:'button',stOff:.6,stLen:.4,stColor:'#f2e9d8',stRows:1,prText:'LOGO',prH:4,prW:10,prColor:'#ffffff',pleatN:6,pleatW:3,pleatD:20,nest:true,grW:2,grH:1},store.get('opt',{})),
   body:Object.assign({},PS.body.DEF,{skin:'skin'},store.get('body',{})),sim:Object.assign({h:2.2,seams:true},store.get('sim',{}))};
@@ -120,7 +120,7 @@ function delSel(){const s=app.sel;if(s.type==='text'){app.apply(()=>{app.st.text
   else if(s.type==='tack')app.apply(()=>{app.st.tacks=(app.st.tacks||[]).filter(t=>t.id!==s.k);app.sel={type:null};return true});
   else if(s.type==='btn')app.apply(()=>{const P=piece(s.p);P.buttons=(P.buttons||[]).filter(b=>b.id!==s.b);app.sel={type:'piece',p:P.id};return true});
   else if(s.type==='notch')app.apply(()=>{const P=piece(s.p);P.notches=(P.notches||[]).filter(n=>n.id!==s.n);app.sel={type:'piece',p:P.id};return true});
-  else if(s.type==='line')app.apply(()=>{const P=piece(s.p);P.lines=P.lines.filter(l=>l.id!==s.l);app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>q.line===s.l)));app.sel={type:'piece',p:P.id};return true});
+  else if(s.type==='line')app.apply(()=>{const P=piece(s.p),L0=P.lines.find(l=>l.id===s.l),ids=new Set(L0&&L0.path&&app.tool!=='direct'?P.lines.filter(l=>l.path===L0.path).map(l=>l.id):[s.l]);/* V で選んでいればパス全体、A なら1本だけ消す（イラレと同じ） */P.lines=P.lines.filter(l=>!ids.has(l.id));app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>ids.has(q.line))));app.sel={type:'piece',p:P.id};return true});
   else if(s.type==='piece')app.apply(()=>{app.st.pieces=app.st.pieces.filter(p=>p.id!==s.p);app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>q.p===s.p)));app.sel={type:null};return true})}
 
 /* ---------- パネル ---------- */
@@ -520,6 +520,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'&&!typing&&e.target.matches('input,select,button,summary,[role=button]'))e.target.blur();
   else if(e.target.matches('input,select,textarea'))return;
   if(E.slashKey&&!e.ctrlKey&&!e.metaKey&&E.slashKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
+  if(E.dartKey&&!e.ctrlKey&&!e.metaKey&&E.dartKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   /* グループ化（Ctrl/⌘+G）・解除（Ctrl/⌘+Shift+G） */
   if(mod&&k==='j'){e.preventDefault();app.joinPieces();return}
