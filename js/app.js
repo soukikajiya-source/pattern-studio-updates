@@ -60,8 +60,8 @@ const ICON={"select":"<path d=\"M6 3.5l12 8.2-5.3 1.1 3.2 6.1-2.3 1.2-3.2-6.1L6.
 "tack":"<path d=\"M5 5l14 14M19 5L5 19\"/><circle cx=\"5\" cy=\"5\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19\" cy=\"19\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/>",
 "iron":"<path d=\"M3.5 17.5h17v-2.5a6.5 6.5 0 00-6.5-6.5H8.5\"/><path d=\"M8.5 8.5V6h9\"/><path d=\"M6 20.5h1.5M11 20.5h1.5M16 20.5h1.5\"/>",
 "pen3":"<path d=\"M14.5 3.5l6 6-9.5 9.5-6.5 1.5 1.5-6.5z\"/><path d=\"M12.5 5.5l6 6\"/><path d=\"M3 21l3.5-3.5\" stroke-dasharray=\"1.4 1.4\"/>"};
-const HINTS={curve:'カーブ：辺をドラッグすると曲がり、点を足すとなめらかな曲線に。点のドラッグでまわりの曲線も自動でなめらかに・Alt＋クリック／ダブルクリックで角⇔なめらか・何もない所をクリックで新しいパーツを描く',aadd:'辺をクリックしてアンカーポイントを追加',adel:'アンカーポイントをクリックして削除（縫い合わせに使っている点は消せません）',aconv:'アンカーポイントをクリックして、角⇔なめらかを切り替え',reflect:'パーツをクリックで左右に反転・Shift＋クリックで上下に反転',scale:'ドラッグで拡大縮小（Shiftで縦横べつべつ）・クリックで％を入力',irect:'パーツの中をドラッグして内部の長方形（ポケット位置など）・クリックで大きさを数字で',iell:'パーツの中をドラッグして内部の楕円・円（Shiftで正円）・クリックで大きさを数字で',ipoly:'パーツの中をドラッグして内部の多角形（角の数はプロパティ）',seg:'辺（セグメント）をドラッグで平行移動・Shiftで直角方向だけ・Alt+ドラッグでカーブにする・長さはプロパティで',satool:'辺をクリックして、その辺の縫い代を数字で入れる（全部の辺を同じにもできます）・右クリック→「この辺の縫い代」でも変えられます',rotate:'パーツを選んでドラッグで回転（Shiftで45°ずつ）・何もない所をクリックすると回転の中心を決められます・角度を数字で入れるときはプロパティの「回転」',select:'クリックでパーツを選択・ドラッグで移動（Shiftで水平／垂直、Altでコピーしながら移動）・矢印キーで0.1cm（Shiftで1cm）移動・ダブルクリックでダイレクト選択へ',
-  direct:'アンカーやハンドルをドラッグ・Altでハンドルを片側だけ動かす・Alt＋アンカーのクリックで角⇔なめらかを切り替え・辺のダブルクリックでアンカー追加・Deleteで削除',
+const HINTS={curve:'カーブ：辺をドラッグすると曲がり、点を足すとなめらかな曲線に。点のドラッグでまわりの曲線も自動でなめらかに・Alt＋クリック／ダブルクリックで角⇔なめらか・何もない所をクリックで新しいパーツを描く',aadd:'辺をクリックしてアンカーポイントを追加',adel:'アンカーポイントをクリックして削除（縫い合わせに使っている点は消せません）',aconv:'アンカーポイントをクリックして、角⇔なめらかを切り替え',reflect:'パーツをクリックで左右に反転・Shift＋クリックで上下に反転',scale:'ドラッグで拡大縮小（Shiftで縦横べつべつ）・クリックで％を入力',irect:'パーツの中をドラッグして内部の長方形（ポケット位置など）・クリックで大きさを数字で',iell:'パーツの中をドラッグして内部の楕円・円（Shiftで正円）・クリックで大きさを数字で',ipoly:'パーツの中をドラッグして内部の多角形（角の数はプロパティ）',seg:'辺（セグメント）をドラッグで平行移動・Shiftで直角方向だけ・Alt+ドラッグでカーブにする・長さはプロパティで',satool:'辺をクリックして、その辺の縫い代を数字で入れる（全部の辺を同じにもできます）・右クリック→「この辺の縫い代」でも変えられます',rotate:'パーツを選んでドラッグで回転（Shiftで45°ずつ）・何もない所をクリックすると回転の中心を決められます・角度を数字で入れるときはプロパティの「回転」',select:'クリックでパーツを選択・ドラッグで移動（Shiftで水平／垂直、Altでコピーしながら移動）・矢印キーで0.1cm（Shiftで1cm）移動・何もない所をドラッグで範囲選択・画面の移動は Space＋ドラッグ／右ドラッグ／中ボタン',
+  direct:'アンカー・ハンドル・辺をドラッグ（辺のドラッグで曲がる）・Alt＋アンカーをドラッグでハンドルを引き出す／クリックで角⇔なめらか・何もない所をドラッグで範囲選択・辺のダブルクリックでアンカー追加',
   pen:'クリックで角、ドラッグで曲線のアンカー・Shiftで45°・最初の点をクリック／Enter／ダブルクリックで閉じる・Escで中止・既存の辺をクリックでアンカー追加',
   rect:'ドラッグで長方形（Shiftで正方形、Altで中心から）・クリックだけで寸法を入力',ellipse:'ドラッグで楕円（Shiftで正円、Altで中心から）・クリックだけで寸法を入力',
   sew:'1本目の辺→2本目の辺の順にクリックで縫い合わせ・Shift＋クリックで1本目を隣の辺へ延長',dart:'辺の上をクリックしてダーツを入れる（幅・長さはプロパティかコマンド dart 幅 長さ）',
@@ -501,7 +501,7 @@ addEventListener('keydown',e=>{
   if(mod&&k==='0'){e.preventDefault();E.fit();E.render();return}
   if(mod&&(k==='1'||k==='2'||k==='3')){e.preventDefault();if(k==='3'){lay.mode='both';applyLayout()}else app.layout(k==='1'?'3d':'2d');return}
   if(mod||e.altKey)return;
-  if(e.code==='Space'){e.preventDefault();/* ボタンにフォーカスがあると Space で二重に押されるので外す */if(document.activeElement&&document.activeElement.matches('button,[role=button],summary'))document.activeElement.blur();if(over==='3d'||lay.mode==='3d'){if(!e.repeat)togglePlay()}else E.setSpace(true);return}
+  if(e.code==='Space'){e.preventDefault();/* ボタンにフォーカスがあると Space で二重に押されるので外す */if(document.activeElement&&document.activeElement.matches('button,[role=button],summary'))document.activeElement.blur();if(over==='3d'||lay.mode==='3d'){if(!e.repeat)togglePlay()}else{if(!e.repeat){E.spaceT=performance.now();E.spaceUsed=false}E.setSpace(true)}return}
   if(e.key.startsWith('Arrow')){e.preventDefault();const d=e.shiftKey?1:.1;nudge(e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0);return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel();return}
   if(e.key==='Enter'&&app.tool==='curve'&&E.curveDone()){e.preventDefault();return}
@@ -512,7 +512,7 @@ addEventListener('keydown',e=>{
   if(k==='f'){E.fit();E.render();return}
   if(over==='3d'){const t3=TL3.find(t=>t[2]===e.key.toUpperCase());if(t3)setTool3(t3[0]);return}
   {const K=e.key.toUpperCase(),combo=e.shiftKey&&K.length===1?'⇧'+K:K;const t=TL.find(t=>t[2]===combo)||TL.find(t=>t[2]===K);if(t)setTool(t[0])}});
-addEventListener('keyup',e=>{if(e.code==='Space')E.setSpace(false)});
+addEventListener('keyup',e=>{if(e.code==='Space'){/* 2Dの上でも Space を押してすぐ離せば再生／停止（押したままドラッグは画面の移動） */const tap=E.spaceT&&performance.now()-E.spaceT<350&&!E.spaceUsed;E.spaceT=0;E.setSpace(false);if(tap&&!e.target.matches('input,select,textarea'))togglePlay()}});
 addEventListener('blur',()=>E.setSpace(false));
 
 /* ---------- コマンドライン ---------- */
@@ -595,14 +595,19 @@ const controls=new THREE.OrbitControls(camera,canvas);controls.enableDamping=tru
 /* ホイールを上に回すと拡大（逆向きのズーム） */
 canvas.parentNode.addEventListener('wheel',e=>{if(e.target!==canvas)return;e.preventDefault();e.stopPropagation();const off=camera.position.clone().sub(controls.target),d=off.length(),nd=Math.max(controls.minDistance||.2,Math.min(controls.maxDistance===Infinity?20:controls.maxDistance,d*Math.exp(-e.deltaY*.0012)));off.multiplyScalar(nd/d);camera.position.copy(controls.target).add(off);controls.update()},{capture:true,passive:false});
 const front=()=>{camera.position.set(0,1.15,3.6);controls.target.set(0,.98,0);controls.update()};front();
-scene.add(new THREE.HemisphereLight(0xeef2ff,0x30281f,.55));
-const key=new THREE.DirectionalLight(0xfff4e8,1.6);key.position.set(1.6,3.2,2.4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-1,right:1,top:2,bottom:-.1,near:.5,far:8});key.shadow.bias=-.0004;key.shadow.normalBias=.015;scene.add(key);
+scene.add(new THREE.HemisphereLight(0xeef2ff,0x30281f,.38));
+const key=new THREE.DirectionalLight(0xfff4e8,1.6);key.position.set(1.6,3.2,2.4);key.castShadow=true;key.shadow.mapSize.set(4096,4096);Object.assign(key.shadow.camera,{left:-.85,right:.85,top:1.95,bottom:-.1,near:.5,far:8});key.shadow.radius=3;key.shadow.bias=-.0004;key.shadow.normalBias=.015;scene.add(key);
 const fill=new THREE.DirectionalLight(0xbfd2ff,.45);fill.position.set(-2.2,1.6,1.4);scene.add(fill);
 const rim=new THREE.DirectionalLight(0xffffff,.7);rim.position.set(-.5,2.4,-2.6);scene.add(rim);
+/* 写真スタジオのような映り込み（環境光）：布の陰影と光沢をはっきりさせる */
+{const es=new THREE.Scene(),box=new THREE.Mesh(new THREE.BoxGeometry(10,6,10),new THREE.MeshBasicMaterial({color:0x2a2c31,side:THREE.BackSide}));box.position.y=2.5;es.add(box);
+  const pan=(c,w,h,x,y,z,ry,rx)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);es.add(m)};
+  pan(0xfff3e6,3.2,2.2,2.6,3.2,3,-.75);pan(0xc9d8ff,2.4,2.4,-4.4,2.2,1.2,1.3);pan(0xffffff,4,1.2,0,5.4,0,0,Math.PI/2);pan(0xffffff,1.6,3,-.8,2.4,-4.6,.15);
+  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,.03).texture;pm.dispose()}
 const floor=new THREE.Mesh(new THREE.CircleGeometry(1.5,72),new THREE.MeshStandardMaterial({color:0x0f1013,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(stage);resize();
 const SKIN={skin:{color:0xd9a487,roughness:.5,sheen:.35},light:{color:0xf0c8ae,roughness:.5,sheen:.35},tan:{color:0xa86f4e,roughness:.5,sheen:.3},deep:{color:0x6b4430,roughness:.48,sheen:.25},mannequin:{color:0xe9e6e1,roughness:.7,sheen:0},dark:{color:0x3a3d44,roughness:.45,sheen:0}};
-const bodyMat=new THREE.MeshPhysicalMaterial({color:0xd7ae94,vertexColors:true,roughness:.5,sheen:.35,sheenRoughness:.7,sheenColor:new THREE.Color(0xffc9b0),clearcoat:.08,clearcoatRoughness:.6});
+const bodyMat=new THREE.MeshPhysicalMaterial({envMapIntensity:.45,color:0xd7ae94,vertexColors:true,roughness:.5,sheen:.35,sheenRoughness:.7,sheenColor:new THREE.Color(0xffc9b0),clearcoat:.08,clearcoatRoughness:.6});
 function skinMat(){const o=SKIN[app.body.skin]||SKIN.skin;bodyMat.color.setHex(o.color);bodyMat.roughness=o.roughness;bodyMat.sheen=o.sheen;bodyMat.needsUpdate=true}skinMat();
 let bodyMesh=null,hairMeshObj=null,eyeObjs=[];
 const hairTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d'),im=g.createImageData(256,64);let v=0;const col=[];for(let x=0;x<256;x++){v=v*.6+Math.random()*.4;col.push(.72+v*.28)}
@@ -664,7 +669,7 @@ const imgCache=new Map();
 /* パーツ全体の布テクスチャ：10cmごとの柄を地の目の向きに敷き、プリントを重ねる（UVはパーツの外接矩形） */
 function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(10,2048/Math.max(b.w,b.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(b.w*ppc));c.height=Math.max(8,Math.ceil(b.h*ppc));
   const g=c.getContext('2d'),pat=g.createPattern(tileFor(P),'repeat'),k=(P.texImg?(P.texCm||20):10)*ppc/256,gr=(P.grain||0)*Math.PI/180;pat.setTransform((P.texO?new DOMMatrix().translate((P.texO.x-b.x0)*ppc,(P.texO.y-b.y0)*ppc):new DOMMatrix()).rotate(-(P.grain||0)).scale(k));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const draw=()=>{for(const R of P.prints||[]){g.save();g.translate((R.x-b.x0)*ppc,(R.y-b.y0)*ppc);g.rotate((R.rot||0)*Math.PI/180);
       if(R.img){const im=imgCache.get(R.img);if(im&&im.complete)g.drawImage(im,-R.w/2*ppc,-R.h/2*ppc,R.w*ppc,R.h*ppc)}else{g.fillStyle=R.color;g.font=`700 ${R.h*ppc}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(R.text,0,0,R.w*ppc)}g.restore()}t.needsUpdate=true};
   let wait=0;for(const R of P.prints||[])if(R.img&&!imgCache.has(R.img)){const im=new Image();im.src=R.img;imgCache.set(R.img,im);wait++;im.onload=()=>{if(--wait===0){g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);draw()}}}
@@ -676,11 +681,11 @@ function matFor(P){const fab=P.fabric;let m=mats.get(P.id);if(!m){m=new THREE.Me
   if(m.userData.key!==key){if(m.map)m.map.dispose();m.map=texFor(P);m.userData.key=key;
     if(m.normalMap)m.normalMap.dispose();const W=weaveTex(vs.w||'plain');m.normalMap=bakeTile(W.n.image,W.cm,bb,P.grain);m.normalScale.set(W.k,W.k);
     if(m.alphaMap){m.alphaMap.dispose();m.alphaMap=null}if(vs.alpha){const A=weaveTex(vs.alpha);m.alphaMap=bakeTile(A.a.image,A.cm,bb,P.grain);m.alphaTest=.45}else m.alphaTest=0;m.needsUpdate=true}
-  m.roughness=vs.r??.88;m.sheen=vs.sh??.35;m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=.35;
+  m.envMapIntensity=.75;m.roughness=vs.r??.88;m.sheen=vs.sh??.35;m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=.35;
   const op=vs.op??1;if((op<1)!==m.transparent){m.transparent=op<1;m.needsUpdate=true}m.opacity=op;m.depthWrite=op>=1;return m}
 /* 織りの模様をパーツの大きさの画像に敷き詰める（three.js r147 は地図ごとの繰り返し設定が効かないため） */
-function bakeTile(img,cm,bb,grain){const ppc=Math.min(14,2048/Math.max(bb.w,bb.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(bb.w*ppc));c.height=Math.max(8,Math.ceil(bb.h*ppc));const g=c.getContext('2d'),pat=g.createPattern(img,'repeat'),tp=Math.max(10,cm*ppc);
-  pat.setTransform(new DOMMatrix().rotate(-(grain||0)).scale(tp/img.width));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+function bakeTile(img,cm,bb,grain){const ppc=Math.min(20,3072/Math.max(bb.w,bb.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(bb.w*ppc));c.height=Math.max(8,Math.ceil(bb.h*ppc));const g=c.getContext('2d'),pat=g.createPattern(img,'repeat'),tp=Math.max(10,cm*ppc);
+  pat.setTransform(new DOMMatrix().rotate(-(grain||0)).scale(tp/img.width));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
 /* 織り・編みの凹凸（法線マップ）と透かし（チュール・レース）。1枚が何cmかも返す */
 const WEAVE={};
 function weaveTex(w){if(WEAVE[w])return WEAVE[w];const N=128,h=new Float32Array(N*N),rnd=(sd=>()=>(sd=(sd*16807)%2147483647)/2147483647)(w.length*97+11),cmOf={plain:.6,basket:.8,gauze:1,slub:1.2,fine:.3,crepe:.8,satin:.6,net:.8,lace:6,wool:1.5,twill:.8,tweed:2,cord:1.2,pile:1,fleece:1.5,suede:1,knit:.8,rib:1,leather:2.5,quilt:16}[w]||1;

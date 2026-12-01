@@ -1,15 +1,15 @@
 {
- "version": "0.11.9",
+ "version": "0.12.0",
  "minShell": "0.5.0",
- "notes": "3Dの右クリックの一番上に「平面にする／すべて平面にする」を常に表示",
+ "notes": "2Dの左ドラッグは範囲選択（画面移動はSpace/右/中ボタン）・辺をドラッグで曲げる・Alt+アンカーのドラッグでハンドルを引き出す・Spaceを2Dでも短く押せば再生・3Dの布の映り込みと影を鮮明に",
  "files": [
   {
    "path": "index.html",
-   "sha256": "0a29eac247b612ae12a46d41506fbb430d5757cc0809d6f174f85a87ae38dcef"
+   "sha256": "970b5e34f38c549097ba65371a5d26c3c54b7146c16d7ffb700487a6292e3198"
   },
   {
    "path": "js/app.js",
-   "sha256": "355f1b23015423505f409a5aedd5800cc72ac19faf77f826a06d0f9e3c877325"
+   "sha256": "84289c3dd195f2c97af4f68e1c603022facd5621e7ee84a6f6a9901487335b94"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "a4ebb90bb2fc967fc43c229df72d529ea25c0cc08cbe564b036aaee813219fe3"
+   "sha256": "2c2567f231da5b3bc5a85f490bc19d19b6dc0447b06917006fef11fbb60113df"
   },
   {
    "path": "js/geom.js",
