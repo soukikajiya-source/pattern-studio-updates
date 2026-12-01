@@ -65,7 +65,7 @@ const HINTS={curve:'カーブ：辺をドラッグすると曲がり、点を足
   pen:'クリックで角、ドラッグで曲線のアンカー・Shiftで45°・最初の点をクリック／Enter／ダブルクリックで閉じる・Escで中止・既存の辺をクリックでアンカー追加',
   rect:'ドラッグで長方形（Shiftで正方形、Altで中心から）・クリックだけで寸法を入力',ellipse:'ドラッグで楕円（Shiftで正円、Altで中心から）・クリックだけで寸法を入力',
   sew:'1本目の辺→2本目の辺の順にクリックで縫い合わせ・Shift＋クリックで1本目を隣の辺へ延長',dart:'辺の上をクリックしてダーツを入れる（幅・長さはプロパティかコマンド dart 幅 長さ）',
-  tuck:'辺の上をクリックしてタックを入れる（幅・深さはプロパティかコマンド tuck 幅 深さ）',scissors:'はさみ：Vで選んだパーツを、外周を2か所横切る線で2枚に切る（ドラッグ、またはクリック2回・Shiftで45°）。切り口は縫い合わせたままになります',knife:'展開：Vで選んだパーツだけを展開。1回目のクリックで軸、2回目のクリックで線（ドラッグでも可・Shiftで45°・開き量はプロパティかコマンド slash 量）',
+  tuck:'辺の上をクリックしてタックを入れる（幅・深さはプロパティかコマンド tuck 幅 深さ）',scissors:'はさみ：Vで選んだパーツを、外周を2か所横切る線で2枚に切る（ドラッグ、またはクリック2回・Shiftで45°）。切り口は縫い合わせたままになります',knife:'展開：① パーツを横切る軸の線を引く（ドラッグかクリック2回・Shiftで45°）→ ② 広げる側をクリック → ③ マウスで幅を決めてクリック（数字＋Enterでも可・Tabで回転／平行）',
   measure:'ドラッグで距離と角度を計測（Shiftで45°）',zip:'1本目の辺 → 2本目の辺をクリックでファスナー（開閉はプロパティ）',stitch:'辺か内部線をクリックでステッチ（飾り縫い）を入れる・幅や針目、糸の色はプロパティで',print:'パーツの中をクリックでプリント（文字や画像）を置く・ドラッグで移動・内容と大きさはプロパティで',iline:'パーツの中をドラッグで内部線を引く（Shiftで45°）・内部線は縫製やゴム、折り目に使えます',button:'パーツの中をクリックでボタン（またはボタンホール）を付ける・種類と大きさはプロパティで・ドラッグで移動',pleat:'辺をクリックでプリーツを入れる（本数・幅・深さはプロパティかコマンド pleat 本数 幅 深さ）',notch:'辺をクリックで合印（ノッチ）を入れる・合印をクリックで選択して位置を数値で調整・Deleteで削除',msew:'縫い合わせたい辺を何本でもクリック → Enter → 相手側の辺をクリック → Enterで縫製（長さの合計で合わせます・Escで中止）',hand:'ドラッグで画面を動かす（どのツールでもSpaceを押しながらドラッグで同じ操作）',zoom:'クリックで拡大・Alt＋クリックで縮小・ドラッグで範囲を拡大'};
 const app={st:null,sel:{type:null},tool:'select',tool3:'grab',multi:null,pending:null,opt:Object.assign({dartW:2.5,dartD:9,tuckW:3,tuckD:6,slashAmt:4,slashMode:'rotate',snap:true,ironR:6,ironK:.5,btnD:1.5,btnKind:'button',stOff:.6,stLen:.4,stColor:'#f2e9d8',stRows:1,prText:'LOGO',prH:4,prW:10,prColor:'#ffffff',pleatN:6,pleatW:3,pleatD:20,nest:true,grW:2,grH:1},store.get('opt',{})),
   body:Object.assign({},PS.body.DEF,{skin:'skin'},store.get('body',{})),sim:Object.assign({h:2.2,seams:true},store.get('sim',{}))};
@@ -152,7 +152,7 @@ app.panel=()=>{
     if(app.tool==='print')h+=`<h3>ツール設定：プリント</h3><div class="row"><label for="f-prt">文字</label><input type="text" id="f-prt" data-k="o.prText" value="${esc(app.opt.prText)}"></div>`+rng('o.prH','文字の高さ',.5,40,.5,app.opt.prH,' cm')+`<div class="row"><label for="f-prc">文字の色</label><input type="color" id="f-prc" data-k="o.prColor" value="${app.opt.prColor}"></div>`+rng('o.prW','画像の幅',1,80,.5,app.opt.prW,' cm')+`<div class="row"><label>画像</label><div class="btns" style="margin:0"><label class="btn" style="display:inline-flex;align-items:center">${app.printImg?'画像を選び直す':'画像を選ぶ'}<input type="file" id="f-primg" accept="image/*" hidden></label> ${app.printImg?'<button class="btn" data-a="primgx">画像をやめる</button>':''}</div></div><p class="note">画像を選ぶと画像を、選ばなければ文字を置きます。</p>`;
     if(app.tool==='pleat')h+=`<h3>ツール設定：プリーツ</h3>`+rng('o.pleatN','本数',1,40,1,app.opt.pleatN,'本')+rng('o.pleatW','ひだの幅',.5,10,.5,app.opt.pleatW,' cm')+rng('o.pleatD','長さ',1,120,.5,app.opt.pleatD,' cm');
     if(app.tool==='scissors')h+=`<h3>はさみ</h3><div class="row"><label><input type="checkbox" id="o-cutSew"${app.opt.cutSew!==false?' checked':''}> 切り口を縫い合わせたままにする</label></div><p class="note">切ったあと、2枚は切り口で縫われたままなので3Dの形は変わりません。外すと別々のパーツになります。</p>`;
-    if(app.tool==='knife')h+=rng('o.slashAmt','開き量',.5,20,.5,app.opt.slashAmt,' cm')+sel('o.slashMode','方式',{rotate:'回転（ヒンジ）展開',parallel:'平行展開'},app.opt.slashMode)+`<p class="note">回転：線の終点を支点に開く（フレア・ギャザー分）。平行：全体を平行に開く（タック・プリーツ分）。</p>`}
+    if(app.tool==='knife')h+=rng('o.slashAmt','開き量',.5,20,.5,app.opt.slashAmt,' cm')+sel('o.slashMode','方式',{rotate:'回転（ヒンジ）展開',parallel:'平行展開'},app.opt.slashMode)+`<p class="note">① 展開の軸をドラッグで引く → ② 広げる側のパーツをクリック → ③ マウスで幅を決めてクリック（数字＋Enterでも可・Tabで回転／平行を切替）。回転は、マウスから遠い方の軸の端を支点に開きます。</p>`}
   if(s.type==='piece'||s.type==='point'||s.type==='edge'){const P=piece(s.p);if(P){const FL=G.flat(P.pts),b=G.bbox(FL);
     if(s.type==='point'){const p=P.pts[s.i];if(p)h+=`<h3>アンカーポイント</h3>`+num('pt.x','X',p.x)+num('pt.y','Y',p.y)+`<div class="btns"><button class="btn${p.hi||p.ho?'':' on'}" data-a="corner">角</button><button class="btn${p.hi||p.ho?' on':''}" data-a="smooth">なめらか</button><button class="btn" data-a="del">削除</button></div>`}
     if(s.type==='edge'){const n=P.pts.length,a=P.pts[s.i],c=P.pts[(s.i+1)%n],cv=G.curve(a,c),L=G.polyLen([...G.segPts(P.pts,s.i),c]);if((s.more||[]).length){const all=[{p:s.p,i:s.i},...s.more];let tot=0;for(const m of all){const Q=piece(m.p);if(!Q)continue;const nn=Q.pts.length;tot+=G.polyLen([...G.segPts(Q.pts,m.i),Q.pts[(m.i+1)%nn]])}h+=`<h3>選んだ辺 ${all.length} 本</h3><p class="note">合計の長さ ${app.fmtL(tot)}（Shift＋クリックで追加・外す）</p>`}h+=`<h3>辺${cv?'（曲線）':''}</h3>`+num('edge.len','長さ (cm)',L)+`<p class="note">長さを入力すると終点側のアンカーが辺の向きに沿って動きます。</p>`+num('edge.sa','この辺の縫い代 (cm)',(P.saE||{})[a.id]??(P.sa??1))+num('edge.el','ゴム（縮んだ長さ %）',(P.elastic||{})[a.id]??100,1)+`<div class="row"><label for="f-cord">ドローコードを通す</label><input type="checkbox" id="f-cord" data-k="edge.cord"${(P.cords||{})[a.id]?' checked':''}></div>`+((P.cords||{})[a.id]?`<div class="row"><label for="f-cordc">コードの色</label><input type="color" id="f-cordc" data-k="edge.cordc" value="${(P.cords[a.id].c)||'#f2f2f2'}"></div><p class="note">締め具合は上の「ゴム（縮んだ長さ %）」で変えられます。</p>`:'')+`<div class="btns"><button class="btn" data-a="straight">直線にする</button><button class="btn" data-a="split">中点にアンカー追加</button></div>`}
@@ -480,6 +480,7 @@ function dup(P,dx,dy){const Q=app.clonePiece(P,dx,dy);Q.name=P.name+'（コピ�
 addEventListener('keydown',e=>{
   if(location.hash==='#avatar')return;
   if(e.target.matches('input,select,textarea'))return;
+  if(E.slashKey&&!e.ctrlKey&&!e.metaKey&&E.slashKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   /* グループ化（Ctrl/⌘+G）・解除（Ctrl/⌘+Shift+G） */
   if(mod&&k==='j'){e.preventDefault();app.joinPieces();return}
@@ -503,7 +504,7 @@ addEventListener('keydown',e=>{
   if(mod&&k==='0'){e.preventDefault();E.fit();E.render();return}
   if(mod&&(k==='1'||k==='2'||k==='3')){e.preventDefault();if(k==='3'){lay.mode='both';applyLayout()}else app.layout(k==='1'?'3d':'2d');return}
   if(mod||e.altKey)return;
-  if(e.code==='Space'){e.preventDefault();/* ボタンにフォーカスがあると Space で二重に押されるので外す */if(document.activeElement&&document.activeElement.matches('button,[role=button],summary'))document.activeElement.blur();if(over==='3d'||lay.mode==='3d'){if(!e.repeat)togglePlay()}else{if(!e.repeat){E.spaceT=performance.now();E.spaceUsed=false}E.setSpace(true)}return}
+  if(e.code==='Space'){e.preventDefault();/* ボタンにフォーカスがあると Space で二重に押されるので外す */if(document.activeElement&&document.activeElement.matches('button,[role=button],summary'))document.activeElement.blur();if(over==='3d'||lay.mode==='3d'){if(!e.repeat)spacePlay()}else{if(!e.repeat){E.spaceT=performance.now();E.spaceUsed=false}E.setSpace(true)}return}
   if(e.key.startsWith('Arrow')){e.preventDefault();const d=e.shiftKey?1:.1;nudge(e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0);return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel();return}
   if(e.key==='Enter'&&app.tool==='curve'&&E.curveDone()){e.preventDefault();return}
@@ -514,7 +515,7 @@ addEventListener('keydown',e=>{
   if(k==='f'){E.fit();E.render();return}
   if(over==='3d'){const t3=TL3.find(t=>t[2]===e.key.toUpperCase());if(t3)setTool3(t3[0]);return}
   {const K=e.key.toUpperCase(),combo=e.shiftKey&&K.length===1?'⇧'+K:K;const t=TL.find(t=>t[2]===combo)||TL.find(t=>t[2]===K);if(t)setTool(t[0])}});
-addEventListener('keyup',e=>{if(e.code==='Space'){/* 2Dの上でも Space を押してすぐ離せば再生／停止（押したままドラッグは画面の移動） */const tap=E.spaceT&&performance.now()-E.spaceT<350&&!E.spaceUsed;E.spaceT=0;E.setSpace(false);if(tap&&!e.target.matches('input,select,textarea'))togglePlay()}});
+addEventListener('keyup',e=>{if(e.code==='Space'){/* 2Dの上でも Space を押してすぐ離せば再生／停止（押したままドラッグは画面の移動） */const tap=E.spaceT&&performance.now()-E.spaceT<350&&!E.spaceUsed;E.spaceT=0;E.setSpace(false);if(tap&&!e.target.matches('input,select,textarea'))spacePlay()}});
 addEventListener('blur',()=>E.setSpace(false));
 
 /* ---------- コマンドライン ---------- */
@@ -817,6 +818,12 @@ function updateMeshes(){if(!S)return;const pressOn=app.sim.press,strainOn=app.si
     if(_n.x*S.x[B.i]+_n.z*S.z[B.i]<0)_n.negate();m.position.set(S.x[B.i]+_n.x*.003,S.y[B.i]+_n.y*.003,S.z[B.i]+_n.z*.003);m.quaternion.setFromUnitVectors(_up,_n)}
   drawDeco();drawHi();const pa=pinPts.geometry.attributes.position,pins=[...S.pins].slice(0,64);pins.forEach((i,k)=>pa.array.set([S.x[i],S.y[i],S.z[i]],k*3));pinPts.geometry.setDrawRange(0,pins.length);pa.needsUpdate=true}
 function status(){if(!S){return}$('#status').textContent=!playing?'一時停止中':S.settled?`着せ付け完了・パーツ ${S.pieces.length}・布の点 ${S.n}`:S.t<1.4?'縫い合わせ中…':'ドレープ計算中…'}
+/* Space：止まっている時は縫い合わせ＋着せ付けまでまとめて実行（平面のパーツは体に戻す・着せ終わった後なら最初から着せ直す）。再生中なら停止 */
+function spacePlay(){if(playing){togglePlay();return}const fl=app.st.pieces.filter(q=>q.flat3&&!q.hidden);
+  if(fl.length){app.setFlat(fl.map(q=>q.id),false);clearTimeout(rb);keepNext=true}
+  if(fl.length||!S||S.settled){buildSim(false);toast('縫い合わせて着せ付けます（もう一度 Space で停止）')}
+  togglePlay()}
+app.spacePlay=spacePlay;
 function togglePlay(){playing=!playing;$('#play').textContent=playing?'■ 停止':'▶ シミュレーション';if(playing&&S){S.settled=false;S.wake=S.t}status()}
 $('#play').onclick=e=>{togglePlay();e.currentTarget.blur()};$('#reset').onclick=()=>{buildSim(false);if(!playing)togglePlay()};
 $('#tSeam').onclick=()=>{app.sim.seams=!app.sim.seams;store.set('sim',app.sim);$('#tSeam').classList.toggle('on',app.sim.seams);updateMeshes()};$('#tSeam').classList.toggle('on',app.sim.seams);
@@ -997,7 +1004,7 @@ applyLayout();
 /* ---------- ツールの説明（マウスを乗せると表示） ---------- */
 {const tip=$('#tip');let cur=null,tm=null;
   const info=el=>{const t2=el.dataset.tool,t3=el.dataset.tool3;if(t2){const t=TL.find(x=>x[0]===t2);return{n:t[1],k:t[2],d:HINTS[t2]}}if(t3){const t=TL3.find(x=>x[0]===t3);return{n:t[1],k:t[2],d:HINTS3[t3]}}
-    const ti=el.dataset.tip||el.getAttribute('title');if(!ti)return null;if(el.getAttribute('title')){el.dataset.tip=ti;el.removeAttribute('title')}const m=/^(.*?)[（(]([^）)]+)[）)](.*)$/.exec(ti);return m&&/^(Ctrl|Shift|[A-Z0-9]$)/.test(m[2])?{n:m[1],k:m[2],d:m[3].replace(/^[／\s]+/,'')}:{n:ti}};
+    if(el.dataset.d&&el.dataset.tip)return{n:el.dataset.tip,d:el.dataset.d};const ti=el.dataset.tip||el.getAttribute('title');if(!ti)return null;if(el.getAttribute('title')){el.dataset.tip=ti;el.removeAttribute('title')}const m=/^(.*?)[（(]([^）)]+)[）)](.*)$/.exec(ti);return m&&/^(Ctrl|Shift|[A-Z0-9]$)/.test(m[2])?{n:m[1],k:m[2],d:m[3].replace(/^[／\s]+/,'')}:{n:ti}};
   document.addEventListener('pointerover',e=>{if(app.opt.tips===false)return;const el=e.target.closest('[data-tool],[data-tool3],[title],[data-tip]');if(el===cur)return;cur=el;clearTimeout(tm);tip.classList.remove('on');if(!el||el.closest('#svg'))return;
     const I=info(el);if(!I)return;tm=setTimeout(()=>{tip.innerHTML=`<b>${esc(I.n)}</b>${I.k?`<kbd>${esc(I.k)}</kbd>`:''}${I.d?`<p>${esc(I.d)}</p>`:''}`;const r=el.getBoundingClientRect(),tw=300;
       let x=r.right+10,y=r.top;if(x+tw>innerWidth)x=Math.max(8,r.left-tw-10);if(el.closest('.top,.ov.tr,.vbtns')){x=Math.min(innerWidth-tw-8,Math.max(8,r.left));y=r.bottom+8}
@@ -1109,7 +1116,7 @@ async function walkAnim(on){if(on===undefined)on=!walking;if(!on){if(walking)wal
 app.walkAnim=walkAnim;
 /* ---------- 断面表示（体と服を切って内側を見る） ---------- */
 const clipModes=[null,{n:[0,0,-1],l:'前半分を切る'},{n:[-1,0,0],l:'右半分を切る'}];let clipK=0;
-function setClip(k){clipK=k%clipModes.length;const m=clipModes[clipK];renderer.clippingPlanes=m?[new THREE.Plane(new THREE.Vector3(...m.n),0)]:[];bodyMat.side=m?THREE.DoubleSide:THREE.FrontSide;bodyMat.needsUpdate=true;$('#tClip').classList.toggle('on',!!m);$('#tClip').textContent=m?'断面：'+m.l.replace('を切る',''):'断面';toast(m?`断面表示：${m.l}`:'断面表示をやめました')}
+function setClip(k){clipK=k%clipModes.length;const m=clipModes[clipK];renderer.clippingPlanes=m?[new THREE.Plane(new THREE.Vector3(...m.n),0)]:[];bodyMat.side=m?THREE.DoubleSide:THREE.FrontSide;bodyMat.needsUpdate=true;$('#tClip').classList.toggle('on',!!m);{const b=$('#tClip');if(b.dataset.ico)b.dataset.tip=m?'断面：'+m.l.replace('を切る',''):'断面';else b.textContent=m?'断面：'+m.l.replace('を切る',''):'断面'}toast(m?`断面表示：${m.l}`:'断面表示をやめました')}
 /* ---------- 体の周囲を測る（メジャー） ---------- */
 const tapeLine=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffb84d,depthTest:false}));tapeLine.renderOrder=12;tapeLine.visible=false;scene.add(tapeLine);
 function girthAt(hcm){if(!F)return null;const y=hcm/100,inside=(x,z)=>F.sample(x,y,z)<0;let cx=0,cz=0;
@@ -1253,4 +1260,25 @@ let acc=0;(function loop(){requestAnimationFrame(loop);if(ironing)iron();if(page
 $('#ov3').addEventListener('click',e=>{const b=e.target.closest('[data-gender]');if(b)app.setGender(b.dataset.gender)});syncGender();
 window.__ps={app,camera,controls,giz,renderer,scene,undo,redo,doUndo,doRedo,store,toast,get bodyMesh(){return bodyMesh},get playing(){return playing},togglePlay:()=>togglePlay(),buildSim:k=>buildSim(k),updateMeshes:()=>updateMeshes(),get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
 if(PS.pro)PS.pro.init(window.__ps);
+/* 3D右上のボタンをアイコンに（名前と説明はマウスを乗せると出る） */
+(function(){const I={
+ f:['女性','<circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/>'],
+ m:['男性','<circle cx="10" cy="14" r="5"/><path d="M13.6 10.4L20 4M15 4h5v5"/>'],
+ tStrain:['ストレイン','<rect x="8" y="6" width="8" height="12" rx="1"/><path d="M2.5 12h3.5M18 12h3.5M4.5 10l-2 2 2 2M19.5 10l2 2-2 2"/>'],
+ tPress:['圧力','<path d="M7 3v6M5 7l2 2 2-2M12 3v7M10 8l2 2 2-2M17 3v6M15 7l2 2 2-2"/><path d="M3 18c3-4 15-4 18 0"/><path d="M3 21h18"/>'],
+ tSelf:['布の衝突','<path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 16c3-3 6 3 9 0s6 3 9 0"/><path d="M8 10.5v3M16 10.5v3"/>'],
+ tSeam:['縫い線','<path d="M5 3c2 6 2 12 0 18M19 3c-2 6-2 12 0 18"/><path d="M8 7h8M8 12h8M8 17h8" stroke-dasharray="2 2.2"/>'],
+ tPins:['ピンを全解除','<path d="M9 3h6l-1 5 3 3H7l3-3z"/><path d="M12 11v5"/><path d="M15.5 16.5l5 5M20.5 16.5l-5 5"/>'],
+ tFront:['正面','<circle cx="12" cy="6" r="2.6"/><path d="M7 21v-5.5a5 5 0 0 1 10 0V21"/><path d="M3 9V4h5M21 9V4h-5"/>'],
+ tFlat:['平面で配置','<path d="M3 16l9-4 9 4-9 4z"/><path d="M12 3v6M9.2 6.4L12 9l2.8-2.6"/>'],
+ tSpin:['回転（ターンテーブル）','<ellipse cx="12" cy="17" rx="8" ry="3"/><path d="M12 4v10"/><path d="M8 7.5a5 3 0 0 1 8 0"/><path d="M14.5 5.5L16 7.5l-2.3.6"/>'],
+ tWalk:['歩く','<circle cx="13.5" cy="4.2" r="1.9"/><path d="M12.5 8.2L10.5 14l3 2.6V21M12.5 8.2l3 3.6 3 .8M12.5 8.2l-3.7 2-1.3 3.3M10.5 14l-3 6.8"/>'],
+ tClip:['断面','<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M12 3v18" stroke-dasharray="2.4 2"/><path d="M4 7l8 4 8-4"/>'],
+ tShot:['画像を保存','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.6-3h4.8L16 7"/><circle cx="12" cy="13.5" r="3.6"/>']};
+ const go=()=>{const ov=$('#ov3');if(!ov)return;
+  ov.querySelectorAll('button').forEach(b=>{const k=b.dataset.gender||b.id,d=I[k];if(!d||b.dataset.ico)return;b.dataset.ico=1;
+   const desc=b.title||(b.closest('[title]')&&b.closest('[title]').title)||'';b.removeAttribute('title');b.setAttribute('aria-label',d[0]);b.dataset.tip=d[0];if(desc&&desc!==d[0])b.dataset.d=desc;
+   b.classList.add('ib3');b.innerHTML=`<svg viewBox="0 0 24 24">${d[1]}</svg>`});
+  const g=ov.querySelector('.gsw');if(g)g.removeAttribute('title')};
+ go();setTimeout(go,0);setTimeout(go,900);setTimeout(go,3000)})();
 })();

@@ -51,28 +51,39 @@ G.tuck=(pc,e,t,w,depth)=>{t=Math.max(.05,Math.min(.95,t));const f=G.frameAt(pc,e
   const L1=mk(-w/2),L2=mk(w/2);(pc.lines=pc.lines||[]).push(L1,L2);
   return{id:G.uid('s'),a:{p:pc.id,line:L1.id},b:{p:pc.id,line:L2.id},rev:false,kind:'tuck'}};
 /* 切り開き展開（スラッシュ＆スプレッド）：P1→P2 の線で切り、P2 側をヒンジに回転（または平行に移動）して開く */
-G.slash=(pc,P1,P2,amount,mode)=>{
-  G.flatten(pc);const pts=pc.pts,n=pts.length,dx=P2.x-P1.x,dy=P2.y-P1.y,hits=[];
+/* 展開の軸で外周を2つに分ける：C1＝E1→E2（両端含む）、C2＝残り */
+G.slashSplit=(pts,P1,P2)=>{const n=pts.length,dx=P2.x-P1.x,dy=P2.y-P1.y,hits=[];
   for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n],ex=b.x-a.x,ey=b.y-a.y,den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)continue;
     const t=((a.x-P1.x)*ey-(a.y-P1.y)*ex)/den,s=((a.x-P1.x)*dy-(a.y-P1.y)*dx)/den;if(s>=0&&s<1)hits.push({i,t,s,x:P1.x+dx*t,y:P1.y+dy*t})}
-  if(hits.length<2)return false;
+  if(hits.length<2)return null;
   hits.sort((p,q)=>Math.abs(p.t)-Math.abs(q.t));const h1=hits[0];
   const rest=hits.filter(h=>h!==h1).sort((p,q)=>Math.abs(p.t-1)-Math.abs(q.t-1));const h2=rest[0];
-  if(!h2||h1.i===h2.i||G.dist(h1,h2)<1)return false;
+  if(!h2||h1.i===h2.i||G.dist(h1,h2)<1)return null;
   const E1=G.P(h1.x,h1.y),E2=G.P(h2.x,h2.y);
   const ins=[[h1.i,h1.s,E1],[h2.i,h2.s,E2]].sort((p,q)=>q[0]-p[0]);const arr=pts.slice();for(const [i,,P] of ins)arr.splice(i+1,0,P);
   const N=arr.length,i1=arr.indexOf(E1),i2=arr.indexOf(E2),C1=[],C2=[];
   for(let i=i1;;i=(i+1)%N){C1.push(arr[i]);if(i===i2)break}
   for(let i=(i2+1)%N;i!==i1;i=(i+1)%N)C2.push(arr[i]);
+  return{E1,E2,C1,C2}};
+/* 軸のどちら側か（+1／-1） */
+G.sideOf=(P1,P2,q)=>Math.sign((P2.x-P1.x)*(q.y-P1.y)-(P2.y-P1.y)*(q.x-P1.x))||1;
+/* 展開：side（広げる側の点）があればその側を動かす。hinge は回転の支点（'b'＝軸の終わり側〈既定〉／'a'＝始まり側） */
+G.slash=(pc,P1,P2,amount,mode,side,hinge)=>{
+  G.flatten(pc);const sp=G.slashSplit(pc.pts,P1,P2);if(!sp)return false;const {E1,E2,C1,C2}=sp,dx=P2.x-P1.x,dy=P2.y-P1.y;
+  /* 固定側 F（Ea→Eb、両端含む）と動かす側 M */
+  let F=C1,M=C2,Ea=E1,Eb=E2;
+  if(side){const cen=C2.length?C2.reduce((a,p)=>({x:a.x+p.x/C2.length,y:a.y+p.y/C2.length}),{x:0,y:0}):null;
+    const s2=cen?G.sideOf(P1,P2,cen):-G.sideOf(P1,P2,C1[Math.floor(C1.length/2)]);
+    if(G.sideOf(P1,P2,side)!==s2){F=[E2,...C2,E1];M=C1.slice(1,-1);Ea=E2;Eb=E1}}
+  const H=hinge==='a'?E1:E2;
   const build=sg=>{
     if(mode==='parallel'){let nx=-dy,ny=dx;const l=Math.hypot(nx,ny);nx/=l;ny/=l;
-      const c=C2.length?C2[Math.floor(C2.length/2)]:{x:0,y:0};if((c.x-E1.x)*nx+(c.y-E1.y)*ny<0){nx=-nx;ny=-ny}
-      const v={x:nx*amount,y:ny*amount},mv=p=>({id:p.id,x:p.x+v.x,y:p.y+v.y});
-      return[...C1,G.P(E2.x+v.x,E2.y+v.y),...C2.map(mv),G.P(E1.x+v.x,E1.y+v.y)]}
-    const R=G.dist(E1,E2),th=sg*amount/R,c=Math.cos(th),s=Math.sin(th),rot=p=>({id:p.id,x:E2.x+(p.x-E2.x)*c-(p.y-E2.y)*s,y:E2.y+(p.x-E2.x)*s+(p.y-E2.y)*c});
-    const r1=rot(E1);r1.id=G.uid('p');return[...C1,...C2.map(rot),r1]};
+      const c=M.length?M[Math.floor(M.length/2)]:side||{x:0,y:0};if((c.x-E1.x)*nx+(c.y-E1.y)*ny<0){nx=-nx;ny=-ny}
+      const v={x:nx*amount,y:ny*amount},mv=p=>({...p,id:p.id,x:p.x+v.x,y:p.y+v.y});
+      return[...F,G.P(Eb.x+v.x,Eb.y+v.y),...M.map(mv),G.P(Ea.x+v.x,Ea.y+v.y)]}
+    const R=G.dist(E1,E2),th=sg*amount/R,c=Math.cos(th),s=Math.sin(th),rot=p=>({id:p.id,x:H.x+(p.x-H.x)*c-(p.y-H.y)*s,y:H.y+(p.x-H.x)*s+(p.y-H.y)*c});
+    const out=[...F];if(H!==Eb){const r=rot(Eb);r.id=G.uid('p');out.push(r)}out.push(...M.map(rot));if(H!==Ea){const r=rot(Ea);r.id=G.uid('p');out.push(r)}return out};
   const A=build(1),B=build(-1);pc.pts=Math.abs(G.area(A))>=Math.abs(G.area(B))?A:B;
-  if(mode!=='parallel'){/* 切り開いた線を内部線（目印）として残す */}
   return true};
 G.mirror=pc=>{pc.pts=pc.pts.map(p=>{const q={id:p.id,x:-p.x,y:p.y};if(p.ho)q.hi={x:-p.ho.x,y:p.ho.y};if(p.hi)q.ho={x:-p.hi.x,y:p.hi.y};if(p.smooth)q.smooth=true;return q}).reverse();(pc.lines||[]).forEach(l=>{l.a={x:-l.a.x,y:l.a.y};l.b={x:-l.b.x,y:l.b.y}})};
 /* ---------- ベジェ曲線（イラストレーター式：アンカー＋ハンドル） ---------- */
