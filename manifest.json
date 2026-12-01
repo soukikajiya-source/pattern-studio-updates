@@ -1,7 +1,7 @@
 {
- "version": "0.12.8",
+ "version": "0.12.9",
  "minShell": "0.5.0",
- "notes": "ガイド線をペン式に続けて引く／ダーツ・タックをマーベラス式に／直角処理",
+ "notes": "イラレ形式（.ai）に型紙の情報を全部入れて保存・そのまま開き直せる",
  "files": [
   {
    "path": "index.html",
@@ -9,11 +9,11 @@
   },
   {
    "path": "js/ai.js",
-   "sha256": "f9ed6d1566ea049e6a5c5304f3b521a1453a47bc493e1207889441e07c4f2cef"
+   "sha256": "c3a015bf739f45ba958a8fead88febf2038ef99555a2121d9bca3f7ab4ffeab5"
   },
   {
    "path": "js/app.js",
-   "sha256": "45bb31b849cdfbca80eac78318182b0d79b176db97e41b9fcb8c337a091a5807"
+   "sha256": "370158e7e560e46975c15e75ef6b02390a2a9373ada94f83e13069434adfe6d3"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c528604be4445096679dfb5a8b73328072ee78aab758b4cd865424c4e08c8f41"
+   "sha256": "358afa494bb24b698fc409ab2d3e7992b005b6d896549701a68af3f2e03d173a"
   },
   {
    "path": "js/cloth.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "b506b59e9239a68adbcd8f01fc520bbc7ffcb357623fd882a55b3b0f70e69f38"
+   "sha256": "acbaed9e61710273c3f51639f6318f7e6f9e39119a8603af0bd193bae3fe86e5"
   },
   {
    "path": "vendor/OrbitControls.js",

@@ -1035,7 +1035,7 @@ $('#export').onclick=async()=>{const out=svgString();if(!out){toast('パーツ�
 /* デスクトップ版：ファイル操作 */
 if(window.desktop){let cur=null;const title=()=>document.title=(cur?cur.split(/[\\/]/).pop()+' — ':'')+'Pattern Studio';
   const valid=d=>d&&Array.isArray(d.pieces)&&Array.isArray(d.seams)&&d.pieces.every(p=>Array.isArray(p.pts));
-  const save=async asNew=>{const r=await window.desktop.savePattern(JSON.stringify({app:'pattern-studio',version:2,...app.st,body:app.body},null,1),asNew?null:cur);if(r){cur=r;title();toast('保存しました')}};
+  const save=async asNew=>{const isAI=!asNew&&cur&&/\.ai$/i.test(cur);let txt=JSON.stringify({app:'pattern-studio',version:2,...app.st,body:app.body},null,1);if(isAI&&PS.ai&&PS.ai.aiText){const t=await PS.ai.aiText();if(t)txt=t}const r=await window.desktop.savePattern(txt,asNew?null:cur);if(r){cur=r;title();toast('保存しました')}};
   window.desktop.onMenu(async cmd=>{
     if(cmd==='new'){location.hash='#home';cur=null;title()}
     else if(cmd==='open'){app.onOpened=p=>{cur=p;title()};app.openFile()}
@@ -1132,7 +1132,7 @@ $('#home').addEventListener('dblclick',e=>{const nm=e.target.closest('.hnm'),o=e
   inp.addEventListener('keydown',k=>{if(k.key==='Enter')done();if(k.key==='Escape')app.homePanel()});inp.addEventListener('blur',done);inp.addEventListener('click',k=>k.stopPropagation())});
 /* ファイルを開く（デスクトップ版はOSのダイアログ、Web版はファイル選択） */
 const validSt=d=>d&&Array.isArray(d.pieces)&&Array.isArray(d.seams)&&d.pieces.every(p=>Array.isArray(p.pts));
-app.openText=(text,name)=>{try{const d=JSON.parse(text);if(!validSt(d))throw 0;saveRecent();if(d.body){Object.assign(app.body,d.body);buildBody()}undo.push(JSON.stringify(app.st));load({pieces:d.pieces,seams:d.seams,guides:d.guides||[]});store.set('st',app.st);
+app.openText=(text,name)=>{try{if(/^%PDF/.test(text)){const j=PS.projectFrom&&PS.projectFrom(text);if(!j){toast('この .ai には型紙アプリの情報がありません（「イラレから読み込む」で形だけ取り込めます）');return false}text=j}const d=JSON.parse(text);if(!validSt(d))throw 0;saveRecent();if(d.body){Object.assign(app.body,d.body);buildBody()}undo.push(JSON.stringify(app.st));load({pieces:d.pieces,seams:d.seams,guides:d.guides||[]});store.set('st',app.st);
   newDoc((name||'読み込んだ型紙').replace(/\.[^.]+$/,''));saveRecent();location.hash='#work';toast('読み込みました');return true}catch(e){toast('型紙ファイルとして読み込めませんでした');return false}};
 app.openFile=async()=>{if(window.desktop&&window.desktop.openPattern){const r=await window.desktop.openPattern();if(r&&app.openText(r.text,r.path.split(/[\\/]/).pop())&&app.onOpened)app.onOpened(r.path);return}
   const i=document.createElement('input');i.type='file';i.accept='.json,.psp,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>app.openText(t,f.name))};i.click()};

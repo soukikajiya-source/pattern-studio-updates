@@ -42,7 +42,10 @@ function pdfBytes(){const D=shapes();if(!D)return null;const W=D.w*K,H=D.h*K,f=v
   const objs=[],add=s=>{objs.push(s);return objs.length};
   const cat=add(''),pagesN=add(''),pageN=add(''),contN=add(''),fontN=add(''),cidN=add(''),fdN=add('');const ocN=keys.map(k=>add(''));
   const enc=new TextEncoder();
-  objs[cat-1]=`<< /Type /Catalog /Pages ${pagesN} 0 R /OCProperties << /OCGs [${ocN.map(n=>n+' 0 R').join(' ')}] /D << /Order [${ocN.map(n=>n+' 0 R').join(' ')}] /ON [${ocN.map(n=>n+' 0 R').join(' ')}] >> >> >>`;
+  /* 型紙アプリの情報（縫い合わせ・配置・生地など全部）を PDF の添付ファイルとして埋め込む。中身は16進の文字だけなので、ファイル全体が文字だけになる */
+  const app0=X().app,proj=JSON.stringify({app:'pattern-studio',version:2,...app0.st,body:app0.body});let hx='';for(const b of enc.encode(proj))hx+=(b<16?'0':'')+b.toString(16);hx+='>';
+  const embN=add({dict:`<< /Type /EmbeddedFile /Subtype /application#2Fjson /Filter /ASCIIHexDecode /Length ${hx.length} >>`,bytes:enc.encode(hx)}),fsN=add(`<< /Type /Filespec /F (pattern-studio.json) /UF (pattern-studio.json) /EF << /F ${embN} 0 R >> /Desc (Pattern Studio project) >>`);
+  objs[cat-1]=`<< /Type /Catalog /Pages ${pagesN} 0 R /PSProject ${embN} 0 R /Names << /EmbeddedFiles << /Names [(pattern-studio.json) ${fsN} 0 R] >> >> /OCProperties << /OCGs [${ocN.map(n=>n+' 0 R').join(' ')}] /D << /Order [${ocN.map(n=>n+' 0 R').join(' ')}] /ON [${ocN.map(n=>n+' 0 R').join(' ')}] >> >> >>`;
   objs[pagesN-1]=`<< /Type /Pages /Kids [${pageN} 0 R] /Count 1 >>`;
   objs[pageN-1]=`<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${f(W)} ${f(H)}] /ArtBox [0 0 ${f(W)} ${f(H)}] /Resources << /Font << /F1 ${fontN} 0 R >> /Properties << ${ocN.map((n,i)=>`/oc${i} ${n} 0 R`).join(' ')} >> >> /Contents ${contN} 0 R >>`;
   const cb=enc.encode(content);objs[contN-1]={dict:`<< /Length ${cb.length} >>`,bytes:cb};
@@ -50,7 +53,7 @@ function pdfBytes(){const D=shapes();if(!D)return null;const W=D.w*K,H=D.h*K,f=v
   objs[cidN-1]=`<< /Type /Font /Subtype /CIDFontType0 /BaseFont /KozGoPr6N-Regular /CIDSystemInfo << /Registry (Adobe) /Ordering (Japan1) /Supplement 6 >> /FontDescriptor ${fdN} 0 R /DW 1000 >>`;
   objs[fdN-1]=`<< /Type /FontDescriptor /FontName /KozGoPr6N-Regular /Flags 4 /FontBBox [-538 -374 1254 1418] /ItalicAngle 0 /Ascent 880 /Descent -120 /CapHeight 763 /StemV 116 >>`;
   keys.forEach((k,i)=>objs[ocN[i]-1]=`<< /Type /OCG /Name ${hex(L[k]).replace('<','<FEFF')} >>`);
-  const parts=[enc.encode('%PDF-1.6\n%\xe2\xe3\xcf\xd3\n')];let off=parts[0].length;const xref=[];
+  const parts=[enc.encode('%PDF-1.6\n%PSAI\n')];let off=parts[0].length;const xref=[];
   objs.forEach((o,i)=>{xref.push(off);const head=enc.encode(`${i+1} 0 obj\n`);let body;if(typeof o==='string')body=[enc.encode(o+'\nendobj\n')];else body=[enc.encode(o.dict+'\nstream\n'),o.bytes,enc.encode('\nendstream\nendobj\n')];
     parts.push(head,...body);off+=head.length+body.reduce((a,b)=>a+b.length,0)});
   let x=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;for(const o of xref)x+=String(o).padStart(10,'0')+' 00000 n \n';
@@ -179,7 +182,12 @@ function build({paths,texts}){const g=G();if(paths.some(p=>p.grp==='PATTERN')){p
     out.push({name:t.s.rid?(t.s.name||name):name,rid:t.s.rid,pts,lines,ox:b.x0,oy:b.y0})}
   return out}
 
+/* 埋め込んだ型紙アプリの情報を取り出す（見つからなければ null） */
+function projectFrom(text){const m=/\/PSProject (\d+) 0 R/.exec(text);if(!m)return null;const i=text.indexOf('\n'+m[1]+' 0 obj');if(i<0)return null;const a=text.indexOf('stream\n',i),b=text.indexOf('endstream',a);if(a<0||b<0)return null;
+  const hx=text.slice(a+7,b).replace(/[^0-9a-fA-F]/g,'');const by=new Uint8Array(hx.length>>1);for(let k=0;k<by.length;k++)by[k]=parseInt(hx.substr(k*2,2),16);try{return new TextDecoder().decode(by)}catch(e){return null}}
+PS.projectFrom=projectFrom;
 async function importFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();let data;
+  if(ext==='ai'||ext==='pdf'){const t=new TextDecoder('latin1').decode(new Uint8Array(await file.arrayBuffer()));const j=projectFrom(t);if(j&&X().app.openText){if(X().app.openText(j,file.name))X().toast('イラレ形式（.ai）の型紙を開きました（縫い合わせ・配置もそのまま）');return}}
   try{if(ext==='svg'||file.type==='image/svg+xml')data=fromSVG(await file.text());else if(ext==='ai'||ext==='pdf'){const buf=await file.arrayBuffer(),head=new TextDecoder('latin1').decode(new Uint8Array(buf).slice(0,2048));
       if(!head.includes('%PDF')&&head.includes('%!PS'))throw'古い形式の .ai です。イラストレーターで「PDF互換ファイルを作成」にチェックして保存し直すか、SVGで書き出してください';data=await fromPDF(buf)}
     else throw'SVG・.ai・PDF を選んでください';
@@ -254,5 +262,5 @@ function linkMenu(btn){if(LK.h){stopLink();return}document.querySelectorAll('.ct
 function initLink(){const head=document.getElementById('expBtn')||document.getElementById('export');if(!head||document.getElementById('aiLink'))return;const b=document.createElement('button');b.className='btn';b.id='aiLink';head.after(b);b.onclick=()=>linkMenu(b);linkUI()}
 setTimeout(initLink,0);addEventListener('load',initLink);
 
-PS.ai={startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
+PS.ai={aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
 })();
