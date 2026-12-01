@@ -681,7 +681,7 @@ function matFor(P){const fab=P.fabric;let m=mats.get(P.id);if(!m){m=new THREE.Me
   if(m.userData.key!==key){if(m.map)m.map.dispose();m.map=texFor(P);m.userData.key=key;
     if(m.normalMap)m.normalMap.dispose();const W=weaveTex(vs.w||'plain');m.normalMap=bakeTile(W.n.image,W.cm,bb,P.grain);m.normalScale.set(W.k,W.k);
     if(m.alphaMap){m.alphaMap.dispose();m.alphaMap=null}if(vs.alpha){const A=weaveTex(vs.alpha);m.alphaMap=bakeTile(A.a.image,A.cm,bb,P.grain);m.alphaTest=.45}else m.alphaTest=0;m.needsUpdate=true}
-  m.envMapIntensity=.75;m.roughness=vs.r??.88;m.sheen=vs.sh??.35;m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=.35;
+  m.envMapIntensity=.75;{/* 光沢（シーン）の色は生地の色を明るくしたもの：白っぽく浮かず、布らしい柔らかい照りになる */const bc=new THREE.Color(P.color||'#888').convertSRGBToLinear(),hsl={};bc.getHSL(hsl);m.sheenColor.setHSL(hsl.h,Math.min(1,hsl.s*.8),Math.min(.95,.55+hsl.l*.6))}m.roughness=vs.r??.88;m.sheen=vs.sh??.35;m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=.35;
   const op=vs.op??1;if((op<1)!==m.transparent){m.transparent=op<1;m.needsUpdate=true}m.opacity=op;m.depthWrite=op>=1;return m}
 /* 織りの模様をパーツの大きさの画像に敷き詰める（three.js r147 は地図ごとの繰り返し設定が効かないため） */
 function bakeTile(img,cm,bb,grain){const ppc=Math.min(20,3072/Math.max(bb.w,bb.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(bb.w*ppc));c.height=Math.max(8,Math.ceil(bb.h*ppc));const g=c.getContext('2d'),pat=g.createPattern(img,'repeat'),tp=Math.max(10,cm*ppc);
@@ -766,7 +766,13 @@ function btnObj(B){const r=B.d/200,k=B.kind||'button',g=new THREE.Group(),M=bMat
 function buildSim(keep){if(!F)buildBody();const old=S;
   S=C.build(simState(),F,{h:app.sim.h,prev:keep&&old&&old.F===F?old:null});S.F=F;S.self=app.sim.self;if(old&&keep)S.pins=new Set();
   clothGroup.children.slice().forEach(o=>{clothGroup.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose()})});
-  for(const p of S.pieces){const n=p.end-p.start,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(p.uv),2));g.setIndex(p.tris);
+  for(const p of S.pieces){const n=p.end-p.start,g=new THREE.BufferGeometry();
+    /* 表示用に三角形を4つに割り、辺の中点を曲面に沿って持ち上げる（しわの輪郭をなめらかに）。布の点（計算）は増やさない */
+    const T=p.tris,em=new Map(),E=[];const mid=(a,b)=>{const k=a<b?a*65536+b:b*65536+a;let v=em.get(k);if(v==null){v=n+E.length/2;em.set(k,v);E.push(a,b)}return v};const T2=[];
+    for(let t=0;t<T.length;t+=3){const a=T[t],b=T[t+1],c=T[t+2],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);T2.push(a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca)}
+    const N2=n+E.length/2,uv=new Float32Array(N2*2);uv.set(p.uv.slice(0,n*2));for(let k=0;k<E.length;k+=2){const v=n+k/2,a=E[k],b=E[k+1];uv[v*2]=(p.uv[a*2]+p.uv[b*2])/2;uv[v*2+1]=(p.uv[a*2+1]+p.uv[b*2+1])/2}
+    p.sub={E:Int32Array.from(E),n,cn:new Float32Array(n*3)};
+    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N2*3),3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(T2);
     p.mesh=new THREE.Mesh(g,matFor(piece(p.pc.id)));p.mesh.castShadow=p.mesh.receiveShadow=true;p.mesh.frustumCulled=false;p.mesh.userData.p=p;clothGroup.add(p.mesh);
     {const P=piece(p.pc.id);if(P&&P.backColor){p.back=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(P.backColor).convertSRGBToLinear(),roughness:.95,side:THREE.BackSide}));p.back.castShadow=true;p.back.frustumCulled=false;p.back.userData.p=p;clothGroup.add(p.back)}}}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(Math.max(1,S.sa.length)*6),3));
@@ -795,8 +801,8 @@ function pressReport(){const R={};for(let i=0;i<S.n;i++){const v=pressBuf[i];if(
   $('#pressList').innerHTML=L.length?L.slice(0,5).map(([r,k])=>{const [t,c]=lv(k);return`<div class="prow"><span>${r}</span><b>${k.toFixed(1)} kPa</b><i style="background:${c}">${t}</i></div>`}).join(''):'<div class="prow">体に触れている所がありません</div>'}
 function updateMeshes(){if(!S)return;const pressOn=app.sim.press,strainOn=app.sim.strain&&!pressOn;if(strainOn){if(!strainBuf||strainBuf.length!==S.n)strainBuf=new Float32Array(S.n);C.strain(S,strainBuf)}
   if(pressOn){computePress();const t=performance.now();if(t-pressT>400){pressT=t;pressReport()}}
-  for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
-    if(strainOn||pressOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array;for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(pressOn?pc3(pressBuf[i]):sc(strainBuf[i]),k);g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
+  for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}if(p.sub)subPos(p,arr);a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
+    if(strainOn||pressOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array;for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(pressOn?pc3(pressBuf[i]):sc(strainBuf[i]),k);if(p.sub){const E=p.sub.E,n=p.sub.n;for(let k=0;k<E.length;k+=2){const v=(n+k/2)*3,x=E[k]*3,y=E[k+1]*3;ca[v]=(ca[x]+ca[y])/2;ca[v+1]=(ca[x+1]+ca[y+1])/2;ca[v+2]=(ca[x+2]+ca[y+2])/2}}g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
     else if(p.mesh.material===strainMat)p.mesh.material=matFor(piece(p.pc.id));
     /* 表と裏の色：布の外側を向く面を一度だけ調べて、表／裏の材質を振り分ける（裏返すと逆） */
     if(p.back){p.back.visible=!(strainOn||pressOn);if(p.outer==null&&S.t>.3){const na=g.attributes.normal.array;let sum=0;for(let i=p.start,k=0;i<p.end;i++,k+=3)sum+=na[k]*S.x[i]+na[k+2]*S.z[i];p.outer=sum>=0?THREE.FrontSide:THREE.BackSide}
@@ -817,16 +823,24 @@ $('#tStrain').onclick=()=>{app.sim.strain=!app.sim.strain;if(app.sim.strain)app.
 $('#tPress').onclick=()=>{app.sim.press=!app.sim.press;if(app.sim.press)app.sim.strain=false;store.set('sim',app.sim);mapUI();pressT=0;pressE=null;updateMeshes()};mapUI();
 canvas.addEventListener('pointermove',e=>{const tip=$('#pressTip');if(!app.sim.press||!S||!pressBuf||e.buttons){tip.hidden=true;return}const h=pick(e);if(!h){tip.hidden=true;return}const v=pressBuf[h.i],r=$('#v3').getBoundingClientRect();
   tip.innerHTML=v<0?`${pressRegion(h.i)}：体から離れています`:`${pressRegion(h.i)}：<b>${(v/1000).toFixed(2)} kPa</b>（${(v/133.3).toFixed(1)} mmHg）`;tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.hidden=false});
-canvas.addEventListener('pointerleave',()=>{$('#pressTip').hidden=true});
+canvas.addEventListener('pointerleave',()=>{$('#pressTip').hidden=true;if(hoverPid){hoverPid=null;glow()}});
 $('#tSelf').onclick=()=>{app.sim.self=app.sim.self===false;store.set('sim',app.sim);$('#tSelf').classList.toggle('on',app.sim.self!==false);if(S){S.self=app.sim.self;S.settled=false;S.wake=S.t}};$('#tSelf').classList.toggle('on',app.sim.self!==false);
 /* 布をつかむ・ピン留め */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane();let grabbing=false;
 /* 3Dの右クリック（ほとんど動かさずに離したとき）でメニュー。右ドラッグは回転のまま */
 {let rd=null;canvas.addEventListener('pointerdown',e=>{if(e.button===2)rd={x:e.clientX,y:e.clientY}},true);canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('pointerup',e=>{if(e.button!==2||!rd)return;const mv=Math.hypot(e.clientX-rd.x,e.clientY-rd.y);rd=null;if(mv>5||page!=='work')return;const h=S&&pick(e);let pid=null;if(h){const p=S.pieces.find(q=>h.i>=q.start&&h.i<q.end);pid=p&&p.pc.id}ctxMenu(e.clientX,e.clientY,pid,null,null,true)})}
+/* 辺の中点：両端の点と面の向き（法線）から3次曲線の真ん中を求める（PN三角形と同じ考え方） */
+function subPos(p,arr){const {E,n,cn}=p.sub,T=p.tris;cn.fill(0);
+  for(let t=0;t<T.length;t+=3){const a=T[t]*3,b=T[t+1]*3,c=T[t+2]*3,ux=arr[b]-arr[a],uy=arr[b+1]-arr[a+1],uz=arr[b+2]-arr[a+2],vx=arr[c]-arr[a],vy=arr[c+1]-arr[a+1],vz=arr[c+2]-arr[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    for(const q of [a,b,c]){cn[q]+=nx;cn[q+1]+=ny;cn[q+2]+=nz}}
+  for(let i=0;i<n*3;i+=3){const L=Math.hypot(cn[i],cn[i+1],cn[i+2])||1;cn[i]/=L;cn[i+1]/=L;cn[i+2]/=L}
+  for(let k=0;k<E.length;k+=2){const a=E[k]*3,b=E[k+1]*3,v=(n+k/2)*3,dx=arr[b]-arr[a],dy=arr[b+1]-arr[a+1],dz=arr[b+2]-arr[a+2],wa=dx*cn[a]+dy*cn[a+1]+dz*cn[a+2],wb=-(dx*cn[b]+dy*cn[b+1]+dz*cn[b+2]);
+    /* 中点 = (a+b)/2 − (wa·na + wb·nb)/8 */
+    arr[v]=(arr[a]+arr[b])/2-(wa*cn[a]+wb*cn[b])/8;arr[v+1]=(arr[a+1]+arr[b+1])/2-(wa*cn[a+1]+wb*cn[b+1])/8;arr[v+2]=(arr[a+2]+arr[b+2])/2-(wa*cn[a+2]+wb*cn[b+2])/8}}
 const pick=e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
   const hit=ray.intersectObjects(S?S.pieces.map(p=>p.mesh):[],false)[0];if(!hit)return null;const p=hit.object.userData.p,f=hit.face;
-  let best=-1,bd=1e9;for(const v of [f.a,f.b,f.c]){const i=p.start+v,d=(S.x[i]-hit.point.x)**2+(S.y[i]-hit.point.y)**2+(S.z[i]-hit.point.z)**2;if(d<bd){bd=d;best=i}}return{i:best,point:hit.point}};
+  let best=-1,bd=1e9;const vs=[];for(const v of [f.a,f.b,f.c]){if(p.sub&&v>=p.sub.n){const k=(v-p.sub.n)*2;vs.push(p.sub.E[k],p.sub.E[k+1])}else vs.push(v)}for(const v of vs){const i=p.start+v,d=(S.x[i]-hit.point.x)**2+(S.y[i]-hit.point.y)**2+(S.z[i]-hit.point.z)**2;if(d<bd){bd=d;best=i}}return{i:best,point:hit.point}};
 /* 3D側のツール */
 function drawPal3(){$('#tools3').innerHTML=TOOLS3.map(t=>t?`<button class="tb${app.tool3===t[0]?' on':''}" data-tool3="${t[0]}" aria-label="${t[1]}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg><span class="k">${t[2]}</span></button>`:'<hr>').join('')}drawPal3();
 const setTool3=t=>{app.tool3=t;setTimeout(()=>E.render());tackA=null;app.pending=null;app.multi=null;document.querySelectorAll('#tools3 .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool3===t));$('#help3').textContent=HINTS3[t];canvas.style.cursor=t==='grab'?'':t==='iron'?'cell':'crosshair';hoverSide=null;app.panel();E.render();updateHi()};app.setTool3=setTool3;
@@ -840,7 +854,10 @@ let hoverSide=null;const hiObj=[0xffffff,0xffb84d,0x6a8cff].map(c=>{const g=new 
 function updateHi(){const sets=[hoverSide?sideParticles(hoverSide):[],[...(app.pending?sideParticles(app.pending):[]),...(app.multi?app.multi.a.flatMap(sideParticles):[])],app.multi?app.multi.b.flatMap(sideParticles):[]];
   hiObj.forEach((o,k)=>{o.userData.idx=sets[k].slice(0,4000);o.visible=page==='work'});drawHi()}
 function drawHi(){if(!S)return;for(const o of hiObj){const a=o.geometry.attributes.position,idx=o.userData.idx;idx.forEach((i,k)=>a.array.set([S.x[i],S.y[i],S.z[i]],k*3));o.geometry.setDrawRange(0,idx.length);a.needsUpdate=true}}
-app.onSel=updateHi;
+/* マウスを乗せたパーツ・選んでいるパーツを光らせる */
+let hoverPid=null;const glow=()=>{if(!S)return;const sel=app.sel&&app.sel.type!=='seam'?[app.sel.p,...(app.sel.multi||[])]:[];for(const p of S.pieces){const m=p.mesh&&p.mesh.material;if(!m||!m.emissive||m===strainMat)continue;const on=p.pc.id===hoverPid,se=sel.includes(p.pc.id);
+  m.emissive.setHex(on?0x6f9cff:se?0x3d6fd0:0);m.emissiveIntensity=on?(se?.24:.17):se?.11:0}};
+app.onSel=()=>{updateHi();glow()};
 /* アイロン：ブラシの範囲の布を周りの平均へ寄せ（しわを伸ばす）、動きを止めて押さえる */
 let ironing=null,nb=null,tackA=null;
 function iron(){if(!ironing||!ironing.pt||!S)return;const {x,y,z,ox,oy,oz,ca,cb,n}=S,c=ironing.pt,R=app.opt.ironR/100,R2=R*R,K=app.opt.ironK;
@@ -872,7 +889,7 @@ stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas|
     app.apply(()=>{const r=t==='dart'?G.dart(q.P,q.e,q.t,app.opt.dartW,app.opt.dartD):G.tuck(q.P,q.e,q.t,app.opt.tuckW,app.opt.tuckD);if(!r){$('#help3').textContent='辺が短すぎます';return false}app.st.seams.push(r);app.select({type:'seam',s:r.id});return true});return}
   grabbing=true;controls.enabled=false;canvas.setPointerCapture(e.pointerId);const n=new THREE.Vector3();camera.getWorldDirection(n);plane.setFromNormalAndCoplanarPoint(n,new THREE.Vector3(S.x[h.i],S.y[h.i],S.z[h.i]));
   S.grab={i:h.i,x:S.x[h.i],y:S.y[h.i],z:S.z[h.i],w0:S.w[h.i]};S.w[h.i]=0;S.settled=false;S.wake=S.t},true);
-canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;if(gdrag){gizMove(e);return}if(pdrag){ndcOf(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(pdrag.pl,q))return;const d=q.clone().sub(pdrag.last);if(e.shiftKey){d.x=0;d.z=0}else if(e.ctrlKey||e.metaKey){const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const k=-(e.movementY||0)*.003;d.copy(f.multiplyScalar(k))}pdrag.last.copy(q);pdrag.tot.add(d);move3(pdrag.P,{x:d.x,y:d.y,z:d.z});$('#help3').textContent=`移動 ${app.fmtL(pdrag.tot.length()*100,1)}`;return}if(pen3){const h=pick(e);if(h&&S.pieces[S.pid[h.i]]===pen3.p){const q={x:S.PX[h.i],y:S.PY[h.i]},l=pen3.pts[pen3.pts.length-1];if(Math.hypot(q.x-l.x,q.y-l.y)>.8){pen3.pts.push(q);pen3.w.push(h.point.clone());pen3Draw()}}return}
+canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;if(!e.buttons){const h=pick(e),pid=h?S.pieces[S.pid[h.i]].pc.id:null;if(pid!==hoverPid){hoverPid=pid;glow();canvas.style.cursor=pid?'pointer':''}}if(gdrag){gizMove(e);return}if(pdrag){ndcOf(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(pdrag.pl,q))return;const d=q.clone().sub(pdrag.last);if(e.shiftKey){d.x=0;d.z=0}else if(e.ctrlKey||e.metaKey){const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const k=-(e.movementY||0)*.003;d.copy(f.multiplyScalar(k))}pdrag.last.copy(q);pdrag.tot.add(d);move3(pdrag.P,{x:d.x,y:d.y,z:d.z});$('#help3').textContent=`移動 ${app.fmtL(pdrag.tot.length()*100,1)}`;return}if(pen3){const h=pick(e);if(h&&S.pieces[S.pid[h.i]]===pen3.p){const q={x:S.PX[h.i],y:S.PY[h.i]},l=pen3.pts[pen3.pts.length-1];if(Math.hypot(q.x-l.x,q.y-l.y)>.8){pen3.pts.push(q);pen3.w.push(h.point.clone());pen3Draw()}}return}
   if(ironing){ndcOf(e);const hit=ray.intersectObjects(S.pieces.map(p=>p.mesh),false)[0];ironing.pt=hit?hit.point.clone():null;return}
   if(grabbing&&S.grab){ndcOf(e);const q=new THREE.Vector3();if(ray.ray.intersectPlane(plane,q)){S.grab.x=q.x;S.grab.y=Math.max(.01,q.y);S.grab.z=q.z}return}
   if(['sew','msew'].includes(app.tool3)&&!e.buttons){const h=pick(e),q=h&&edgeAt(h.i),ns=q&&q.d<=Math.max(3,S.h*1.6)?G.edgeSide(q.P,q.e):null;
