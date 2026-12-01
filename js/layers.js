@@ -30,11 +30,12 @@ function cbar(){const el=$('#cbar');if(!el)return;const app=A(),s=app.sel;let h=
       +`<span class="cseg" title="長さ・角度を変える時の基準点">${pvb('a','始','始点を固定')}${pvb('m','中','中央を固定')}${pvb('b','終','終点を固定')}</span><i class="sep"></i>`
       +ib('straight','sgStr','直線にする')+ib('seg-smooth','sgSm','となりとなめらかにつなぐ')+ib('seg-flip','sgFlip','カーブの向きを反転')+ib('seg-h','sgH','水平にする')+ib('seg-v','sgV','垂直にする')
       +`<i class="sep"></i><label class="cn sm"><span>分割</span><input data-k="edge.div" value="${app.opt.segDiv||2}"></label>`+ib('seg-div','sgDiv','同じ長さに分割（アンカーを均等に置く）')}}
+  else if(s.type==='text'){const T=(app.st.texts||[]).find(x=>x.id===s.t);if(T)h+=`<span class="cnm">文字</span><label class="cn"><span>内容</span><input data-k="memo.t" value="${esc(T.t).replace(/\n/g,' / ')}" style="width:180px"></label><label class="cn"><span>大きさ</span><input data-k="memo.s" value="${T.s||2}"></label><label class="cn"><span>色</span><input type="color" data-k="memo.c" value="${esc(T.c||'#ffd84d')}" style="width:30px;padding:0"></label><i class="sep"></i><button class="cbt" data-a="del">削除</button>`}
   else if(s.type==='seam'){h+=`<span class="cnm">縫い合わせ</span><button class="cbt" data-a="del">削除</button>`}
   else h+=`<span class="cnm dim">何も選んでいません</span><span class="hintc">V で選択・A で点や線・P ペン・⇧C カーブ</span>`;
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
 function wireCbar(){const el=$('#cbar');if(!el||el.dataset.w)return;el.dataset.w=1;
-  el.addEventListener('change',e=>A().onPanel(e,true));el.addEventListener('keydown',e=>{if(!e.target.matches('input'))return;if(e.key==='Enter'){e.target.blur()}e.stopPropagation()});
+  el.addEventListener('change',e=>{const k=e.target.dataset.k;if(k&&k.startsWith('memo.')){const app=A(),T=(app.st.texts||[]).find(x=>x.id===app.sel.t);if(!T)return;const f=k.slice(5),v=e.target.value;app.apply(()=>{if(f==='s'){const n=+v;if(!(n>0))return false;T.s=n;app.opt.memoS=n}else if(f==='c'){T.c=v;app.opt.memoC=v}else T.t=v.replace(/ \/ /g,'\n');return true});return}A().onPanel(e,true)});el.addEventListener('keydown',e=>{if(!e.target.matches('input'))return;if(e.key==='Enter'){e.target.blur()}e.stopPropagation()});
   el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,app=A(),s=app.sel;
     if(a==='del'){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',code:'Delete',bubbles:true}));return}
     if(a==='mirror'||a==='flipv'){app.run&&app.run(a);return}
@@ -104,10 +105,11 @@ function wireLayers(){const el=$('#layers');if(!el||el.dataset.w)return;el.datas
     const r=e.target.closest('.lyr[data-p]');if(!r||r.dataset.p===d.p)return;const a=st.pieces,from=a.findIndex(P=>P.id===d.p),to=a.findIndex(P=>P.id===r.dataset.p);
     app.apply(()=>{const [P]=a.splice(from,1);P.lyr=a[to>from?to-1:to]?.lyr||P.lyr;a.splice(to,0,P);sortByLayer(st);return true});redraw()})}
 
-function tabs(){const dock=$('#dock');if(!dock||$('#dtabs'))return;const t=document.createElement('div');t.id='dtabs';t.className='dtabs';t.innerHTML='<button data-t="panel" class="on">プロパティ</button><button data-t="layers">レイヤー</button>';
+function tabs(){const dock=$('#dock');if(!dock||$('#dtabs'))return;const t=document.createElement('div');t.id='dtabs';t.className='dtabs';t.innerHTML='<button data-t="panel" class="on">プロパティ</button><button data-t="layers">レイヤー</button><button data-t="changes">更新<i class="ndot" hidden></i></button>';
   const ly=document.createElement('aside');ly.id='layers';ly.className='panel layers';ly.hidden=true;ly.setAttribute('aria-label','レイヤー');
   const panel=$('#panel');panel.before(t);panel.after(ly);
-  t.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;t.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));panel.hidden=b.dataset.t!=='panel';ly.hidden=b.dataset.t!=='layers';X().store.set('dtab',b.dataset.t);layers()};
+  const ch=document.createElement('aside');ch.id='changes';ch.className='panel changes';ch.hidden=true;ly.after(ch);
+  t.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;t.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));panel.hidden=b.dataset.t!=='panel';ly.hidden=b.dataset.t!=='layers';ch.hidden=b.dataset.t!=='changes';X().store.set('dtab',b.dataset.t);if(b.dataset.t==='changes'){changes();const d=t.querySelector('.ndot');if(d)d.hidden=true;if(PS.changes)X().store.set('seenVer',PS.changes.done[0].v)}layers()};
   if(X().store.get('dtab')==='layers')t.querySelector('[data-t=layers]').click()}
 
 /* ---------- プロパティ・レイヤーの見出しを押して開閉（閉じた見出しは覚えておく） ---------- */
@@ -117,9 +119,16 @@ function folds(){const box=$('#panel');if(!box||box.dataset.fw)return;box.datase
   new MutationObserver(apply).observe(box,{childList:true});
   apply();
   box.addEventListener('click',e=>{const h=e.target.closest('h3.fh');if(!h||e.target.closest('button,input,select,a'))return;const S=get(),k=key(h);S.has(k)?S.delete(k):S.add(k);put(S);apply()})}
+
+/* ---------- 更新タブ：今やっている作業／できた作業 ---------- */
+function changes(){const el=$('#changes');if(!el||!PS.changes)return;const C=PS.changes;
+  el.innerHTML=`<div class="lyh"><span>今やっている作業</span><span class="cnt">${C.doing.length}</span></div><ul class="chl doing">${C.doing.map(x=>`<li><i class="cdot"></i>${esc(x)}</li>`).join('')}</ul>`
+    +C.done.map((d,k)=>`<div class="lyh"><span>v${esc(d.v)}${k===0?' <b class="cnew">いまの版</b>':''}</span><span class="cnt">できた作業</span></div><ul class="chl">${d.items.map(x=>`<li><i class="cok">✓</i>${esc(x)}</li>`).join('')}</ul>`).join('')}
+function newsCheck(){if(!PS.changes)return;const v=PS.changes.done[0].v,seen=X().store.get('seenVer',null);if(seen===v)return;const d=document.querySelector('#dtabs .ndot');if(d)d.hidden=false;
+  if(seen){X().toast(`v${v} に更新しました：${PS.changes.done[0].items.slice(0,2).join('・')}…（右の「更新」タブで一覧）`)}else X().store.set('seenVer',v)}
 function bar(){const cv=$('#cv');if(!cv||$('#cbar'))return;const b=document.createElement('div');b.id='cbar';b.className='cbar';cv.appendChild(b)}
-function init(){if(!window.__ps||!A().st){setTimeout(init,200);return}tabs();bar();wireCbar();wireLayers();folds();
-  let last='';setInterval(()=>{if(document.hidden)return;const app=A();if(!app.st)return;const k=JSON.stringify([app.sel,app.st.pieces.length,app.st.seams.length])+app.st.pieces.map(P=>P.name+P.hidden+P.locked+P.color+P.ox+P.oy+P.pts.length+P.lyr+P.grp+(P.lines||[]).length).join('|')+JSON.stringify(app.st.layers||0)+app.st.seams.map(m=>(m.hidden?1:0)+''+(m.locked?1:0)).join('')+app.st.seamsHidden+app.st.seamsLocked;if(k!==last||document.activeElement&&!document.activeElement.closest('#cbar')){if(!(document.activeElement&&document.activeElement.closest('#cbar,#layers input'))){cbar();layers()}last=k}},250)}
+function init(){if(!window.__ps||!A().st){setTimeout(init,200);return}tabs();bar();wireCbar();wireLayers();folds();setTimeout(newsCheck,1500);
+  let last='';setInterval(()=>{if(document.hidden)return;const app=A();if(!app.st)return;const k=JSON.stringify([app.sel,app.st.pieces.length,app.st.seams.length])+app.st.pieces.map(P=>P.name+P.hidden+P.locked+P.color+P.ox+P.oy+P.pts.length+P.lyr+P.grp+(P.lines||[]).length).join('|')+JSON.stringify(app.st.layers||0)+JSON.stringify(app.st.texts||0)+app.st.seams.map(m=>(m.hidden?1:0)+''+(m.locked?1:0)).join('')+app.st.seamsHidden+app.st.seamsLocked;if(k!==last||document.activeElement&&!document.activeElement.closest('#cbar')){if(!(document.activeElement&&document.activeElement.closest('#cbar,#layers input'))){cbar();layers()}last=k}},250)}
 init();
 PS.layers={cbar,layers};
 })();

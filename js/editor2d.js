@@ -11,7 +11,7 @@ const pieceAt=q=>{for(let k=app.st.pieces.length-1;k>=0;k--){const P=app.st.piec
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const px=()=>E.view.w/Math.max(1,svg.clientWidth);
 const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
-const st0=()=>app.st;let hovA=null,hovKey='';const HOVT=['direct','curve','aadd','adel','aconv','pen','seg','notch','sew','msew','stitch','iline','dart','tuck','pleat','select'],HOVE=['direct','curve','aadd','seg','notch','sew','msew','stitch','dart','tuck','pleat'];const local=(P,q)=>({x:q.x-P.ox,y:q.y-P.oy});
+const st0=()=>app.st;const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let hovA=null,hovKey='';const HOVT=['direct','curve','aadd','adel','aconv','pen','seg','notch','sew','msew','stitch','iline','dart','tuck','pleat','select'],HOVE=['direct','curve','aadd','seg','notch','sew','msew','stitch','dart','tuck','pleat'];const local=(P,q)=>({x:q.x-P.ox,y:q.y-P.oy});
 /* カーブツール：なめらかな点（auto）のハンドルを、となりの2点から自動で決める（イラストレーターの曲線ツールと同じ考え方） */
 const autoH=(pts,i,closed)=>{const n=pts.length,p=pts[i];if(!p||!p.auto)return;const a=closed||i>0?pts[(i-1+n)%n]:null,b=closed||i<n-1?pts[(i+1)%n]:null;
   if(!a||!b||n<3&&!closed){if(b){p.ho={x:(b.x-p.x)/3,y:(b.y-p.y)/3};delete p.hi}else if(a){p.hi={x:(a.x-p.x)/3,y:(a.y-p.y)/3};delete p.ho}return}
@@ -146,6 +146,9 @@ function render(){
     s+=`<path class="penp" d="${d}" stroke-width="${sw(1.5)}"/>`;
     all.forEach((p,i)=>{const sq=6*u;s+=`<rect class="pt${i===0&&pen.cur&&pen.cur.first?' on':''}" x="${p.x-sq/2}" y="${p.y-sq/2}" width="${sq}" height="${sq}" stroke-width="${sw(1.2)}"/>`;
       for(const hk of ['hi','ho'])if(p[hk]&&i>=all.length-1)s+=`<line class="hl" x1="${p.x}" y1="${p.y}" x2="${p.x+p[hk].x}" y2="${p.y+p[hk].y}" stroke-width="${sw(1)}"/><circle class="hd" cx="${p.x+p[hk].x}" cy="${p.y+p[hk].y}" r="${sw(3.5)}" stroke-width="${sw(1.2)}"/>`})}
+  for(const T of st.texts||[]){const L=T.lyr&&(st.layers||[]).find(x=>x.id===T.lyr);if(T.hidden||(L&&L.hidden))continue;const on=S.type==='text'&&S.t===T.id,lines=String(T.t||'').split('\n'),fsz=T.s||2;
+    s+=`<g class="memo${on?' on':''}" data-t="${T.id}">`;lines.forEach((ln,k)=>{s+=`<text x="${T.x}" y="${T.y+fsz*k*1.25}" font-size="${fsz}" fill="${esc2(T.c||'#ffd84d')}">${esc2(ln)||' '}</text>`});
+    const w=Math.max(...lines.map(l=>txtW(l||' ')*fsz)),h=fsz*1.25*lines.length;s+=`<rect class="memoh" x="${T.x-fsz*.2}" y="${T.y-fsz*1.0}" width="${w+fsz*.4}" height="${h+fsz*.2}" stroke-width="${sw(on?1.2:0)}"/></g>`}
   if(hovA&&!drag&&HOVT.includes(app.tool)&&app.st.pieces.includes(hovA.P)){const P=hovA.P;if(hovA.k==='a'){const p=P.pts[hovA.i];if(p){const x=p.x+P.ox,y=p.y+P.oy,sq=8*u;s+=`<rect class="hvA" x="${x-sq/2}" y="${y-sq/2}" width="${sq}" height="${sq}" stroke-width="${sw(1.3)}"/><text class="hvT" x="${x+8*u}" y="${y-7*u}" font-size="${fs(10.5)}">アンカー</text>`}}
     else if(app.tool!=='select'){s+=`<circle class="hvE" cx="${hovA.x}" cy="${hovA.y}" r="${sw(2.6)}"/><text class="hvT" x="${hovA.x+7*u}" y="${hovA.y-6*u}" font-size="${fs(10.5)}">パス</text>`}}
   if(pre&&pre.k==='slash'){if(!pre.geo)pre.geo=slashGeo(pre.P,pre.a,pre.b);if(pre.geo)s+=slashSVG(u)}
@@ -175,7 +178,7 @@ function render(){
 }
 E.pathD=pathD;
 E.render=()=>{if(svg&&app.st&&svg.clientWidth)render();if(app&&app.onSel)app.onSel()};
-const H=e=>{const t=e.target;return{bbh:t.closest&&t.closest('.bbh'),bbr:t.closest&&t.closest('.bbr'),ish:t.closest&&t.closest('.ish'),gl:t.closest&&t.closest('.glh'),rul:t.closest&&t.closest('.rul'),st:t.closest&&t.closest('.sth'),pr:t.closest&&t.closest('.prh'),tk:t.closest&&t.closest('.tkh'),bt:t.closest&&t.closest('.bth'),nt:t.closest&&t.closest('.nth'),pt:t.closest&&t.closest('.pt[data-p]'),hd:t.closest&&t.closest('.hd[data-p]'),eh:t.closest&&t.closest('.eh'),pc:t.closest&&t.closest('.pc'),sm:t.closest&&t.closest('.sm,.smh'),il:t.closest&&t.closest('.ilh'),lep:t.closest&&t.closest('.lep'),lcw:t.closest&&t.closest('.lcw'),cpm:t.closest&&t.closest('.cpm')}};
+const H=e=>{const t=e.target;return{bbh:t.closest&&t.closest('.bbh'),bbr:t.closest&&t.closest('.bbr'),ish:t.closest&&t.closest('.ish'),gl:t.closest&&t.closest('.glh'),rul:t.closest&&t.closest('.rul'),st:t.closest&&t.closest('.sth'),pr:t.closest&&t.closest('.prh'),tk:t.closest&&t.closest('.tkh'),bt:t.closest&&t.closest('.bth'),nt:t.closest&&t.closest('.nth'),pt:t.closest&&t.closest('.pt[data-p]'),hd:t.closest&&t.closest('.hd[data-p]'),eh:t.closest&&t.closest('.eh'),pc:t.closest&&t.closest('.pc'),sm:t.closest&&t.closest('.sm,.smh'),il:t.closest&&t.closest('.ilh'),lep:t.closest&&t.closest('.lep'),lcw:t.closest&&t.closest('.lcw'),cpm:t.closest&&t.closest('.cpm'),tx:t.closest&&t.closest('.memo')}};
 function rectFrom(a,b,e){let w=b.x-a.x,h=b.y-a.y;if(e.shiftKey){const m=Math.max(Math.abs(w),Math.abs(h));w=Math.sign(w||1)*m;h=Math.sign(h||1)*m}
   if(e.altKey)return{x:a.x-Math.abs(w),y:a.y-Math.abs(h),w:2*Math.abs(w),h:2*Math.abs(h)};return{x:Math.min(a.x,a.x+w),y:Math.min(a.y,a.y+h),w:Math.abs(w),h:Math.abs(h)}}
 E.makeShape=(kind,x,y,w,h,name)=>{const k=.5523;let P;
@@ -183,6 +186,15 @@ E.makeShape=(kind,x,y,w,h,name)=>{const k=.5523;let P;
   else{P=PS.newPiece(name||'パーツ'+(app.st.pieces.length+1),[[w/2,0],[w,h/2],[w/2,h],[0,h/2]],{ox:x,oy:y,color:'#6f7f9a',top:1.45});const [t,r,b,l]=P.pts;
     t.hi={x:-w/2*k,y:0};t.ho={x:w/2*k,y:0};r.hi={x:0,y:-h/2*k};r.ho={x:0,y:h/2*k};b.hi={x:w/2*k,y:0};b.ho={x:-w/2*k,y:0};l.hi={x:0,y:h/2*k};l.ho={x:0,y:-h/2*k};P.pts.forEach(p=>p.smooth=true)}
   app.apply(()=>{app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});return P};
+/* ---------- 文字（メモ）：その場で入力 ---------- */
+function memoEdit(T,isNew){const old=document.getElementById('memoEd');if(old)old.remove();const r=svg.getBoundingClientRect(),v=E.view,sc=r.width/v.w,fsz=(T.s||2)*sc;
+  const ta=document.createElement('textarea');ta.id='memoEd';ta.className='memoEd';ta.value=T.t||'';ta.rows=Math.max(1,(T.t||'').split('\n').length);
+  Object.assign(ta.style,{left:(r.left+(T.x-v.x)*sc-3)+'px',top:(r.top+(T.y-v.y)*sc-fsz*1.05)+'px',fontSize:Math.max(10,fsz)+'px',color:T.c||'#ffd84d'});document.body.appendChild(ta);ta.focus();ta.select();setTimeout(()=>{if(document.activeElement!==ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}},0);addEventListener('pointerup',()=>setTimeout(()=>{if(document.body.contains(ta)&&document.activeElement!==ta)ta.focus()}),{once:true});
+  let done=false;const fin=ok=>{if(done)return;done=true;const val=ta.value.replace(/\s+$/,'');ta.remove();if(!ok||(!val&&isNew)){render();return}
+    app.apply(()=>{const L=app.st.texts||(app.st.texts=[]);if(!val){app.st.texts=L.filter(x=>x.id!==T.id);return true}if(isNew)L.push(T);T.t=val;return true});app.select(val?{type:'text',t:T.id}:{type:null})};
+  ta.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fin(true)}if(e.key==='Escape'){e.preventDefault();fin(!isNew)}});
+  ta.addEventListener('input',()=>{ta.rows=Math.max(1,ta.value.split('\n').length)});ta.addEventListener('blur',()=>fin(true))}
+E.memoEdit=memoEdit;
 /* ---------- ライブコーナー（イラレ式：角のアンカーの内側の丸をドラッグで角丸） ---------- */
 const cornerGeo=(P,i)=>{const n=P.pts.length,p=P.pts[i],a=P.pts[(i-1+n)%n],b=P.pts[(i+1)%n];if(n<3)return null;const la=Math.hypot(a.x-p.x,a.y-p.y),lb=Math.hypot(b.x-p.x,b.y-p.y);if(la<.2||lb<.2)return null;
   const u1={x:(a.x-p.x)/la,y:(a.y-p.y)/la},u2={x:(b.x-p.x)/lb,y:(b.y-p.y)/lb},c=u1.x*u2.x+u1.y*u2.y;if(c>.985||c<-.985)return null;let bx=u1.x+u2.x,by=u1.y+u2.y;const bl=Math.hypot(bx,by);bx/=bl;by/=bl;
@@ -224,6 +236,9 @@ function down(e){
   if(pre&&pre.k==='slash'&&e.button===0&&!space){const qa=local(pre.P,q);
     if(pre.stage==='side'){pre.side=G.sideOf(pre.a,pre.b,qa);pre.sidePt=qa;pre.stage='amt';pre.amt=0;pre.hinge=slashHingeAt(pre,qa);pre.cur=q;pre.down=q;drag={k:'slashamt'};slashHint();render();return}
     slashApply();return}
+  if(e.button===0&&!space&&h.tx&&tool!=='text'&&['select','direct'].includes(tool)){const T=(app.st.texts||[]).find(x=>x.id===h.tx.dataset.t);if(T){const snap=JSON.stringify(app.st);let TT=T;if(e.altKey){TT={...T,id:G.uid('tx')};app.st.texts.push(TT)}app.select({type:'text',t:TT.id});drag={k:'btn',B:TT,q0:q,o:{x:TT.x,y:TT.y},snap,dup:e.altKey};return}}
+  if(e.button===0&&!space&&tool==='text'){e.preventDefault();const T=h.tx&&(app.st.texts||[]).find(x=>x.id===h.tx.dataset.t);if(T){app.select({type:'text',t:T.id});memoEdit(T,false);return}
+    const NT={id:G.uid('tx'),x:+q.x.toFixed(2),y:+q.y.toFixed(2),t:'',s:app.opt.memoS||2,c:app.opt.memoC||'#ffd84d'};const L=app.st.layers&&app.st.layers[0];if(L)NT.lyr=L.id;memoEdit(NT,true);return}
   if(e.button===0&&!space&&(h.lep||h.lcw||h.cpm)){
     if(h.lep){const P=pc(h.lep.dataset.p),L=(P.lines||[]).find(x=>x.id===h.lep.dataset.l);if(L){drag={k:'lend',P,L,e:h.lep.dataset.e,snap:JSON.stringify(app.st)};return}}
     if(h.lcw){const P=pc(h.lcw.dataset.p),i=+h.lcw.dataset.i,g=cornerGeo(P,i);if(g){drag={k:'lcw',P,i,g,orig:JSON.stringify(P.pts),snap:JSON.stringify(app.st),q0:local(P,q)};app.hint('ドラッグで角を丸める（内側へ引くほど大きく）');return}}
@@ -487,6 +502,7 @@ E.init=(el,a)=>{svg=el;app=a;
       if(h.pt){const P=pc(h.pt.dataset.p),i=+h.pt.dataset.i,p=P.pts[i];app.apply(()=>{if(p.hi||p.ho){delete p.hi;delete p.ho;delete p.auto;p.smooth=false}else{p.auto=true;autoH(P.pts,i,true)}return true});return}}if(app.tool==='iline'&&pre&&pre.chain){pre=null;app.hint('内部線を引き終わりました');render();return}if(app.tool==='pen'&&pen){pen.pts.pop();closePen();return}
     if(app.tool==='direct'&&h.eh){const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e,l=local(P,toSvg(e)),sp=G.segPts(P.pts,i),b=P.pts[(i+1)%P.pts.length];let best={t:.5,d:1e9};const all=[...sp,{x:b.x,y:b.y,t:1}];for(let k=0;k<all.length-1;k++){const pr=G.proj(all[k],all[k+1],l.x,l.y);if(pr.d<best.d)best={d:pr.d,t:all[k].t+((all[k+1].t??1)-all[k].t)*pr.t}}
       app.apply(()=>{G.splitAt(P,i,best.t);app.select({type:'point',p:P.id,i:i+1});return true});app.hint('アンカーポイントを追加しました（ドラッグで移動・Altドラッグでハンドル）')}
+    if(h.tx){const T=(app.st.texts||[]).find(x=>x.id===h.tx.dataset.t);if(T){memoEdit(T,false);return}}
     if(app.tool==='select'&&(h.pc||h.eh)){app.setTool('direct')}});
   svg.addEventListener('wheel',e=>{e.preventDefault();const q=toSvg(e);E.zoom(Math.exp(-e.deltaY*.0015),q)},{passive:false});
   new ResizeObserver(()=>E.render()).observe(svg)};

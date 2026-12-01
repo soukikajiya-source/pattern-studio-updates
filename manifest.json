@@ -1,11 +1,11 @@
 {
- "version": "0.12.5",
+ "version": "0.12.6",
  "minShell": "0.5.0",
- "notes": "Spaceで必ず縫い合わせ＋着せ付け（平面パーツ中・ボタン操作後も）／セグメントツール（長さ・角度・カーブ量・平行移動・基準点・なめらか・水平/垂直・反転・均等分割）／イラレ式レイヤー（複数レイヤー・グループ・中身・縫い合わせの表示/ロック）／右パネルを矢印で開閉・見出しの開閉／合印が縫い目の上でも打てるように／ツールごとのカーソル・アンカー/パスの強調／Option＋ドラッグで複製（内部線・3D）／縫った辺でもカーブツールで曲がるように",
+ "notes": "文字ツール（T）でメモ／数字キー1〜0で3D視点（1正面）／生地の裏を別の色に／3D右クリックに服を再配置／自動更新と「更新」タブ",
  "files": [
   {
    "path": "index.html",
-   "sha256": "0d3be80e2feb0e4dac42a2c432ec4e2328ff2710e95c1d00526a13b770a89507"
+   "sha256": "8188e1eefd529da17445b61d4c0aa0b8834df81dace41a13b35d8b41b81565c7"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "5f4e5ea5f88676152eab8e9f8f602565da2c1ce3d27e65a2f0558fe8440abf7d"
+   "sha256": "395633b3bdb21626b0440b6e88db44992b11da90725e7b4fd88873de63c6820f"
   },
   {
    "path": "js/body.js",
@@ -24,12 +24,16 @@
    "sha256": "7bebf06db9f23fb389bd8a10c386b35fc40c01e7d2a555b3bb7c4afb481b989f"
   },
   {
+   "path": "js/changes.js",
+   "sha256": "3ce606ab9748ffc26657fd7b57babe7d6854578e841e5b5be5f7c1e75bfec16e"
+  },
+  {
    "path": "js/cloth.js",
    "sha256": "7e67afbc657510a8470b85250ef66fef335fa1e36651d2be623f593c88e2a2dc"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "be6af51f258396f7ef5a5194479dd15b0642980ba5c88722bae522797b1b32bd"
+   "sha256": "3b2efcd57feb071aae6572a97ebb45b5d1ad530dea49b74292b4d4fc86c70091"
   },
   {
    "path": "js/geom.js",
@@ -37,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "2889e30c8e88f0b0a5ca0740e2b96b9b3b437d4981a44187d67a5b3c365bc0c3"
+   "sha256": "400baeb193c07874edaabfdddebaca12c75796f3d48de3e5270e475a9c5b5b93"
   },
   {
    "path": "js/library.js",
