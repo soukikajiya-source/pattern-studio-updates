@@ -1,7 +1,7 @@
 {
- "version": "0.12.16",
+ "version": "0.12.17",
  "minShell": "0.5.0",
- "notes": "体の筋肉・肉付きをリアルに",
+ "notes": "キー配置の作り直し①：2Dはイラレ優先、3Dはマーベラス式（Q選択・Wギズモ・テンキー視点）",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "77ba67a97b3247d2540f3db5c80ae769a749e7d1e34fcb5e430c5c17511273f2"
+   "sha256": "ba8fbec693455bdb43bd3507e5df41b473b50d1b188970ec2483eacd2dbb5646"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "84742324239aaa1cab07538c9150604161b4b064409b087383f0f32cee1508e5"
+   "sha256": "40ab234223de877e97dde189a9722880af0f1c18c60c9d2f75a5264295be1844"
   },
   {
    "path": "js/cloth.js",
