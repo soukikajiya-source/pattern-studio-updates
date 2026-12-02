@@ -295,7 +295,7 @@ function down(e){
   /* 定規からドラッグしてガイドを作る */
   if(h.rul){pre={k:'guide',dir:h.rul.dataset.r,pos:h.rul.dataset.r==='h'?q.y:q.x};drag={k:'newguide'};return}
   /* ガイドを選んで動かす（ロック中は触れない） */
-  if((tool==='select'||tool==='direct')&&h.gl&&!app.opt.glock){const g=app.st.guides.find(x=>x.id===h.gl.dataset.g);app.select({type:'guide',g:g.id});drag={k:'guide',g,q0:q,o:JSON.parse(JSON.stringify(g)),snap:JSON.stringify(app.st)};return}
+  if((tool==='select'||tool==='direct')&&h.gl&&!app.opt.glock){let g=app.st.guides.find(x=>x.id===h.gl.dataset.g);const sn=JSON.stringify(app.st);if(e.altKey){g={...JSON.parse(JSON.stringify(g)),id:G.uid('gd')};app.st.guides.push(g)}app.select({type:'guide',g:g.id});drag={k:'guide',g,q0:q,o:JSON.parse(JSON.stringify(g)),snap:sn,dup:e.altKey};return}
   /* 接続先を選ぶモード（右クリック→接続…） */
   if(app.connecting){const el=h.pt||h.hd||h.eh||h.il||h.pc,T=el?pc(el.dataset.p):pieceAt(q),c=app.connecting;app.connecting=null;
     if(T&&T.id!==c.from)app.connectPieces(c.from,T.id,c.mode);else app.hint('接続をやめました');render();return}
@@ -322,7 +322,7 @@ function down(e){
     if(h.bt){const P=pc(h.bt.dataset.p);let B=P.buttons.find(x=>x.id===h.bt.dataset.b);const sn=JSON.stringify(app.st);if(e.altKey){B={...JSON.parse(JSON.stringify(B)),id:G.uid('b')};P.buttons.push(B)}/* Alt+ドラッグで複製 */app.select({type:'btn',p:P.id,b:B.id});drag={k:'btn',P,B,q0:q,o:{x:B.x,y:B.y},snap:sn,dup:e.altKey};return}
     if(h.sm){const m=st0().seams.find(x=>x.id===h.sm.dataset.s);if(m&&(m.locked||st0().seamsLocked)){app.hint('この縫い合わせはロックされています（レイヤーパネルの鍵で解除）');return}app.select({type:'seam',s:h.sm.dataset.s});return}
     if(h.il){const P=pc(h.il.dataset.p),L=(P.lines||[]).find(x=>x.id===h.il.dataset.l);app.select({type:'line',p:P.id,l:L.id});if(!P.locked){const snap=JSON.stringify(app.st);let grp=L.path?P.lines.filter(x=>x.path===L.path):[L];if(e.altKey){const np=G.uid('lp');grp=grp.map(x=>{const c={...JSON.parse(JSON.stringify(x)),id:G.uid('l')};if(x.path)c.path=np;P.lines.push(c);return c});app.select({type:'line',p:P.id,l:grp[0].id})}drag={k:'lmove',P,L:grp[0],grp,O:grp.map(x=>({a:{...x.a},b:{...x.b}})),q0:q,snap,dup:e.altKey}}return}
-    if(h.ish){const P=pc(h.ish.dataset.p),Sh=P.shapes.find(x=>x.id===h.ish.dataset.s);app.select({type:'ishape',p:P.id,s:Sh.id});drag={k:'btn',P,B:Sh,q0:q,o:{x:Sh.x,y:Sh.y},snap:JSON.stringify(app.st)};return}
+    if(h.ish){const P=pc(h.ish.dataset.p);let Sh=P.shapes.find(x=>x.id===h.ish.dataset.s);const sn=JSON.stringify(app.st);if(e.altKey){Sh={...JSON.parse(JSON.stringify(Sh)),id:G.uid('sh')};P.shapes.push(Sh)}app.select({type:'ishape',p:P.id,s:Sh.id});drag={k:'btn',P,B:Sh,q0:q,o:{x:Sh.x,y:Sh.y},snap:sn,dup:e.altKey};return}
     const el=h.pc||h.eh||h.pt;if(el&&e.shiftKey&&!e.altKey){/* Shift＋クリック：選択に追加／外す */const id=el.dataset.p,cur=app.sel.type==='piece'?[app.sel.p,...(app.sel.multi||[])].filter(Boolean):[];const L=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id];
       app.select(L.length?{type:'piece',p:L[0],multi:L.slice(1)}:{type:null});return}
     if(el){let P=pc(el.dataset.p);const snap0=JSON.stringify(app.st);
@@ -493,7 +493,7 @@ function up(e){
   if(d.k==='pull'){if(d.moved)app.commit(d.snap,true);else if(d.onClick)d.onClick();return}
   if(d.k==='pan'&&d.right&&!d.moved&&E.onContext){const h=d.ctx||{},el=h.pc||h.eh||h.pt;E.onContext(e,el?el.dataset.p:null,h.gl?h.gl.dataset.g:null,h.eh?+h.eh.dataset.e:null);return}
   if(d.k==='newguide'){const g=pre;pre=null;const q=toSvg(e),v=E.view,R=18*px();const inside=g.dir==='h'?q.y>v.y+R:q.x>v.x+R;if(inside)app.apply(()=>{const G2={id:G.uid('gd'),k:g.dir,pos:+g.pos.toFixed(1)};(app.st.guides||(app.st.guides=[])).push(G2);app.select({type:'guide',g:G2.id});return true});render();return}
-  if(d.k==='guide'||d.k==='seg'){if(d.moved)app.commit(d.snap,true);return}
+  if(d.k==='guide'||d.k==='seg'){if(d.moved||d.dup)app.commit(d.snap,true);return}
   if(d.k==='rot'){if(d.moved){app.commit(d.snap,true);app.hint(`${(-d.deg).toFixed(1)}° 回転しました`)}else{E.pivot=toSvg(e);app.hint('回転の中心を決めました。ドラッグで回転（Shiftで45°ずつ）');render()}return}
   if(d.k==='move'&&(d.moved||d.dup))app.commit(d.snap,d.dup);
   if((d.k==='bbs'||d.k==='scl')&&d.moved){app.commit(d.snap);app.hint()}

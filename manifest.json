@@ -1,7 +1,7 @@
 {
- "version": "0.12.13",
+ "version": "0.12.14",
  "minShell": "0.5.0",
- "notes": "Spaceで置いた位置から縫製、レイヤーオプション、矢印を大きく",
+ "notes": "Option+ドラッグ複製を拡大、手足の突き抜け防止",
  "files": [
   {
    "path": "index.html",
@@ -25,15 +25,15 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "63d8376e82676f9b0403b36a5825b10291a3c6f304261893a0e9f8b2a093bd11"
+   "sha256": "445c5f562dda87e037dea92aad3826a37366f9b798adb57f0cc3328fbb0b5b15"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "85d8b51b10cb69ea7933fc94f5a8f0f87b3e4df833a7897a1b3a1f26722f64d8"
+   "sha256": "9a9dad664c311f6f6a76d8656737ac54586aaa9fa395f59635cd3e241bccf9fe"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "64f46279b646cba0fda45599e512bca76b8658d33534644fcff95207bee60355"
+   "sha256": "d218343de8909198997aab1fdb7bc98e7d1c3571bddfdb0bb7336fcc61cc113f"
   },
   {
    "path": "js/geom.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "f18f42173c27a169aef64230a61a096dd636cbcf96838d23dcaa7d23ad70c280"
+   "sha256": "ff86032a46da8a7c4cc16bf0800276ec1e9ca1a7361e4beeaa73e4716312dd13"
   },
   {
    "path": "js/library.js",

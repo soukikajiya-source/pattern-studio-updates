@@ -191,6 +191,10 @@ function collide(S,F,fric){
         ox[i]+=tx*s;oy[i]+=ty*s;oz[i]+=tz*s}}
     x[i]=px;y[i]=py;z[i]=pz}
 }
+/* 布の辺の中点でも体との当たりを判定：粒子と粒子の間を細い指・手・腕・脚がすり抜けないように、辺ごと外へ押し出す */
+function collideEdges(S,F){const {x,y,z,w,ca,cb,ck}=S,g=F.g,m=.005;if(!S.eIdx){const L=[];for(let c=0;c<ca.length;c++)if(ck[c]>=.7)L.push(c);S.eIdx=Int32Array.from(L)}const E=S.eIdx;
+  for(let q=0;q<E.length;q++){const c=E[q],a=ca[c],b=cb[c],wa=w[a],wb=w[b];if(wa+wb===0)continue;const mx=(x[a]+x[b])*.5,my=(y[a]+y[b])*.5,mz=(z[a]+z[b])*.5,d=F.sample(mx,my,mz);if(d>=m)continue;
+    const k=(m-d)*2/(wa+wb),gx=g[0],gy=g[1],gz=g[2];if(wa){x[a]+=gx*k*wa;y[a]+=gy*k*wa;z[a]+=gz*k*wa}if(wb){x[b]+=gx*k*wb;y[b]+=gy*k*wb;z[b]+=gz*k*wb}}}
 /* 布どうしの衝突：空間ハッシュで近い粒子を押し離す（同じパーツの近傍と縫い合わせ相手は除外） */
 function selfCollide(S){
   const {n,x,y,z,w,pid,PX,PY}=S,r=S.rad,r2=r*r,inv=1/r,T=8191,skip=(2.2*S.h)**2;
@@ -228,7 +232,7 @@ function step(S,F){
       if(ea)tieSeams(S,sk);
       if(it%4===3)collide(S,F,0)}
     if(age>1.2&&S.self!==false)selfCollide(S);
-    collide(S,F,.9);
+    collideEdges(S,F);collide(S,F,.9);
     /* 着せ始め（3秒）は最初に置いた高さより 6cm 以上は上がらない：服が上へ飛ぶのを防ぐ */if(age<3&&!S.grab){if(!S.yCap)S.yCap=Float32Array.from(y,v=>v+.06);const yc=S.yCap;for(let i=0;i<n;i++)if(y[i]>yc[i]){y[i]=yc[i];if(oy[i]>y[i])oy[i]=y[i]}}
     if(S.stopP){const sp=S.stopP,sy=S.stopY;for(let i=0;i<n;i++){if(!sp[i]||w[i]===0)continue;if(sy[i]!==sy[i]){if(age>1.6&&(F.sample(x[i],y[i],z[i])<.014||age>3.2))sy[i]=y[i];continue}
       if(y[i]<sy[i]){y[i]=sy[i];if(oy[i]<y[i])oy[i]=y[i]}}}
