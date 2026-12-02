@@ -1,11 +1,11 @@
 {
- "version": "0.12.11",
+ "version": "0.12.12",
  "minShell": "0.5.0",
- "notes": "プリーツをマーベラスと同じ手順に",
+ "notes": "レイヤー名の変更と開閉矢印",
  "files": [
   {
    "path": "index.html",
-   "sha256": "8f6f2967a3ddd99a8d39b29a9c0d8fba5c57590b89deae2dd78f8d683eafcfb8"
+   "sha256": "f21ba8f497c3f3211c5a5feaca3d6a3b5d75b4b41ee45fa34d523ec32c809805"
   },
   {
    "path": "js/ai.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "e2e0ede33487957fb7df94c4202239f377085bddafeea0cbe800b6ec73269d63"
+   "sha256": "62cc0c42f2960f52b49a7730cce223adfb8da3dca3db13807283449514b1c179"
   },
   {
    "path": "js/cloth.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "b1a3122da5bb9077c6fd7f6fb7675f90ab6f4761a23faca68be3e615d08ce918"
+   "sha256": "e49bdcf35da21fdfad0ba92de2f39266aa952ecdda79297e3ba51337d8f3c63d"
   },
   {
    "path": "js/library.js",
