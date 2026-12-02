@@ -491,7 +491,13 @@ function up(e){
     render();return}
   if(d.k==='bend'){if(d.moved)app.commit(d.snap,true);else if(d.onClick)d.onClick();return}
   if(d.k==='pull'){if(d.moved)app.commit(d.snap,true);else if(d.onClick)d.onClick();return}
-  if(d.k==='pan'&&d.right&&!d.moved&&E.onContext){const h=d.ctx||{},el=h.pc||h.eh||h.pt;E.onContext(e,el?el.dataset.p:null,h.gl?h.gl.dataset.g:null,h.eh?+h.eh.dataset.e:null);return}
+  if(d.k==='pan'&&d.right&&!d.moved&&E.onContext){const h=d.ctx||{},el=h.il||h.pc||h.eh||h.pt,q=toSvg(e);let ex=null;
+    if(h.il){const P=pc(h.il.dataset.p),L=P&&(P.lines||[]).find(x=>x.id===h.il.dataset.l);if(L){const l=local(P,q),dx=L.b.x-L.a.x,dy=L.b.y-L.a.y,t=Math.max(.02,Math.min(.98,((l.x-L.a.x)*dx+(l.y-L.a.y)*dy)/((dx*dx+dy*dy)||1)));ex={il:L.id,t}}}
+    else if(h.eh){const P=pc(h.eh.dataset.p);if(P)ex={t:edgeT(P,+h.eh.dataset.e,local(P,q))}}
+    let ei=h.eh&&!h.il?+h.eh.dataset.e:null,pid=el?el.dataset.p:null;
+    /* 縫い合わせ済みの辺（縫い目の線が上にある）でも、近くの辺を探して辺のメニューを出す */
+    if(ei==null&&!h.il&&!h.gl){const u=px();let bd=8*u,bP=null,bi=-1;for(const Q of app.st.pieces){if(Q.hidden)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;bP=Q;bi=ne.e}}if(bP){pid=bP.id;ei=bi;ex={t:edgeT(bP,bi,local(bP,q))}}}
+    E.onContext(e,pid,h.gl?h.gl.dataset.g:null,ei,ex);return}
   if(d.k==='newguide'){const g=pre;pre=null;const q=toSvg(e),v=E.view,R=18*px();const inside=g.dir==='h'?q.y>v.y+R:q.x>v.x+R;if(inside)app.apply(()=>{const G2={id:G.uid('gd'),k:g.dir,pos:+g.pos.toFixed(1)};(app.st.guides||(app.st.guides=[])).push(G2);app.select({type:'guide',g:G2.id});return true});render();return}
   if(d.k==='guide'||d.k==='seg'){if(d.moved||d.dup)app.commit(d.snap,true);return}
   if(d.k==='rot'){if(d.moved){app.commit(d.snap,true);app.hint(`${(-d.deg).toFixed(1)}° 回転しました`)}else{E.pivot=toSvg(e);app.hint('回転の中心を決めました。ドラッグで回転（Shiftで45°ずつ）');render()}return}

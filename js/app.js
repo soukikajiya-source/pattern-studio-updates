@@ -423,7 +423,7 @@ app.connectPieces=(a,b,mode)=>{const A=piece(a),B=piece(b);if(!A||!B||A===B)retu
 app.disconnect=pid=>{const P=piece(pid);if(!P||!P.conn)return;app.apply(()=>{const g=P.conn;delete P.conn;const rest=app.st.pieces.filter(Q=>Q.conn===g);if(rest.length<2)rest.forEach(Q=>delete Q.conn);return true});toast('接続を解除しました')};
 app.panelAct=a=>panelAct(a);app.onPanel=(e,f)=>onPanel(e,f);
 const panelAct=a=>{const b=document.createElement('button');b.dataset.a=a;b.hidden=true;$('#panel').appendChild(b);b.click();b.remove()};
-function ctxMenu(x,y,pid,gid,eidx,in3){document.querySelectorAll('.ctx').forEach(m=>m.remove());const P=piece(pid),m=document.createElement('div');m.className='ctx';m.setAttribute('role','menu');
+function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};document.querySelectorAll('.ctx').forEach(m=>m.remove());const P=piece(pid),m=document.createElement('div');m.className='ctx';m.setAttribute('role','menu');
   const it=(k,l,key)=>`<button data-c="${k}" role="menuitem">${l}${key?`<kbd>${key}</kbd>`:''}</button>`,hr='<hr>';let h='';
   /* 長い項目はたたんでおき、見出しをクリックすると開く */
   const grp=(t,body)=>body?`<details class="cgrp"><summary>${t}</summary><div class="cgb">${body}</div></details>`:'';
@@ -439,8 +439,11 @@ function ctxMenu(x,y,pid,gid,eidx,in3){document.querySelectorAll('.ctx').forEach
       +grp('内部線で折る',(P.lines||[]).length?`<div class="cfab">${P.lines.map((L,k)=>`<button data-c="fold" data-l="${L.id}">線${k+1}</button>`).join('')}</div>`:'')
       +grp('生地',fabs)+grp('配置のリセット',it('re3d','このパーツの配置をリセット')+it('resim','着せ直す')+it('autoArr','服を再配置（名前から体に置き直して着せる）'))+hr
       +it('hide','隠す')+it('del','削除','Del')}
+  else if(P&&ex.il){const L=(P.lines||[]).find(q=>q.id===ex.il);app.select({type:'line',p:P.id,l:ex.il});const len=L?Math.hypot(L.b.x-L.a.x,L.b.y-L.a.y):0;
+    h+=`<div class="ch">内部線（${app.fmtL(len,1)}）</div>`+it('lLen','長さを変更…')+it('lDiv','等分割…（同じ長さで分ける）')+it('lSplitHere','ここで分割')+it('lSplitLen','始点からの長さで分割…')+it('lMid','中点で分割')+hr
+      +it('lRev','向きを反転（始点と終点を入れ替え）')+it('lOff','平行にコピー（オフセット）…')+it('lDup','複製')+hr+it('lDel','削除','Del')}
   else if(P){if(app.sel.p!==P.id)app.select({type:'piece',p:P.id});
-    h+=`<div class="ch">${esc(P.name)}</div>`+(eidx!=null?it('saE',`この辺の縫い代…（今 ${((P.saE||{})[P.pts[eidx].id]??(P.sa??1))} cm）`,'E')+it('stopE',(P.stopE||{})[P.pts[eidx].id]?'ストップ位置を外す':'この辺をストップ位置にする（体で止めてずり落ちない）')+'<hr>':'')+it('dup','複製','⌘D')+it('dupm','左右反転コピー')+(P.link?it('unlink',P.lsame?'形の連動を解除':'左右の連動を解除'):it('link','左右対称の連動コピー'))+hr
+    h+=`<div class="ch">${esc(P.name)}</div>`+(eidx!=null?`<div class="ch sub">この辺（${app.fmtL(G.segLen(P,eidx),1)}）</div>`+it('eLen','長さを変更…')+it('eDiv','等分割…（点を同じ間隔で足す）')+it('eSplitHere','ここに点を追加（分割）')+it('eSplitLen','始点からの長さで分割…')+it('eMid','中点に点を追加')+grp('形',it('eStraight','直線にする')+it('eSmooth','なめらかなカーブにする')+it('eFlip','カーブを反転')+it('eToLine','内部線としてコピー（オフセット）…'))+'<hr>'+it('saE',`この辺の縫い代…（今 ${((P.saE||{})[P.pts[eidx].id]??(P.sa??1))} cm）`,'E')+it('stopE',(P.stopE||{})[P.pts[eidx].id]?'ストップ位置を外す':'この辺をストップ位置にする（体で止めてずり落ちない）')+'<hr>':'')+it('dup','複製','⌘D')+it('dupm','左右反転コピー')+(P.link?it('unlink',P.lsame?'形の連動を解除':'左右の連動を解除'):it('link','左右対称の連動コピー'))+hr
       +((app.sel.multi||[]).length?grp('複数のパーツ',it('join','連結（縫い目でつないで1枚に）','⌘J')+it('pf-union','合体')+it('pf-minus','前面で型抜き')+it('pf-intersect','交差')+it('pf-exclude','中マド')):'')
       +grp('変形',it('mirror','左右反転')+it('flipv','上下反転')+it('r90','90°回す')+it('r-90','-90°回す')+it('r180','180°回す')+it('rotT','回転ツールで回す','R')+it('offset','オフセット（パスをずらしたパーツを作る）…')+it('fillet','角を丸める…'))
       +grp('接続・連動',it('conn','接続…（次にクリックしたパーツと）')+it('lnkS','形を連動…（同じ向き）')+it('lnkM','形を連動…（左右対称）')+(P.conn?it('disc',`接続を解除（🔗${E.connLabel(P.conn)}）`):''))
@@ -474,6 +477,27 @@ function ctxMenu(x,y,pid,gid,eidx,in3){document.querySelectorAll('.ctx').forEach
     if(c==='join')app.joinPieces();if(c.startsWith('pf-'))app.pathfinder(c.slice(3));
     if(c==='sa')ap(()=>{if((P.sa||0)>0){P.sa=0;delete P.saE}else P.sa=1});
     if(c==='fab'){ap(()=>{P.fabric=b.dataset.f;delete P.phys});refreshMats()}
+    /* ---- 線の右クリック（マーベラス式）：長さ・等分割・分割・反転など ---- */
+    const tAtLen=(i,d)=>{const [a,c2]=G.segEnds(P,i),cv=G.curve(a,c2),M=400;let acc=0,pv=a;for(let k=1;k<=M;k++){const tt=k/M,q=cv?G.bez(cv,tt):{x:a.x+(c2.x-a.x)*tt,y:a.y+(c2.y-a.y)*tt},l=Math.hypot(q.x-pv.x,q.y-pv.y);if(acc+l>=d)return(k-1+(d-acc)/(l||1))/M;acc+=l;pv=q}return 1};
+    const splitE=tt=>ap(()=>{G.splitAt(P,eidx,Math.max(.01,Math.min(.99,tt)));app.select({type:'point',p:P.id,i:eidx+1})});
+    if(c==='eLen'){const L0=G.segLen(P,eidx);app.askNum('この辺の長さ（始点は動かさずに伸び縮み）',+L0.toFixed(2),'cm').then(v=>{if(v>0){ap(()=>G.segScale(P,eidx,v,'a'));toast(`辺の長さを ${app.fmtL(v,1)} にしました`)}})}
+    if(c==='eDiv')app.askNum('いくつに等分割しますか',2,'等分').then(v=>{if(v>=2){ap(()=>G.segDivide(P,eidx,v));toast(`辺を${Math.round(v)}等分しました`)}});
+    if(c==='eSplitHere')splitE(ex.t??.5);if(c==='eMid')splitE(tAtLen(eidx,G.segLen(P,eidx)/2));
+    if(c==='eSplitLen'){const L0=G.segLen(P,eidx);app.askNum(`始点からの長さ（全体 ${L0.toFixed(1)} cm）`,+(L0/2).toFixed(1),'cm').then(v=>{if(v>0&&v<L0)splitE(tAtLen(eidx,v))})}
+    if(c==='eStraight')ap(()=>G.setBulge(P,eidx,0));if(c==='eSmooth')ap(()=>G.segSmooth(P,eidx));if(c==='eFlip')ap(()=>G.segFlip(P,eidx));
+    if(c==='eToLine')app.askNum('内側へずらす距離（0でちょうど辺の上）',2,'cm').then(v=>{if(v==null||isNaN(v))return;const [a,c2]=G.segEnds(P,eidx),cv=G.curve(a,c2),nn=G.segNormal(P,eidx),N=cv?12:1,pts=[];for(let k=0;k<=N;k++){const tt=k/N,q=cv?G.bez(cv,tt):{x:a.x+(c2.x-a.x)*tt,y:a.y+(c2.y-a.y)*tt};pts.push({x:+(q.x-nn.x*v).toFixed(2),y:+(q.y-nn.y*v).toFixed(2)})}
+      const pid2=G.uid('lp');ap(()=>{P.lines=P.lines||[];for(let k=0;k<N;k++)P.lines.push({id:G.uid('l'),kind:'internal',a:pts[k],b:pts[k+1],...(N>1?{path:pid2}:{})})});toast('辺を内部線としてコピーしました')});
+    {const L=ex.il&&(P.lines||[]).find(q=>q.id===ex.il);if(L){const segAt=tt=>{const m={x:L.a.x+(L.b.x-L.a.x)*tt,y:L.a.y+(L.b.y-L.a.y)*tt};return m},pth=L.path||G.uid('lp');
+      const splitL=ts=>ap(()=>{const pts=[L.a,...ts.map(segAt),L.b],i=P.lines.indexOf(L),nw=[];for(let k=0;k<pts.length-1;k++)nw.push({...JSON.parse(JSON.stringify(L)),id:k?G.uid('l'):L.id,a:{x:+pts[k].x.toFixed(2),y:+pts[k].y.toFixed(2)},b:{x:+pts[k+1].x.toFixed(2),y:+pts[k+1].y.toFixed(2)},path:pth});P.lines.splice(i,1,...nw)});
+      const len=Math.hypot(L.b.x-L.a.x,L.b.y-L.a.y);
+      if(c==='lLen')app.askNum('内部線の長さ（始点は動かさずに伸び縮み）',+len.toFixed(2),'cm').then(v=>{if(v>0&&len>0){const k=v/len;ap(()=>{const nb={x:L.a.x+(L.b.x-L.a.x)*k,y:L.a.y+(L.b.y-L.a.y)*k};for(const o of P.lines)if(o!==L&&o.path&&o.path===L.path){if(Math.hypot(o.a.x-L.b.x,o.a.y-L.b.y)<1e-6)o.a={...nb}}L.b=nb});toast(`内部線の長さを ${app.fmtL(v,1)} にしました`)}});
+      if(c==='lDiv')app.askNum('いくつに等分割しますか',2,'等分').then(v=>{v=Math.round(v);if(v>=2&&v<=50){splitL([...Array(v-1)].map((_,k)=>(k+1)/v));toast(`内部線を${v}等分しました`)}});
+      if(c==='lSplitHere')splitL([ex.t??.5]);if(c==='lMid')splitL([.5]);
+      if(c==='lSplitLen')app.askNum(`始点からの長さ（全体 ${len.toFixed(1)} cm）`,+(len/2).toFixed(1),'cm').then(v=>{if(v>0&&v<len)splitL([v/len])});
+      if(c==='lRev')ap(()=>{const a=L.a;L.a=L.b;L.b=a});
+      if(c==='lOff')app.askNum('ずらす距離（左が＋、右が−）',2,'cm').then(v=>{if(!v)return;const dx=L.b.x-L.a.x,dy=L.b.y-L.a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l*v,ny=dx/l*v,grp=L.path?P.lines.filter(o=>o.path===L.path):[L],np=G.uid('lp');ap(()=>{for(const o of grp)P.lines.push({...JSON.parse(JSON.stringify(o)),id:G.uid('l'),a:{x:o.a.x+nx,y:o.a.y+ny},b:{x:o.b.x+nx,y:o.b.y+ny},...(L.path?{path:np}:{})})})});
+      if(c==='lDup')ap(()=>{P.lines.push({...JSON.parse(JSON.stringify(L)),id:G.uid('l'),a:{x:L.a.x+2,y:L.a.y+2},b:{x:L.b.x+2,y:L.b.y+2},path:undefined})});
+      if(c==='lDel')delSel()}}
     if(c==='saE')E.saEdge(P,eidx);
     if(c==='stopE'){const id=P.pts[eidx].id;ap(()=>{P.stopE=P.stopE||{};if(P.stopE[id])delete P.stopE[id];else P.stopE[id]=1;if(!Object.keys(P.stopE).length)delete P.stopE});toast((P.stopE||{})[id]?'ストップ位置にしました。この辺は体に触れた高さより下にずり落ちません':'ストップ位置を外しました')}
     if(c==='guide')makeGuide();if(c==='del')delSel();
@@ -482,7 +506,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3){document.querySelectorAll('.ctx').forEach
     if(c==='fit'){E.fit();E.render()}if(c==='rul'){app.opt.rulers=!app.opt.rulers;store.set('opt',app.opt);E.render()}
     if(c==='paste'&&clip){const cc=E.center(),bb=G.bbox(G.flat(clip.pts));dup(clip,cc.x-bb.cx-clip.ox,cc.y-bb.cy-clip.oy)}
     }catch(err){toast(String(err))}app.panel();E.render()}}
-E.onContext=(e,pid,gid,ei)=>ctxMenu(e.clientX,e.clientY,pid,gid,ei);
+E.onContext=(e,pid,gid,ei,ex)=>ctxMenu(e.clientX,e.clientY,pid,gid,ei,false,ex);
 app.ctxMenu=ctxMenu;
 
 /* ---------- ツールバー ---------- */

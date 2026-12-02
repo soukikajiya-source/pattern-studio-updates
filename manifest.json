@@ -1,7 +1,7 @@
 {
- "version": "0.12.14",
+ "version": "0.12.15",
  "minShell": "0.5.0",
- "notes": "Option+ドラッグ複製を拡大、手足の突き抜け防止",
+ "notes": "線の右クリックメニュー（長さ変更・等分割など）",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "1e93b2b3545f6ef347c5fca16f6961f57e66d07d3245c3fb9569d67477958255"
+   "sha256": "f1a6e7af9dc3c03ed455ac5150e2a2cc9e86f2bd7b21d73e181fbf21c3b9b43f"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "445c5f562dda87e037dea92aad3826a37366f9b798adb57f0cc3328fbb0b5b15"
+   "sha256": "1ff8175bba026f4225bd6820d120cbef1222510880f9ad80ad8617ae6338a7c1"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "d218343de8909198997aab1fdb7bc98e7d1c3571bddfdb0bb7336fcc61cc113f"
+   "sha256": "47d3b49f60c77bae683193703b29221eb1a2588b1aa0620690c72078912f4892"
   },
   {
    "path": "js/geom.js",
