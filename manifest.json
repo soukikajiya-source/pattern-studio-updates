@@ -1,11 +1,11 @@
 {
- "version": "0.12.18",
+ "version": "0.12.19",
  "minShell": "0.5.0",
- "notes": "②のツール（自由縫製・縫製の編集・型紙の変形・多角形・トレース）、ピンの保持、選択色、イラレ式レイヤーパネル",
+ "notes": "範囲選択をイラレと同じに",
  "files": [
   {
    "path": "index.html",
-   "sha256": "10b400bdc0b29c793f308e5a00be790451c323d74426d619ea8df8967d13b80e"
+   "sha256": "fd3cca7814ee970c164de363af1a07f16186c837ab1ddff266463c928bb261b1"
   },
   {
    "path": "js/ai.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d41d246ddd90a2f7deaf036f6aa63138cf533612f867af76bc8c748d74214b52"
+   "sha256": "a5a3905685565307403753eb7ffd62e46fd1f6ce2737739eb59fc239c8603c72"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "11fe0886aa7a90e4bf2765564bc34bacfc060b9a3595f8d5d1243cfa04c022a6"
+   "sha256": "940dcaebb3d2453841599780aef368f23f1f91bbf692762d093f92517ed27a45"
   },
   {
    "path": "js/geom.js",
