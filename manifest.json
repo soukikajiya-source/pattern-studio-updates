@@ -1,11 +1,11 @@
 {
- "version": "0.12.20",
+ "version": "0.12.21",
  "minShell": "0.5.0",
- "notes": "素材感の作り直し・Aの修正・数値欄の計算式",
+ "notes": "2Dの触り方をイラレ式に（重ね順・編集モード・中心点・スナップ・プロパティ）",
  "files": [
   {
    "path": "index.html",
-   "sha256": "9c0d91094efc3cc32e2de0e7f4bdb36dde941ca298df807aaf2baf7e09b2e0da"
+   "sha256": "314a6a355f5b4a7feeecedae4b7283c9550b6b2e7c7a66fee14e1642467af5ad"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "b2ad06f83c2d9708aef3216793443b71f3a78f3e0af364a0ba1d423da49131d0"
+   "sha256": "86b60320604fe359abda7001f9831f1e751a4434d563c67969e2ba25a9ba40e1"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "161811a8252b794ebb0a6b6ad69ba87288b525fcac0ad2d53aa3ae75adf2e57a"
+   "sha256": "d09b2ae144d34f74ae072561a25f5818a4889f24fec884afe0a40ec15788ed1d"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "e83b562b9e8929458463af0845f3cd67f37800889a2eb48268f283b639db1e8e"
+   "sha256": "655cfc6103eba63db3e205e044a9e99af527b6bf868612b410c2928d7eead872"
   },
   {
    "path": "js/geom.js",
