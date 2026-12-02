@@ -129,9 +129,25 @@ const UF={cm:1,mm:10,in:1/2.54,px:96/2.54,pt:72/2.54},UL={cm:'cm',mm:'mm',in:'in
 app.unit=()=>UF[app.opt.unit]?app.opt.unit:'cm';app.uLabel=()=>UL[app.unit()];
 app.fmtN=(cm,extra)=>{const u=app.unit(),d=UD[u]+(extra||0);return (+(cm*UF[u]).toFixed(d)).toString()};
 app.fmtL=(cm,extra)=>app.fmtN(cm,extra)+' '+app.uLabel();
-app.parseL=str=>{const m=String(str).trim().replace(/,/g,'.').match(/^(-?\d*\.?\d+)\s*(cm|mm|m|inch|in|"|px|pt)?$/i);if(!m)return null;const n=+m[1];let u=(m[2]||'').toLowerCase();
+/* 数値欄の計算式（イラレと同じ）：50+2・120/4・30*2・(10+5)*2。単位つきの数（5mm＋2cm）も混ぜられる。tok(n,単位) で各数を換算 */
+app.evalExpr=(str,tok)=>{const src=String(str).replace(/[×＊]/g,'*').replace(/[÷／]/g,'/').replace(/[＋]/g,'+').replace(/[－−ー]/g,'-').replace(/,/g,'.').replace(/\s+/g,'');let i=0;
+  const num=()=>{const m=src.slice(i).match(/^(\d*\.?\d+)(cm|mm|m|inch|in|"|px|pt)?/i);if(!m)throw 0;i+=m[0].length;return tok?tok(+m[1],(m[2]||'').toLowerCase()):+m[1]};
+  const atom=()=>{if(src[i]==='-'){i++;return-atom()}if(src[i]==='+'){i++;return atom()}if(src[i]==='('){i++;const v=add();if(src[i]!==')')throw 0;i++;return v}return num()};
+  const mul=()=>{let v=atom();while(src[i]==='*'||src[i]==='/'){const o=src[i++],r=atom();v=o==='*'?v*r:v/r}return v};
+  const add=()=>{let v=mul();while(src[i]==='+'||src[i]==='-'){const o=src[i++],r=mul();v=o==='+'?v+r:v-r}return v};
+  try{const v=add();if(i!==src.length||!isFinite(v))return null;return v}catch(e){return null}};
+const isExpr=v=>/\d\s*[-+*/×÷＋－＊／]\s*[\d(.]|^\(/.test(String(v).trim());
+/* すべての数値欄を計算式が打てる欄にする（↑↓で増減も残す） */
+function exprInputs(root){for(const inp of (root||document).querySelectorAll('input[type=number]')){inp.type='text';inp.inputMode='decimal';inp.dataset.num='1'}}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=number]'))exprInputs(n.parentNode);else if(n.querySelector&&n.querySelector('input[type=number]'))exprInputs(n)}}).observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(()=>exprInputs(document),0);
+const exprFix=inp=>{if(!inp||inp.tagName!=='INPUT'||(inp.type!=='text'&&inp.type!=='number')||!isExpr(inp.value))return;if(inp.dataset.u){const v=app.parseL(inp.value);if(v!=null)inp.value=app.fmtN(v,2);return}
+  if(!inp.dataset.num&&!inp.closest('.row,.cbar,.dlg,.nu'))return;const v=app.evalExpr(inp.value);if(v!=null)inp.value=+v.toFixed(4)};
+document.addEventListener('change',e=>exprFix(e.target),true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter')exprFix(t);if(t&&t.dataset&&t.dataset.num&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!isNaN(+t.value)){e.preventDefault();const st=+(t.getAttribute('step'))||1,k=e.shiftKey?10:1,mn=t.getAttribute('min'),mx=t.getAttribute('max');let v=+t.value+(e.key==='ArrowUp'?st:-st)*k;if(mn!=null&&mn!=='')v=Math.max(+mn,v);if(mx!=null&&mx!=='')v=Math.min(+mx,v);t.value=+v.toFixed(4);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}},true);
+app.parseL=str=>{if(isExpr(str)){const v=app.evalExpr(str,(n,u)=>{if(!u)u=app.unit();if(u==='m')return n*100;if(u==='inch'||u==='"')u='in';return n/UF[u]});return v}const m=String(str).trim().replace(/,/g,'.').match(/^(-?\d*\.?\d+)\s*(cm|mm|m|inch|in|"|px|pt)?$/i);if(!m)return null;const n=+m[1];let u=(m[2]||'').toLowerCase();
   if(!u)u=app.unit();if(u==='m')return n*100;if(u==='inch'||u==='"')u='in';return n/UF[u]};
-const unitize=root=>{if(!root)return;const u=app.unit(),L=UL[u];for(const inp of root.querySelectorAll('input[type=number]')){if(inp.dataset.u)continue;
+const unitize=root=>{if(!root)return;const u=app.unit(),L=UL[u];for(const inp of root.querySelectorAll('input[type=number],input[data-num]')){if(inp.dataset.u)continue;
   const row=inp.closest('.row'),lab=row&&row.querySelector('label'),sp=inp.parentNode.querySelector(':scope>span');
   const byLab=lab&&/\(cm\)|（cm）/.test(lab.textContent),bySp=sp&&sp.textContent.trim()==='cm';if(!byLab&&!bySp)continue;
   const v=+inp.value;inp.type='text';inp.inputMode='decimal';inp.dataset.u='1';inp.value=app.fmtN(v,1);inp.title=`${L} で入力（5mm・2cm・1in のように単位を付けても入力できます）`;
@@ -772,8 +788,23 @@ function tileFor(P){const c=document.createElement('canvas');c.width=c.height=25
   return c}
 const imgCache=new Map();
 /* パーツ全体の布テクスチャ：10cmごとの柄を地の目の向きに敷き、プリントを重ねる（UVはパーツの外接矩形） */
+/* 生地の目に見える質感（色のむら・綾目・節・畝）を生地の色に重ねる。デニムは綾目と縦のむら、ツイードは色の粒、コーデュロイは畝など */
+function fabDetail(g,W,H,ppc,vs,grain,seed){const w=vs.w||'plain';let sd=[...String(seed)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0||1;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  g.save();g.translate(W/2,H/2);g.rotate(-grain*Math.PI/180);const R=Math.hypot(W,H)/2+4;const line=(x0,y0,x1,y1,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
+  const mm=ppc/10;
+  if(w==='twill'){/* 綾目：斜めの細い線（白い横糸がのぞく）＋縦糸の太さむら（節・色落ち） */const st=Math.max(2.2,2.6*mm);g.globalCompositeOperation='screen';for(let d=-2*R;d<2*R;d+=st){line(d-R,R,d+R,-R,'rgba(255,255,255,'+(.05+rnd()*.05)+')',Math.max(.8,st*.35))}
+    g.globalCompositeOperation='multiply';for(let x=-R;x<R;x+=Math.max(1.2,1.4*mm)){if(rnd()<.35){const y0=-R+rnd()*2*R,L=(20+rnd()*120)*mm;line(x,y0,x,y0+L,'rgba(0,0,0,'+(.06+rnd()*.1)+')',Math.max(1,1.2*mm))}}
+    g.globalCompositeOperation='screen';for(let x=-R;x<R;x+=Math.max(1.5,1.6*mm)){if(rnd()<.18){const y0=-R+rnd()*2*R,L=(10+rnd()*60)*mm;line(x,y0,x,y0+L,'rgba(255,255,255,'+(.05+rnd()*.08)+')',Math.max(1,1.1*mm))}}}
+  else if(w==='slub'){g.globalCompositeOperation='multiply';for(let i=0;i<W*H/(400*mm*mm+1)/4;i++){const x=-R+rnd()*2*R,y=-R+rnd()*2*R,L=(8+rnd()*40)*mm;line(x,y,x+(rnd()<.5?L:0),y+(rnd()<.5?0:L),'rgba(0,0,0,'+(.05+rnd()*.08)+')',Math.max(1,(1+rnd()*1.5)*mm))}}
+  else if(w==='wool'||w==='tweed'){const n=W*H/((w==='tweed'?6:14)*mm*mm+1);const cols=w==='tweed'?['255,255,255','0,0,0','200,80,40','60,90,160','230,200,90']:['255,255,255','0,0,0'];for(let i=0;i<Math.min(n,200000);i++){const x=-R+rnd()*2*R,y=-R+rnd()*2*R;g.fillStyle='rgba('+cols[(rnd()*cols.length)|0]+','+(.05+rnd()*.12)+')';g.fillRect(x,y,Math.max(1,(1+rnd()*2)*mm),Math.max(1,mm*.8))}}
+  else if(w==='cord'){const st=3*mm;for(let x=-R;x<R;x+=st){const gr=g.createLinearGradient(x,0,x+st,0);gr.addColorStop(0,'rgba(0,0,0,.22)');gr.addColorStop(.5,'rgba(255,255,255,.08)');gr.addColorStop(1,'rgba(0,0,0,.22)');g.fillStyle=gr;g.fillRect(x,-R,st,2*R)}}
+  else if(w==='knit'||w==='rib'){const st=(w==='rib'?2.5:1.2)*mm;g.globalCompositeOperation='multiply';for(let x=-R;x<R;x+=st*2)g.fillStyle='rgba(0,0,0,'+(w==='rib'?.14:.05)+')',g.fillRect(x,-R,st,2*R)}
+  else if(w==='basket'){const st=1.5*mm;g.globalCompositeOperation='multiply';for(let x=-R;x<R;x+=st*2)for(let y=-R;y<R;y+=st*2){g.fillStyle='rgba(0,0,0,.06)';g.fillRect(x,y,st,st);g.fillRect(x+st,y+st,st,st)}}
+  else if(w==='leather'||w==='suede'||w==='pile'||w==='fleece'){for(let i=0;i<60;i++){const x=-R+rnd()*2*R,y=-R+rnd()*2*R,r=(15+rnd()*60)*mm,gr=g.createRadialGradient(x,y,0,x,y,r),dk=rnd()<.5;gr.addColorStop(0,dk?'rgba(0,0,0,.07)':'rgba(255,255,255,.05)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}}
+  g.restore();g.globalCompositeOperation='source-over'}
 function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(24,4096/Math.max(b.w,b.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(b.w*ppc));c.height=Math.max(8,Math.ceil(b.h*ppc));
   const g=c.getContext('2d'),pat=g.createPattern(tileFor(P),'repeat'),k=(P.texImg?(P.texCm||20):10)*ppc/256,gr=(P.grain||0)*Math.PI/180;pat.setTransform((P.texO?new DOMMatrix().translate((P.texO.x-b.x0)*ppc,(P.texO.y-b.y0)*ppc):new DOMMatrix()).rotate(-(P.grain||0)).scale(k));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);
+  if(!P.texImg)fabDetail(g,c.width,c.height,ppc,(C.FAB[P.fabric]||C.FAB.cotton).vis||{},P.grain||0,P.id);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const draw=()=>{for(const R of P.prints||[]){g.save();g.translate((R.x-b.x0)*ppc,(R.y-b.y0)*ppc);g.rotate((R.rot||0)*Math.PI/180);
       if(R.img){const im=imgCache.get(R.img);if(im&&im.complete)g.drawImage(im,-R.w/2*ppc,-R.h/2*ppc,R.w*ppc,R.h*ppc)}else{g.fillStyle=R.color;g.font=`700 ${R.h*ppc}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(R.text,0,0,R.w*ppc)}g.restore()}t.needsUpdate=true};
@@ -890,6 +921,11 @@ function buildSim(keep){if(!F)buildBody();const old=S;
     p.sub=p.subs[0];
     g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(nv*3),3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(T);
     p.mesh=new THREE.Mesh(g,matFor(piece(p.pc.id)));p.mesh.castShadow=p.mesh.receiveShadow=true;p.mesh.frustumCulled=false;p.mesh.userData.p=p;clothGroup.add(p.mesh);
+    /* 布の厚み：外周の切り口に厚みの帯を付ける（デニムやレザーは厚く、シフォンはほぼ見えない） */
+    {const cnt=new Map(),T0=p.tris;for(let t=0;t<T0.length;t+=3)for(const [a,b] of [[T0[t],T0[t+1]],[T0[t+1],T0[t+2]],[T0[t+2],T0[t]]]){const k=a<b?a*262144+b:b*262144+a;cnt.set(k,(cnt.get(k)||0)+1)}
+      const B=[];for(const [k,c] of cnt)if(c===1)B.push(Math.floor(k/262144),k%262144);const P0=piece(p.pc.id),fb=C.FAB[(P0&&P0.fabric)]||C.FAB.cotton,th=Math.max(.0006,((P0&&P0.phys&&P0.phys.thick)??fb.thick??.5)/1000*1.6);
+      if(B.length&&th>.0007){const rg=new THREE.BufferGeometry(),ne=B.length/2;rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(ne*12),3));const ix=[];for(let e=0;e<ne;e++){const o=e*4;ix.push(o,o+1,o+2,o,o+2,o+3)}rg.setIndex(ix);
+        const col=new THREE.Color((P0&&P0.color)||'#888').convertSRGBToLinear().multiplyScalar(.7);p.rim=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:col,roughness:.95,side:THREE.DoubleSide}));p.rim.frustumCulled=false;p.rimB=Int32Array.from(B);p.rimT=th;clothGroup.add(p.rim)}}
     {const P=piece(p.pc.id);if(P){/* 裏面：指定がなければ表の色を白っぽく・くすませた色にして、表裏がひと目で分かるように */const bc=P.backColor?new THREE.Color(P.backColor):new THREE.Color(P.color||'#888').lerp(new THREE.Color('#dcd8d0'),.55).multiplyScalar(.82);p.back=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:bc.convertSRGBToLinear(),roughness:.97,side:THREE.BackSide}));p.back.castShadow=true;p.back.frustumCulled=false;p.back.userData.p=p;clothGroup.add(p.back)}}}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(Math.max(1,S.sa.length)*6),3));
   const col=new Float32Array(Math.max(1,S.sa.length)*6),ids=app.st.seams.map(m=>m.id);for(let c=0;c<S.sa.length;c++){const cc=new THREE.Color(E.seamColor(Math.max(0,ids.indexOf(S.seamOf[c]))));col.set([cc.r,cc.g,cc.b,cc.r,cc.g,cc.b],c*6)}
@@ -918,7 +954,7 @@ function pressReport(){const R={};for(let i=0;i<S.n;i++){const v=pressBuf[i];if(
   $('#pressList').innerHTML=L.length?L.slice(0,5).map(([r,k])=>{const [t,c]=lv(k);return`<div class="prow"><span>${r}</span><b>${k.toFixed(1)} kPa</b><i style="background:${c}">${t}</i></div>`}).join(''):'<div class="prow">体に触れている所がありません</div>'}
 function updateMeshes(){if(!S)return;const pressOn=app.sim.press,strainOn=app.sim.strain&&!pressOn;if(strainOn){if(!strainBuf||strainBuf.length!==S.n)strainBuf=new Float32Array(S.n);C.strain(S,strainBuf)}
   if(pressOn){computePress();const t=performance.now();if(t-pressT>400){pressT=t;pressReport()}}
-  for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}if(p.subs)subPos(p,arr);a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
+  for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}if(p.subs)subPos(p,arr);a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();if(p.rim){const B=p.rimB,na=g.attributes.normal.array,ra=p.rim.geometry.attributes.position.array,t=p.rimT;for(let e=0,o=0;e<B.length;e+=2,o+=12){const A=B[e]*3,Bb=B[e+1]*3;ra[o]=arr[A];ra[o+1]=arr[A+1];ra[o+2]=arr[A+2];ra[o+3]=arr[Bb];ra[o+4]=arr[Bb+1];ra[o+5]=arr[Bb+2];ra[o+6]=arr[Bb]-na[Bb]*t;ra[o+7]=arr[Bb+1]-na[Bb+1]*t;ra[o+8]=arr[Bb+2]-na[Bb+2]*t;ra[o+9]=arr[A]-na[A]*t;ra[o+10]=arr[A+1]-na[A+1]*t;ra[o+11]=arr[A+2]-na[A+2]*t}p.rim.geometry.attributes.position.needsUpdate=true;p.rim.geometry.computeVertexNormals()}
     if(strainOn||pressOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array;for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(pressOn?pc3(pressBuf[i]):sc(strainBuf[i]),k);if(p.subs)for(const L of p.subs){const E=L.E,n=L.n;for(let k=0;k<E.length;k+=2){const v=(n+k/2)*3,x=E[k]*3,y=E[k+1]*3;ca[v]=(ca[x]+ca[y])/2;ca[v+1]=(ca[x+1]+ca[y+1])/2;ca[v+2]=(ca[x+2]+ca[y+2])/2}}g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
     else if(p.mesh.material===strainMat)p.mesh.material=matFor(piece(p.pc.id));
     /* 表と裏の色：布の外側を向く面を一度だけ調べて、表／裏の材質を振り分ける（裏返すと逆） */

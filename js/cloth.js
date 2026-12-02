@@ -3,36 +3,36 @@
 const G=PS.G;
 /* 生地：物性（重さ g/m²・曲げ・せん断・伸び〈小さいほど伸びる〉・減衰・厚み mm）と見た目（vis：織り・つや・透け） */
 const FAB={
-  cotton:{name:'コットン（ブロード）',cat:'薄手・普通',weight:150,bend:.1,shear:.8,stretch:1,damp:.986,limit:true,thick:.4,vis:{w:'plain',r:.88,sh:.35}},
-  oxford:{name:'オックスフォード',cat:'薄手・普通',weight:160,bend:.14,shear:.85,stretch:1,damp:.985,limit:true,thick:.5,vis:{w:'basket',r:.9,sh:.3}},
-  gauze:{name:'ダブルガーゼ',cat:'薄手・普通',weight:110,bend:.025,shear:.4,stretch:.9,damp:.989,limit:true,thick:.8,vis:{w:'gauze',r:.95,sh:.45}},
-  linen:{name:'リネン',cat:'薄手・普通',weight:180,bend:.22,shear:.9,stretch:1,damp:.984,limit:true,thick:.5,vis:{w:'slub',r:.92,sh:.25}},
-  poly:{name:'ポリエステル',cat:'薄手・普通',weight:120,bend:.06,shear:.6,stretch:1,damp:.988,limit:true,thick:.3,vis:{w:'plain',r:.6,sh:.5}},
-  silk:{name:'シルク',cat:'薄手・とろみ',weight:60,bend:.008,shear:.35,stretch:1,damp:.993,limit:true,thick:.2,vis:{w:'fine',r:.42,sh:.9,shr:.35}},
-  chiffon:{name:'シフォン',cat:'薄手・とろみ',weight:45,bend:.004,shear:.3,stretch:.95,damp:.994,limit:true,thick:.15,vis:{w:'fine',r:.6,sh:.7,op:.55}},
-  georgette:{name:'ジョーゼット',cat:'薄手・とろみ',weight:70,bend:.006,shear:.32,stretch:.9,damp:.993,limit:true,thick:.2,vis:{w:'crepe',r:.8,sh:.5,op:.8}},
-  satin:{name:'サテン',cat:'薄手・とろみ',weight:120,bend:.03,shear:.5,stretch:1,damp:.99,limit:true,thick:.3,vis:{w:'satin',r:.28,sh:1,shr:.25,coat:.15}},
-  organza:{name:'オーガンジー',cat:'透ける・ネット',weight:40,bend:.05,shear:.7,stretch:1,damp:.99,limit:true,thick:.15,vis:{w:'fine',r:.35,sh:.9,op:.42}},
-  tulle:{name:'チュール',cat:'透ける・ネット',weight:25,bend:.02,shear:.5,stretch:.8,damp:.992,limit:true,thick:.2,vis:{w:'net',r:.6,sh:.5,alpha:'net'}},
-  lace:{name:'レース',cat:'透ける・ネット',weight:90,bend:.02,shear:.4,stretch:.85,damp:.99,limit:true,thick:.4,vis:{w:'lace',r:.7,sh:.4,alpha:'lace'}},
-  wool:{name:'ウール',cat:'厚手・ジャケット',weight:260,bend:.3,shear:.85,stretch:1,damp:.982,limit:true,thick:1,vis:{w:'wool',r:.95,sh:.6,shr:.8}},
-  gabardine:{name:'ギャバジン',cat:'厚手・ジャケット',weight:240,bend:.32,shear:.9,stretch:1,damp:.982,limit:true,thick:.6,vis:{w:'twill',r:.82,sh:.35}},
-  tweed:{name:'ツイード',cat:'厚手・ジャケット',weight:380,bend:.45,shear:.92,stretch:1,damp:.98,limit:true,thick:1.6,vis:{w:'tweed',r:.98,sh:.5,shr:.9}},
-  denim:{name:'デニム',cat:'厚手・ジャケット',weight:360,bend:.55,shear:1,stretch:1,damp:.978,limit:true,thick:.9,vis:{w:'twill',r:.95,sh:.25}},
-  sdenim:{name:'ストレッチデニム',cat:'厚手・ジャケット',weight:330,bend:.45,shear:.8,stretch:.6,damp:.98,limit:false,thick:.8,vis:{w:'twill',r:.93,sh:.25}},
-  canvas:{name:'キャンバス（帆布）',cat:'厚手・ジャケット',weight:420,bend:.9,shear:1,stretch:1,damp:.976,limit:true,thick:1.2,vis:{w:'basket',r:.97,sh:.2}},
-  corduroy:{name:'コーデュロイ',cat:'起毛・ふわふわ',weight:320,bend:.35,shear:.85,stretch:1,damp:.981,limit:true,thick:1.5,vis:{w:'cord',r:.95,sh:.8,shr:.5}},
-  velvet:{name:'ベルベット',cat:'起毛・ふわふわ',weight:300,bend:.2,shear:.7,stretch:1,damp:.984,limit:true,thick:1.4,vis:{w:'pile',r:1,sh:1,shr:.3}},
-  fleece:{name:'フリース',cat:'起毛・ふわふわ',weight:280,bend:.12,shear:.5,stretch:.6,damp:.985,limit:false,thick:2.5,vis:{w:'fleece',r:1,sh:.7,shr:.9}},
-  suede:{name:'スエード',cat:'起毛・ふわふわ',weight:500,bend:.8,shear:.95,stretch:1,damp:.978,limit:true,thick:1.2,vis:{w:'suede',r:1,sh:.5,shr:.6}},
-  knit:{name:'ニット（天竺・ジャージー）',cat:'伸びる',weight:200,bend:.04,shear:.3,stretch:.35,damp:.988,limit:false,thick:.6,vis:{w:'knit',r:.9,sh:.4}},
-  rib:{name:'リブ',cat:'伸びる',weight:260,bend:.06,shear:.25,stretch:.25,damp:.987,limit:false,thick:1,vis:{w:'rib',r:.9,sh:.4}},
-  sweat:{name:'スウェット（裏毛）',cat:'伸びる',weight:300,bend:.15,shear:.5,stretch:.5,damp:.985,limit:false,thick:1.4,vis:{w:'knit',r:.95,sh:.45}},
-  spandex:{name:'ストレッチ（スパンデックス）',cat:'伸びる',weight:180,bend:.02,shear:.2,stretch:.2,damp:.99,limit:false,thick:.4,vis:{w:'fine',r:.5,sh:.6,coat:.1}},
-  leather:{name:'レザー（本革）',cat:'革・特殊',weight:900,bend:1.2,shear:1,stretch:1,damp:.975,limit:true,thick:1.2,friction:1.3,vis:{w:'leather',r:.55,sh:.2,coat:.3}},
-  fauxlea:{name:'フェイクレザー',cat:'革・特殊',weight:600,bend:.9,shear:1,stretch:.9,damp:.976,limit:true,thick:1,vis:{w:'leather',r:.4,sh:.15,coat:.5}},
-  nylon:{name:'ナイロン（タフタ）',cat:'革・特殊',weight:70,bend:.05,shear:.6,stretch:1,damp:.99,limit:true,thick:.15,friction:.7,vis:{w:'fine',r:.32,sh:.5,coat:.25}},
-  down:{name:'ダウン（キルト）',cat:'革・特殊',weight:220,bend:.4,shear:.6,stretch:1,damp:.98,limit:true,thick:6,friction:.7,vis:{w:'quilt',r:.35,sh:.5,coat:.3}}
+  cotton:{name:'コットン（ブロード）',cat:'薄手・普通',weight:150,bend:.1,shear:.8,stretch:1,damp:.986,limit:true,thick:.4,rmin:1.3,vis:{w:'plain',r:.88,sh:.35}},
+  oxford:{name:'オックスフォード',cat:'薄手・普通',weight:160,bend:.14,shear:.85,stretch:1,damp:.985,limit:true,thick:.5,rmin:1.6,vis:{w:'basket',r:.9,sh:.3}},
+  gauze:{name:'ダブルガーゼ',cat:'薄手・普通',weight:110,bend:.025,shear:.4,stretch:.9,damp:.989,limit:true,thick:.8,rmin:0.5,vis:{w:'gauze',r:.95,sh:.45}},
+  linen:{name:'リネン',cat:'薄手・普通',weight:180,bend:.22,shear:.9,stretch:1,damp:.984,limit:true,thick:.5,rmin:1.8,vis:{w:'slub',r:.92,sh:.25}},
+  poly:{name:'ポリエステル',cat:'薄手・普通',weight:120,bend:.06,shear:.6,stretch:1,damp:.988,limit:true,thick:.3,rmin:0.9,vis:{w:'plain',r:.6,sh:.5}},
+  silk:{name:'シルク',cat:'薄手・とろみ',weight:60,bend:.008,shear:.35,stretch:1,damp:.993,limit:true,thick:.2,rmin:0.3,vis:{w:'fine',r:.42,sh:.9,shr:.35}},
+  chiffon:{name:'シフォン',cat:'薄手・とろみ',weight:45,bend:.004,shear:.3,stretch:.95,damp:.994,limit:true,thick:.15,rmin:0.2,vis:{w:'fine',r:.6,sh:.7,op:.55}},
+  georgette:{name:'ジョーゼット',cat:'薄手・とろみ',weight:70,bend:.006,shear:.32,stretch:.9,damp:.993,limit:true,thick:.2,rmin:0.25,vis:{w:'crepe',r:.8,sh:.5,op:.8}},
+  satin:{name:'サテン',cat:'薄手・とろみ',weight:120,bend:.03,shear:.5,stretch:1,damp:.99,limit:true,thick:.3,rmin:0.45,vis:{w:'satin',r:.28,sh:1,shr:.25,coat:.15}},
+  organza:{name:'オーガンジー',cat:'透ける・ネット',weight:40,bend:.05,shear:.7,stretch:1,damp:.99,limit:true,thick:.15,rmin:0.9,vis:{w:'fine',r:.35,sh:.9,op:.42}},
+  tulle:{name:'チュール',cat:'透ける・ネット',weight:25,bend:.02,shear:.5,stretch:.8,damp:.992,limit:true,thick:.2,rmin:0.35,vis:{w:'net',r:.6,sh:.5,alpha:'net'}},
+  lace:{name:'レース',cat:'透ける・ネット',weight:90,bend:.02,shear:.4,stretch:.85,damp:.99,limit:true,thick:.4,rmin:0.4,vis:{w:'lace',r:.7,sh:.4,alpha:'lace'}},
+  wool:{name:'ウール',cat:'厚手・ジャケット',weight:260,bend:.3,shear:.85,stretch:1,damp:.982,limit:true,thick:1,rmin:2.2,vis:{w:'wool',r:.95,sh:.6,shr:.8}},
+  gabardine:{name:'ギャバジン',cat:'厚手・ジャケット',weight:240,bend:.32,shear:.9,stretch:1,damp:.982,limit:true,thick:.6,rmin:2.2,vis:{w:'twill',r:.82,sh:.35}},
+  tweed:{name:'ツイード',cat:'厚手・ジャケット',weight:380,bend:.45,shear:.92,stretch:1,damp:.98,limit:true,thick:1.6,rmin:3,vis:{w:'tweed',r:.98,sh:.5,shr:.9}},
+  denim:{name:'デニム',cat:'厚手・ジャケット',weight:360,bend:.55,shear:1,stretch:1,damp:.978,limit:true,thick:.9,rmin:3.8,vis:{w:'twill',r:.95,sh:.25}},
+  sdenim:{name:'ストレッチデニム',cat:'厚手・ジャケット',weight:330,bend:.45,shear:.8,stretch:.6,damp:.98,limit:false,thick:.8,rmin:3,vis:{w:'twill',r:.93,sh:.25}},
+  canvas:{name:'キャンバス（帆布）',cat:'厚手・ジャケット',weight:420,bend:.9,shear:1,stretch:1,damp:.976,limit:true,thick:1.2,rmin:5.5,vis:{w:'basket',r:.97,sh:.2}},
+  corduroy:{name:'コーデュロイ',cat:'起毛・ふわふわ',weight:320,bend:.35,shear:.85,stretch:1,damp:.981,limit:true,thick:1.5,rmin:2.6,vis:{w:'cord',r:.95,sh:.8,shr:.5}},
+  velvet:{name:'ベルベット',cat:'起毛・ふわふわ',weight:300,bend:.2,shear:.7,stretch:1,damp:.984,limit:true,thick:1.4,rmin:1.6,vis:{w:'pile',r:1,sh:1,shr:.3}},
+  fleece:{name:'フリース',cat:'起毛・ふわふわ',weight:280,bend:.12,shear:.5,stretch:.6,damp:.985,limit:false,thick:2.5,rmin:1.6,vis:{w:'fleece',r:1,sh:.7,shr:.9}},
+  suede:{name:'スエード',cat:'起毛・ふわふわ',weight:500,bend:.8,shear:.95,stretch:1,damp:.978,limit:true,thick:1.2,rmin:3.5,vis:{w:'suede',r:1,sh:.5,shr:.6}},
+  knit:{name:'ニット（天竺・ジャージー）',cat:'伸びる',weight:200,bend:.04,shear:.3,stretch:.35,damp:.988,limit:false,thick:.6,rmin:0.55,vis:{w:'knit',r:.9,sh:.4}},
+  rib:{name:'リブ',cat:'伸びる',weight:260,bend:.06,shear:.25,stretch:.25,damp:.987,limit:false,thick:1,rmin:0.7,vis:{w:'rib',r:.9,sh:.4}},
+  sweat:{name:'スウェット（裏毛）',cat:'伸びる',weight:300,bend:.15,shear:.5,stretch:.5,damp:.985,limit:false,thick:1.4,rmin:1.5,vis:{w:'knit',r:.95,sh:.45}},
+  spandex:{name:'ストレッチ（スパンデックス）',cat:'伸びる',weight:180,bend:.02,shear:.2,stretch:.2,damp:.99,limit:false,thick:.4,rmin:0.35,vis:{w:'fine',r:.5,sh:.6,coat:.1}},
+  leather:{name:'レザー（本革）',cat:'革・特殊',weight:900,bend:1.2,shear:1,stretch:1,damp:.975,limit:true,thick:1.2,friction:1.3,rmin:4.5,vis:{w:'leather',r:.55,sh:.2,coat:.3}},
+  fauxlea:{name:'フェイクレザー',cat:'革・特殊',weight:600,bend:.9,shear:1,stretch:.9,damp:.976,limit:true,thick:1,rmin:3.6,vis:{w:'leather',r:.4,sh:.15,coat:.5}},
+  nylon:{name:'ナイロン（タフタ）',cat:'革・特殊',weight:70,bend:.05,shear:.6,stretch:1,damp:.99,limit:true,thick:.15,friction:.7,rmin:0.9,vis:{w:'fine',r:.32,sh:.5,coat:.25}},
+  down:{name:'ダウン（キルト）',cat:'革・特殊',weight:220,bend:.4,shear:.6,stretch:1,damp:.98,limit:true,thick:6,friction:.7,rmin:6,vis:{w:'quilt',r:.35,sh:.5,coat:.3}}
 };
 const SLOTS={front:'体の前',back:'体の後ろ',around:'体のまわり（前後つながり）',armL:'左腕',armR:'右腕'};
 function placer(pc,F){
@@ -65,7 +65,7 @@ function withT3(place,pc,bb){const T=pc.flat3?pc.t3f:pc.t3;if(!T||!(T.x||T.y||T.
     let t=Y*cx-Z*sx;Z=Y*sx+Z*cx;Y=t;t=X*cy+Z*sy;Z=-X*sy+Z*cy;X=t;t=X*cz-Y*sz;Y=X*sz+Y*cz;X=t;
     return[c[0]+X+(T.x||0)/100,Math.max(.005,c[1]+Y+(T.y||0)/100),c[2]+Z+(T.z||0)/100]}}
 function build(st,F,opt){
-  const h=opt.h||2,GM=[],FR=[],TH=[],LAY=[],X=[],Y=[],Z=[],PX=[],PY=[],DAMP=[],BND=[],PID=[],ca=[],cb=[],cr=[],ck=[],pieces=[],prev=opt.prev;let reused=false;
+  const BA=[],BB=[],BMIN=[],BK=[],h=opt.h||2,GM=[],FR=[],TH=[],LAY=[],X=[],Y=[],Z=[],PX=[],PY=[],DAMP=[],BND=[],PID=[],ca=[],cb=[],cr=[],ck=[],pieces=[],prev=opt.prev;let reused=false;
   for(const pc of st.pieces){
     if(pc.hidden||pc.simOff)continue;
     const poly=G.flat(pc.pts);if(pc.pts.length<2||poly.length<3||Math.abs(G.area(poly))<4)continue;
@@ -76,7 +76,7 @@ function build(st,F,opt){
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let x=x0+i*h,y=y0+j*h;
       if(!G.inside(poly,x,y)){const q=G.nearestEdge(poly,x,y);if(q.d>h*.55)continue;x=q.x;y=q.y}
       if(cuts.length&&cuts.some(f=>f(x,y)))continue;
-      g[j*NX+i]=X.length;PX.push(x);PY.push(y);const w=place(x,y),lay=(pc.layer||0)*.012;if(lay){const r=Math.hypot(w[0],w[2])||1;w[0]*=(r+lay)/r;w[2]*=(r+lay)/r}X.push(w[0]);LAY.push(pc.layer||0);Y.push(w[1]);Z.push(w[2]);DAMP.push(fab.damp);GM.push(Math.max(.3,Math.min(2.5,(fab.weight||150)/150)));FR.push(fab.friction??1);TH.push((fab.thick??.5)/1000);PID.push(pieces.length);uv.push((x-bb.x0)/(bb.w||1),1-(y-bb.y0)/(bb.h||1))}
+      g[j*NX+i]=X.length;PX.push(x);PY.push(y);const w=place(x,y),lay=(pc.layer||0)*.012;if(lay){const r=Math.hypot(w[0],w[2])||1;w[0]*=(r+lay)/r;w[2]*=(r+lay)/r}X.push(w[0]);LAY.push(pc.layer||0);Y.push(w[1]);Z.push(w[2]);DAMP.push(fab.damp);GM.push(Math.max(.5,Math.min(1.6,Math.sqrt((fab.weight||150)/150))));FR.push(fab.friction??1);TH.push((fab.thick??.5)/1000);PID.push(pieces.length);uv.push((x-bb.x0)/(bb.w||1),1-(y-bb.y0)/(bb.h||1))}
     /* 2D編集後も3Dの状態を引き継ぐ：同じパーツ・同じ配置なら、型紙上でいちばん近い旧粒子の位置をコピー */
     const sig=[pc.slot,pc.top,pc.shift,pc.ax,pc.yref,pc.aroundBack,JSON.stringify(pc.t3||0),JSON.stringify(pc.flat3&&pc.t3f||0),pc.rf||0,pc.flat3?1:0,pc.layer||0,JSON.stringify((pc.shapes||[]).filter(q=>q.cut))].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
     if(op){reused=true;for(let k=start;k<X.length;k++){let bi=-1,bd=1e9;for(let q=op.start;q<op.end;q++){const d=(prev.PX[q]-PX[k])**2+(prev.PY[q]-PY[k])**2;if(d<bd){bd=d;bi=q}}
@@ -98,6 +98,11 @@ function build(st,F,opt){
         BND[a]=[[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>Gi(i+p,j+q)<0)}
       const T=(p,q,r)=>tris.push(p-start,q-start,r-start),n=(a>=0)+(b>=0)+(c>=0)+(d>=0);
       if(n===4){T(a,c,b);T(b,c,d)}else if(n===3){if(d<0)T(a,c,b);else if(a<0)T(b,c,d);else if(b<0)T(a,c,d);else T(a,d,b)}}
+    /* 曲げの硬さ（曲率の上限）：生地ごとの「自然に折れる最小の半径 rmin」より急に曲がらないよう、離れた2点の間が縮みすぎないようにする。
+       硬いデニムやレザーは大きな太いしわ、サテンやシフォンは細かくとろっと落ちる */
+    {const R=(fab.rmin??(.3+fab.bend*5))*(pc.fuse?1.8:1)*(pc.strong?3:1);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=Gi(i,j);if(a<0)continue;
+      for(const s of [2,3,5])for(const [di,dj] of [[1,0],[0,1],[1,1],[1,-1]]){const b=Gi(i+di*s,j+dj*s),m=Gi(i+Math.round(di*s/2),j+Math.round(dj*s/2));if(b<0||m<0)continue;
+        const L=Math.hypot(PX[a]-PX[b],PY[a]-PY[b]),th=L/(2*R),ratio=th>=Math.PI/2?2*R/L:Math.sin(th)/th;if(ratio<.55)continue;BA.push(a);BB.push(b);BMIN.push(L/100*ratio);BK.push(Math.min(1,.25+R*.12))}}}
     pieces.push({pc,start,end:X.length,tris,uv,sig});
   }
   /* ゴム：辺や内部線に沿った布を縮める（P.elastic[アンカーid または 内部線id] = 縮んだ長さの割合 %） */
@@ -123,7 +128,7 @@ function build(st,F,opt){
   const BTN=[];for(const pp of pieces)for(const B of pp.pc.buttons||[]){let bi=-1,bd=1e9;for(let i=pp.start;i<pp.end;i++){const d=(PX[i]-B.x)**2+(PY[i]-B.y)**2;if(d<bd){bd=d;bi=i}}if(bi>=0)BTN.push({...B,i:bi,y:Y[bi],pi:pieces.indexOf(pp)})}
   const n=X.length,S={n,x:new Float32Array(X),y:new Float32Array(Y),z:new Float32Array(Z),ox:new Float32Array(X),oy:new Float32Array(Y),oz:new Float32Array(Z),
     w:new Float32Array(n).fill(1),damp:new Float32Array(DAMP),ca:Int32Array.from(ca),cb:Int32Array.from(cb),cr:Float32Array.from(cr),ck:Float32Array.from(ck),
-    pieces,t:0,wake:0,settled:false,grab:null,pins:new Set(),PX,PY,seamOf:[],pid:Int16Array.from(PID),h,rad:Math.min(.016,h*.0058),partner:new Set()};
+    ba:Int32Array.from(BA),bb:Int32Array.from(BB),bmin:Float32Array.from(BMIN),bk:Float32Array.from(BK),pieces,t:0,wake:0,settled:false,grab:null,pins:new Set(),PX,PY,seamOf:[],pid:Int16Array.from(PID),h,rad:Math.min(.016,h*.0058),partner:new Set()};
   if(reused){S.t=S.wake=2}
   /* 縫製：両側の線を同じ数の点で等分し、最寄りの布の点どうしをペアにする（長さが違えば自動で「いせ込み」になる） */
   const sa=[],sb=[],seen=new Set();
@@ -227,6 +232,7 @@ function step(S,F){
       if(ea)tieSeams(S,sk);
       for(let c=0;c<ca.length;c++){const a=ca[c],b=cb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,k0=ck[c];
         if(k0<0&&L<=cr[c])continue;const f=(L-cr[c])/L*(k0<0?-k0:k0)/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}
+      if(S.ba&&(it&1)===0){const {ba,bb,bmin,bk}=S;for(let c=0;c<ba.length;c++){const a=ba[c],b=bb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L2=dx*dx+dy*dy+dz*dz,mn=bmin[c];if(L2>=mn*mn)continue;const L=Math.sqrt(L2)||1e-9,f=(L-mn)/L*bk[c]/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}}
       for(let c=0;c<sa.length;c++){if(po&&!po[c])continue;const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
         x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
       if(ea)tieSeams(S,sk);
