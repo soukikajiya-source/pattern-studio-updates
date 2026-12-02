@@ -1,11 +1,11 @@
 {
- "version": "0.12.12",
+ "version": "0.12.13",
  "minShell": "0.5.0",
- "notes": "レイヤー名の変更と開閉矢印",
+ "notes": "Spaceで置いた位置から縫製、レイヤーオプション、矢印を大きく",
  "files": [
   {
    "path": "index.html",
-   "sha256": "f21ba8f497c3f3211c5a5feaca3d6a3b5d75b4b41ee45fa34d523ec32c809805"
+   "sha256": "98be037d55bb5a8e585366e4b9c361f258d6d32e771111e0ac4972472bb7316d"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "9dacb4d85fc07a8b19c2455ad25d19df5c810579e085ac98fd0688d83d8d52d9"
+   "sha256": "1e93b2b3545f6ef347c5fca16f6961f57e66d07d3245c3fb9569d67477958255"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "62cc0c42f2960f52b49a7730cce223adfb8da3dca3db13807283449514b1c179"
+   "sha256": "63d8376e82676f9b0403b36a5825b10291a3c6f304261893a0e9f8b2a093bd11"
   },
   {
    "path": "js/cloth.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "e49bdcf35da21fdfad0ba92de2f39266aa952ecdda79297e3ba51337d8f3c63d"
+   "sha256": "f18f42173c27a169aef64230a61a096dd636cbcf96838d23dcaa7d23ad70c280"
   },
   {
    "path": "js/library.js",

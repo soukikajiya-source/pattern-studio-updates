@@ -884,10 +884,15 @@ function updateMeshes(){if(!S)return;const pressOn=app.sim.press,strainOn=app.si
   drawDeco();drawHi();const pa=pinPts.geometry.attributes.position,pins=[...S.pins].slice(0,64);pins.forEach((i,k)=>pa.array.set([S.x[i],S.y[i],S.z[i]],k*3));pinPts.geometry.setDrawRange(0,pins.length);pa.needsUpdate=true}
 function status(){if(!S){return}$('#status').textContent=!playing?'一時停止中':S.settled?`着せ付け完了・パーツ ${S.pieces.length}・布の点 ${S.n}`:S.t<1.4?'縫い合わせ中…':'ドレープ計算中…'}
 /* Space：止まっている時は縫い合わせ＋着せ付けまでまとめて実行（平面のパーツは体に戻す・着せ終わった後なら最初から着せ直す）。再生中なら停止 */
-function spacePlay(){const fl=app.st.pieces.filter(q=>q.flat3&&!q.hidden);/* 平面のパーツがある時や、着せ終わって落ち着いている時は、再生中でも最初から縫い合わせ＋着せ付け。動いている途中なら停止 */if(playing&&S&&!S.settled&&!fl.length){togglePlay();return}if(playing)togglePlay();
+function spacePlay(){/* マーベラス式：再生中なら停止。止まっている時は「今の位置・形のまま」続きから縫製・着せ付け（勝手に最初へ戻さない）。平面にして手で置いたパーツも、置いた位置から縫い始める */
+  const fl=app.st.pieces.filter(q=>q.flat3&&!q.hidden);if(playing&&!fl.length){togglePlay();return}const wasP=playing;
+  const snap=new Map();if(S)for(const p of S.pieces){const a=[];for(let i=p.start;i<p.end;i++)a.push(S.x[i],S.y[i],S.z[i]);snap.set(p.pc.id,{a,n:p.end-p.start})}
   if(fl.length){app.setFlat(fl.map(q=>q.id),false);clearTimeout(rb);keepNext=true}
-  /* 止まっている時の Space は毎回「縫い合わせ→着せ付け」を最初から（続きから動かすのは ▶ ボタン） */buildSim(false);toast('縫い合わせて着せ付けます（もう一度 Space で停止・続きから動かすのは ▶）')
-  togglePlay()}
+  buildSim(true);
+  if(S)for(const p of S.pieces){const o=snap.get(p.pc.id);if(!o||o.n!==p.end-p.start)continue;for(let k=0;k<o.n;k++){const i=p.start+k;S.x[i]=S.ox[i]=o.a[k*3];S.y[i]=S.oy[i]=o.a[k*3+1];S.z[i]=S.oz[i]=o.a[k*3+2]}}
+  /* 縫い目はいきなり引っ張らず、少しずつ締めていく（置いた位置から自然に寄っていく） */if(S){S.t=0;S.wake=0;S.settled=false;const fid=new Set(fl.map(q=>q.id));S.yCap=Float32Array.from(S.y,v=>v+.06);for(const p of S.pieces)if(fid.has(p.pc.id))for(let i=p.start;i<p.end;i++)S.yCap[i]=S.y[i]+.8}
+  updateMeshes&&updateMeshes();toast(fl.length?'置いた位置から縫い合わせて着せ付けます（もう一度 Space で停止）':'今の状態から続けて縫い合わせ・着せ付けをします（もう一度 Space で停止）');
+  if(!wasP)togglePlay();else{S.settled=false;S.wake=S.t}}
 app.spacePlay=spacePlay;
 function togglePlay(){playing=!playing;$('#play').textContent=playing?'■ 停止':'▶ シミュレーション';if(playing&&S){S.settled=false;S.wake=S.t}status()}
 $('#play').onclick=e=>{togglePlay();e.currentTarget.blur()};$('#reset').onclick=()=>{buildSim(false);if(!playing)togglePlay()};
