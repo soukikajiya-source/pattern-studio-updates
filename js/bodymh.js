@@ -4,6 +4,7 @@
 const D=PS.mhdata;if(!D)return;
 const b64=(s,T)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer)};
 const N=D.n,NB=D.nb,PF=b64(D.pf,Int16Array),DM=b64(D.dm,Int16Array),IB=b64(D.ib,Uint16Array),IH=b64(D.ih,Uint16Array);
+const MU=PS.mhmus?Object.fromEntries(Object.entries(PS.mhmus).map(([k,v])=>[k,{i:b64(v.i,Uint16Array),d:b64(v.d,Int16Array)}])):null;
 const WG={};for(const k in D.w){const u=b64(D.w[k],Uint8Array),f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=u[i]/255;WG[k]=f}
 const old={bake:PS.body.bake,mesh:PS.body.mesh};
 /* 隣り合う頂点の一覧（なめらかにする処理で使う） */
@@ -36,7 +37,13 @@ function build(o){
   return pose(o,M,Y,J,hs)}
 function shape(o,M){
   const g=o.form==='m'?1:0,X=new Float32Array(N*3);
-  for(let i=0;i<N*3;i++)X[i]=(PF[i]+DM[i]*g)*1e-4;addFace(X,o);
+  for(let i=0;i<N*3;i++)X[i]=(PF[i]+DM[i]*g)*1e-4;
+  /* 筋肉の付き方・肉付き（MakeHuman のターゲットを混ぜる。-1〜1、0が標準） */
+  if(MU){const mus=Math.max(-1,Math.min(1,(o.muscle??40)/100)),fl=Math.max(-1,Math.min(1,(o.flesh??0)/100));
+    const add=(T,k)=>{if(!T||!k)return;const I=T.i,Dd=T.d;for(let q=0;q<I.length;q++){const b=I[q]*3;X[b]+=Dd[q*3]*k*1e-4;X[b+1]+=Dd[q*3+1]*k*1e-4;X[b+2]+=Dd[q*3+2]*k*1e-4}};
+    if(mus>0){add(MU.fmax,mus*(1-g));add(MU.mmax,mus*g)}else if(mus<0){add(MU.fmin,-mus*(1-g));add(MU.mmin,-mus*g)}
+    if(fl>0){add(MU.fwmax,fl*(1-g));add(MU.mwmax,fl*g)}else if(fl<0){add(MU.fwmin,-fl*(1-g));add(MU.mwmin,-fl*g)}}
+  addFace(X,o);
   const J={};for(const k in D.j.f)J[k]=lerp3(D.j.f[k],D.j.m[k],g);
   const aw=i=>Math.max(WG.aL[i],WG.aR[i]),lw=i=>Math.max(WG.lL[i],WG.lR[i]);
   /* 足の裏を y=0 に */
@@ -87,7 +94,7 @@ function shape(o,M){
       if(y>ey-.14&&y<ey+.05&&z>ez-.06)wf[i]=Math.min(1,(z-(ez-.06))/.03)*Math.min(1,(ey+.05-y)/.03)}
     /* 胸の先・股：形は残して細かい突起だけ消す */
     const wn=new Float32Array(NB),yb=M.map(1.21);for(let i=0;i<NB;i++){const x=Math.abs(Y[i*3]),y=Y[i*3+1],z=Y[i*3+2];if(Math.abs(y-yb)<.08&&x>.02&&x<.17&&z>0)wn[i]=Math.min(1,(.08-Math.abs(y-yb))/.03);if(Math.abs(y-ins)<.07&&x<.06&&z>-.05)wn[i]=Math.min(1,(.07-Math.abs(y-ins))/.03)}
-    taubin(Y,w,Number(PS.body.smoothN??8));taubin(Y,wf,{mannequin:10,soft:5,natural:2}[o.faceLook]??Number(PS.body.faceN??10),true);taubin(Y,wn,30)}
+    taubin(Y,w,Number(PS.body.smoothN??3));taubin(Y,wf,{mannequin:10,soft:5,natural:2}[o.faceLook]??Number(PS.body.faceN??10),true);taubin(Y,wn,30)}
   return{Y,J,hs}}
 function pose(o,M,Y,J,hs){
   const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};

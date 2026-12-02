@@ -293,6 +293,7 @@ app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変�
     <div class="hcol">${Object.entries(HAIRC).map(([c,n])=>`<button class="sw${(app.body.hairColor||'#2f2012')===c?' on':''}" data-hc="${c}" style="background:${c}" title="${n}" aria-label="髪の色：${n}"></button>`).join('')}</div>
     <p class="note">マネキンの肌を選んでいるときは、髪は出ません。</p><h3>寸法（cm）</h3>`;
   h+=MEAS.map(([k,l,mn,mx])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="0.5" value="${app.body[k]}"><span>${['armAngle','elbow','armFwd','legSpread'].includes(k)?'°':'cm'}</span></div></div>`).join('');
+  h+=`<h3>体つき</h3>`+rng('b.muscle','筋肉の付き方（−100 やわらか〜＋100 筋肉質）',-100,100,5,app.body.muscle??40,'%')+rng('b.flesh','肉付き（−100 細身〜＋100 ふくよか）',-100,100,5,app.body.flesh??0,'%')+`<p class="note">寸法（バスト・ウエスト・ヒップ）はそのままで、鎖骨・肩・胸・お腹・お尻・太もも・ふくらはぎなどの起伏が変わります。</p>`;
   h+=sel('b.model','体のモデル',{real:'リアルな人体',simple:'シンプル（軽い・旧モデル）'},app.body.model||'real')+sel('b.skin','肌の色・見た目',{light:'明るい肌',skin:'標準の肌',tan:'小麦色',deep:'濃い肌',mannequin:'マネキン（髪なし）',dark:'ダークマネキン（髪なし）'},app.body.skin);
   h+=`<div class="btns" style="margin-top:16px"><a class="btn primary" href="#work" style="display:inline-flex;align-items:center;text-decoration:none">服の編集に戻る</a></div>`;
   h+=`<h3>周囲を測る（メジャー）</h3><p class="note">床からの高さを決めると、その高さで体のまわりにメジャーを巻いて長さを出します（脚の高さでは片脚）。</p><div class="row"><label for="f-girth">高さ</label><input type="range" id="f-girth" min="10" max="${Math.round(app.body.height||165)-5}" step="0.5" value="${app.opt.girthH||Math.round((app.body.height||165)*.72)}"><output id="o-girth">${app.opt.girthH||Math.round((app.body.height||165)*.72)} cm</output></div><div class="kv"><span>周囲</span><b id="girthV">—</b></div><div class="btns"><button class="btn" id="girthB">測る</button><button class="btn" id="girthX">メジャーを消す</button></div>`;
@@ -684,7 +685,7 @@ const floor=new THREE.Mesh(new THREE.CircleGeometry(1.5,72),new THREE.MeshStanda
 const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(stage);resize();
 const SKIN={skin:{color:0xe0ad92,roughness:.55,sheen:.1},light:{color:0xf2cdb6,roughness:.55,sheen:.12},tan:{color:0xa86f4e,roughness:.5,sheen:.3},deep:{color:0x6b4430,roughness:.48,sheen:.25},mannequin:{color:0xe9e6e1,roughness:.7,sheen:0},dark:{color:0x3a3d44,roughness:.45,sheen:0}};
 const bodyMat=new THREE.MeshPhysicalMaterial({envMapIntensity:.3,color:0xd7ae94,vertexColors:true,roughness:.5,sheen:.35,sheenRoughness:.7,sheenColor:new THREE.Color(0xffc9b0),clearcoat:.08,clearcoatRoughness:.6});
-bodyMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;','float wrapNL = saturate( ( dot( geometry.normal, directLight.direction ) + 0.4 ) / 1.4 ); vec3 irradiance = mix( vec3( dotNL ), wrapNL * vec3( 1.0, 0.78, 0.68 ), 0.38 ) * directLight.color;'))};bodyMat.customProgramCacheKey=()=>'skinwrap1';
+bodyMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;','float wrapNL = saturate( ( dot( geometry.normal, directLight.direction ) + 0.4 ) / 1.4 ); vec3 irradiance = mix( vec3( dotNL ), wrapNL * vec3( 1.0, 0.78, 0.68 ), 0.22 ) * directLight.color;'))};bodyMat.customProgramCacheKey=()=>'skinwrap1';
 function skinMat(){const o=SKIN[app.body.skin]||SKIN.skin;bodyMat.color.setHex(o.color).convertSRGBToLinear();bodyMat.roughness=o.roughness;bodyMat.sheen=o.sheen;bodyMat.needsUpdate=true}skinMat();
 let bodyMesh=null,hairMeshObj=null,eyeObjs=[];
 const hairTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d'),im=g.createImageData(256,64);let v=0;const col=[];for(let x=0;x<256;x++){v=v*.6+Math.random()*.4;col.push(.72+v*.28)}
@@ -702,7 +703,16 @@ const eyeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128
 const eyeMat=new THREE.MeshPhysicalMaterial({map:eyeTex,roughness:.15,clearcoat:1,clearcoatRoughness:.05});
 function geo(m){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(m.nrm,3));if(m.col)g.setAttribute('color',new THREE.BufferAttribute(m.col,3));if(m.uv)g.setAttribute('uv',new THREE.BufferAttribute(m.uv,2));g.setIndex(new THREE.BufferAttribute(m.idx,1));return g}
 /* 肌の色むら：唇・頬・眉・目のまわり・手足の先をほんのり色づけ（頂点の色。マネキンの時は付けない） */
-function skinTint(F,m){if(!F.mh||!F.M.eyes||app.body.skin==='mannequin')return;const P=m.pos,n=P.length/3,col=new Float32Array(n*3).fill(1),E=F.M.eyes,ey=(E[0].c[1]+E[1].c[1])/2,ez=(E[0].c[2]+E[1].c[2])/2,ex=Math.abs(E[0].c[0]-E[1].c[0])/2,sc=ex/.032;
+/* くぼみの陰影（キャビティ）：鎖骨・背骨のみぞ・肩甲骨・膝・肋骨のあたりのくぼみを少し暗く、出っ張りを少し明るくして、筋肉や骨の起伏を見せる */
+function cavity(m){const P=m.pos,N=m.nrm,I=m.idx,n=P.length/3,sx=new Float32Array(n*3),cnt=new Float32Array(n),el=new Float32Array(n);
+  for(let t=0;t<I.length;t+=3)for(let e=0;e<3;e++){const a=I[t+e],b=I[t+(e+1)%3];for(const[u,v]of[[a,b],[b,a]]){sx[u*3]+=P[v*3];sx[u*3+1]+=P[v*3+1];sx[u*3+2]+=P[v*3+2];cnt[u]++;el[u]+=Math.hypot(P[v*3]-P[u*3],P[v*3+1]-P[u*3+1],P[v*3+2]-P[u*3+2])}}
+  let c=new Float32Array(n);for(let i=0;i<n;i++){if(!cnt[i])continue;const k=1/cnt[i],lx=sx[i*3]*k-P[i*3],ly=sx[i*3+1]*k-P[i*3+1],lz=sx[i*3+2]*k-P[i*3+2],L=el[i]*k||1e-3;c[i]=(lx*N[i*3]+ly*N[i*3+1]+lz*N[i*3+2])/(L*L)}
+  /* となりと平均してなめらかに（細かいノイズを消して、広めの起伏だけ残す） */
+  for(let it=0;it<3;it++){const c2=new Float32Array(n),w2=new Float32Array(n);for(let t=0;t<I.length;t+=3)for(let e=0;e<3;e++){const a=I[t+e],b=I[t+(e+1)%3];c2[a]+=c[b];w2[a]++;c2[b]+=c[a];w2[b]++}for(let i=0;i<n;i++)c[i]=w2[i]?(c[i]*2+c2[i])/(2+w2[i]):c[i]}
+  return c}
+function skinTint(F,m){if(!F.mh||!F.M.eyes)return;const P=m.pos,n=P.length/3,col=new Float32Array(n*3).fill(1),CV=cavity(m),mq=app.body.skin==='mannequin'||app.body.skin==='dark';
+  for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,CV[i]*1.6));if(v>0){const k=Math.min(1,v)*(mq?.16:.24);col[i*3]*=1-k*.75;col[i*3+1]*=1-k;col[i*3+2]*=1-k*.95}else{const k=-v*.06;col[i*3]*=1+k;col[i*3+1]*=1+k;col[i*3+2]*=1+k}}
+  if(mq){m.col=col;return}const E=F.M.eyes,ey=(E[0].c[1]+E[1].c[1])/2,ez=(E[0].c[2]+E[1].c[2])/2,ex=Math.abs(E[0].c[0]-E[1].c[0])/2,sc=ex/.032;
   const mix=(i,r,g,b,k)=>{if(k<=0)return;k=Math.min(1,k);col[i*3]*=1+(r-1)*k;col[i*3+1]*=1+(g-1)*k;col[i*3+2]*=1+(b-1)*k};const hc=app.body.hairColor||'#3a2a20';
   for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];
     if(y>ey-.16*sc&&y<ey+.1*sc&&z>ez-.07*sc){const ax=Math.abs(x);
@@ -917,7 +927,7 @@ function spacePlay(){/* マーベラス式：再生中なら停止。止まっ�
   /* 縫い目はいきなり引っ張らず、少しずつ締めていく（置いた位置から自然に寄っていく） */if(S){S.t=0;S.wake=0;S.settled=false;const fid=new Set(fl.map(q=>q.id));S.yCap=Float32Array.from(S.y,v=>v+.06);for(const p of S.pieces)if(fid.has(p.pc.id))for(let i=p.start;i<p.end;i++)S.yCap[i]=S.y[i]+.8}
   updateMeshes&&updateMeshes();toast(fl.length?'置いた位置から縫い合わせて着せ付けます（もう一度 Space で停止）':'今の状態から続けて縫い合わせ・着せ付けをします（もう一度 Space で停止）');
   if(!wasP)togglePlay();else{S.settled=false;S.wake=S.t}}
-app.spacePlay=spacePlay;
+app.spacePlay=spacePlay;app.buildBody=()=>buildBody();
 function togglePlay(){playing=!playing;$('#play').textContent=playing?'■ 停止':'▶ シミュレーション';if(playing&&S){S.settled=false;S.wake=S.t}status()}
 $('#play').onclick=e=>{togglePlay();e.currentTarget.blur()};$('#reset').onclick=()=>{buildSim(false);if(!playing)togglePlay()};
 $('#tSeam').onclick=()=>{app.sim.seams=!app.sim.seams;store.set('sim',app.sim);$('#tSeam').classList.toggle('on',app.sim.seams);updateMeshes()};$('#tSeam').classList.toggle('on',app.sim.seams);

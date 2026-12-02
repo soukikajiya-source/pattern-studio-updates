@@ -1,11 +1,11 @@
 {
- "version": "0.12.15",
+ "version": "0.12.16",
  "minShell": "0.5.0",
- "notes": "線の右クリックメニュー（長さ変更・等分割など）",
+ "notes": "体の筋肉・肉付きをリアルに",
  "files": [
   {
    "path": "index.html",
-   "sha256": "98be037d55bb5a8e585366e4b9c361f258d6d32e771111e0ac4972472bb7316d"
+   "sha256": "1d008c1d93bf1ff231bc3d377510aefd504eb4fbcaa633ed0bd4b7be5ff7e572"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "f1a6e7af9dc3c03ed455ac5150e2a2cc9e86f2bd7b21d73e181fbf21c3b9b43f"
+   "sha256": "77ba67a97b3247d2540f3db5c80ae769a749e7d1e34fcb5e430c5c17511273f2"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "7bebf06db9f23fb389bd8a10c386b35fc40c01e7d2a555b3bb7c4afb481b989f"
+   "sha256": "a0a9abd4b8fd33bdf0947682c3300658de3fe3b982dde6760cca12fb46849255"
   },
   {
    "path": "js/changes.js",
-   "sha256": "1ff8175bba026f4225bd6820d120cbef1222510880f9ad80ad8617ae6338a7c1"
+   "sha256": "84742324239aaa1cab07538c9150604161b4b064409b087383f0f32cee1508e5"
   },
   {
    "path": "js/cloth.js",
@@ -54,6 +54,10 @@
   {
    "path": "js/mhface.js",
    "sha256": "4cb6c2e0a08b3496f894f218601564772842d15e77197b9afd7d8a6ec409ff61"
+  },
+  {
+   "path": "js/mhmus.js",
+   "sha256": "3b4f5cd7ec88317bae83baf9579bb68ad34d077e4ef12fa581e0cd376b97f5a1"
   },
   {
    "path": "js/presets.js",
