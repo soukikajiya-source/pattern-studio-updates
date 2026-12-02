@@ -1,11 +1,11 @@
 {
- "version": "0.12.17",
+ "version": "0.12.18",
  "minShell": "0.5.0",
- "notes": "キー配置の作り直し①：2Dはイラレ優先、3Dはマーベラス式（Q選択・Wギズモ・テンキー視点）",
+ "notes": "②のツール（自由縫製・縫製の編集・型紙の変形・多角形・トレース）、ピンの保持、選択色、イラレ式レイヤーパネル",
  "files": [
   {
    "path": "index.html",
-   "sha256": "1d008c1d93bf1ff231bc3d377510aefd504eb4fbcaa633ed0bd4b7be5ff7e572"
+   "sha256": "10b400bdc0b29c793f308e5a00be790451c323d74426d619ea8df8967d13b80e"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "ba8fbec693455bdb43bd3507e5df41b473b50d1b188970ec2483eacd2dbb5646"
+   "sha256": "4377b609d87c4a2c9fd860afa5010f5155e1a631df07cb7a6c8d41d72c136fd9"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "40ab234223de877e97dde189a9722880af0f1c18c60c9d2f75a5264295be1844"
+   "sha256": "d41d246ddd90a2f7deaf036f6aa63138cf533612f867af76bc8c748d74214b52"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "47d3b49f60c77bae683193703b29221eb1a2588b1aa0620690c72078912f4892"
+   "sha256": "11fe0886aa7a90e4bf2765564bc34bacfc060b9a3595f8d5d1243cfa04c022a6"
   },
   {
    "path": "js/geom.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "ff86032a46da8a7c4cc16bf0800276ec1e9ca1a7361e4beeaa73e4716312dd13"
+   "sha256": "0160a99af49abf7a9f61643239961d6a72cab251e2a16c64914d1ecb08a5e997"
   },
   {
    "path": "js/library.js",
