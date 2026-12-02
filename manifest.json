@@ -1,7 +1,7 @@
 {
- "version": "0.12.21",
+ "version": "0.12.22",
  "minShell": "0.5.0",
- "notes": "2Dの触り方をイラレ式に（重ね順・編集モード・中心点・スナップ・プロパティ）",
+ "notes": "髪の毛を毛束の板の重ねに作り直し、耳まわりのとがりを修正",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "86b60320604fe359abda7001f9831f1e751a4434d563c67969e2ba25a9ba40e1"
+   "sha256": "36c7d1484a6127f8397d0603a1f5ef76515fb9f5e175100349140b216f5d3ba4"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "a0a9abd4b8fd33bdf0947682c3300658de3fe3b982dde6760cca12fb46849255"
+   "sha256": "17797cb88c12ef5a186a5cf71349749d0493760741d14b355b75706fd54ee4bd"
   },
   {
    "path": "js/changes.js",
-   "sha256": "d09b2ae144d34f74ae072561a25f5818a4889f24fec884afe0a40ec15788ed1d"
+   "sha256": "9580b21bda266bfddf3a4ff34592b71219a4d66e61fb1e42f51f0eca7c0f991e"
   },
   {
    "path": "js/cloth.js",

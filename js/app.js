@@ -728,7 +728,13 @@ const hairTex=(()=>{const c=document.createElement('canvas');c.width=256;c.heigh
   for(let y=0;y<64;y++)for(let x=0;x<256;x++){const k=col[x]*(.94+.06*Math.sin(y*.2+x))*255,i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=k;im.data[i+3]=255}g.putImageData(im,0,0);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})();
 const hairMat=new THREE.MeshPhysicalMaterial({color:0x070402,map:hairTex,roughness:.5,sheen:.6,sheenRoughness:.4,sheenColor:new THREE.Color(0x2a1c12),side:THREE.DoubleSide});
-function hairColorSet(){const c=new THREE.Color(app.body.hairColor||'#2f2012').convertSRGBToLinear();hairMat.color.copy(c);hairMat.sheenColor.copy(c.clone().lerp(new THREE.Color(1,.95,.9),.25));hairMat.needsUpdate=true}hairColorSet();
+const cardTex=(()=>{const W=128,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.clearRect(0,0,W,H);g.lineCap='round';
+  for(let i=0;i<70;i++){const x0=8+Math.random()*(W-16),edge=Math.min(x0,W-x0)/(W/2),end=H*(.55+.45*Math.random()),b=185+Math.random()*70,a=(.35+.65*Math.random())*(.35+.65*Math.min(1,edge*1.6));
+    g.strokeStyle=`rgba(${b|0},${b|0},${b|0},${a.toFixed(3)})`;g.lineWidth=.8+Math.random()*2.2;g.beginPath();const wv=Math.random()*4,f=Math.random()*.02;g.moveTo(x0,0);
+    for(let y=0;y<=end;y+=8)g.lineTo(x0+Math.sin(y*f)*wv+(y/H)*(x0-W/2)*-.25,y);g.stroke()}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
+const cardMat=new THREE.MeshPhysicalMaterial({color:0x2f2012,map:cardTex,alphaTest:.3,alphaToCoverage:true,vertexColors:true,roughness:.5,specularIntensity:.7,side:THREE.DoubleSide});
+function hairColorSet(){const c=new THREE.Color(app.body.hairColor||'#2f2012').convertSRGBToLinear();hairMat.color.copy(c.clone().multiplyScalar(.5));cardMat.color.copy(c);cardMat.needsUpdate=true;hairMat.sheenColor.copy(c.clone().lerp(new THREE.Color(1,.95,.9),.25));hairMat.needsUpdate=true}hairColorSet();
 const eyeSoftTex=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle='#e9e1d8';g.fillRect(0,0,512,256);
   const gr=g.createRadialGradient(256,128,3,256,128,23);gr.addColorStop(0,'#2a1c13');gr.addColorStop(.55,'#4e3626');gr.addColorStop(1,'#3a281b');g.fillStyle=gr;g.beginPath();g.arc(256,128,23,0,7);g.fill();g.fillStyle='#1d140e';g.beginPath();g.arc(256,128,8,0,7);g.fill();
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
@@ -761,10 +767,10 @@ function skinTint(F,m){if(!F.mh||!F.M.eyes)return;const P=m.pos,n=P.length/3,col
     if(y<.07)mix(i,1,.92,.89,(.07-y)/.07)}
   m.col=col}
 function buildBody(){setTimeout(()=>{if(app.tool3==='arr')arrDots(true)},0);F=PS.body.bake(app.body);const m=PS.body.mesh(F);skinTint(F,m);
-  for(const o of [bodyMesh,hairMeshObj,...eyeObjs])if(o){scene.remove(o);o.geometry.dispose()}
+  for(const o of [bodyMesh,hairMeshObj,...eyeObjs])if(o){scene.remove(o);o.geometry.dispose();o.children.forEach(ch=>ch.geometry&&ch.geometry.dispose())}
   if(bodyMat.vertexColors!==!!m.col){bodyMat.vertexColors=!!m.col;bodyMat.needsUpdate=true}bodyMesh=new THREE.Mesh(geo(m),bodyMat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;scene.add(bodyMesh);
   const real=app.body.skin!=='mannequin'&&app.body.skin!=='dark';hairMeshObj=null;eyeObjs=[];
-  if(real&&PS.body.hairMesh&&F.M.hair){const hm=PS.body.hairMesh(F);if(hm){hairMeshObj=new THREE.Mesh(geo(hm),hairMat);hairMeshObj.castShadow=true;scene.add(hairMeshObj);hairMeshObj.userData.base=F.M.eyes[0].c.slice()}
+  if(real&&PS.body.hairMesh&&F.M.hair){const hm=PS.body.hairMesh(F);if(hm){hairMeshObj=new THREE.Mesh(geo(hm),hairMat);hairMeshObj.castShadow=true;if(hm.cards){const cm=new THREE.Mesh(geo(hm.cards),cardMat);cm.castShadow=true;hairMeshObj.add(cm)}scene.add(hairMeshObj);hairMeshObj.userData.base=F.M.eyes[0].c.slice()}
     const nat=(app.body.faceLook||'natural')==='natural';eyeObjs=F.M.eyes.map(E=>{const o=new THREE.Mesh(new THREE.SphereGeometry(E.r*(nat?1:1.04),32,24),nat?eyeMat:bodyMat);o.position.set(E.c[0],E.c[1],E.c[2]-(nat?.0012:0));o.rotation.set(0,-Math.PI/2,0);o.userData.c=E.c.slice();scene.add(o);return o});
     /* 口：唇のすき間を自然な暗い色でふさぐ */{const E2=F.M.eyes,ey=(E2[0].c[1]+E2[1].c[1])/2,ez=(E2[0].c[2]+E2[1].c[2])/2,sc=Math.abs(E2[0].c[0]-E2[1].c[0])/2/.032,P=m.pos;let zf=-9;for(let k=0;k<P.length;k+=3){if(Math.abs(P[k])<.006*sc&&Math.abs(P[k+1]-(ey-.071*sc))<.012*sc&&P[k+2]>ez-.03&&P[k+2]>zf)zf=P[k+2]}
       if(zf>-9){const mo=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),new THREE.MeshStandardMaterial({color:0x5a2a2a,roughness:.6}));mo.scale.set(.02*sc,.0035*sc,.012*sc);mo.position.set(0,ey-.0712*sc,zf-.0155*sc);mo.userData.c=[0,ey-.0712*sc,zf-.0155*sc];scene.add(mo);eyeObjs.push(mo)}}}}
