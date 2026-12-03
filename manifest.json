@@ -1,11 +1,11 @@
 {
- "version": "0.12.23",
+ "version": "0.12.24",
  "minShell": "0.5.0",
- "notes": "内部線をイラレの普通の線と同じ扱いに、パーツの下の線も触れるように、髪の改善",
+ "notes": "Option複製をイラレと同じに、ツール・キー・パスファインダー追加",
  "files": [
   {
    "path": "index.html",
-   "sha256": "175d8d22ea6518c861e8ea3afc73332be849d5aa774878f8a25cb5bd5779cf09"
+   "sha256": "e8b667e9ee3b322cadb2ff0b131ff279797c2c381a548fd014f2441a0dfbeae7"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "1ff159c3abb586133869c94cd48adcc5c9dae6c6ebbebc565c813b1734920e98"
+   "sha256": "bb9938ce4abd648d1b1cdf9fe63450a9fe89a74eda7e6b4215a5209cb68fe891"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f03e02a87a015d36271ef0934aaff16592a936cae441a7d2385448bb2ba71a0f"
+   "sha256": "6782b5a43bb1d83a54b8e48de6ec3f6b559791f7c99d855260594113130ecedc"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "ba87c6ffb58aef82926e0b02ed1b9b88a2b199cfbb8123ac073ab770394c7074"
+   "sha256": "4f73c47006cdd90efa05bc96e0134a56ee96fb04e33c42af97b578d6d8209402"
   },
   {
    "path": "js/geom.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "b55c7a3a6687fbacea222cc63d08c8ec7063c5caf9ce36c51fa7343b73d0126a"
+   "sha256": "74bacfef01c0ce8bb9d42db8d21e3b6c85429d23d9f5aa22f3f7147bbeb83414"
   },
   {
    "path": "js/library.js",
