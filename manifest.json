@@ -1,7 +1,7 @@
 {
- "version": "0.12.40",
+ "version": "0.12.41",
  "minShell": "0.5.0",
- "notes": "左右対称の右クリック解除、内部線の3D反映切り替え、縫製タイプと折り角度、曲げ縦横・しわの大きさ、品質は常に完全、歩くアニメ録画",
+ "notes": "生地の大きい凹凸を立体表示、ケーブル編み・ワッフル・太畝コーデュロイ追加",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "af894ca1ac88943cec83d0a32d9c087fe71b8d9c15bc4a381ab300fff55672fd"
+   "sha256": "9261815f21a5315b7fe3bee19fb20b0e2cc40f295d807f25b5520a2fd350390a"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "881da62e2efd63506cd2345af38af9ca7ce1320f4927a093e19dfc1a449a4fd9"
+   "sha256": "5ab7c5f1e9fd447bcabfd1ad28d636cbafd5715cb08f33b1e947d90c7be343dd"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "67a6c61bd8002c606729733950000e1c181556cc7f473ed00f94bee6b9e057ef"
+   "sha256": "edcb73491e0ce0e930ddba8373a3b6cedef8c5488bdbfbdc940466d67d203705"
   },
   {
    "path": "js/editor2d.js",

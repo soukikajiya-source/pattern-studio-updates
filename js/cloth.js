@@ -32,6 +32,9 @@ const FAB={
   leather:{name:'レザー（本革）',cat:'革・特殊',weight:900,bend:1.2,shear:1,stretch:1,damp:.975,limit:true,thick:1.2,friction:1.3,rmin:4.5,vis:{w:'leather',r:.55,sh:.2,coat:.3}},
   fauxlea:{name:'フェイクレザー',cat:'革・特殊',weight:600,bend:.9,shear:1,stretch:.9,damp:.976,limit:true,thick:1,rmin:3.6,vis:{w:'leather',r:.4,sh:.15,coat:.5}},
   nylon:{name:'ナイロン（タフタ）',cat:'革・特殊',weight:70,bend:.05,shear:.6,stretch:1,damp:.99,limit:true,thick:.15,friction:.7,rmin:0.9,vis:{w:'fine',r:.32,sh:.5,coat:.25}},
+  cableknit:{name:'ケーブル編みニット（縄編み）',cat:'伸びる',weight:420,bend:.18,shear:.3,stretch:.4,stretchX:0.32,stretchY:0.6,damp:.985,limit:false,thick:5,friction:1.2,rmin:2.2,vis:{w:'cable',r:.95,sh:.45}},
+  waffle:{name:'ワッフル',cat:'伸びる',weight:240,bend:.08,shear:.4,stretch:.6,damp:.986,limit:false,thick:2.5,rmin:1.2,vis:{w:'waffle',r:.92,sh:.35}},
+  wcord:{name:'太畝コーデュロイ',cat:'起毛・ふわふわ',weight:380,bend:.42,shear:.85,stretch:1,damp:.98,limit:true,thick:2.5,rmin:3,vis:{w:'wcord',r:.95,sh:.85,shr:.5}},
   down:{name:'ダウン（キルト）',cat:'革・特殊',weight:220,bend:.4,shear:.6,stretch:1,damp:.98,limit:true,thick:6,friction:.7,rmin:6,vis:{w:'quilt',r:.35,sh:.5,coat:.3}}
 };
 const SLOTS={front:'体の前',back:'体の後ろ',around:'体のまわり（前後つながり）',armL:'左腕',armR:'右腕'};
