@@ -19,16 +19,16 @@ const FAB={
   gabardine:{name:'ギャバジン',cat:'厚手・ジャケット',weight:240,bend:.32,shear:.9,stretch:1,damp:.982,limit:true,thick:.6,rmin:2.2,vis:{w:'twill',r:.82,sh:.35}},
   tweed:{name:'ツイード',cat:'厚手・ジャケット',weight:380,bend:.45,shear:.92,stretch:1,damp:.98,limit:true,thick:1.6,rmin:3,vis:{w:'tweed',r:.98,sh:.5,shr:.9}},
   denim:{name:'デニム',cat:'厚手・ジャケット',weight:360,bend:.55,shear:1,stretch:1,damp:.978,limit:true,thick:.9,rmin:3.8,vis:{w:'twill',r:.95,sh:.25}},
-  sdenim:{name:'ストレッチデニム',cat:'厚手・ジャケット',weight:330,bend:.45,shear:.8,stretch:.6,damp:.98,limit:false,thick:.8,rmin:3,vis:{w:'twill',r:.93,sh:.25}},
+  sdenim:{name:'ストレッチデニム',cat:'厚手・ジャケット',weight:330,bend:.45,shear:.8,stretch:.6,stretchX:0.5,stretchY:0.9,damp:.98,limit:false,thick:.8,rmin:3,vis:{w:'twill',r:.93,sh:.25}},
   canvas:{name:'キャンバス（帆布）',cat:'厚手・ジャケット',weight:420,bend:.9,shear:1,stretch:1,damp:.976,limit:true,thick:1.2,rmin:5.5,vis:{w:'basket',r:.97,sh:.2}},
   corduroy:{name:'コーデュロイ',cat:'起毛・ふわふわ',weight:320,bend:.35,shear:.85,stretch:1,damp:.981,limit:true,thick:1.5,rmin:2.6,vis:{w:'cord',r:.95,sh:.8,shr:.5}},
   velvet:{name:'ベルベット',cat:'起毛・ふわふわ',weight:300,bend:.2,shear:.7,stretch:1,damp:.984,limit:true,thick:1.4,rmin:1.6,vis:{w:'pile',r:1,sh:1,shr:.3}},
-  fleece:{name:'フリース',cat:'起毛・ふわふわ',weight:280,bend:.12,shear:.5,stretch:.6,damp:.985,limit:false,thick:2.5,rmin:1.6,vis:{w:'fleece',r:1,sh:.7,shr:.9}},
+  fleece:{name:'フリース',cat:'起毛・ふわふわ',weight:280,bend:.12,shear:.5,stretch:.6,stretchX:0.55,stretchY:0.75,damp:.985,limit:false,thick:2.5,rmin:1.6,vis:{w:'fleece',r:1,sh:.7,shr:.9}},
   suede:{name:'スエード',cat:'起毛・ふわふわ',weight:500,bend:.8,shear:.95,stretch:1,damp:.978,limit:true,thick:1.2,rmin:3.5,vis:{w:'suede',r:1,sh:.5,shr:.6}},
-  knit:{name:'ニット（天竺・ジャージー）',cat:'伸びる',weight:200,bend:.04,shear:.3,stretch:.35,damp:.988,limit:false,thick:.6,rmin:0.55,vis:{w:'knit',r:.9,sh:.4}},
-  rib:{name:'リブ',cat:'伸びる',weight:260,bend:.06,shear:.25,stretch:.25,damp:.987,limit:false,thick:1,rmin:0.7,vis:{w:'rib',r:.9,sh:.4}},
-  sweat:{name:'スウェット（裏毛）',cat:'伸びる',weight:300,bend:.15,shear:.5,stretch:.5,damp:.985,limit:false,thick:1.4,rmin:1.5,vis:{w:'knit',r:.95,sh:.45}},
-  spandex:{name:'ストレッチ（スパンデックス）',cat:'伸びる',weight:180,bend:.02,shear:.2,stretch:.2,damp:.99,limit:false,thick:.4,rmin:0.35,vis:{w:'fine',r:.5,sh:.6,coat:.1}},
+  knit:{name:'ニット（天竺・ジャージー）',cat:'伸びる',weight:200,bend:.04,shear:.3,stretch:.35,stretchX:0.3,stretchY:0.55,damp:.988,limit:false,thick:.6,rmin:0.55,vis:{w:'knit',r:.9,sh:.4}},
+  rib:{name:'リブ',cat:'伸びる',weight:260,bend:.06,shear:.25,stretch:.25,stretchX:0.18,stretchY:0.5,damp:.987,limit:false,thick:1,rmin:0.7,vis:{w:'rib',r:.9,sh:.4}},
+  sweat:{name:'スウェット（裏毛）',cat:'伸びる',weight:300,bend:.15,shear:.5,stretch:.5,stretchX:0.45,stretchY:0.7,damp:.985,limit:false,thick:1.4,rmin:1.5,vis:{w:'knit',r:.95,sh:.45}},
+  spandex:{name:'ストレッチ（スパンデックス）',cat:'伸びる',weight:180,bend:.02,shear:.2,stretch:.2,stretchX:0.18,stretchY:0.25,damp:.99,limit:false,thick:.4,rmin:0.35,vis:{w:'fine',r:.5,sh:.6,coat:.1}},
   leather:{name:'レザー（本革）',cat:'革・特殊',weight:900,bend:1.2,shear:1,stretch:1,damp:.975,limit:true,thick:1.2,friction:1.3,rmin:4.5,vis:{w:'leather',r:.55,sh:.2,coat:.3}},
   fauxlea:{name:'フェイクレザー',cat:'革・特殊',weight:600,bend:.9,shear:1,stretch:.9,damp:.976,limit:true,thick:1,rmin:3.6,vis:{w:'leather',r:.4,sh:.15,coat:.5}},
   nylon:{name:'ナイロン（タフタ）',cat:'革・特殊',weight:70,bend:.05,shear:.6,stretch:1,damp:.99,limit:true,thick:.15,friction:.7,rmin:0.9,vis:{w:'fine',r:.32,sh:.5,coat:.25}},
@@ -92,8 +92,10 @@ function build(st,F,opt){
     const Gi=(i,j)=>i<0||j<0||i>=NX||j>=NY?-1:g[j*NX+i];
     const add=(a,b,k)=>{if(a<0||b<0)return;ca.push(a);cb.push(b);cr.push(Math.hypot(PX[a]-PX[b],PY[a]-PY[b])/100);ck.push(k)};
     const tris=[];
+    /* 縦地（たて）と横地（よこ）で伸びにくさを分ける：地の目が横向きなら入れ替え */
+    const ph=pc.phys||{},ps=pc.fuse?fab.stretch:ph.stretch;let kX=ph.stretchX??ps??fab.stretchX??fab.stretch,kY=ph.stretchY??ps??fab.stretchY??fab.stretch;if(Math.abs(sg)>.7)[kX,kY]=[kY,kX];
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=Gi(i,j),b=Gi(i+1,j),c=Gi(i,j+1),d=Gi(i+1,j+1);
-      if(a>=0){add(a,b,fab.stretch);add(a,c,fab.stretch);add(a,d,fab.shear);add(a,Gi(i-1,j+1),fab.shear);add(a,Gi(i+2,j),fab.bend);add(a,Gi(i,j+2),fab.bend);
+      if(a>=0){add(a,b,kX);add(a,c,kY);add(a,d,fab.shear);add(a,Gi(i-1,j+1),fab.shear);add(a,Gi(i+2,j),fab.bend);add(a,Gi(i,j+2),fab.bend);
         if(fab.limit)for(const q of [3,7,15]){let o1=1,o2=1;for(let r=1;r<=q;r++){if(Gi(i+r,j)<0)o1=0;if(Gi(i,j+r)<0)o2=0}if(o1)add(a,Gi(i+q,j),-1);if(o2)add(a,Gi(i,j+q),-1)}
         BND[a]=[[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>Gi(i+p,j+q)<0)}
       const T=(p,q,r)=>tris.push(p-start,q-start,r-start),n=(a>=0)+(b>=0)+(c>=0)+(d>=0);

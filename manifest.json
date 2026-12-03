@@ -1,7 +1,7 @@
 {
- "version": "0.12.26",
+ "version": "0.12.27",
  "minShell": "0.5.0",
- "notes": "メニューバー・ズーム率・グレーの画面",
+ "notes": "物性のたて・よこ",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "6f8dc41c203822f48cec9153c1de91966b119fcd89d4db5f8ba2d1dbb9756b9d"
+   "sha256": "092e268d4be11928bf158dc8f7c5bb87c03ac8b7a86ee0b61551ff35640eec0e"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f533fd500806851875c3d68876c3b86c935932d0b9349e1888bb363d523f76ab"
+   "sha256": "ce2ef9b7ad2639fa5d2e936099f6d01719f52a3c430fac7c44f1603df8ab0707"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "20de6fd2baee35ad9047fc6c2fc127490150d93fa2afa6858a2f79978cdbe62d"
+   "sha256": "b8f8737aa5a328e13b5527688729682d7acc24338b43fd11401d2060e47d6a42"
   },
   {
    "path": "js/editor2d.js",
