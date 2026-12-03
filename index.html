@@ -99,7 +99,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #status{color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:999px}
 #cv #hint{bottom:38px;max-width:calc(100% - 24px)}
 #hint{color:#d4d4d4;background:rgba(38,38,38,.7);padding:2px 6px;border-radius:4px}
-#svg .g1{stroke:var(--gridc,#383838);stroke-opacity:.6}#svg .g2{stroke:var(--gridc,#383838)}#svg line.g1,#svg line.g2{vector-effect:non-scaling-stroke;stroke-width:1px}
+#svg .g1{stroke:var(--gridc,#383838);stroke-opacity:.6}#svg.grdot line.g1,#svg.grdot line.g2{stroke-dasharray:1 3}#svg.gdot .gdl{stroke-dasharray:2 3}#svg .paper{fill:none;stroke:#8a8a8a;pointer-events:none;vector-effect:non-scaling-stroke}#svg .g2{stroke:var(--gridc,#383838)}#svg line.g1,#svg line.g2{vector-effect:non-scaling-stroke;stroke-width:1px}
 #svg .pc{fill-opacity:.22;stroke:#d9dde5;cursor:move}#svg .pc.on{stroke:var(--sel);fill-opacity:.32}
 #svg[data-tool^=direct] .pc,#svg[data-tool^=pen] .pc{cursor:default}
 #svg .sa{fill:none;stroke:#8a8f99;opacity:.85}
@@ -234,6 +234,7 @@ body{font:12.5px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino S
 .ctx{background:#212226;border-color:#383b42;border-radius:8px;font-size:12.5px}.ctx button:hover,.ctx .cgrp summary:hover{background:var(--selbg)}
 .cfab button.on{background:var(--sel);color:#fff}
 .fly{font-size:12.5px}
+.fly.allt{width:340px;max-height:80vh;overflow:auto;padding:8px}.allh{font-size:12px;color:#ddd;margin:2px 4px 8px;display:flex;flex-direction:column;gap:2px}.allh span{font-size:10.5px;color:#999}.allr{display:flex;align-items:center;gap:2px;padding:2px 0;border-bottom:1px solid #3a3a3a}.fly.allt .allr button{width:28px;height:28px;padding:4px;justify-content:center}.fly.allt .allr button svg{width:18px;height:18px}.allc{width:22px;display:flex;justify-content:center}.alln{font-size:11px;color:#aaa;margin-left:auto;padding-right:4px;white-space:nowrap}.fly.allt .btns{display:flex;justify-content:flex-end;margin-top:8px}.fly.allt .btns .btn{width:auto}#tools .tbmore{opacity:.75}
 #svg .eg:hover .ev{stroke:rgba(77,155,255,.8)}
 .note{font-size:11.5px}
 kbd{font-family:ui-monospace,Menlo,monospace}

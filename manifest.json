@@ -1,11 +1,11 @@
 {
- "version": "0.12.38",
+ "version": "0.12.39",
  "minShell": "0.5.0",
- "notes": "口を閉じる・唇の位置合わせ・影をやわらげる",
+ "notes": "ドキュメント設定（⌘⌥P）と用紙の枠、ガイド・グリッドの設定をイラレと同じに",
  "files": [
   {
    "path": "index.html",
-   "sha256": "a81e33cdc009c18bceea80da51007a1d1f32de600be041ba26fa8856be6dba06"
+   "sha256": "ad5a68bc78b7a2a52da9a9af99f0404bb088cd83cfd9b6d3e52f49213a5a664f"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "edd7eaf636a3a6f52bb239504f692b043232f2fe15889e1d6c3a0878c248a9f6"
+   "sha256": "bee65149c7865add1e3202c71f69da305110d2cf7ef8230563c8962a69d99220"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "bc343b94a41af812d3c90921a5d0abd77c1eeedac4adf5653ac0b0a0c05be739"
+   "sha256": "16b584d2c6f24d11693c8c086fb6d9ee8e7eb9e0bcdac67a214084663f50d0ef"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "a107de77db3d21c2c64f6a1ed56dad543aeaf7e8419f8ca1c0d32581a59a4daf"
+   "sha256": "d7d841193c7a9c851d3a6c834b38557192d5d2803c85115eca34e104279b23b4"
   },
   {
    "path": "js/geom.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "bb3723d2ab5837f4627471814bbf91b37a6faf66d3c2c85df5958d08a4dec1ad"
+   "sha256": "8abcb3c78612824999cb7525b59520bec90969836e4c0ecb4d13f85006845ead"
   },
   {
    "path": "js/library.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "70d26540567d2a0ccfeb26eb9b08486176a7b7f80e6fe0d63d0d7a6624520c30"
+   "sha256": "35b23943ced48b62c9e825fa5630ecb89376b952d75b0efeb2dbde33f08194cf"
   },
   {
    "path": "js/mhdata.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "acbaed9e61710273c3f51639f6318f7e6f9e39119a8603af0bd193bae3fe86e5"
+   "sha256": "147b85d43517f84425e8f0e05cd1afcfaa4d759cab5d91300b58d297a2b53dd6"
   },
   {
    "path": "vendor/OrbitControls.js",

@@ -101,9 +101,9 @@ function layerOpts(id){const app=A(),st=app.st,L=st.layers.find(x=>x.id===id);if
     app.apply(()=>{L.name=nm;L.color=col;for(const[k,on,fl]of[['hidden',hid,'hidL'],['locked',lok,'lockL']]){if(!!L[k]===on)continue;if(on)L[k]=true;else delete L[k];for(const P of st.pieces){if(P.lyr!==L.id)continue;if(on){if(!P[k]){P[k]=true;P[fl]=1}}else if(P[fl]){delete P[k];delete P[fl]}}}return true});const el=$('#layers');if(el){el.dataset.h='';layers()}}}
 function setLy(st,L,k,on){const fl=k==='hidden'?'hidL':'lockL';if(!!L[k]===on)return;if(on)L[k]=true;else delete L[k];for(const P of st.pieces){if(P.lyr!==L.id)continue;if(on){if(!P[k]){P[k]=true;P[fl]=1}}else if(P[fl]){delete P[k];delete P[fl]}}}
 /* パネルメニュー（≡） */
-function lyMenu(btn){document.querySelector('.lymenu')?.remove();const app=A(),st=app.st,L=st.layers.find(x=>x.id===lyActive)||st.layers[0],row=X().store.get('lyRow','m');
+function lyMenu(btn,pos){document.querySelector('.lymenu')?.remove();const app=A(),st=app.st,L=st.layers.find(x=>x.id===lyActive)||st.layers[0],row=X().store.get('lyRow','m');
   const items=[['new','新規レイヤー…'],['newsub',`「${L.name}」に新規サブレイヤー`],['tmpl',L.template?'テンプレートを解除':'テンプレート（下絵として薄く・ロック）'],['dup',`「${L.name}」を複製`],['del',`「${L.name}」を削除`],0,['opt',`「${L.name}」のオプション…`],0,['showall','すべてのレイヤーを表示'],['hideoth','ほかのレイヤーを隠す'],['lockoth','ほかのレイヤーをロック'],['unlockall','すべてのレイヤーのロックを解除'],0,['collect','選んだパーツを新規レイヤーに集める'],['merge','選んだパーツを「'+L.name+'」に移動'],0,['row-s','行の大きさ：小'+(row==='s'?' ✓':'')],['row-m','行の大きさ：中'+(row==='m'?' ✓':'')],['row-l','行の大きさ：大'+(row==='l'?' ✓':'')]];
-  const m=document.createElement('div');m.className='lymenu';m.innerHTML=items.map(x=>x?`<button data-m="${x[0]}">${esc(x[1])}</button>`:'<hr>').join('');document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(8,r.right-m.offsetWidth)+'px';
+  const m=document.createElement('div');m.className='lymenu';m.innerHTML=items.map(x=>x?`<button data-m="${x[0]}">${esc(x[1])}</button>`:'<hr>').join('');document.body.appendChild(m);if(pos){m.style.top=Math.min(innerHeight-m.offsetHeight-6,pos.y)+'px';m.style.left=Math.min(innerWidth-m.offsetWidth-6,pos.x)+'px'}else{const r=btn.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(8,r.right-m.offsetWidth)+'px'}
   const close=()=>{m.remove();document.removeEventListener('pointerdown',out,true)},out=e=>{if(!m.contains(e.target))close()};setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
   m.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;close();const el=$('#layers'),redraw=()=>{el.dataset.h='';layers()},sel=app.sel.type==='piece'?[app.sel.p,...(app.sel.multi||[])]:[];
     if(k==='new'){const n=st.layers.length+1,id=G().uid('ly');app.apply(()=>{st.layers.unshift({id,name:'レイヤー '+n,color:LC[(n-1)%LC.length]});return true});lyActive=id;redraw();layerOpts(id);return}
@@ -147,7 +147,20 @@ function wireLayers(){const el=$('#layers');if(!el||el.dataset.w)return;el.datas
   let lastN=null;el.addEventListener('pointerdown',e=>{const row=e.target.closest('.lyr[data-p],.lyr[data-ly]'),n=e.target.closest('.lyn')||(row&&row.dataset.ly&&!e.target.closest('button')?row:null);if(!n||!row||row.dataset.kt||e.button!==0){lastN=null;return}const key=row.dataset.ly?'L'+row.dataset.ly:'P'+row.dataset.p,now=performance.now();
     if(lastN&&lastN.k===key&&now-lastN.t<450){lastN=null;e.preventDefault();e.stopPropagation();setTimeout(()=>renameRow(key),0);return}lastN={k:key,t:now}},true);
   el.addEventListener('dblclick',e=>{e.preventDefault()});
-  el.addEventListener('contextmenu',e=>{const row=e.target.closest('.lyr[data-p]:not([data-kt]),.lyr[data-ly]');if(!row)return;e.preventDefault();e.stopPropagation();renameRow(row.dataset.ly?'L'+row.dataset.ly:'P'+row.dataset.p)});
+  el.addEventListener('contextmenu',e=>{const row=e.target.closest('.lyr[data-p]:not([data-kt]),.lyr[data-ly]');if(!row)return;e.preventDefault();e.stopPropagation();
+    if(row.dataset.ly){lyActive=row.dataset.ly;lyMenu(row,{x:e.clientX,y:e.clientY});return}
+    /* パスの行：イラレと同じく名前の変更・複製・削除・隠す・ロック */const app=A(),st=app.st,P=piece(row.dataset.p);if(!P)return;document.querySelector('.lymenu')?.remove();
+    const items=[['ren','名前を変更'],['dup',`「${P.name}」を複製`],['del',`「${P.name}」を削除`],0,['hide',P.hidden?'表示':'隠す'],['lock',P.locked?'ロックを解除':'ロック'],0,...st.layers.filter(L=>L.id!==P.lyr).slice(0,12).map(L=>['mv:'+L.id,`「${L.name}」に移動`])];
+    const m=document.createElement('div');m.className='lymenu';m.innerHTML=items.map(x=>x?`<button data-m="${x[0]}">${esc(x[1])}</button>`:'<hr>').join('');document.body.appendChild(m);m.style.top=Math.min(innerHeight-m.offsetHeight-6,e.clientY)+'px';m.style.left=Math.min(innerWidth-m.offsetWidth-6,e.clientX)+'px';
+    const close=()=>{m.remove();document.removeEventListener('pointerdown',out,true)},out=k=>{if(!m.contains(k.target))close()};setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
+    m.onclick=k=>{const b=k.target.closest('[data-m]');if(!b)return;const c=b.dataset.m;close();
+      if(c==='ren'){renameRow('P'+P.id);return}
+      if(c==='dup')app.apply(()=>{const C=app.clonePiece(P,2,2);C.name=P.name+' のコピー';st.pieces.splice(st.pieces.indexOf(P)+1,0,C);app.select({type:'piece',p:C.id});return true});
+      if(c==='del')app.apply(()=>{st.pieces=st.pieces.filter(q=>q!==P);st.seams=(st.seams||[]).filter(m2=>!JSON.stringify(m2).includes('"'+P.id+'"'));app.select({type:null});return true});
+      if(c==='hide')app.apply(()=>{P.hidden=!P.hidden;if(!P.hidden)delete P.hidden;return true});
+      if(c==='lock')app.apply(()=>{P.locked=!P.locked;if(!P.locked)delete P.locked;return true});
+      if(c.startsWith('mv:'))app.apply(()=>{P.lyr=c.slice(3);sortByLayer(st);return true});
+      el.dataset.h='';layers()}});
   function renameRow(key){if(key[0]==='L'){layerOpts(key.slice(1));return}const row=el.querySelector(key[0]==='L'?`.lyr[data-ly="${key.slice(1)}"]`:`.lyr[data-p="${key.slice(1)}"]:not([data-kt])`),n=row&&row.querySelector('.lyn');if(!n)return;const st=A().st,O=key[0]==='L'?st.layers.find(L=>L.id===key.slice(1)):piece(key.slice(1));if(!O)return;el.dataset.ren=1;const inp=document.createElement('input');inp.value=O.name;inp.className='lyin';n.replaceWith(inp);inp.focus();inp.select();
     inp.onpointerdown=k=>k.stopPropagation();inp.onclick=k=>k.stopPropagation();const done=ok=>{delete el.dataset.ren;if(ok&&inp.value.trim()&&inp.value!==O.name)A().apply(()=>{O.name=inp.value.trim();return true});redraw()};inp.onkeydown=k=>{k.stopPropagation();if(k.key==='Enter')inp.blur();if(k.key==='Escape'){inp.value=O.name;inp.blur()}};inp.onblur=()=>done(true)}
   /* ドラッグ：パーツ→別のパーツの位置（重ね順）やレイヤーの行（レイヤー移動）・レイヤー→レイヤー（レイヤーの順番） */

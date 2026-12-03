@@ -95,6 +95,9 @@ function render(){
   let s='';const gs=+app.opt.gridStep||0,gd=Math.max(1,+app.opt.gridDiv||10);let step=v.w>600?10:v.w>180?5:1,maj=step===1?10:step===5?10:50;if(gs>0){maj=gs;step=gs/gd;while(step<v.w/400)step*=gd}svg.style.setProperty('--gridc',app.opt.gridColor||'#383838');svg.style.setProperty('--guidec',app.opt.guideColor||'#3fd0ff');svg.style.setProperty('--sgc',app.opt.sgColor||'#ff4fd8');
   if(app.opt.grid!==false)for(let x=Math.floor(v.x/step)*step;x<v.x+v.w;x+=step)s+=`<line class="${((((x%maj)+maj)%maj)<step*.01||maj-(((x%maj)+maj)%maj)<step*.01)?'g2':'g1'}" x1="${x}" y1="${v.y}" x2="${x}" y2="${v.y+v.h}"/>`;
   if(app.opt.grid!==false)for(let y=Math.floor(v.y/step)*step;y<v.y+v.h;y+=step)s+=`<line class="${((((y%maj)+maj)%maj)<step*.01||maj-(((y%maj)+maj)%maj)<step*.01)?'g2':'g1'}" x1="${v.x}" y1="${y}" x2="${v.x+v.w}" y2="${y}"/>`;
+  svg.classList.toggle('gdot',app.opt.guideStyle==='dot');svg.classList.toggle('grdot',app.opt.gridStyle==='dot');let GRID='';if(app.opt.gridBack===false){GRID=s;s=''}
+  /* ドキュメント設定の用紙（イラレのアートボード） */
+  {const D=st.doc;if(D&&D.show!==false&&D.w>0&&D.h>0)s+=`<rect class="paper" x="0" y="0" width="${D.w}" height="${D.h}" stroke-width="${sw(1)}"/>`}
   if(st.under&&st.under.src&&!st.under.hide)s+=`<image href="${st.under.src}" x="${st.under.x}" y="${st.under.y}" width="${st.under.w}" height="${st.under.h}" opacity="${st.under.op??.5}" preserveAspectRatio="none" pointer-events="none"/>`;
   /* 重ね順（イラレと同じ）：パーツと自由な線（ガイドのパス）は1つの重なりに並べる。パーツは配列の順、パスは z（その順番の間に入る小数） */
   const ZI=[];
@@ -203,6 +206,7 @@ function render(){
     s+=`<rect class="bbx" x="${x0}" y="${y0}" width="${b.w}" height="${b.h}" stroke-width="${sw(1)}"/>`;
     for(const k of ['nw','ne','se','sw'])s+=`<circle class="bbr" data-h="${k}" cx="${H8[k][0]+(k.includes('w')?-1:1)*hs*2.2}" cy="${H8[k][1]+(k.includes('n')?-1:1)*hs*2.2}" r="${hs*2.6}"/>`;
     for(const k in H8)s+=`<rect class="bbh" data-h="${k}" x="${H8[k][0]-hs}" y="${H8[k][1]-hs}" width="${hs*2}" height="${hs*2}" stroke-width="${sw(1)}"/>`}
+  s+=GRID;
   /* スマートガイド */
   if(drag&&drag.sg)for(const g of drag.sg)s+=g.x!=null?`<line class="sgd" x1="${g.x}" y1="${v.y}" x2="${g.x}" y2="${v.y+v.h}" stroke-width="${sw(1)}"/>`:`<line class="sgd" x1="${v.x}" y1="${g.y}" x2="${v.x+v.w}" y2="${g.y}" stroke-width="${sw(1)}"/>`;
   if(pre&&pre.k==='guide')s+=pre.dir==='h'?`<line class="gdl on" x1="${v.x}" y1="${pre.pos}" x2="${v.x+v.w}" y2="${pre.pos}" stroke-width="${sw(1.2)}"/>`:`<line class="gdl on" x1="${pre.pos}" y1="${v.y}" x2="${pre.pos}" y2="${v.y+v.h}" stroke-width="${sw(1.2)}"/>`;
@@ -379,7 +383,7 @@ function down(e){
     if(h.hd){const P=pc(h.hd.dataset.p),i=+h.hd.dataset.i;drag={k:'hd',P,i,hk:h.hd.dataset.h,snap:JSON.stringify(app.st)};return}
     if(h.pt&&pc(h.pt.dataset.p).locked){app.select({type:'piece',p:h.pt.dataset.p});app.hint('このパーツはロックされています');return}
     if(h.pt){const P=pc(h.pt.dataset.p),i=+h.pt.dataset.i,p=P.pts[i];
-      if(e.altKey){/* Alt＋ドラッグ：アンカーからハンドルを引き出してカーブに／Alt＋クリック：角⇔なめらか */app.select({type:'point',p:P.id,i});drag={k:'pull',P,i,snap:JSON.stringify(app.st),onClick:()=>app.apply(()=>{if(p.hi||p.ho){delete p.hi;delete p.ho;delete p.auto;p.smooth=false}else{const n=P.pts.length,a=P.pts[(i-1+n)%n],b=P.pts[(i+1)%n],dx=(b.x-a.x)/6,dy=(b.y-a.y)/6;p.hi={x:-dx,y:-dy};p.ho={x:dx,y:dy};p.smooth=true}return true})};return}
+      if(e.altKey){/* Alt＋ドラッグ：アンカーからハンドルを引き出してカーブに／Alt＋クリック：角⇔なめらか */app.select({type:'point',p:P.id,i});drag={k:'pull',P,i,snap:JSON.stringify(app.st),onClick:()=>app.apply(()=>{/* イラレと同じ：クリックはなめらかな点を角にするだけ（角の点はドラッグでハンドルを引き出す） */if(p.hi||p.ho){delete p.hi;delete p.ho;delete p.auto;p.smooth=false;return true}app.hint('角の点はドラッグするとハンドルが出て曲線になります');return false})};return}
       if(e.shiftKey){/* Shift＋クリック：点を選択に追加／外す */const cur=app.sel.type==='point'?[{p:app.sel.p,i:app.sel.i},...(app.sel.more||[])]:[];const has=cur.findIndex(m=>m.p===P.id&&m.i===i);const L=has>=0?cur.filter((_,k)=>k!==has):[...cur,{p:P.id,i}];
         app.select(L.length?{type:'point',p:L[0].p,i:L[0].i,more:L.slice(1)}:{type:null});render();return}
       const grp=app.sel.type==='point'&&[{p:app.sel.p,i:app.sel.i},...(app.sel.more||[])].some(m=>m.p===P.id&&m.i===i)?[{p:app.sel.p,i:app.sel.i},...(app.sel.more||[])]:null;
@@ -411,7 +415,7 @@ function down(e){
   if(tool==='aconv'){if(h.hd){const P=pc(h.hd.dataset.p),i=+h.hd.dataset.i;P.pts[i].smooth=false;drag={k:'hd',P,i,hk:h.hd.dataset.h,snap:JSON.stringify(app.st)};return}
     if(!h.pt){if(h.eh){const P=pc(h.eh.dataset.p);if(!P.locked){drag=bendStart(P,+h.eh.dataset.e,q,e);return}}drag={k:'marq',a:q,add:e.shiftKey};return}const P=pc(h.pt.dataset.p),i=+h.pt.dataset.i,p=P.pts[i];
     /* イラストレーターのアンカーポイントツール：ドラッグでハンドルを引き出す／クリックで角⇔なめらか */
-    app.select({type:'point',p:P.id,i});drag={k:'pull',P,i,snap:JSON.stringify(app.st),onClick:()=>app.apply(()=>{if(p.hi||p.ho){delete p.hi;delete p.ho;delete p.auto;p.smooth=false}else{const n=P.pts.length,a=P.pts[(i-1+n)%n],b=P.pts[(i+1)%n],dx=(b.x-a.x)/6,dy=(b.y-a.y)/6;p.hi={x:-dx,y:-dy};p.ho={x:dx,y:dy};p.smooth=true}return true})};return}
+    app.select({type:'point',p:P.id,i});drag={k:'pull',P,i,snap:JSON.stringify(app.st),onClick:()=>app.apply(()=>{/* イラレと同じ：クリックはなめらかな点を角にするだけ（角の点はドラッグでハンドルを引き出す） */if(p.hi||p.ho){delete p.hi;delete p.ho;delete p.auto;p.smooth=false;return true}app.hint('角の点はドラッグするとハンドルが出て曲線になります');return false})};return}
   if(tool==='reflect'){const T=pieceAt(q);if(!T){drag={k:'marq',a:q,add:e.shiftKey};return}if(T.locked){app.hint('このパーツはロックされています');return}if(app.sel.p!==T.id)app.select({type:'piece',p:T.id});app.run(e.shiftKey?'flipv':'mirror');app.hint(e.shiftKey?'上下に反転しました（Shiftなしで左右）':'左右に反転しました（Shift＋クリックで上下）');return}
   if(tool==='scale'){const T=selP()||pieceAt(q);if(!T){drag={k:'marq',a:q,add:e.shiftKey};return}if(T.locked){app.hint('このパーツはロックされています');return}if(app.sel.p!==T.id)app.select({type:'piece',p:T.id});
     const b=G.bbox(G.flat(T.pts)),c={x:b.cx+T.ox,y:b.cy+T.oy};drag={k:'scl',P:T,orig:JSON.parse(JSON.stringify(T)),c,o:{x:b.cx,y:b.cy},d0:Math.max(.5,Math.hypot(q.x-c.x,q.y-c.y)),v0:{x:q.x-c.x,y:q.y-c.y},snap:JSON.stringify(app.st),q0:q};return}
@@ -587,7 +591,7 @@ function down2(e,q,h){const tool=app.tool;if(e.button!==0||space)return false;
   if(tool==='poly'){const c=snapPt(q,e);pre={k:'poly',c,r:0,n:app.opt.polyN||6,a0:-Math.PI/2};drag={k:'poly'};return true}
   if(tool==='trace'){traceClick(q,h);return true}
   if(tool==='lasso'){drag={k:'lasso',pts:[q]};pre={k:'lasso',pts:drag.pts};return true}
-  if(tool==='pencil'||tool==='smooth'||tool==='peras'||tool==='eraser'||tool==='knifef'){drag={k:'free',tool,pts:[q],e:{shiftKey:e.shiftKey,altKey:e.altKey}};pre={k:'free',tool,pts:drag.pts};return true}
+  if(tool==='pencil'||tool==='smooth'||tool==='peras'||tool==='eraser'||tool==='knifef'||tool==='joinT'){drag={k:'free',tool,pts:[q],e:{shiftKey:e.shiftKey,altKey:e.altKey}};pre={k:'free',tool,pts:drag.pts};return true}
   if(tool==='rrect'){const a=snapPt(q,e);pre={k:'rrect',a,r:{x:a.x,y:a.y,w:0,h:0}};drag={k:'rrect'};return true}
   if(tool==='star'){const c=snapPt(q,e);pre={k:'star',c,r:0,n:app.opt.starN||5,a0:-Math.PI/2};drag={k:'star'};return true}
   if(tool==='eyedrop'){const t=e.target.closest&&e.target.closest('[data-p]');const src=t&&pc(t.dataset.p);if(!src){app.hint('写したいもの（パーツや線）をクリックしてください');return true}
@@ -622,6 +626,9 @@ function up2(e,d){
   if(d.k==='free'){const P=d.pts;pre=null;if(P.length<2){render();return true}const t=d.tool;
     if(t==='pencil'){const first=P[0],last=P[P.length-1],closed=P.length>6&&Math.hypot(first.x-last.x,first.y-last.y)<10*px();const pts=smoothPts(closed?P.slice(0,-1):P,closed);if(pts.length<2){render();return true}
       app.apply(()=>{const O=mkLineObj(pts,closed);app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});return true}
+    if(t==='joinT'){/* 連結ツール：2本の線の端どうしをなぞってつなぐ（1本の両端なら閉じる） */const r=14*px(),ends=[];for(const O of app.st.pieces){if(O.hidden||O.locked||!G.isLine(O)||!O.open)continue;for(const i of [0,O.pts.length-1]){const w={x:O.pts[i].x+O.ox,y:O.pts[i].y+O.oy};let dm=1e9;for(const q of P)dm=Math.min(dm,Math.hypot(q.x-w.x,q.y-w.y));if(dm<r)ends.push({O,i,dm,d0:Math.hypot(P[0].x-w.x,P[0].y-w.y)})}}
+      if(ends.length<2){app.hint('連結：つなぎたい2本の線の端どうしをなぞってください');render();return true}ends.sort((a,b)=>a.d0-b.d0);const A=ends[0],B=ends.slice(1).sort((a,b)=>b.d0-a.d0).find(x=>!(x.O===A.O&&x.i===A.i));if(!B){render();return true}
+      app.sel=A.O===B.O?{type:'piece',p:A.O.id}:{type:'point',p:A.O.id,i:A.i,more:[{p:B.O.id,i:B.i}]};app.joinPaths();render();return true}
     if(t==='peras'||t==='eraser'){const r=(t==='eraser'?(app.opt.eraserW||12):5)*px();const S0=app.sel;let n=0;app.apply(()=>{n=eraseLines(P,r,t==='peras'&&S0.type==='piece'?null:null);return n>0});app.hint(n?`${n}本の線を消しました`:'消せる線（内部線・ペンの線）がありませんでした');render();return true}
     if(t==='smooth'){const S=app.sel,O=S.type==='piece'&&pc(S.p);if(!O||!G.isLine(O)){app.hint('スムーズ：先に V で線を選んでください');render();return true}const r=10*px(),hit=p=>P.some(q=>Math.hypot(q.x-(p.x+O.ox),q.y-(p.y+O.oy))<r);
       app.apply(()=>{const n0=O.pts.length;const keep=O.pts.filter((p,i)=>i===0||i===O.pts.length-1||!hit(p)||i%2===0);const pts=keep.map(p=>({...p,auto:true}));pts.forEach((p,i)=>autoH(pts,i,!O.open));pts.forEach(p=>delete p.auto);if(O.open){delete pts[0].hi;delete pts[pts.length-1].ho}O.pts=pts;return n0!==pts.length||true});app.hint('なめらかにしました');render();return true}
