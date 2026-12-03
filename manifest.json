@@ -1,11 +1,11 @@
 {
- "version": "0.12.34",
+ "version": "0.12.35",
  "minShell": "0.5.0",
- "notes": "レイヤー：パーツと線を同じパスに",
+ "notes": "縫製タブ",
  "files": [
   {
    "path": "index.html",
-   "sha256": "5decfaec030018697cd14da1cd9193bf14c958c4b0f941e6ea32be66faef2f9f"
+   "sha256": "29fb745de1302871247b0b73a4bb34a23b8800d96a71df80c253dcb5a338f88c"
   },
   {
    "path": "js/ai.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "81a334bdfb27437973652f1085c54da63255ee9a7a674ccbac67c73530433522"
+   "sha256": "1748e822e641ccff886286d444f1318965a296670c71b772affcd296c7bacb0c"
   },
   {
    "path": "js/cloth.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "0bdafae7a726cd252728a7b3714e4ad3672393ee5e1b60c2f340e35b54aab883"
+   "sha256": "02d21daeae9fb0e8ad1bd152dde4a5fc94637e64a02c7be49395a745a499c3d0"
   },
   {
    "path": "js/library.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "2e363d53d0cf3c4a348fb88b5b5b2308ac9bccb67629f3c9159fe91e59d220bf"
+   "sha256": "70d26540567d2a0ccfeb26eb9b08486176a7b7f80e6fe0d63d0d7a6624520c30"
   },
   {
    "path": "js/mhdata.js",
