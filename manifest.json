@@ -1,7 +1,7 @@
 {
- "version": "0.12.27",
+ "version": "0.12.28",
  "minShell": "0.5.0",
- "notes": "物性のたて・よこ",
+ "notes": "シュリンク・折り目の強さ",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "092e268d4be11928bf158dc8f7c5bb87c03ac8b7a86ee0b61551ff35640eec0e"
+   "sha256": "9da06ae9be572b5923d932f46641e0313357b950afdf24dc12c91c2386e2a77e"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "ce2ef9b7ad2639fa5d2e936099f6d01719f52a3c430fac7c44f1603df8ab0707"
+   "sha256": "78b8a9757e01c7f50b6b822e7572d985507b16a5910bbda2c6f752e60d9243de"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "b8f8737aa5a328e13b5527688729682d7acc24338b43fd11401d2060e47d6a42"
+   "sha256": "0a127c45c6b78969c262ffc049657219702b72e036c68d6900b6d6a2b5524798"
   },
   {
    "path": "js/editor2d.js",

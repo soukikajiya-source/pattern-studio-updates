@@ -90,7 +90,9 @@ function build(st,F,opt){
           if(Math.abs(sy)>1e-6){X[k]+=(prev.x[qy]-prev.x[bi])*dyp/sy;Y[k]+=(prev.y[qy]-prev.y[bi])*dyp/sy;Z[k]+=(prev.z[qy]-prev.z[bi])*dyp/sy}
           else Y[k]-=dyp/100}}}}
     const Gi=(i,j)=>i<0||j<0||i>=NX||j>=NY?-1:g[j*NX+i];
-    const add=(a,b,k)=>{if(a<0||b<0)return;ca.push(a);cb.push(b);cr.push(Math.hypot(PX[a]-PX[b],PY[a]-PY[b])/100);ck.push(k)};
+    /* シュリンク（縮み）：たて・よこ別の％で布の自然な長さを縮める／広げる */
+    let shX=(pc.phys&&pc.phys.shrinkX||100)/100,shY=(pc.phys&&pc.phys.shrinkY||100)/100;if(Math.abs(sg)>.7)[shX,shY]=[shY,shX];
+    const add=(a,b,k)=>{if(a<0||b<0)return;ca.push(a);cb.push(b);cr.push(Math.hypot((PX[a]-PX[b])*shX,(PY[a]-PY[b])*shY)/100);ck.push(k)};
     const tris=[];
     /* 縦地（たて）と横地（よこ）で伸びにくさを分ける：地の目が横向きなら入れ替え */
     const ph=pc.phys||{},ps=pc.fuse?fab.stretch:ph.stretch;let kX=ph.stretchX??ps??fab.stretchX??fab.stretch,kY=ph.stretchY??ps??fab.stretchY??fab.stretch;if(Math.abs(sg)>.7)[kX,kY]=[kY,kX];
@@ -125,7 +127,7 @@ function build(st,F,opt){
     const ex=G.dist(L.a,L.b)||1,ux=(L.b.x-L.a.x)/ex,uy=(L.b.y-L.a.y)/ex,A={x:L.a.x-ux*h,y:L.a.y-uy*h},B={x:L.b.x+ux*h,y:L.b.y+uy*h};
     for(let c=0;c<ca.length;c++){const a=ca[c],b=cb[c];if(PID[a]!==pieces.indexOf(pp)||ck[c]<0)continue;const P1={x:PX[a],y:PY[a]},P2={x:PX[b],y:PY[b]};if(!cross(A,B,P1,P2))continue;
       const da=Math.abs((P1.x-L.a.x)*uy-(P1.y-L.a.y)*ux),db=Math.abs((P2.x-L.a.x)*uy-(P2.y-L.a.y)*ux);/* 折れ線の両側の距離から折った後の長さを出す */
-      cr[c]=Math.sqrt(da*da+db*db-2*da*db*Math.cos(Math.PI-th))/100||cr[c]*f;if(ck[c]<.5)ck[c]=.5}}
+      cr[c]=Math.sqrt(da*da+db*db-2*da*db*Math.cos(Math.PI-th))/100||cr[c]*f;const fk=.15+.85*((L.foldK??50)/100);if(ck[c]<fk)ck[c]=fk}}
   /* ボタン・ボタンホール：最寄りの布の点にくっつける */
   const BTN=[];for(const pp of pieces)for(const B of pp.pc.buttons||[]){let bi=-1,bd=1e9;for(let i=pp.start;i<pp.end;i++){const d=(PX[i]-B.x)**2+(PY[i]-B.y)**2;if(d<bd){bd=d;bi=i}}if(bi>=0)BTN.push({...B,i:bi,y:Y[bi],pi:pieces.indexOf(pp)})}
   const n=X.length,S={n,x:new Float32Array(X),y:new Float32Array(Y),z:new Float32Array(Z),ox:new Float32Array(X),oy:new Float32Array(Y),oz:new Float32Array(Z),
