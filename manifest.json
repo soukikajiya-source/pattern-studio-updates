@@ -1,7 +1,7 @@
 {
- "version": "0.12.29",
+ "version": "0.12.30",
  "minShell": "0.5.0",
- "notes": "フィットマップ",
+ "notes": "3Dペンで体から型紙",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "ffad09990e09a615a88c7b163deb93b2cf11d7709140dfb2c7dcee6a0de01156"
+   "sha256": "dd0e3784c9fce5667573450a06d8603ac58cd79f5e71732684907e849d6c75af"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "1f6b6aa76baa2970bd2c42f965495944ab8def754a570d666a3afa157899bdd6"
+   "sha256": "42b5a32e68c4c3550cd0a53b593318b13547edf9810412fd8dede85757d8b14d"
   },
   {
    "path": "js/cloth.js",
