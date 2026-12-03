@@ -1,7 +1,7 @@
 {
- "version": "0.12.37",
+ "version": "0.12.38",
  "minShell": "0.5.0",
- "notes": "複数縫製をクリックした順に縫うように",
+ "notes": "口を閉じる・唇の位置合わせ・影をやわらげる",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "dee42ed334f5606a4bde3af299d472cfa16cb60a6a042abbf73aaf2a45e446d2"
+   "sha256": "edd7eaf636a3a6f52bb239504f692b043232f2fe15889e1d6c3a0878c248a9f6"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "a88e5ebb782a0b1329c9393eaaa9b148589dfd1fa7d6d113f65a3d9b90fe1f07"
+   "sha256": "d6b58b806083ab08c1fc7c5e77d4268c8fa514a557a1c3743a13afc8bd5ce3b4"
   },
   {
    "path": "js/changes.js",
-   "sha256": "dfdfe02ea565d8107f685827ade83f9faa5f06dad99a0f72a18c11ea79cf6e12"
+   "sha256": "bc343b94a41af812d3c90921a5d0abd77c1eeedac4adf5653ac0b0a0c05be739"
   },
   {
    "path": "js/cloth.js",

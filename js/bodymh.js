@@ -94,7 +94,17 @@ function shape(o,M){
       if(y>ey-.14&&y<ey+.05&&z>ez-.06)wf[i]=Math.min(1,(z-(ez-.06))/.03)*Math.min(1,(ey+.05-y)/.03)}
     /* 胸の先・股：形は残して細かい突起だけ消す */
     const wn=new Float32Array(NB),yb=M.map(1.21);for(let i=0;i<NB;i++){const x=Math.abs(Y[i*3]),y=Y[i*3+1],z=Y[i*3+2];if(Math.abs(y-yb)<.08&&x>.02&&x<.17&&z>0)wn[i]=Math.min(1,(.08-Math.abs(y-yb))/.03);if(Math.abs(y-ins)<.07&&x<.06&&z>-.05)wn[i]=Math.min(1,(.07-Math.abs(y-ins))/.03)}
-    taubin(Y,w,Number(PS.body.smoothN??3));taubin(Y,wf,{mannequin:10,soft:5,natural:2}[o.faceLook]??Number(PS.body.faceN??10),true);taubin(Y,wn,30)}
+    taubin(Y,w,Number(PS.body.smoothN??3));taubin(Y,wf,{mannequin:10,soft:5,natural:2}[o.faceLook]??Number(PS.body.faceN??10),true);taubin(Y,wn,30)
+    /* 口：唇のすき間を閉じる（男性の形などで口が開いて見えるのを防ぐ） */
+    {const cx=(J.eyL[0]+J.eyR[0])/2,sc=Math.abs(J.eyL[0]-J.eyR[0])/2/.032,y0=-.096,Nb=20,has=new Uint8Array(Nb);
+      for(let i=0;i<NB;i++){const fx=(Y[i*3]-cx)/sc,fy=(Y[i*3+1]-ey)/sc;if(Math.abs(fx)<.004&&fy>=y0&&fy<y0+Nb*.002&&Y[i*3+2]>ez-.06*sc)has[Math.floor((fy-y0)/.002)]=1}
+      let best=null;for(let i=0;i<Nb;){if(has[i]){i++;continue}let j=i;while(j<Nb&&!has[j])j++;const c=y0+(i+j)/2*.002;if(j-i>=2&&(!best||j-i>best.L||(j-i===best.L&&Math.abs(c+.075)<Math.abs(best.c+.075))))best={c,L:j-i};i=j}
+      J.mouthFy=-.072;
+      if(best){let ya=9,yb=-9;for(let i=0;i<NB;i++){const fx=(Y[i*3]-cx)/sc,fy=(Y[i*3+1]-ey)/sc;if(Math.abs(fx)<.004&&Y[i*3+2]>ez-.06*sc&&Math.abs(fy-best.c)<.012){if(fy>best.c)ya=Math.min(ya,fy);else yb=Math.max(yb,fy)}}
+        if(ya<9&&yb>-9){const mf=(ya+yb)/2,c0=(ya-yb)/2*sc,my=ey+mf*sc,g=.012*sc,e=.00025;J.mouthFy=mf;
+          if(c0>e)for(let i=0;i<NB;i++){const fx=Math.abs((Y[i*3]-cx)/sc)/.0255;if(fx>1.2||Y[i*3+2]<ez-.08*sc)continue;const d=Y[i*3+1]-my,ad=Math.abs(d);if(ad>=g)continue;
+            const t=Math.max(0,Math.min(1,(fx-.75)/.45)),c=c0*(1-t*t*(3-2*t));if(c<=e)continue;const nd=ad<c?ad/c*e:e+(ad-c)*(g-e)/(g-c);Y[i*3+1]=my+Math.sign(d)*nd}}}}
+  }
   return{Y,J,hs}}
 function pose(o,M,Y,J,hs){
   const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -124,7 +134,7 @@ function pose(o,M,Y,J,hs){
     let mn=1e9;for(let i=0;i<NB;i++)mn=Math.min(mn,Y[i*3+1]);for(let i=0;i<N;i++)Y[i*3+1]-=mn;for(const A of arms){for(const k of ['S','E','W','Hd'])if(A[k]!==A.S||k==='S')A[k]=[A[k][0],A[k][1]-mn,A[k][2]];A.Sw=A.S}for(const k in J)J[k]=[J[k][0],J[k][1]-mn,J[k][2]]}
   /* 衝突側のメタ情報（袖の置き場所など）を実際の腕に合わせる */
   for(const A of M.arm){const B=arms.find(a=>a.s===A.s),off=Number(PS.body.sleeveOff??.13);A.Sw=[B.Sw[0]+B.dw[0]*off,B.Sw[1]+B.dw[1]*off,B.Sw[2]];A.dw=B.dw;A.fwd=B.fwd;A.piv=B.S}
-  const eyes=['L','R'].map(s=>{const c=J['ey'+s];return{c:[c[0],c[1],c[2]],r:.0118*hs}});
+  const eyes=['L','R'].map(s=>{const c=J['ey'+s];return{c:[c[0],c[1],c[2]],r:.0118*hs,mfy:J.mouthFy}});
   return{X:Y,M,arms,eyes};
 }
 /* メッシュから符号付き距離場を作る（表面の近くだけ正確に計算し、内外は塗りつぶしで判定） */
