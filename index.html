@@ -55,7 +55,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .vbtns{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;gap:6px}.vbtns .btn{height:28px;font-size:12px;background:rgba(35,39,47,.9)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg .btn{border:0;border-radius:0;margin:0}.seg .btn.on{background:var(--sel);color:#111;font-weight:600}.gsw .btn{min-width:56px}
 #avpanel .gsw{display:flex;margin:4px 0}#avpanel .gsw .btn{flex:1;height:38px;font-size:15px}
-.gdl{stroke:#3fd0ff;fill:none;opacity:.85;vector-effect:non-scaling-stroke}.gdl.on{stroke:#9ff0ff;opacity:1}.glh{stroke:transparent;fill:none;cursor:move}
+.gdl{stroke:var(--guidec,#3fd0ff);fill:none;opacity:.85;vector-effect:non-scaling-stroke}.gdl.on{stroke:#9ff0ff;opacity:1}.glh{stroke:transparent;fill:none;cursor:move}
 .rul{fill:#1b1e25;cursor:copy}.rulc{fill:#14161b}.rt{stroke:#6b7385}.rtx{fill:#8a93a6;font-family:ui-monospace,Menlo,monospace;pointer-events:none}
 .pivot circle,.pivot path{stroke:#4d9bff;fill:none}
 .ctx{position:fixed;z-index:35;min-width:210px;max-width:280px;max-height:calc(100vh - 12px);overflow-y:auto;overscroll-behavior:contain;background:#1d2027;border:1px solid #3a404c;border-radius:8px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px}
@@ -98,7 +98,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .ptip{position:absolute;pointer-events:none;background:rgba(20,20,24,.88);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:6}
 #status{color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:999px}
 #hint{color:#cfd4dd;background:rgba(22,24,29,.7);padding:2px 6px;border-radius:4px}
-#svg .g1{stroke:#23272e}#svg .g2{stroke:#2f3540}#svg line.g1,#svg line.g2{vector-effect:non-scaling-stroke;stroke-width:1px}
+#svg .g1{stroke:var(--gridc,#2f3540);stroke-opacity:.6}#svg .g2{stroke:var(--gridc,#2f3540)}#svg line.g1,#svg line.g2{vector-effect:non-scaling-stroke;stroke-width:1px}
 #svg .pc{fill-opacity:.22;stroke:#d9dde5;cursor:move}#svg .pc.on{stroke:var(--sel);fill-opacity:.32}
 #svg[data-tool^=direct] .pc,#svg[data-tool^=pen] .pc{cursor:default}
 #svg .sa{fill:none;stroke:#8a8f99;opacity:.85}
@@ -129,9 +129,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #svg .gd{fill:none;stroke-dasharray:none;opacity:.85;pointer-events:none}#svg .gd.on{opacity:1}#svg .lk{fill:#6a8cff}#svg .pcsel{fill:none;stroke:var(--sel);pointer-events:none}
 #svg.outline .pc:not(.plh){fill:none!important;stroke:#e3e6ec!important;stroke-width:.6px}#svg.outline .sa,#svg.outline .gl,#svg.outline .nm,#svg.outline .dm{display:none}
 #svg.noedge .pt,#svg.noedge .pcsel,#svg.noedge .ctr{display:none}
+#info2d{position:absolute;right:10px;bottom:8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#aeb4c0;background:rgba(22,24,29,.78);padding:2px 8px;border-radius:4px;pointer-events:none;z-index:3;white-space:nowrap}
+#svg .tmplP{opacity:.38;pointer-events:none}
+#layers .lySub .lyn{padding-left:12px}#layers .lyL.tmpl .lyn{opacity:.7}
 #svg .pl{fill:none;pointer-events:none;stroke-linecap:round;stroke-linejoin:round}
 #svg .pl.on{stroke:var(--sel)!important}
-#svg .pc.plh{fill:none!important;stroke:transparent!important;pointer-events:stroke;cursor:move}#svg .isoff{opacity:.28;pointer-events:none}#svg .sgT{fill:#ff4fd8;font-weight:500;pointer-events:none;paint-order:stroke;stroke:#16181d;stroke-width:3px;stroke-linejoin:round}#snapB.off{opacity:.55}.snapm{position:fixed;z-index:60;background:#262a31;border:1px solid #3a3f49;border-radius:7px;padding:6px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:12.5px}.snapm label{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:4px;cursor:pointer}.snapm label:hover{background:#30343c}.snapm hr{border:0;border-top:1px solid #3a3f49;margin:4px 2px}.snapm select{margin-left:auto;background:#16171a;color:#e7e9ee;border:1px solid #30333a;border-radius:4px}#svg .bbx{fill:none;stroke:var(--sel);pointer-events:none}#svg .bbh{fill:#fff;stroke:var(--sel);cursor:nwse-resize}#svg .bbh[data-h=n],#svg .bbh[data-h=s]{cursor:ns-resize}#svg .bbh[data-h=e],#svg .bbh[data-h=w]{cursor:ew-resize}#svg .bbh[data-h=ne],#svg .bbh[data-h=sw]{cursor:nesw-resize}#svg .bbr{fill:transparent;cursor:alias}#svg .sgd{stroke:#ff3fd0;pointer-events:none}#svg .pc.mate{stroke-dasharray:6 3}#svg .cnb{pointer-events:none}#svg .cnb text{font-weight:600}
+#svg .pc.plh{fill:none!important;stroke:transparent!important;pointer-events:stroke;cursor:move}#svg .isoff{opacity:.28;pointer-events:none}#svg .sgT{fill:var(--sgc,#ff4fd8);font-weight:500;pointer-events:none;paint-order:stroke;stroke:#16181d;stroke-width:3px;stroke-linejoin:round}#snapB.off{opacity:.55}.snapm{position:fixed;z-index:60;background:#262a31;border:1px solid #3a3f49;border-radius:7px;padding:6px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:12.5px}.snapm label{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:4px;cursor:pointer}.snapm label:hover{background:#30343c}.snapm hr{border:0;border-top:1px solid #3a3f49;margin:4px 2px}.snapm select{margin-left:auto;background:#16171a;color:#e7e9ee;border:1px solid #30333a;border-radius:4px}#svg .bbx{fill:none;stroke:var(--sel);pointer-events:none}#svg .bbh{fill:#fff;stroke:var(--sel);cursor:nwse-resize}#svg .bbh[data-h=n],#svg .bbh[data-h=s]{cursor:ns-resize}#svg .bbh[data-h=e],#svg .bbh[data-h=w]{cursor:ew-resize}#svg .bbh[data-h=ne],#svg .bbh[data-h=sw]{cursor:nesw-resize}#svg .bbr{fill:transparent;cursor:alias}#svg .sgd{stroke:#ff3fd0;pointer-events:none}#svg .pc.mate{stroke-dasharray:6 3}#svg .cnb{pointer-events:none}#svg .cnb text{font-weight:600}
 .nu2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.nu2 input{width:100%;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--pane2);padding:0 6px;text-align:right}
 .szs{pointer-events:auto;margin-left:8px;height:24px;border-radius:5px;border:1px solid var(--line);background:var(--pane2);font-size:12px}
 #svg .st{fill:none;pointer-events:none}#svg .st.on{stroke:var(--sel)}#svg .sth{fill:none;stroke:transparent;cursor:pointer}

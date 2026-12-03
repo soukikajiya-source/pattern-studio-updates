@@ -82,7 +82,7 @@ app.dialog=(title,fields,cb)=>{const d=document.createElement('div');d.className
   document.body.appendChild(d);unitize(d);const f=d.querySelector('form'),close=()=>d.remove();f.querySelector('input').select();
   d.querySelector('[data-x]').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   f.onsubmit=e=>{e.preventDefault();const v={};for(const [k] of fields){const el=f.elements[k];v[k]=el.dataset.u?app.parseL(el.value):+el.value;if(v[k]==null||isNaN(v[k]))v[k]=0}close();if(Object.values(v).every(x=>x>0))cb(v)}};
-app.commit=(snap,rebuild)=>{syncLinks();if(app.queueRecent)app.queueRecent();undo.push(snap);if(undo.length>80)undo.shift();redo.length=0;store.set('st',app.st);E.render();app.panel();if(rebuild!==false)scheduleRebuild()};
+app.commit=(snap,rebuild)=>{syncLinks();if(app.queueRecent)app.queueRecent();undo.push(snap);while(undo.length>(+app.opt.undoMax||80))undo.shift();redo.length=0;store.set('st',app.st);E.render();app.panel();if(rebuild!==false)scheduleRebuild()};
 app.apply=fn=>{const snap=JSON.stringify(app.st);const ok=fn();if(ok===false)return;app.commit(snap,true)};
 app.addSeam=(a,b,kind)=>{if(a.p===b.p&&a.from===b.from&&a.to===b.to&&!a.line){app.hint('同じ辺どうしは縫えません');return}
   app.apply(()=>{const s={id:G.uid('s'),a,b,rev:null};if(kind)s.kind=kind;app.st.seams.push(s);app.select({type:'seam',s:s.id});return true});app.hint('縫い合わせました（もう1組続けて選べます）')};
@@ -90,7 +90,7 @@ const piece=id=>app.st.pieces.find(p=>p.id===id);
 /* 左右対称の連動：選択中のパーツの形を相方へ写す */
 function syncLinks(){const P=piece(app.sel.p);if(!P||!P.link)return;for(const Q of app.st.pieces)if(Q!==P&&Q.link===P.link){Q.lmap=Q.lmap||{};G.linkSync(P,Q);P.lmap=P.lmap||{};for(const k in Q.lmap)P.lmap[Q.lmap[k]]=k}}
 /* シミュレーションには布のパーツだけを渡す。線（内部線オブジェクト）は、その下にあるパーツの内部線（折り目など）として渡す */
-const simState=()=>{const gr=app.st.grading,src=app.st.pieces;const ps=(!gr||gr.active===gr.base)?src:src.map(P=>G.graded(P,gr.active));if(!src.some(G.isLine))return ps===src?app.st:{...app.st,pieces:ps};
+const simState=()=>{const gr=app.st.grading,TL0=new Set((app.st.layers||[]).filter(L=>L.template).map(L=>L.id)),src=TL0.size?app.st.pieces.filter(P=>!TL0.has(P.lyr)):app.st.pieces;const ps=(!gr||gr.active===gr.base)?src:src.map(P=>G.graded(P,gr.active));if(!src.some(G.isLine))return ps===app.st.pieces?app.st:{...app.st,pieces:ps};
   const fab=ps.filter(P=>!G.isLine(P)&&P.pts&&P.pts.length>2).map(P=>P),out=new Map();
   for(const O of ps){if(!G.isLine(O)||O.hidden||!O.pts||O.pts.length<2)continue;const F=G.fl(O).map(q=>({x:q.x+O.ox,y:q.y+O.oy}));if(F.length<2)continue;const m=F[Math.floor(F.length/2)];
     let host=null;for(let k=fab.length-1;k>=0;k--){const H=fab[k];if(G.inside(G.flat(H.pts),m.x-H.ox,m.y-H.oy)){host=H;break}}if(!host)continue;
@@ -338,6 +338,10 @@ app.setPanel=()=>{const o=app.opt,ck=(k,l,on,note)=>`<div class="row"><label for
     +`<div class="row"><label for="f-o.lineWv">型紙の線の太さ</label><div class="nu"><input type="number" id="f-o.lineWv" data-k="o.lineWv" min="0.05" max="20" step="0.05" value="${E.lineWv()}"><select data-k="o.lineWu" aria-label="線の太さの単位">${['px','pt','mm'].map(x=>`<option${x===(o.lineWu||'px')?' selected':''}>${x}</option>`).join('')}</select></div></div><p class="note">画面上の線の太さです（拡大縮小しても同じ太さ）。選んだパーツの線は少し太く出ます。</p>`
     +ck('o.grid','方眼を表示',o.grid!==false)+ck('o.snap','方眼にスナップ（0.5cm）',!!o.snap)+ck('o.saShow','縫い代の線を表示',o.saShow!==false)+ck('o.rulers','定規を表示（Ctrl/⌘+R）',!!o.rulers)+ck('o.guides','ガイドを表示（Ctrl/⌘+;）',o.guides!==false)+ck('o.glock','ガイドをロック（Ctrl/⌘+Alt+;）',!!o.glock)
     +`<h3>選択の色</h3>`+sel('o.selMode','アンカー・選択線の色',{layer:'レイヤーの色（イラレと同じ）',custom:'自分で決めた色'},o.selMode||'layer')+`<div class="row"><label for="f-o.selColor">自分で決めた色</label><input type="color" id="f-o.selColor" data-k="o.selColor" value="${o.selColor||'#ffb84d'}"></div>`+rng('o.ancSize','アンカーの大きさ',3,10,.5,+o.ancSize||5,' px')+`<p class="note">レイヤーの色は、レイヤーパネルで行をダブルクリックして変えられます（30色＋好きな色）。</p>`
+    +`<h3>環境設定：一般</h3>`+num('o.keyInc','キー入力（矢印キーで動く量 cm）',o.keyInc??.1)+ck('o.scaleCorners','角を拡大・縮小',!!o.scaleCorners)+ck('o.scaleStrokes','線幅も拡大・縮小',!!o.scaleStrokes)+num('o.undoMax','取り消しの回数',o.undoMax||80,1)
+    +`<h3>環境設定：選択範囲・アンカー表示</h3>`+ck('o.selPathOnly','オブジェクトの選択範囲をパスに制限（塗りをクリックしても選ばない）',!!o.selPathOnly)+sel('o.hdShape','ハンドルの形',{circle:'丸',square:'四角'},o.hdShape||'circle')
+    +`<h3>環境設定：ガイド・グリッド</h3><div class="row"><label for="f-o.guideColor">ガイドの色</label><input type="color" id="f-o.guideColor" data-k="o.guideColor" value="${o.guideColor||'#3fd0ff'}"></div><div class="row"><label for="f-o.gridColor">グリッドの色</label><input type="color" id="f-o.gridColor" data-k="o.gridColor" value="${o.gridColor||'#2f3540'}"></div>`+num('o.gridStep','グリッド（cm、0で自動）',o.gridStep||0)+num('o.gridDiv','分割数',o.gridDiv||10,1)
+    +`<h3>環境設定：スマートガイド</h3><div class="row"><label for="f-o.sgColor">表示カラー</label><input type="color" id="f-o.sgColor" data-k="o.sgColor" value="${o.sgColor||'#ff4fd8'}"></div>`+ck('o.smart','位置揃えガイド',o.smart!==false)+ck('o.sgLabel','アンカー・パスのラベル',o.sgLabel!==false)+ck('o.sgMeasure','計測ラベル（移動量・角度）',o.sgMeasure!==false)+sel('o.snapAng','構築ガイドの角度',{45:'90°と45°',30:'90°と30°・60°',15:'15°きざみ'},String(o.snapAng||45))+num('o.snapTol','スナップの許容値 (px)',o.snapTol||7,1)
     +`<h3>操作</h3>`+ck('o.tips','ツールにマウスを乗せたとき説明を出す',o.tips!==false)+ck('o.homeStart','起動したときホームを表示',o.homeStart!==false)
     +`<h3>ショートカット（おもなもの）</h3><p class="note">【2D】V 選択・A ダイレクト選択・P ペン・X アンカー追加・⇧C アンカー切り替え・C はさみ・T 文字・⇧T タック・⇧P プリーツ・M 長方形・L 楕円・R 回転・O リフレクト・S 拡大縮小・E 縫い代・G 内部線・N 縫製・⇧N 複数縫製・Y プリント【3D】Q 選択・W ギズモ・⇧W ピン・Space シミュレーション／Alt+ドラッグで複製／Ctrl+5 ガイドにする・Ctrl+Alt+5 戻す／Ctrl+1 3Dだけ・Ctrl+2 2Dだけ・Ctrl+3 元に戻す／数字キー 3Dの視点（2 正面・8 背面・4 右・6 左・5 上・0 下・1 右ななめ前・3 左ななめ前・7／9 ななめ後ろ）／右クリックでメニュー</p></section>`
     +`<section><h3>アバターの寸法</h3><div class="seg gsw"><button class="btn${app.body.form!=='m'?' on':''}" data-gender="f">女性</button><button class="btn${app.body.form==='m'?' on':''}" data-gender="m">男性</button></div>`
@@ -665,7 +669,7 @@ addEventListener('keydown',e=>{
   if(mod||e.altKey)return;
   if(!mod&&!e.altKey&&!e.shiftKey&&/^(Digit|Numpad)[0-9]$/.test(e.code)&&page==='work'){e.preventDefault();setView(+e.code.slice(-1));return}
   if(e.code==='Space'){e.preventDefault();/* ボタンにフォーカスがあると Space で二重に押されるので外す */if(document.activeElement&&document.activeElement.matches('button,[role=button],summary'))document.activeElement.blur();if(over==='3d'||lay.mode==='3d'){if(!e.repeat)spacePlay()}else{if(!e.repeat){E.spaceT=performance.now();E.spaceUsed=false}E.setSpace(true)}return}
-  if(e.key.startsWith('Arrow')){e.preventDefault();const d=e.shiftKey?1:.1;nudge(e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0);return}
+  if(e.key.startsWith('Arrow')){e.preventDefault();const ki=+app.opt.keyInc||.1,d=e.shiftKey?ki*10:ki;nudge(e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0);return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel();return}
   if(e.key==='Enter'&&app.tool==='curve'&&E.curveDone()){e.preventDefault();return}
   if(e.key==='Enter'&&E.chaining&&E.chaining()){e.preventDefault();E.cancel();app.hint('内部線を引き終わりました');return}

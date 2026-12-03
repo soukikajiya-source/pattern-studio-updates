@@ -53,15 +53,19 @@ const nearestPiece=q=>{let best=null,bd=1e9;for(const P of app.st.pieces){if(P.h
 /* スナップ（イラレと同じ：ポイント・パス・スマートガイド・グリッド）。E.snapHit に吸い付いた場所と種類（アンカー・パス・中心・中点）を入れる */
 const SN=k=>app.opt['snap_'+k]!==false&&!(k==='grid'&&!app.opt.snap);
 function snapPt(q,e,skip,skipP){E.snapHit=null;if(e&&e.altKey&&app.tool!=='direct')return{x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10};
-  const r=7*px(),hit=(x,y,label)=>{E.snapHit={x,y,label};return{x,y,snapped:true}};
+  const r=(+app.opt.snapTol||7)*px(),hit=(x,y,label)=>{E.snapHit={x,y,label};return{x,y,snapped:true}};
   if(pen&&pen.pts.length>2){const f=pen.pts[0];if(Math.abs(f.x-q.x)<r&&Math.abs(f.y-q.y)<r)return{x:f.x,y:f.y,snapped:true,first:true}}
   if(app.opt.snap_pt!==false){let best=null;const tr=(x,y,l)=>{const d=Math.hypot(x-q.x,y-q.y);if(d<r&&(!best||d<best.d))best={x,y,l,d}};
     for(const P of app.st.pieces){if(P.hidden||P===skipP)continue;for(const p of P.pts){if(skip&&skip===p)continue;tr(p.x+P.ox,p.y+P.oy,'アンカー')}
       for(const L of P.lines||[]){if(L===skip)continue;tr(L.a.x+P.ox,L.a.y+P.oy,'アンカー');tr(L.b.x+P.ox,L.b.y+P.oy,'アンカー');tr((L.a.x+L.b.x)/2+P.ox,(L.a.y+L.b.y)/2+P.oy,'中点')}
-      const n=P.pts.length;for(let i=0;i<n;i++){const a=P.pts[i],b=P.pts[(i+1)%n];if(!G.curve(a,b))tr((a.x+b.x)/2+P.ox,(a.y+b.y)/2+P.oy,'中点')}
+      const n=P.pts.length;for(let i=0;i<(P.open?n-1:n);i++){const a=P.pts[i],b=P.pts[(i+1)%n];if(!G.curve(a,b))tr((a.x+b.x)/2+P.ox,(a.y+b.y)/2+P.oy,'中点')}
       const bb=G.bbox(G.flat(P.pts));tr(bb.cx+P.ox,bb.cy+P.oy,'中心')}
     for(const g of app.st.guides||[])if(g.k==='path'&&g!==skipP)for(const p of g.pts)if(p!==skip)tr(p.x,p.y,'アンカー');
-    if(best)return hit(best.x,best.y,best.l)}
+    if(best)return hit(best.x,best.y,best.l)
+    /* 交差（イラレのスマートガイドと同じ）：近くの線どうしが交わる点 */
+    {const R=r*2,seg=[];for(const P of app.st.pieces){if(P.hidden||P===skipP)continue;const F=G.fl(P);const m=P.open?F.length-1:F.length;for(let i=0;i<m;i++){const a=F[i],b=F[(i+1)%F.length],ax=a.x+P.ox,ay=a.y+P.oy,bx=b.x+P.ox,by=b.y+P.oy;if(Math.min(ax,bx)>q.x+R||Math.max(ax,bx)<q.x-R||Math.min(ay,by)>q.y+R||Math.max(ay,by)<q.y-R)continue;seg.push([ax,ay,bx,by,P])}}
+      let bi=null;for(let i=0;i<seg.length;i++)for(let j=i+1;j<seg.length;j++){const[a1,b1,c1,d1,P1]=seg[i],[a2,b2,c2,d2,P2]=seg[j];const den=(c1-a1)*(d2-b2)-(d1-b1)*(c2-a2);if(Math.abs(den)<1e-9)continue;const t=((a2-a1)*(d2-b2)-(b2-b1)*(c2-a2))/den,u2=((a2-a1)*(d1-b1)-(b2-b1)*(c1-a1))/den;if(t<-1e-6||t>1+1e-6||u2<-1e-6||u2>1+1e-6)continue;if(P1===P2&&(t<1e-3||t>1-1e-3))continue;const x=a1+(c1-a1)*t,y=b1+(d1-b1)*t,d=Math.hypot(x-q.x,y-q.y);if(d<r&&(!bi||d<bi.d))bi={x,y,d}}
+      if(bi)return hit(bi.x,bi.y,'交差')}}
   if(app.opt.guides!==false&&app.st.guides){let sx=null,sy=null;for(const g of app.st.guides){if(g.k==='h'&&Math.abs(q.y-g.pos)<r)sy=g.pos;else if(g.k==='v'&&Math.abs(q.x-g.pos)<r)sx=g.pos;
       else if(g.k==='path'&&g!==skipP&&app.opt.snap_path!==false){const F=G.flat(g.pts);const m=g.closed?F.length:F.length-1;for(let i=0;i<m;i++){const a=F[i],b=F[(i+1)%F.length],pr=G.proj(a,b,q.x,q.y);if(pr.d<r)return hit(a.x+(b.x-a.x)*pr.t,a.y+(b.y-a.y)*pr.t,'パス')}}}
     if(sx!=null||sy!=null){E.snapHit={x:sx??q.x,y:sy??q.y,label:'ガイド'};return{x:sx??(app.opt.snap?Math.round(q.x*2)/2:Math.round(q.x*10)/10),y:sy??(app.opt.snap?Math.round(q.y*2)/2:Math.round(q.y*10)/10),snapped:true}}}
@@ -88,9 +92,9 @@ function render(){
   {const u2=document.getElementById('u2d');if(u2&&u2.textContent!==app.uLabel())u2.textContent=app.uLabel()}
   E.view.h=E.view.w*svg.clientHeight/Math.max(1,svg.clientWidth);const v=E.view,S=app.sel,st=app.st,u=px(),_sc=svg.style.getPropertyValue('--sel'),_nc=selCol(S&&S.p&&st.pieces.find(P=>P.id===S.p));if(_sc!==_nc)svg.style.setProperty('--sel',_nc);const _u=0,sw=k=>(k*u).toFixed(3),LW=E.lineWpx()/1.2,lw=k=>(k*u*LW).toFixed(3),fs=k=>(k*u).toFixed(2);
   svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);
-  let s='';const step=v.w>600?10:v.w>180?5:1,maj=step===1?10:step===5?10:50;
-  if(app.opt.grid!==false)for(let x=Math.floor(v.x/step)*step;x<v.x+v.w;x+=step)s+=`<line class="${Math.abs(x%maj)<1e-6?'g2':'g1'}" x1="${x}" y1="${v.y}" x2="${x}" y2="${v.y+v.h}"/>`;
-  if(app.opt.grid!==false)for(let y=Math.floor(v.y/step)*step;y<v.y+v.h;y+=step)s+=`<line class="${Math.abs(y%maj)<1e-6?'g2':'g1'}" x1="${v.x}" y1="${y}" x2="${v.x+v.w}" y2="${y}"/>`;
+  let s='';const gs=+app.opt.gridStep||0,gd=Math.max(1,+app.opt.gridDiv||10);let step=v.w>600?10:v.w>180?5:1,maj=step===1?10:step===5?10:50;if(gs>0){maj=gs;step=gs/gd;while(step<v.w/400)step*=gd}svg.style.setProperty('--gridc',app.opt.gridColor||'#2f3540');svg.style.setProperty('--guidec',app.opt.guideColor||'#3fd0ff');svg.style.setProperty('--sgc',app.opt.sgColor||'#ff4fd8');
+  if(app.opt.grid!==false)for(let x=Math.floor(v.x/step)*step;x<v.x+v.w;x+=step)s+=`<line class="${((((x%maj)+maj)%maj)<step*.01||maj-(((x%maj)+maj)%maj)<step*.01)?'g2':'g1'}" x1="${x}" y1="${v.y}" x2="${x}" y2="${v.y+v.h}"/>`;
+  if(app.opt.grid!==false)for(let y=Math.floor(v.y/step)*step;y<v.y+v.h;y+=step)s+=`<line class="${((((y%maj)+maj)%maj)<step*.01||maj-(((y%maj)+maj)%maj)<step*.01)?'g2':'g1'}" x1="${v.x}" y1="${y}" x2="${v.x+v.w}" y2="${y}"/>`;
   if(st.under&&st.under.src&&!st.under.hide)s+=`<image href="${st.under.src}" x="${st.under.x}" y="${st.under.y}" width="${st.under.w}" height="${st.under.h}" opacity="${st.under.op??.5}" preserveAspectRatio="none" pointer-events="none"/>`;
   /* 重ね順（イラレと同じ）：パーツと自由な線（ガイドのパス）は1つの重なりに並べる。パーツは配列の順、パスは z（その順番の間に入る小数） */
   const ZI=[];
@@ -100,7 +104,7 @@ function render(){
     else{const d=pathD(g.pts,g.closed);ZI.push({z:gZ(g),s:`<path class="${cls}" d="${d}" stroke-width="${sw(on?1.6:1)}"/><path class="glh" data-g="${g.id}" d="${d}" stroke-width="${hw}"/>`})}}
   const direct=app.tool==='direct'||app.tool==='pen'||app.tool==='curve';
   st.pieces.forEach((P,zi)=>{if(P.hidden)return;const s00=s.length;const sel=S.p===P.id,pts=P.pts,F=G.flat(pts),b=G.bbox(F);
-    s+=`<g transform="translate(${P.ox} ${P.oy})" style="--sel:${selCol(P)}"${E.iso&&E.iso!==P.id?' class="isoff"':''}>`;
+    const TPL=((st.layers||[]).find(L=>L.id===P.lyr)||{}).template;s+=`<g transform="translate(${P.ox} ${P.oy})" style="--sel:${selCol(P)}"${E.iso&&E.iso!==P.id?' class="isoff"':TPL?' class="tmplP"':''}>`;
     const OP=P.kind==='line',CL=!P.open;if(OP){const on=sel||(S.type==='piece'&&(S.multi||[]).includes(P.id));s+=`<path class="pl${on?' on':''}" d="${pathD(pts,CL)}" style="stroke:${P.stroke||'#e3e6ec'};stroke-linecap:${P.cap==='butt'?'butt':P.cap==='square'?'square':'round'};stroke-linejoin:${P.join||'round'}" stroke-width="${lw(P.sw||1.2)}"${P.dash?` stroke-dasharray="${lw(P.dashA||6)} ${lw(P.dashG||4)}"`:''}${P.arS?' marker-start="url(#ar)"':''}${P.arE?' marker-end="url(#ar)"':''}/><path class="pc plh" data-p="${P.id}" d="${pathD(pts,CL)}" stroke-width="${sw(10)}"/>`}
     if(!OP&&app.opt.saShow!==false){const SP=F.length>2?G.saPoly(P):[];if(SP.length)s+=`<polygon class="sa" points="${SP.map(p=>`${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')}" stroke-width="${sw(1)}" stroke-dasharray="${sw(5)} ${sw(4)}"/>`}
     const mate=!sel&&((S.p&&pc(S.p)&&mates(pc(S.p)).includes(P))||(S.multi||[]).includes(P.id));
@@ -143,7 +147,7 @@ function render(){
       if(on){const m=G.segPts(pts,i),mm=m[Math.floor(m.length/2)]||p,L=G.polyLen([...m,q]);s+=`<text class="len" x="${(mm.x+q.x)/2}" y="${(mm.y+q.y)/2-8*u}" font-size="${fs(12)}">${app.fmtL(L)}</text>`}});
     if(direct||sel||inM)pts.forEach((p,i)=>{const on=S.type==='point'&&S.p===P.id&&S.i===i;
       if(direct&&S.p===P.id&&(on||(S.type==='edge'&&(i===S.i||i===(S.i+1)%pts.length))||(S.type==='point'&&Math.abs(S.i-i)<=1)||(S.type==='point'&&((S.i===0&&i===pts.length-1)||(i===0&&S.i===pts.length-1))))){
-        for(const hk of ['hi','ho'])if(p[hk]){const hx=p.x+p[hk].x,hy=p.y+p[hk].y;s+=`<line class="hl" x1="${p.x}" y1="${p.y}" x2="${hx}" y2="${hy}" stroke-width="${sw(1)}"/><circle class="hd" data-p="${P.id}" data-i="${i}" data-h="${hk}" cx="${hx}" cy="${hy}" r="${sw(3)}" stroke-width="${sw(1)}"/>`}}
+        for(const hk of ['hi','ho'])if(p[hk]){const hx=p.x+p[hk].x,hy=p.y+p[hk].y;s+=`<line class="hl" x1="${p.x}" y1="${p.y}" x2="${hx}" y2="${hy}" stroke-width="${sw(1)}"/>${app.opt.hdShape==='square'?`<rect class="hd" data-p="${P.id}" data-i="${i}" data-h="${hk}" x="${hx-3*u}" y="${hy-3*u}" width="${6*u}" height="${6*u}" stroke-width="${sw(1)}"/>`:`<circle class="hd" data-p="${P.id}" data-i="${i}" data-h="${hk}" cx="${hx}" cy="${hy}" r="${sw(3)}" stroke-width="${sw(1)}"/>`}`}}
       if(direct&&on&&!(S.more||[]).length&&!P.locked&&!p.hi&&!p.ho){const w=cornerW(P,i,u);if(w)s+=`<circle class="lcw" data-p="${P.id}" data-i="${i}" cx="${w.x}" cy="${w.y}" r="${sw(3.6)}" stroke-width="${sw(1.2)}"><title>ドラッグで角を丸める</title></circle>`}
       const sq=(+app.opt.ancSize||5)*u;s+=`<rect class="pt${on||(S.type==='point'&&(S.more||[]).some(m=>m.p===P.id&&m.i===i))?' on':''}${p.hi||p.ho?' sm':''}" data-p="${P.id}" data-i="${i}" x="${p.x-sq/2}" y="${p.y-sq/2}" width="${sq}" height="${sq}" stroke-width="${sw(1)}"/>`});
     if((sel||inM)&&S.type==='piece')s+=`<path class="pcsel" d="${pathD(pts,CL)}" stroke-width="${sw(sel&&app.opt.alignTo==='key'&&(S.multi||[]).length?3.2:1.3)}"/>`;
@@ -316,6 +320,7 @@ function down(e){
   if(e.button===0&&tool==='select'){const now=performance.now(),ld=E._ld;E._ld={t:now,x:e.clientX,y:e.clientY};if(ld&&now-ld.t<420&&Math.hypot(e.clientX-ld.x,e.clientY-ld.y)<6){E._ld=null;
       const P=!h.il&&!h.gl&&!h.tx?((h.pc||h.eh)?pc((h.pc||h.eh).dataset.p):pieceAt(q)):null;if(P&&E.iso!==P.id){E.iso=P.id;app.select({type:'piece',p:P.id});app.hint(`編集モード：「${P.name}」だけを触れます（Esc か何もない所をダブルクリックで戻る）`);render();return}
       if(!P&&E.iso&&!h.il){E.iso=null;app.hint('編集モードを終わりました');render();return}}}
+  if(app.opt.selPathOnly&&tool==='select'&&h.pc&&!h.pc.classList.contains('plh')&&!h.eh&&!h.ctr)h.pc=null;/* 環境設定：選択範囲をパスに制限 */
   if(down2(e,q,h))return;if(tool==='ptrans')tool='select';
   if(pre&&pre.k==='slash'&&e.button===0&&!space){const qa=local(pre.P,q);
     if(pre.stage==='side'){pre.side=G.sideOf(pre.a,pre.b,qa);pre.sidePt=qa;pre.stage='amt';pre.amt=0;pre.hinge=slashHingeAt(pre,qa);pre.cur=q;pre.down=q;drag={k:'slashamt'};slashHint();render();return}
@@ -523,7 +528,8 @@ function extraSVG(u){let s='';const sw=k=>(k*u).toFixed(3),S=app.sel;
   if(['select','ptrans','rotate','scale','reflect'].includes(app.tool)&&S.type==='piece'&&app.opt.showCtr!==false)for(const P of selList()){const bb=G.bbox(G.flat(P.pts)),x=bb.cx+P.ox,y=bb.cy+P.oy,r=3.2*u;
     s+=`<g class="ctr" data-p="${P.id}" style="--sel:${selCol(P)}"><rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="#16181d" stroke="var(--sel)" stroke-width="${sw(1)}"/><path d="M${x-r*.55} ${y}H${x+r*.55}M${x} ${y-r*.55}V${y+r*.55}" stroke="var(--sel)" stroke-width="${sw(1)}"/><rect x="${x-r*2.2}" y="${y-r*2.2}" width="${r*4.4}" height="${r*4.4}" fill="transparent" style="cursor:move"/></g>`}
   /* スマートガイドの文字：吸い付いた場所に小さく */
-  if(E.snapHit&&(drag||pre||pen||cdraft)&&app.opt.smart!==false){const H2=E.snapHit;s+=`<circle cx="${H2.x}" cy="${H2.y}" r="${2.4*u}" fill="none" stroke="#ff4fd8" stroke-width="${sw(1.2)}" pointer-events="none"/><text class="sgT" x="${H2.x+7*u}" y="${H2.y+13*u}" font-size="${(8.5*u).toFixed(3)}">${H2.label}</text>`}
+  if(E.snapHit&&(drag||pre||pen||cdraft)&&app.opt.sgLabel!==false){const H2=E.snapHit;s+=`<circle cx="${H2.x}" cy="${H2.y}" r="${2.4*u}" fill="none" stroke="var(--sgc)" stroke-width="${sw(1.2)}" pointer-events="none"/><text class="sgT" x="${H2.x+7*u}" y="${H2.y+13*u}" font-size="${(8.5*u).toFixed(3)}">${H2.label}</text>`}
+  if(drag&&drag.k==='move'&&drag.moved!==false&&app.opt.sgMeasure!==false&&drag.P){const P=drag.P,dx=P.ox-drag.o.x,dy=P.oy-drag.o.y;if(Math.abs(dx)+Math.abs(dy)>.01){const bb=G.bbox(G.fl(P)),x=bb.x0+bb.w+P.ox+6*u,y=bb.y0+P.oy-6*u;s+=`<text class="sgT" x="${x}" y="${y}" font-size="${(9*u).toFixed(3)}">X: ${app.fmtN(dx)}  Y: ${app.fmtN(dy)}  D: ${app.fmtN(Math.hypot(dx,dy))}</text>`}}
   if(app.tool==='fsew'&&pre&&pre.k==='fsew'){const dot=(A,c)=>`<circle cx="${A.x+A.P.ox}" cy="${A.y+A.P.oy}" r="${4*u}" fill="${c}" stroke="#000" stroke-width="${sw(1)}"/>`,line=(R,c)=>`<polyline class="pend${c}" points="${R.pts.map(p=>`${p.x+R.P.ox},${p.y+R.P.oy}`).join(' ')}" stroke-width="${sw(6)}"/>`;
     if(pre.r1)s+=line(pre.r1,'');if(pre.r2)s+=line(pre.r2,' b');const last=pre.pts.length%2===1?pre.pts[pre.pts.length-1]:null,hv=pre.hov;
     if(last&&hv&&hv.P===last.P){const R=fsRange(last,hv,pre.alt);s+=line(R,pre.pts.length>2?' b':'');s+=`<text class="len" x="${hv.x+hv.P.ox+8*u}" y="${hv.y+hv.P.oy-8*u}" font-size="${(11*u).toFixed(3)}">${app.fmtN(G.polyLen(R.pts))} ${app.uLabel()}</text>`}
@@ -629,8 +635,11 @@ E.tools2Key=e=>{const tool=app.tool;
   if(pre&&pre.k==='poly'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){pre.n=Math.max(3,Math.min(40,pre.n+(e.key==='ArrowUp'?1:-1)));app.opt.polyN=pre.n;render();return true}
   const S=app.sel;if(S.type==='seam'&&((tool==='esew'&&(e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey)||((e.ctrlKey||e.metaKey)&&(e.key==='b'||e.key==='B')))){const m=app.st.seams.find(x=>x.id===S.s);if(m){app.apply(()=>{m.rev=!(m.rev??m._rev??false);return true});app.hint('縫製の向きを反転しました')}return true}
   return false};
+/* 情報パネル（イラレの情報と同じ）：カーソルの X/Y と、選んでいる物の幅・高さ */
+function infoUpd(q){const el=E.infoEl;if(!el||app.opt.info===false)return;const S=app.sel,P=S.p&&pc(S.p);let t=`X ${app.fmtN(q.x)}　Y ${app.fmtN(q.y)}`;if(P&&S.type==='piece'){const L=selList(),b=L.length>1?wbox(L):(()=>{const bb=G.bbox(G.fl(P));return{w:bb.w,h:bb.h}})();t+=`　W ${app.fmtN(b.w)}　H ${app.fmtN(b.h)}`}
+  if(drag&&drag.k==='move'){t+=`　ΔX ${app.fmtN(drag.P.ox-drag.o.x)}　ΔY ${app.fmtN(drag.P.oy-drag.o.y)}`}el.textContent=t+' '+app.uLabel()}
 function move(e){
-  const q=toSvg(e);
+  const q=toSvg(e);infoUpd(q);
   if(move2(e,q))return;
   if(pre&&pre.k==='pleatp'&&!drag){const l=local(pre.P,q);if(pre.stage===1)pre.t1=edgeT(pre.P,pre.i,l);else pre.ap=l;pleatHint();render();return}
   if(pre&&pre.k==='dartp'&&!drag){let l=local(pre.P,q);if(e.shiftKey){const d=(l.x-pre.M.x)*pre.N.x+(l.y-pre.M.y)*pre.N.y;l={x:pre.M.x+pre.N.x*d,y:pre.M.y+pre.N.y*d}}pre.ap=l;dartHint();render();return}
@@ -766,7 +775,7 @@ function rotPiece(P,orig,c,deg){const a=deg*Math.PI/180,co=Math.cos(a),si=Math.s
   P.grain=+(((orig.grain||0)-deg+540)%360-180).toFixed(1)}
 E.rotPiece=rotPiece;
 /* 拡大縮小：o（ローカル座標の基準点）を中心に横 sx・縦 sy 倍（負なら反転） */
-function scalePiece(P,orig,o,sx,sy){const S2=p=>({x:o.x+(p.x-o.x)*sx,y:o.y+(p.y-o.y)*sy}),V=v=>({x:v.x*sx,y:v.y*sy});
+function scalePiece(P,orig,o,sx,sy){const S2=p=>({x:o.x+(p.x-o.x)*sx,y:o.y+(p.y-o.y)*sy}),V=v=>({x:v.x*sx,y:v.y*sy});if(G.isLine(P)&&app.opt.scaleStrokes)P.sw=+((orig.sw||1.2)*Math.sqrt(Math.abs(sx*sy))).toFixed(3);
   P.pts=orig.pts.map(p=>{const q={...p,...S2(p)};if(p.hi)q.hi=V(p.hi);if(p.ho)q.ho=V(p.ho);return q});
   if(orig.lines)P.lines=orig.lines.map(l=>({...l,a:S2(l.a),b:S2(l.b)}));if(orig.buttons)P.buttons=orig.buttons.map(b=>({...b,...S2(b)}));if(orig.prints)P.prints=orig.prints.map(r=>({...r,...S2(r)}));
   if(orig.shapes)P.shapes=orig.shapes.map(h=>{const a=S2({x:h.x,y:h.y}),b=S2({x:h.x+h.w,y:h.y+h.h});return{...h,x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)}})}
@@ -783,7 +792,7 @@ E.chaining=()=>!!(pre&&pre.chain);E.cancel=()=>{if(E.iso){E.iso=null;app.hint('�
 E.finishPen=()=>{if(pen)closePen(true)};
 E.drawing=()=>!!pen;
 E.setSpace=v=>{space=v;if(svg)svg.dataset.tool=app.tool+(space?' pan':'')};
-E.init=(el,a)=>{svg=el;app=a;
+E.init=(el,a)=>{svg=el;app=a;{const d=document.createElement('div');d.id='info2d';d.className='info2d';(svg.parentElement||document.body).appendChild(d);E.infoEl=d}
   svg.addEventListener('pointerdown',down);svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   svg.addEventListener('contextmenu',e=>e.preventDefault());
   svg.addEventListener('dblclick',e=>{const h=H(e);if(app.tool==='curve'){if(cdraft){cdraft.pts.pop();E.curveDone();return}
