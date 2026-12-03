@@ -1,7 +1,7 @@
 {
- "version": "0.12.31",
+ "version": "0.12.32",
  "minShell": "0.5.0",
- "notes": "顔のリアルさ",
+ "notes": "生え際と肌のきめ",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2ed2ad0be2d6b78a11e4547ea542bf30c9066370a89e19bc1e6146cc3eaa0dd6"
+   "sha256": "09aae90cee068b5976ead0bda78125104c95cef368ef4deeb4c360bc42157459"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "cd02ea4a6ede278d1201c863eb759c2cdad9a6ef17079d0c389c7e6307917b5a"
+   "sha256": "a88e5ebb782a0b1329c9393eaaa9b148589dfd1fa7d6d113f65a3d9b90fe1f07"
   },
   {
    "path": "js/changes.js",
-   "sha256": "495783c35a7e0b3d6839f3374fcdd6bbe6b545d80ff783eccf397d4d330236c7"
+   "sha256": "5a763264e403e33d6ed5d4b6f1e112e47aa8f5d57988b72c0e7c4e914f442855"
   },
   {
    "path": "js/cloth.js",

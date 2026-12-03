@@ -257,7 +257,8 @@ function hairShell(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;
   const R=new Float32Array((NT+1)*(NR+1)),Rmin=new Float32Array((NT+1)*(NR+1)),Yv=new Float32Array((NT+1)*(NR+1)),T=new Float32Array(R.length);
   for(let a=0;a<=NT;a++){const th=-Math.PI+a/NT*2*Math.PI,b=bot(th);let rp=0;
     for(let k=0;k<=NR;k++){const t=k/NR,y=yTop-(yTop-b)*Math.pow(t,1.1),crown=ss(ey+.02,top,y),off=(bz?.0028:.005)+crown*(bz?.002:sh?.008:tied?.001:.007)+(tied?0:.005*ss(ey+.03,ey-.06,y));
-      const r0=rAt(th,y,off);let r=r0;if(k>0){r=Math.max(r,rp-(sh?.006:tied?.03:.003));if(!tied&&y<ey)r=Math.max(r,rp*.997)}
+      /* 生え際（おでこ・こめかみ）は髪の面を肌に寄せて段にしない */const offE=b>ey-.03?off*(1-.88*ss(.72,1,t)):off;
+      const r0=rAt(th,y,offE);let r=r0;if(k>0){r=Math.max(r,rp-(sh?.006:tied?.03:.003));if(!tied&&y<ey)r=Math.max(r,rp*.997)}
       /* ロングは肩から先へ広がらないように（背中に沿う幅に抑える） */
       if(st==='long'&&y<ey-.13){const mx=.085+.01*ss(ey-.13,ey-.4,y),sx=Math.abs(Math.sin(th))*r;if(sx>mx)r=Math.max(r0,mx/Math.max(.2,Math.abs(Math.sin(th))))}
       rp=r;const v=a*(NR+1)+k;R[v]=r;Rmin[v]=r0;Yv[v]=y}}
