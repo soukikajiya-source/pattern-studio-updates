@@ -172,7 +172,8 @@ function render(){
     s+=`<line class="tk${on?' on':''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke-width="${sw(on?2:1)}" stroke-dasharray="${sw(4)} ${sw(3)}"/>`;
     for(const q of [a,b])s+=`<path class="tk${on?' on':''}" d="M${q.x-r} ${q.y-r}L${q.x+r} ${q.y+r}M${q.x-r} ${q.y+r}L${q.x+r} ${q.y-r}" stroke-width="${sw(on?2.4:1.8)}"/><circle class="tkh" data-k="${T.id}" cx="${q.x}" cy="${q.y}" r="${r*1.6}"/>`});
   if(app.pending)drawSide(app.pending,'pend');
-  if(app.multi){for(const x of app.multi.a)drawSide(x,'pend');for(const x of app.multi.b)drawSide(x,'pend b')}
+  if(app.multi){for(const x of app.multi.a)drawSide(x,'pend');for(const x of app.multi.b)drawSide(x,'pend b');
+    /* 順番の番号と縫う向きの矢印 */for(const [L,cl] of [[app.multi.a,'#ffb84d'],[app.multi.b,'#5bc0ff']])L.forEach((x,k)=>{const P=pc(x.p),sp=P&&G.sidePts(P,x);if(!sp||sp.length<2)return;const a0=sp[0],a1=sp[1],ang=Math.atan2(a1.y-a0.y,a1.x-a0.x),X0=a0.x+P.ox,Y0=a0.y+P.oy,r=5*u;s+=`<circle cx="${X0}" cy="${Y0}" r="${r}" fill="${cl}" pointer-events="none"/><text x="${X0}" y="${Y0+r*.42}" font-size="${fs(7)}" text-anchor="middle" fill="#111" font-weight="700" pointer-events="none">${k+1}</text>`;const m=sp[Math.floor(sp.length/2)],mn=sp[Math.min(sp.length-1,Math.floor(sp.length/2)+1)],mp=sp[Math.max(0,Math.floor(sp.length/2)-1)],an=Math.atan2(mn.y-mp.y,mn.x-mp.x),MX=m.x+P.ox,MY=m.y+P.oy,A=6*u;s+=`<path d="M${MX+Math.cos(an)*A},${MY+Math.sin(an)*A} L${MX+Math.cos(an+2.5)*A},${MY+Math.sin(an+2.5)*A} L${MX+Math.cos(an-2.5)*A},${MY+Math.sin(an-2.5)*A}Z" fill="${cl}" pointer-events="none"/>`})}
   if(cdraft&&cdraft.pts.length){const tp=cdraft.pts.map(p=>({x:p.x,y:p.y,auto:!p.corner}));if(cdraft.cur&&!drag)tp.push({x:cdraft.cur.x,y:cdraft.cur.y,auto:true});tp.forEach((p,i)=>autoH(tp,i,false));
     s+=`<path class="prev" d="${pathD(tp,false)}" fill="none" stroke-width="${sw(1.5)}"/>`;cdraft.pts.forEach((p,i)=>{const sq=(+app.opt.ancSize||5)*u;s+=`<rect class="pt${i===0&&cdraft.pts.length>=3?' on':''}" x="${p.x-sq/2}" y="${p.y-sq/2}" width="${sq}" height="${sq}" stroke-width="${sw(1)}"/>`})}
   if(pen&&pen.pts.length){const all=pen.pts.slice();let d=pathD(all,false);const last=all[all.length-1];
@@ -456,7 +457,7 @@ function down(e){
     if(!P){app.hint('合印を入れる辺の上をクリックしてください');return}const l=local(P,q),r=G.distOf(P,l.x,l.y);if(!r){app.hint('辺の上をクリックしてください');return}
     app.apply(()=>{const N={id:G.uid('n'),a:r.a,d:+r.d.toFixed(2)};(P.notches||(P.notches=[])).push(N);app.select({type:'notch',p:P.id,n:N.id});return true});app.hint('合印を入れました（続けてクリックで追加・ドラッグで位置を調整はプロパティで）');return}
   if(tool==='msew'){const tgt=h.eh||h.il;if(!tgt){app.hint('辺または内部線をクリックしてください');return}const P=pc(tgt.dataset.p);
-    const side=h.il?{p:P.id,line:h.il.dataset.l}:G.edgeSide(P,+h.eh.dataset.e);app.multiAdd(side);return}
+    const side=h.il?{p:P.id,line:h.il.dataset.l}:G.edgeSide(P,+h.eh.dataset.e);/* マーベラスと同じ：クリックした所に近い端から縫う */{const sp=G._sidePts(P,side);if(sp&&sp.length>1){const l=local(P,q),a0=sp[0],a1=sp[sp.length-1];let s0=0,best=1e9,bt=0;const tot=G.polyLen(sp);for(let k=0;k<sp.length-1;k++){const pr=G.proj(sp[k],sp[k+1],l.x,l.y),seg=Math.hypot(sp[k+1].x-sp[k].x,sp[k+1].y-sp[k].y);if(pr.d<best){best=pr.d;bt=s0+pr.t*seg}s0+=seg}side.flip=bt>tot/2}}app.multiAdd(side);return}
   if(tool==='dart'||tool==='tuck'){let P=h.eh?pc(h.eh.dataset.p):null,i=h.eh?+h.eh.dataset.e:-1;if(!P){const u=px();let bd=10*u;for(const Q of app.st.pieces){if(Q.hidden||Q.locked)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;P=Q;i=ne.e}}}
     if(!P){app.hint('ダーツ／タックを入れる辺の上をクリックしてください');return}
     const l=local(P,q),sp=G.segPts(P.pts,i),b=P.pts[(i+1)%P.pts.length],all=[...sp,{x:b.x,y:b.y,t:1}];let best=null;

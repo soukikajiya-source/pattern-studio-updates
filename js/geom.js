@@ -13,7 +13,9 @@ G.bbox=pts=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of pts){x0=Math.min(x
 G.fp=pc=>G.flat(pc.pts);
 G.idx=(pc,id)=>pc.pts.findIndex(p=>p.id===id);
 /* 縫製の片側：辺の連なり（from→to を前向きにたどる）または内部線 */
-G.sidePts=(pc,s)=>{
+/* flip：複数縫製でクリックした向き（終わり側から縫う） */
+G.sidePts=(pc,s)=>{const o=G._sidePts(pc,s);return o&&s.flip?o.slice().reverse():o};
+G._sidePts=(pc,s)=>{
   if(s.line){const l=(pc.lines||[]).find(q=>q.id===s.line);return l?[l.a,l.b]:null}
   const i0=G.idx(pc,s.from),i1=G.idx(pc,s.to);if(i0<0||i1<0||i0===i1)return null;
   const n=pc.pts.length,out=[];let guard=0;for(let i=i0;i!==i1;i=(i+1)%n){out.push(...G.segPts(pc.pts,i));if(++guard>n)return null}out.push(pc.pts[i1]);return out};
