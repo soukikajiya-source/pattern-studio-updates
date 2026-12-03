@@ -1,11 +1,11 @@
 {
- "version": "0.12.25",
+ "version": "0.12.26",
  "minShell": "0.5.0",
- "notes": "サブレイヤー・テンプレートレイヤー・情報表示・交差スナップ・環境設定",
+ "notes": "メニューバー・ズーム率・グレーの画面",
  "files": [
   {
    "path": "index.html",
-   "sha256": "22c46d6a6a761672d4d8ad90db3cea585ba059b0275e4ead6590f3b7d43d0b0e"
+   "sha256": "ed5752082c31f9e2fef3409cb6b0d650eddab5cd2509dbe81710699024958085"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "9b93613956e459b531ddd607797dfb871012042a89131f0a00069858dcff1edf"
+   "sha256": "6f8dc41c203822f48cec9153c1de91966b119fcd89d4db5f8ba2d1dbb9756b9d"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b0fbdcf2cf643db2842d97eea733d28761dd6a5890a5b24db4a4be9527ce8070"
+   "sha256": "f533fd500806851875c3d68876c3b86c935932d0b9349e1888bb363d523f76ab"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "19c55bb45f6d9971f861094240c33c355455ae86412a61a0014d490538377c29"
+   "sha256": "b0c62f6b8bb2580a3bb773b07733396598e895f64fbf11c12a52c42439e225c1"
   },
   {
    "path": "js/geom.js",
@@ -41,11 +41,15 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "d87581a120586800e20c5c1054215490146a4fe7caf8c3c62edd55f63b008207"
+   "sha256": "56f7139824b1a647420deb0dfe4d4eeb51a647d6ca741a1cf836e832b1bbb17c"
   },
   {
    "path": "js/library.js",
    "sha256": "e3cef8f688d1a40b248ac5a1e5400b01a49a8c11a1fc98cfbc2b217f8b9dc29e"
+  },
+  {
+   "path": "js/menu.js",
+   "sha256": "0a61c5041bfd0adb8f2681b97b5bbff05ce5d50bed11c15e47050c395376672b"
   },
   {
    "path": "js/mhdata.js",
