@@ -118,10 +118,12 @@ function liftLines(st){if(!st||!st.pieces)return;const used=new Set();for(const 
     for(const L of P.lines){if(used.has(L.id)||(L.kind&&L.kind!=='internal')){keep.push(L);cur=null;continue}
       const same=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<.01;if(cur&&cur.path&&cur.path===L.path&&same(cur.pts[cur.pts.length-1],L.a)){cur.pts.push(G.P(L.b.x,L.b.y));continue}
       cur={path:L.path,fold:L.fold,pts:[G.P(L.a.x,L.a.y),G.P(L.b.x,L.b.y)]};objs.push(cur)}
-    if(!objs.length)continue;P.lines=keep;const gid=P.grp||G.uid('gp');P.grp=gid;st.grpNames=st.grpNames||{};if(!st.grpNames[gid])st.grpNames[gid]=P.name;
+    if(!objs.length)continue;P.lines=keep;const gid=P.grp||null;
     objs.forEach((o,i)=>{let pts=o.pts,open=true;if(pts.length>3&&Math.hypot(pts[0].x-pts[pts.length-1].x,pts[0].y-pts[pts.length-1].y)<.01){pts=pts.slice(0,-1);open=false}
-      const O=PS.newPiece('内部線'+(objs.length>1?' '+(i+1):''),[],{kind:'line',fabric:null,color:'none',ox:P.ox,oy:P.oy,lyr:P.lyr,grp:gid});delete O.lines;O.pts=pts;if(open)O.open=true;if(o.fold)O.fold=o.fold;out.push(O)})}
-  st.pieces=out}
+      const O=PS.newPiece('内部線'+(objs.length>1?' '+(i+1):''),[],{kind:'line',fabric:null,color:'none',ox:P.ox,oy:P.oy,lyr:P.lyr});if(gid)O.grp=gid;delete O.lines;O.pts=pts;if(open)O.open=true;if(o.fold)O.fold=o.fold;out.push(O)})}
+  st.pieces=out;
+  /* 前の版で自動で作った「パーツ名のグループ（パーツ1つ＋線だけ）」はほどいて、並列のパスに戻す */
+  const gn=st.grpNames||{},by={};for(const P of out)if(P.grp)(by[P.grp]=by[P.grp]||[]).push(P);for(const [g,L] of Object.entries(by)){const body=L.filter(P=>!G.isLine(P));if(body.length===1&&L.length>1&&gn[g]===body[0].name){for(const P of L)delete P.grp;delete gn[g]}}}
 const selIds=()=>{const s=app.sel;return s.type==='piece'?[s.p,...(s.multi||[])]:s.p&&['point','edge'].includes(s.type)?[s.p]:[]};
 /* ⌘J 連結：オープンパス2本の端どうし（Aで選んだ2つの端点、または線2本）をつなぐ。1本の両端なら閉じる */
 app.joinPaths=()=>{const s=app.sel;let A=null,B=null,ia=null,ib=null;
@@ -1616,7 +1618,7 @@ route();
 let acc=0;(function loop(){requestAnimationFrame(loop);if(ironing)iron();if(page==='work'&&S&&playing&&!S.settled){C.step(S,F);updateMeshes();status()}else if(page==='work'&&S&&acc++%30===0)status();gizUpdate();controls.update();renderer.render(scene,camera)})();
 /* 3D画面の上の「女性｜男性」ボタン */
 $('#ov3').addEventListener('click',e=>{const b=e.target.closest('[data-gender]');if(b)app.setGender(b.dataset.gender)});syncGender();
-window.__ps={faceU,app,camera,controls,giz,renderer,scene,undo,redo,doUndo,doRedo,store,toast,get bodyMesh(){return bodyMesh},get playing(){return playing},togglePlay:()=>togglePlay(),buildSim:k=>buildSim(k),updateMeshes:()=>updateMeshes(),get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
+window.__ps={load:st=>load(st),faceU,app,camera,controls,giz,renderer,scene,undo,redo,doUndo,doRedo,store,toast,get bodyMesh(){return bodyMesh},get playing(){return playing},togglePlay:()=>togglePlay(),buildSim:k=>buildSim(k),updateMeshes:()=>updateMeshes(),get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
 if(PS.pro)PS.pro.init(window.__ps);
 /* 3D右上のボタンをアイコンに（名前と説明はマウスを乗せると出る） */
 (function(){const I={

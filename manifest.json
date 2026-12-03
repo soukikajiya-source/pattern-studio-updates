@@ -1,7 +1,7 @@
 {
- "version": "0.12.33",
+ "version": "0.12.34",
  "minShell": "0.5.0",
- "notes": "ホームと編集画面のメニュー整理",
+ "notes": "レイヤー：パーツと線を同じパスに",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "bb737230255947a8247cc09b6515fee90e99d4224e79b7309f95c60912f6aa66"
+   "sha256": "29694b48ba0eb9fd1fe68ba10cb95c3929558ecb6034364301a2dd538f1627ed"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f90242f39bfd445e6f9596cef6cfb28ff6eef999590c48bd4c29a38a2f34eb18"
+   "sha256": "81a334bdfb27437973652f1085c54da63255ee9a7a674ccbac67c73530433522"
   },
   {
    "path": "js/cloth.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "56f7139824b1a647420deb0dfe4d4eeb51a647d6ca741a1cf836e832b1bbb17c"
+   "sha256": "0bdafae7a726cd252728a7b3714e4ad3672393ee5e1b60c2f340e35b54aab883"
   },
   {
    "path": "js/library.js",
