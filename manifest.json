@@ -1,11 +1,11 @@
 {
- "version": "0.12.32",
+ "version": "0.12.33",
  "minShell": "0.5.0",
- "notes": "生え際と肌のきめ",
+ "notes": "ホームと編集画面のメニュー整理",
  "files": [
   {
    "path": "index.html",
-   "sha256": "509e8a50a4154fc311f799329082c16f35f3626b02eb83cec33e129f6424d28b"
+   "sha256": "5decfaec030018697cd14da1cd9193bf14c958c4b0f941e6ea32be66faef2f9f"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "09aae90cee068b5976ead0bda78125104c95cef368ef4deeb4c360bc42157459"
+   "sha256": "bb737230255947a8247cc09b6515fee90e99d4224e79b7309f95c60912f6aa66"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "5a763264e403e33d6ed5d4b6f1e112e47aa8f5d57988b72c0e7c4e914f442855"
+   "sha256": "f90242f39bfd445e6f9596cef6cfb28ff6eef999590c48bd4c29a38a2f34eb18"
   },
   {
    "path": "js/cloth.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "0a61c5041bfd0adb8f2681b97b5bbff05ce5d50bed11c15e47050c395376672b"
+   "sha256": "2e363d53d0cf3c4a348fb88b5b5b2308ac9bccb67629f3c9159fe91e59d220bf"
   },
   {
    "path": "js/mhdata.js",
