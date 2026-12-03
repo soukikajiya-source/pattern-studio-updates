@@ -781,9 +781,39 @@ const rim=new THREE.DirectionalLight(0xffffff,.7);rim.position.set(-.5,2.4,-2.6)
   const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,.03).texture;pm.dispose()}
 const floor=new THREE.Mesh(new THREE.CircleGeometry(1.5,72),new THREE.MeshStandardMaterial({color:0x0f1013,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(stage);resize();
-const SKIN={skin:{color:0xe0ad92,roughness:.55,sheen:.1},light:{color:0xf2cdb6,roughness:.55,sheen:.12},tan:{color:0xa86f4e,roughness:.5,sheen:.3},deep:{color:0x6b4430,roughness:.48,sheen:.25},mannequin:{color:0xe9e6e1,roughness:.7,sheen:0},dark:{color:0x3a3d44,roughness:.45,sheen:0}};
+const SKIN={skin:{color:0xd9a184,roughness:.55,sheen:.1},light:{color:0xf2cdb6,roughness:.55,sheen:.12},tan:{color:0xa86f4e,roughness:.5,sheen:.3},deep:{color:0x6b4430,roughness:.48,sheen:.25},mannequin:{color:0xe9e6e1,roughness:.7,sheen:0},dark:{color:0x3a3d44,roughness:.45,sheen:0}};
 const bodyMat=new THREE.MeshPhysicalMaterial({envMapIntensity:.3,color:0xd7ae94,vertexColors:true,roughness:.5,sheen:.35,sheenRoughness:.7,sheenColor:new THREE.Color(0xffc9b0),clearcoat:.08,clearcoatRoughness:.6});
-bodyMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;','float wrapNL = saturate( ( dot( geometry.normal, directLight.direction ) + 0.4 ) / 1.4 ); vec3 irradiance = mix( vec3( dotNL ), wrapNL * vec3( 1.0, 0.78, 0.68 ), 0.22 ) * directLight.color;'))};bodyMat.customProgramCacheKey=()=>'skinwrap1';
+bodyMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,faceU);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvFW=(modelMatrix*vec4(transformed,1.0)).xyz;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;uniform vec3 uFC;uniform float uFS;uniform float uFOn;uniform sampler2D uFT;').replace('#include <color_fragment>','#include <color_fragment>\nif(uFOn>.5&&vFW.z>uFC.z-.05*uFS){vec2 fq=(vFW.xy-uFC.xy)/uFS;vec2 fuv=vec2((fq.x+.08)/.16,(fq.y+.14)/.22);if(fuv.x>0.&&fuv.x<1.&&fuv.y>0.&&fuv.y<1.){vec4 ft=texture2D(uFT,fuv);diffuseColor.rgb=mix(diffuseColor.rgb,ft.rgb,ft.a);if(fq.y<-.055&&fq.y>-.095)fLip=ft.a;}}').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor*=1.-fLip;\n#endif\nmaterial.roughness=mix(material.roughness,.62,fLip);').replace('#include <color_fragment>','float fLip=0.;\n#include <color_fragment>');sh.fragmentShader=sh.fragmentShader.replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;','float wrapNL = saturate( ( dot( geometry.normal, directLight.direction ) + 0.4 ) / 1.4 ); vec3 irradiance = mix( vec3( dotNL ), wrapNL * vec3( 1.0, 0.78, 0.68 ), 0.22 ) * directLight.color;'))};bodyMat.customProgramCacheKey=()=>'skinwrap4';
+/* 顔のメイク・眉・唇：正面から投影する高解像度の絵（頂点の色より細かく描ける） */
+const faceU={uFC:{value:new THREE.Vector3(0,1.5,.1)},uFS:{value:1},uFOn:{value:0},uFT:{value:null}};
+function faceTex(hc){const W=1024,H=1408,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const X=x=>(x+.08)/.16*W,Y=y=>(.08-y)/.22*H,S=v=>v/.16*W;let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const hx=parseInt((hc||'#3a2a20').slice(1),16),hr=(hx>>16&255),hg=(hx>>8&255),hb=(hx&255),br=`rgb(${Math.round(hr*.55+20)},${Math.round(hg*.5+16)},${Math.round(hb*.5+14)})`;
+  /* 肌のむら（そばかす程度のごく薄い点） */for(let k=0;k<2600;k++){const x=rnd()*W,y=rnd()*H,r=1+rnd()*2.5;g.fillStyle=`rgba(${150+rnd()*40|0},${95+rnd()*30|0},${85+rnd()*25|0},${.04+rnd()*.05})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+  /* 頬の赤み */for(const sx of [-1,1]){const gr=g.createRadialGradient(X(sx*.043),Y(-.04),0,X(sx*.043),Y(-.04),S(.03));gr.addColorStop(0,'rgba(235,150,140,.28)');gr.addColorStop(1,'rgba(235,150,140,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+  /* 目のまわり：まぶたの薄い陰・アイライン（まつ毛の生え際） */
+  for(const sx of [-1,1]){const cx=sx*.032,cy=-.0012;
+    {const gr=g.createRadialGradient(X(cx),Y(cy+.006),0,X(cx),Y(cy+.006),S(.02));gr.addColorStop(0,'rgba(150,105,100,.32)');gr.addColorStop(1,'rgba(150,105,100,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+    g.strokeStyle='rgba(40,25,22,.85)';g.lineCap='round';
+    for(let k=0;k<3;k++){g.lineWidth=S(.0016-k*.0004);g.beginPath();for(let t=0;t<=1.0001;t+=.05){const a=Math.PI*(1-t),x=cx+Math.cos(a)*.0152*sx*-1,y=cy+Math.sin(a)*.0052+.0005*k;t?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y))}g.stroke()}
+    /* 上まつ毛（外へ向かうほど長く） */g.lineWidth=S(.00045);g.strokeStyle='rgba(25,15,12,.9)';
+    for(let t=.08;t<=.97;t+=.022){const a=Math.PI*(1-t),x=cx-Math.cos(a)*.0152*sx,y=cy+Math.sin(a)*.0052,L=.0016+.002*t,ang=Math.PI/2-(t-.35)*1.3*sx;g.beginPath();g.moveTo(X(x),Y(y));g.quadraticCurveTo(X(x+Math.cos(ang)*L*.6),Y(y+Math.sin(ang)*L*.9),X(x+Math.cos(ang)*L*1.1),Y(y+Math.sin(ang)*L*.75));g.stroke()}
+    /* 下まぶたの影 */g.strokeStyle='rgba(120,80,75,.35)';g.lineWidth=S(.0012);g.beginPath();for(let t=0;t<=1.0001;t+=.05){const a=Math.PI*(1+t),x=cx-Math.cos(a)*.013*sx,y=cy+Math.sin(a)*.0052-.0006;t?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y))}g.stroke()}
+  /* 眉：毛の流れに沿って細い線をたくさん */
+  for(const sx of [-1,1]){const P=t=>{const x=sx*(.011+t*.043),y=.0175+Math.sin(Math.min(1,t*1.35)*Math.PI*.62)*.0058-t*.002;return[x,y]},TH=t=>.0062*(1-Math.pow(t,1.6)*.75)*(t<.12?.6+t*3.3:1);
+    {g.fillStyle=br.replace('rgb','rgba').replace(')',',.38)');g.beginPath();for(let t=0;t<=1;t+=.04){const [x,y]=P(t);g.lineTo(X(x),Y(y+TH(t)*.5))}for(let t=1;t>=0;t-=.04){const [x,y]=P(t);g.lineTo(X(x),Y(y-TH(t)*.5))}g.fill()}
+    g.lineCap='round';for(let k=0;k<900;k++){const t=Math.pow(rnd(),.85),[x,y]=P(t),off=(rnd()-.5)*TH(t),L=.003+rnd()*.003,ang=(t<.2?1.25:.35-t*.5)*(sx>0?1:-1)+(sx>0?0:Math.PI)+(rnd()-.5)*.35;
+      g.strokeStyle=`rgba(${Math.round(hr*.45+8)},${Math.round(hg*.42+6)},${Math.round(hb*.42+6)},${.45+rnd()*.45})`;g.lineWidth=S(.0003+rnd()*.00025);const x0=x,y0=y+off;g.beginPath();g.moveTo(X(x0),Y(y0));g.lineTo(X(x0+Math.cos(ang)*L*(sx>0?1:1)),Y(y0+Math.sin(ang)*L*.45));g.stroke()}}
+  /* 唇：上唇の山（キューピッドボウ）と下唇のふくらみ */
+  {const my=-.0728,hw=.0255,up=t=>{const ax=Math.abs(t);return my+.0072*(1-Math.pow(ax/hw,2.2))+.0016*Math.exp(-Math.pow((ax-.0065)/.004,2))-.001*Math.exp(-Math.pow(ax/.0025,2))},lo=t=>my-.0105*(1-Math.pow(Math.abs(t)/hw,2))*(1-.15*Math.pow(Math.abs(t)/hw,6));
+    const path=()=>{g.beginPath();for(let t=-hw;t<=hw;t+=hw/40)g.lineTo(X(t),Y(up(t)));for(let t=hw;t>=-hw;t-=hw/40)g.lineTo(X(t),Y(lo(t)));g.closePath()};
+    const gr=g.createLinearGradient(0,Y(my+.008),0,Y(my-.011));gr.addColorStop(0,'rgba(168,78,74,.72)');gr.addColorStop(.45,'rgba(150,62,62,.85)');gr.addColorStop(.55,'rgba(80,26,30,.95)');gr.addColorStop(.8,'rgba(96,34,36,.92)');gr.addColorStop(1,'rgba(120,48,48,.6)');g.fillStyle=gr;path();g.fill();
+    g.save();path();g.clip();for(let k=0;k<160;k++){const t=(rnd()-.5)*2*hw,u=rnd();g.strokeStyle=`rgba(140,70,70,${.12+rnd()*.15})`;g.lineWidth=S(.00025);g.beginPath();const yA=up(t),yB=lo(t);g.moveTo(X(t),Y(yA-(yA-my)*u*.2));g.lineTo(X(t+(rnd()-.5)*.001),Y(yA-(yA-my)*(.6+u*.4)));g.moveTo(X(t),Y(yB+(my-yB)*u*.2));g.lineTo(X(t+(rnd()-.5)*.001),Y(yB+(my-yB)*(.6+u*.4)));g.stroke()}g.restore();
+    /* 唇のすき間（口の中が見える所）を暗く */{g.fillStyle='rgba(70,32,34,.92)';g.beginPath();for(let t=-hw*.92;t<=hw*.92;t+=hw/40){const e=Math.sqrt(Math.max(0,1-Math.pow(t/(hw*.92),2)));g.lineTo(X(t),Y(my+.0006*e))}for(let t=hw*.92;t>=-hw*.92;t-=hw/40){const e=Math.sqrt(Math.max(0,1-Math.pow(t/(hw*.92),2)));g.lineTo(X(t),Y(my-.0042*e))}g.fill()}/* 口の合わせ目 */g.strokeStyle='rgba(80,35,38,.9)';g.lineWidth=S(.0011);g.beginPath();for(let t=-hw*.97;t<=hw*.97;t+=hw/30)g.lineTo(X(t),Y(my+.0006*Math.cos(t/hw*Math.PI)-.0004));g.stroke();
+    /* 口角と唇の下の影 */for(const sx of [-1,1]){const gr2=g.createRadialGradient(X(sx*hw),Y(my),0,X(sx*hw),Y(my),S(.005));gr2.addColorStop(0,'rgba(120,70,65,.45)');gr2.addColorStop(1,'rgba(120,70,65,0)');g.fillStyle=gr2;g.fillRect(0,0,W,H)}
+    {const gr3=g.createRadialGradient(X(0),Y(my-.016),0,X(0),Y(my-.016),S(.012));gr3.addColorStop(0,'rgba(170,120,110,.25)');gr3.addColorStop(1,'rgba(170,120,110,0)');g.fillStyle=gr3;g.fillRect(0,0,W,H)}}
+  /* 小鼻の影 */for(const sx of [-1,1]){const gr=g.createRadialGradient(X(sx*.0135),Y(-.05),0,X(sx*.0135),Y(-.05),S(.006));gr.addColorStop(0,'rgba(150,95,90,.35)');gr.addColorStop(1,'rgba(150,95,90,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+  const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.colorSpace=THREE.SRGBColorSpace||undefined;if(THREE.sRGBEncoding&&!THREE.SRGBColorSpace)t.encoding=THREE.sRGBEncoding;return t}
 function skinMat(){const o=SKIN[app.body.skin]||SKIN.skin;bodyMat.color.setHex(o.color).convertSRGBToLinear();bodyMat.roughness=o.roughness;bodyMat.sheen=o.sheen;bodyMat.needsUpdate=true}skinMat();
 let bodyMesh=null,hairMeshObj=null,eyeObjs=[];
 const hairTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d'),im=g.createImageData(256,64);let v=0;const col=[];for(let x=0;x<256;x++){v=v*.6+Math.random()*.4;col.push(.72+v*.28)}
@@ -804,10 +834,10 @@ cardMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,cardMat.userData.hk);
    .replace('#include <output_fragment>',`{vec3 Vv=normalize(vViewPosition);vec3 Nn=normalize(vNormal)*(gl_FrontFacing?1.:-1.);vec3 Tt=normalize(vT);vec3 Ll=normalize(uL);vec3 Hh=normalize(Ll+Vv);
       float nl=clamp(dot(Nn,Ll)*.5+.5,0.,1.);float m=diffuseColor.a;
       vec3 T1=normalize(Tt+Nn*.12),T2=normalize(Tt-Nn*.18);
-      outgoingLight+=(vec3(1.,.97,.92)*kk(T1,Hh,60.)*.55+uHC*kk(T2,Hh,16.)*.7)*nl*smoothstep(.2,.9,m);}
+      outgoingLight+=(vec3(1.,.97,.92)*kk(T1,Hh,80.)*.16+uHC*kk(T2,Hh,22.)*.5)*nl*smoothstep(.2,.9,m);}
 #include <output_fragment>`)};
 
-function hairColorSet(){const c=new THREE.Color(app.body.hairColor||'#2f2012').convertSRGBToLinear();hairMat.color.copy(c.clone().multiplyScalar(.5));cardMat.color.copy(c);cardMat.userData.hk.uHC.value.copy(c.clone().multiplyScalar(2.2).lerp(new THREE.Color(.9,.8,.65),.25));cardMat.needsUpdate=true;hairMat.sheenColor.copy(c.clone().multiplyScalar(.8));(()=>0)(c.clone().lerp(new THREE.Color(1,.95,.9),.25));hairMat.needsUpdate=true}hairColorSet();
+function hairColorSet(){const c=new THREE.Color(app.body.hairColor||'#2f2012').convertSRGBToLinear();hairMat.color.copy(c.clone().multiplyScalar(.5));cardMat.color.copy(c);cardMat.userData.hk.uHC.value.copy(c.clone().multiplyScalar(2.6).lerp(new THREE.Color(.5,.4,.3),.06));cardMat.needsUpdate=true;hairMat.sheenColor.copy(c.clone().multiplyScalar(.8));(()=>0)(c.clone().lerp(new THREE.Color(1,.95,.9),.25));hairMat.needsUpdate=true}hairColorSet();
 const eyeSoftTex=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle='#e9e1d8';g.fillRect(0,0,512,256);
   const gr=g.createRadialGradient(256,128,3,256,128,23);gr.addColorStop(0,'#2a1c13');gr.addColorStop(.55,'#4e3626');gr.addColorStop(1,'#3a281b');g.fillStyle=gr;g.beginPath();g.arc(256,128,23,0,7);g.fill();g.fillStyle='#1d140e';g.beginPath();g.arc(256,128,8,0,7);g.fill();
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
@@ -825,16 +855,17 @@ function cavity(m){const P=m.pos,N=m.nrm,I=m.idx,n=P.length/3,sx=new Float32Arra
   /* となりと平均してなめらかに（細かいノイズを消して、広めの起伏だけ残す） */
   for(let it=0;it<3;it++){const c2=new Float32Array(n),w2=new Float32Array(n);for(let t=0;t<I.length;t+=3)for(let e=0;e<3;e++){const a=I[t+e],b=I[t+(e+1)%3];c2[a]+=c[b];w2[a]++;c2[b]+=c[a];w2[b]++}for(let i=0;i<n;i++)c[i]=w2[i]?(c[i]*2+c2[i])/(2+w2[i]):c[i]}
   return c}
-function skinTint(F,m){if(!F.mh||!F.M.eyes)return;const P=m.pos,n=P.length/3,col=new Float32Array(n*3).fill(1),CV=cavity(m),mq=app.body.skin==='mannequin'||app.body.skin==='dark';
+function skinTint(F,m){faceU.uFOn.value=0;if(!F.mh||!F.M.eyes)return;const P=m.pos,n=P.length/3,col=new Float32Array(n*3).fill(1),CV=cavity(m),mq=app.body.skin==='mannequin'||app.body.skin==='dark';
   for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,CV[i]*1.6));if(v>0){const k=Math.min(1,v)*(mq?.16:.24);col[i*3]*=1-k*.75;col[i*3+1]*=1-k;col[i*3+2]*=1-k*.95}else{const k=-v*.06;col[i*3]*=1+k;col[i*3+1]*=1+k;col[i*3+2]*=1+k}}
-  if(mq){m.col=col;return}const E=F.M.eyes,ey=(E[0].c[1]+E[1].c[1])/2,ez=(E[0].c[2]+E[1].c[2])/2,ex=Math.abs(E[0].c[0]-E[1].c[0])/2,sc=ex/.032;
+  faceU.uFOn.value=0;if(mq){m.col=col;return}const E=F.M.eyes,ey=(E[0].c[1]+E[1].c[1])/2,ez=(E[0].c[2]+E[1].c[2])/2,ex=Math.abs(E[0].c[0]-E[1].c[0])/2,sc=ex/.032;
+  {const hc0=app.body.hairColor||'#3a2a20';if(!faceU.uFT.value||faceU.key!==hc0){if(faceU.uFT.value)faceU.uFT.value.dispose();faceU.uFT.value=faceTex(hc0);faceU.key=hc0}faceU.uFC.value.set((E[0].c[0]+E[1].c[0])/2,ey,ez);faceU.uFS.value=sc;faceU.uFOn.value=1}
   const mix=(i,r,g,b,k)=>{if(k<=0)return;k=Math.min(1,k);col[i*3]*=1+(r-1)*k;col[i*3+1]*=1+(g-1)*k;col[i*3+2]*=1+(b-1)*k};const hc=app.body.hairColor||'#3a2a20';
   for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];
     if(y>ey-.16*sc&&y<ey+.1*sc&&z>ez-.07*sc){const ax=Math.abs(x);
-      /* 唇 */{const dy=(y-(ey-.073*sc))/(.015*sc),dx=ax/(.026*sc);const k=1-Math.hypot(dx,dy*1.1);if(k>0&&z>ez-.014*sc)mix(i,.93,.58,.58,k*2.2)}
-      /* 口の中・下唇の上面（上を向いた面） */{const N=m.nrm;if(ax<.024*sc&&y<ey-.06*sc&&y>ey-.088*sc&&z>ez-.07*sc){const ny=N[i*3+1],nz=N[i*3+2];if(nz<.15||z<ez-.012*sc)mix(i,.42,.27,.27,1);else if(ny>.3)mix(i,.86,.5,.5,1)}}
-      /* 頬 */{const k=1-Math.hypot((ax-.042*sc)/(.026*sc),(y-(ey-.038*sc))/(.022*sc));if(k>0)mix(i,1.0,.9,.88,k*.8)}
-      /* 眉 */{const k=1-Math.hypot((ax-.031*sc)/(.022*sc),(y-(ey+.021*sc))/(.0055*sc));if(k>0&&z>ez-.008*sc)mix(i,.42,.33,.28,k*1.9)}
+      
+      /* 口の中・下唇の上面（上を向いた面） */{const N=m.nrm;if(ax<.024*sc&&y<ey-.06*sc&&y>ey-.088*sc&&z>ez-.07*sc){const ny=N[i*3+1],nz=N[i*3+2];if(nz<.15||z<ez-.012*sc)mix(i,.42,.27,.27,1);else if(ny>.3)mix(i,.55,.32,.32,1)}}
+      
+      
       /* 目のまわりのくぼみ */{const k=1-Math.hypot((ax-ex)/(.02*sc),(y-ey)/(.014*sc));if(k>0)mix(i,.9,.84,.84,k*.9)}
       /* 鼻先 */{const k=1-Math.hypot(ax/(.012*sc),(y-(ey-.045*sc))/(.012*sc));if(k>0&&z>ez+.01*sc)mix(i,1,.93,.91,k*.7)}}
     if(y<.07)mix(i,1,.92,.89,(.07-y)/.07)}
@@ -846,7 +877,7 @@ function buildBody(){setTimeout(()=>{if(app.tool3==='arr')arrDots(true)},0);F=PS
   if(real&&PS.body.hairMesh&&F.M.hair){const hm=PS.body.hairMesh(F);if(hm){hairMeshObj=new THREE.Mesh(geo(hm),hairMat);hairMeshObj.castShadow=true;if(hm.cards){const cg=geo(hm.cards);if(hm.cards.tng)cg.setAttribute('tng',new THREE.BufferAttribute(hm.cards.tng,3));const cm=new THREE.Mesh(cg,cardMat);cm.onBeforeRender=(r,sc,cam)=>{cardMat.userData.hk.uL.value.copy(key.position).normalize().transformDirection(cam.matrixWorldInverse)};cm.castShadow=true;hairMeshObj.add(cm)}scene.add(hairMeshObj);hairMeshObj.userData.base=F.M.eyes[0].c.slice()}
     const nat=(app.body.faceLook||'natural')==='natural';eyeObjs=F.M.eyes.map(E=>{const o=new THREE.Mesh(new THREE.SphereGeometry(E.r*(nat?1:1.04),32,24),nat?eyeMat:bodyMat);o.position.set(E.c[0],E.c[1],E.c[2]-(nat?.0012:0));o.rotation.set(0,-Math.PI/2,0);o.userData.c=E.c.slice();scene.add(o);return o});
     /* 口：唇のすき間を自然な暗い色でふさぐ */{const E2=F.M.eyes,ey=(E2[0].c[1]+E2[1].c[1])/2,ez=(E2[0].c[2]+E2[1].c[2])/2,sc=Math.abs(E2[0].c[0]-E2[1].c[0])/2/.032,P=m.pos;let zf=-9;for(let k=0;k<P.length;k+=3){if(Math.abs(P[k])<.006*sc&&Math.abs(P[k+1]-(ey-.071*sc))<.012*sc&&P[k+2]>ez-.03&&P[k+2]>zf)zf=P[k+2]}
-      if(zf>-9){const mo=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),new THREE.MeshStandardMaterial({color:0x5a2a2a,roughness:.6}));mo.scale.set(.02*sc,.0035*sc,.012*sc);mo.position.set(0,ey-.0712*sc,zf-.0155*sc);mo.userData.c=[0,ey-.0712*sc,zf-.0155*sc];scene.add(mo);eyeObjs.push(mo)}}}}
+      if(zf>-9){const mo=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),(()=>{const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#7a3430');gr.addColorStop(.4,'#5e2422');gr.addColorStop(.5,'#140405');gr.addColorStop(.6,'#5c2320');gr.addColorStop(1,'#80382f');g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;else if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return new THREE.MeshBasicMaterial({map:t,toneMapped:false})})());mo.scale.set(.02*sc,.0035*sc,.012*sc);mo.position.set(0,ey-.0712*sc,zf-.0155*sc);mo.userData.c=[0,ey-.0712*sc,zf-.0155*sc];scene.add(mo);eyeObjs.push(mo)}}}}
 /* ポーズの途中：体の表示だけを作り直す（距離場は最後に1回だけ）＝なめらかに動く */
 function previewBody(){if(!PS.body.preview||!bodyMesh||app.body.model==='simple')return false;const P=PS.body.preview(app.body);if(!P)return false;const m=PS.body.mesh(P),g=bodyMesh.geometry;
   if(g.attributes.position.count*3!==m.pos.length)return false;g.attributes.position.array.set(m.pos);g.attributes.normal.array.set(m.nrm);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();
@@ -1574,7 +1605,7 @@ route();
 let acc=0;(function loop(){requestAnimationFrame(loop);if(ironing)iron();if(page==='work'&&S&&playing&&!S.settled){C.step(S,F);updateMeshes();status()}else if(page==='work'&&S&&acc++%30===0)status();gizUpdate();controls.update();renderer.render(scene,camera)})();
 /* 3D画面の上の「女性｜男性」ボタン */
 $('#ov3').addEventListener('click',e=>{const b=e.target.closest('[data-gender]');if(b)app.setGender(b.dataset.gender)});syncGender();
-window.__ps={app,camera,controls,giz,renderer,scene,undo,redo,doUndo,doRedo,store,toast,get bodyMesh(){return bodyMesh},get playing(){return playing},togglePlay:()=>togglePlay(),buildSim:k=>buildSim(k),updateMeshes:()=>updateMeshes(),get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
+window.__ps={faceU,app,camera,controls,giz,renderer,scene,undo,redo,doUndo,doRedo,store,toast,get bodyMesh(){return bodyMesh},get playing(){return playing},togglePlay:()=>togglePlay(),buildSim:k=>buildSim(k),updateMeshes:()=>updateMeshes(),get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
 if(PS.pro)PS.pro.init(window.__ps);
 /* 3D右上のボタンをアイコンに（名前と説明はマウスを乗せると出る） */
 (function(){const I={

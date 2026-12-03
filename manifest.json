@@ -1,7 +1,7 @@
 {
- "version": "0.12.30",
+ "version": "0.12.31",
  "minShell": "0.5.0",
- "notes": "3Dペンで体から型紙",
+ "notes": "顔のリアルさ",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "dd0e3784c9fce5667573450a06d8603ac58cd79f5e71732684907e849d6c75af"
+   "sha256": "2ed2ad0be2d6b78a11e4547ea542bf30c9066370a89e19bc1e6146cc3eaa0dd6"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "42b5a32e68c4c3550cd0a53b593318b13547edf9810412fd8dede85757d8b14d"
+   "sha256": "495783c35a7e0b3d6839f3374fcdd6bbe6b545d80ff783eccf397d4d330236c7"
   },
   {
    "path": "js/cloth.js",
