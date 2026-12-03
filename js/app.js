@@ -1035,6 +1035,9 @@ function buildSim(keep){if(!F)buildBody();const old=S;
 }
 let rb=null,keepNext=true;function scheduleRebuild(keep){if(keep===false)keepNext=false;clearTimeout(rb);rb=setTimeout(()=>{buildSim(keepNext);keepNext=true},200)}
 const strainMat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.8});let strainBuf=null;
+/* フィットマップ：その生地がどこまで伸びられるかに対する伸び。緑＝着やすい・黄＝きつい・赤＝着られない */
+const fitThr=P=>{const fb=C.FAB[P&&P.fabric]||C.FAB.cotton,ph=(P&&P.phys)||{},st=Math.min(ph.stretchX??ph.stretch??fb.stretchX??fb.stretch??1,ph.stretchY??ph.stretch??fb.stretchY??fb.stretch??1);return .07+.3*(1-st)};
+const fitC=(e,t)=>e<t*.5?[.2,.72,.33]:e<t?[.98,.8,.18]:[.9,.24,.2];
 const sc=e=>{const t=Math.max(0,Math.min(1,e/.12));/* 0%=青 → 4%=緑 → 8%=黄 → 12%以上=赤 */const st=[[.15,.35,.9],[.2,.8,.4],[1,.85,.2],[.95,.2,.15]],f=t*3,i=Math.min(2,Math.floor(f)),u=f-i;return st[i].map((c,k)=>c+(st[i+1][k]-c)*u)};
 /* 圧力マップ：0〜3kPa を 青→緑→黄→赤、体に触れていない所は灰色 */
 let pressBuf=null,pressTmp=null,pressE=null,pressT=0;const PMAX=3;
@@ -1048,10 +1051,10 @@ function pressReport(){const R={};for(let i=0;i<S.n;i++){const v=pressBuf[i];if(
   const L=Object.entries(R).filter(([,a])=>a.length>=4).map(([r,a])=>{a.sort((u,v)=>u-v);return[r,a[Math.floor(a.length*.9)]/1000]}).sort((a,b)=>b[1]-a[1]);
   const lv=k=>k>=3?['きつい','#e5483b']:k>=1.5?['きつめ','#f0b429']:k>=.4?['ちょうど','#34a853']:['ゆったり','#5b8def'];
   $('#pressList').innerHTML=L.length?L.slice(0,5).map(([r,k])=>{const [t,c]=lv(k);return`<div class="prow"><span>${r}</span><b>${k.toFixed(1)} kPa</b><i style="background:${c}">${t}</i></div>`}).join(''):'<div class="prow">体に触れている所がありません</div>'}
-function updateMeshes(){if(!S)return;const pressOn=app.sim.press,strainOn=app.sim.strain&&!pressOn;if(strainOn){if(!strainBuf||strainBuf.length!==S.n)strainBuf=new Float32Array(S.n);C.strain(S,strainBuf)}
+function updateMeshes(){if(!S)return;const pressOn=app.sim.press,strainOn=(app.sim.strain||app.sim.fit)&&!pressOn,fitOn=app.sim.fit&&!app.sim.strain&&!pressOn;if(strainOn){if(!strainBuf||strainBuf.length!==S.n)strainBuf=new Float32Array(S.n);C.strain(S,strainBuf)}
   if(pressOn){computePress();const t=performance.now();if(t-pressT>400){pressT=t;pressReport()}}
   for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}if(p.subs)subPos(p,arr);a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();if(p.rim){const B=p.rimB,na=g.attributes.normal.array,ra=p.rim.geometry.attributes.position.array,t=p.rimT;for(let e=0,o=0;e<B.length;e+=2,o+=12){const A=B[e]*3,Bb=B[e+1]*3;ra[o]=arr[A];ra[o+1]=arr[A+1];ra[o+2]=arr[A+2];ra[o+3]=arr[Bb];ra[o+4]=arr[Bb+1];ra[o+5]=arr[Bb+2];ra[o+6]=arr[Bb]-na[Bb]*t;ra[o+7]=arr[Bb+1]-na[Bb+1]*t;ra[o+8]=arr[Bb+2]-na[Bb+2]*t;ra[o+9]=arr[A]-na[A]*t;ra[o+10]=arr[A+1]-na[A+1]*t;ra[o+11]=arr[A+2]-na[A+2]*t}p.rim.geometry.attributes.position.needsUpdate=true;p.rim.geometry.computeVertexNormals()}
-    if(strainOn||pressOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array;for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(pressOn?pc3(pressBuf[i]):sc(strainBuf[i]),k);if(p.subs)for(const L of p.subs){const E=L.E,n=L.n;for(let k=0;k<E.length;k+=2){const v=(n+k/2)*3,x=E[k]*3,y=E[k+1]*3;ca[v]=(ca[x]+ca[y])/2;ca[v+1]=(ca[x+1]+ca[y+1])/2;ca[v+2]=(ca[x+2]+ca[y+2])/2}}g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
+    if(strainOn||pressOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array,thr=fitThr(piece(p.pc.id));for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(pressOn?pc3(pressBuf[i]):fitOn?fitC(strainBuf[i],thr):sc(strainBuf[i]),k);if(p.subs)for(const L of p.subs){const E=L.E,n=L.n;for(let k=0;k<E.length;k+=2){const v=(n+k/2)*3,x=E[k]*3,y=E[k+1]*3;ca[v]=(ca[x]+ca[y])/2;ca[v+1]=(ca[x+1]+ca[y+1])/2;ca[v+2]=(ca[x+2]+ca[y+2])/2}}g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
     else if(p.mesh.material===strainMat)p.mesh.material=matFor(piece(p.pc.id));
     /* 表と裏の色：布の外側を向く面を一度だけ調べて、表／裏の材質を振り分ける（裏返すと逆） */
     if(p.back){p.back.visible=!(strainOn||pressOn);if(p.outer==null&&S.t>.3){const na=g.attributes.normal.array;let sum=0;for(let i=p.start,k=0;i<p.end;i++,k+=3)sum+=na[k]*S.x[i]+na[k+2]*S.z[i];p.outer=sum>=0?THREE.FrontSide:THREE.BackSide}
@@ -1078,9 +1081,10 @@ $('#play').onclick=e=>{togglePlay();e.currentTarget.blur()};$('#reset').onclick=
 $('#tSeam').onclick=()=>{app.sim.seams=!app.sim.seams;store.set('sim',app.sim);$('#tSeam').classList.toggle('on',app.sim.seams);updateMeshes()};$('#tSeam').classList.toggle('on',app.sim.seams);
 $('#tPins').onclick=()=>{if(!S)return;for(const i of S.pins)S.w[i]=1;S.pins.clear();S.settled=false;S.wake=S.t;updateMeshes()};
 
-function mapUI(){$('#tStrain').classList.toggle('on',!!app.sim.strain);$('#tPress').classList.toggle('on',!!app.sim.press);$('#pressLeg').hidden=!app.sim.press;if(!app.sim.press)$('#pressTip').hidden=true}
-$('#tStrain').onclick=()=>{app.sim.strain=!app.sim.strain;if(app.sim.strain)app.sim.press=false;store.set('sim',app.sim);mapUI();updateMeshes()};
-$('#tPress').onclick=()=>{app.sim.press=!app.sim.press;if(app.sim.press)app.sim.strain=false;store.set('sim',app.sim);mapUI();pressT=0;pressE=null;updateMeshes()};mapUI();
+function mapUI(){$('#tStrain').classList.toggle('on',!!app.sim.strain);{const f=$('#tFit');if(f)f.classList.toggle('on',!!app.sim.fit)}{const l=$('#fitLeg');if(l)l.hidden=!app.sim.fit||app.sim.strain||app.sim.press}$('#tPress').classList.toggle('on',!!app.sim.press);$('#pressLeg').hidden=!app.sim.press;if(!app.sim.press)$('#pressTip').hidden=true}
+$('#tFit').onclick=()=>{app.sim.fit=!app.sim.fit;if(app.sim.fit){app.sim.press=false;app.sim.strain=false}store.set('sim',app.sim);mapUI();updateMeshes()};
+$('#tStrain').onclick=()=>{app.sim.strain=!app.sim.strain;if(app.sim.strain){app.sim.press=false;app.sim.fit=false}store.set('sim',app.sim);mapUI();updateMeshes()};
+$('#tPress').onclick=()=>{app.sim.press=!app.sim.press;if(app.sim.press){app.sim.strain=false;app.sim.fit=false}store.set('sim',app.sim);mapUI();pressT=0;pressE=null;updateMeshes()};mapUI();
 canvas.addEventListener('pointermove',e=>{const tip=$('#pressTip');if(!app.sim.press||!S||!pressBuf||e.buttons){tip.hidden=true;return}const h=pick(e);if(!h){tip.hidden=true;return}const v=pressBuf[h.i],r=$('#v3').getBoundingClientRect();
   tip.innerHTML=v<0?`${pressRegion(h.i)}：体から離れています`:`${pressRegion(h.i)}：<b>${(v/1000).toFixed(2)} kPa</b>（${(v/133.3).toFixed(1)} mmHg）`;tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.hidden=false});
 canvas.addEventListener('pointerleave',()=>{$('#pressTip').hidden=true;if(hoverPid){hoverPid=null;glow()}});
@@ -1561,6 +1565,7 @@ if(PS.pro)PS.pro.init(window.__ps);
  f:['女性','<circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/>'],
  m:['男性','<circle cx="10" cy="14" r="5"/><path d="M13.6 10.4L20 4M15 4h5v5"/>'],
  tStrain:['ストレイン','<rect x="8" y="6" width="8" height="12" rx="1"/><path d="M2.5 12h3.5M18 12h3.5M4.5 10l-2 2 2 2M19.5 10l2 2-2 2"/>'],
+ tFit:['フィットマップ','<path d="M8 3l-4 3 2 3 2-1v13h8V8l2 1 2-3-4-3c-1 2-5 2-6 0z"/><path d="M9 13h6M9 17h6"/>'],
  tPress:['圧力','<path d="M7 3v6M5 7l2 2 2-2M12 3v7M10 8l2 2 2-2M17 3v6M15 7l2 2 2-2"/><path d="M3 18c3-4 15-4 18 0"/><path d="M3 21h18"/>'],
  tSelf:['布の衝突','<path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 16c3-3 6 3 9 0s6 3 9 0"/><path d="M8 10.5v3M16 10.5v3"/>'],
  tSeam:['縫い線','<path d="M5 3c2 6 2 12 0 18M19 3c-2 6-2 12 0 18"/><path d="M8 7h8M8 12h8M8 17h8" stroke-dasharray="2 2.2"/>'],

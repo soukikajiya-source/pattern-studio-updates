@@ -1,11 +1,11 @@
 {
- "version": "0.12.28",
+ "version": "0.12.29",
  "minShell": "0.5.0",
- "notes": "シュリンク・折り目の強さ",
+ "notes": "フィットマップ",
  "files": [
   {
    "path": "index.html",
-   "sha256": "ed5752082c31f9e2fef3409cb6b0d650eddab5cd2509dbe81710699024958085"
+   "sha256": "509e8a50a4154fc311f799329082c16f35f3626b02eb83cec33e129f6424d28b"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "9da06ae9be572b5923d932f46641e0313357b950afdf24dc12c91c2386e2a77e"
+   "sha256": "ffad09990e09a615a88c7b163deb93b2cf11d7709140dfb2c7dcee6a0de01156"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "78b8a9757e01c7f50b6b822e7572d985507b16a5910bbda2c6f752e60d9243de"
+   "sha256": "1f6b6aa76baa2970bd2c42f965495944ab8def754a570d666a3afa157899bdd6"
   },
   {
    "path": "js/cloth.js",
