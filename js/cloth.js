@@ -95,9 +95,9 @@ function build(st,F,opt){
     const add=(a,b,k)=>{if(a<0||b<0)return;ca.push(a);cb.push(b);cr.push(Math.hypot((PX[a]-PX[b])*shX,(PY[a]-PY[b])*shY)/100);ck.push(k)};
     const tris=[];
     /* 縦地（たて）と横地（よこ）で伸びにくさを分ける：地の目が横向きなら入れ替え */
-    const ph=pc.phys||{},ps=pc.fuse?fab.stretch:ph.stretch;let kX=ph.stretchX??ps??fab.stretchX??fab.stretch,kY=ph.stretchY??ps??fab.stretchY??fab.stretch;if(Math.abs(sg)>.7)[kX,kY]=[kY,kX];
+    const ph=pc.phys||{},ps=pc.fuse?fab.stretch:ph.stretch;let kX=ph.stretchX??ps??fab.stretchX??fab.stretch,kY=ph.stretchY??ps??fab.stretchY??fab.stretch;if(Math.abs(sg)>.7)[kX,kY]=[kY,kX];let bX=pc.fuse||pc.strong?fab.bend:(ph.bendX??ph.bend??fab.bend),bY=pc.fuse||pc.strong?fab.bend:(ph.bendY??ph.bend??fab.bend);if(Math.abs(sg)>.7)[bX,bY]=[bY,bX];
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=Gi(i,j),b=Gi(i+1,j),c=Gi(i,j+1),d=Gi(i+1,j+1);
-      if(a>=0){add(a,b,kX);add(a,c,kY);add(a,d,fab.shear);add(a,Gi(i-1,j+1),fab.shear);add(a,Gi(i+2,j),fab.bend);add(a,Gi(i,j+2),fab.bend);
+      if(a>=0){add(a,b,kX);add(a,c,kY);add(a,d,fab.shear);add(a,Gi(i-1,j+1),fab.shear);add(a,Gi(i+2,j),bX);add(a,Gi(i,j+2),bY);
         if(fab.limit)for(const q of [3,7,15]){let o1=1,o2=1;for(let r=1;r<=q;r++){if(Gi(i+r,j)<0)o1=0;if(Gi(i,j+r)<0)o2=0}if(o1)add(a,Gi(i+q,j),-1);if(o2)add(a,Gi(i,j+q),-1)}
         BND[a]=[[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>Gi(i+p,j+q)<0)}
       const T=(p,q,r)=>tris.push(p-start,q-start,r-start),n=(a>=0)+(b>=0)+(c>=0)+(d>=0);
@@ -147,6 +147,12 @@ function build(st,F,opt){
     for(const r of parts){const K=Math.max(3,Math.ceil(r.L/(h*.2))+1),sm=G.sample(r.pts,K);for(let k=0;k<K;k++){const i=near(r.P,!!r.q.line,sm[k]);if(i<0)return null;const t=(acc+r.L*k/(K-1))/L,last=out[out.length-1];
       if(last&&last.i===i){last.s+=t;last.c++;}else if(!out.some(o=>o.i===i))out.push({i,s:t,c:1})}acc+=r.L}
     for(const o of out)o.t=o.s/o.c;return out};
+  const FA=[],FB=[],FRS=[],FK=[];
+  const inward=(arr,k)=>{const i=arr[k],p=arr[Math.max(0,k-1)],q=arr[Math.min(arr.length-1,k+1)],tx=PX[q]-PX[p],ty=PY[q]-PY[p],tl=Math.hypot(tx,ty)||1,d=h*2;const pi=PID[i],pp=pieces[pi];
+    let best=-1;for(const sg of [1,-1]){const gx=PX[i]-ty/tl*d*sg,gy=PY[i]+tx/tl*d*sg;let bi=-1,bd=(h*.75)**2;for(let j=pp.start;j<pp.end;j++){const e=(PX[j]-gx)**2+(PY[j]-gy)**2;if(e<bd){bd=e;bi=j}}if(bi>=0){best=bi;break}}return best};
+  const seamAng=(s,pr)=>{const th=Math.max(0,Math.min(360,s.fang))*Math.PI/180,A=pr.map(q=>q[0]),B=pr.map(q=>q[1]);
+    for(let k=0;k<pr.length;k++){const ia=inward(A,k),ib=inward(B,k);if(ia<0||ib<0)continue;const da=Math.hypot(PX[ia]-PX[A[k]],PY[ia]-PY[A[k]])/100,db=Math.hypot(PX[ib]-PX[B[k]],PY[ib]-PY[B[k]])/100;
+      FA.push(ia);FB.push(ib);FRS.push(Math.max(.002,Math.sqrt(da*da+db*db-2*da*db*Math.cos(th))));FK.push(th<Math.PI?.5:.35);S.partner.add(ia<ib?ia*1e6+ib:ib*1e6+ia)}};
   const ea=[],e0=[],e1=[],eu=[],tied=new Set(),process_pairs_as_ties=(typeof globalThis!=='undefined'&&globalThis.__PT!==undefined)?globalThis.__PT:true;S.onSeamX=[];
   for(const s of st.seams){if(s.kind==='zipper'&&s.open)continue;
     const N=Math.max(2,Math.ceil(Math.max(sideLen(s.a),sideLen(s.b))/(h*.9))+1),ia=sideIdx(s.a,N),ib=sideIdx(s.b,N);if(!ia||!ib)continue;
@@ -165,7 +171,9 @@ function build(st,F,opt){
       const anB=an.map(q=>[q[1],q[0]]).sort((p,q)=>p[0]-q[0]);
       const tie=(src,dst,A,used)=>{for(const o of src){if(used.has(o.i))continue;const t=mapT(A,o.t);let j=0;while(j<dst.length-2&&dst[j+1].t<t)j++;const P0=dst[j],P1=dst[j+1],u=Math.max(0,Math.min(1,(t-P0.t)/((P1.t-P0.t)||1e-9)));
         if(o.i===P0.i||o.i===P1.i)continue;ea.push(o.i);e0.push(P0.i);e1.push(P1.i);eu.push(u);S.onSeamX.push(o.i,P0.i,P1.i);S.partner.add(o.i<P0.i?o.i*1e6+P0.i:P0.i*1e6+o.i);S.partner.add(o.i<P1.i?o.i*1e6+P1.i:P1.i*1e6+o.i)}};
-      tie(da,db,an,ua);tie(db,da,anB,ub);if(process_pairs_as_ties)for(const [a,b] of myPairs){ea.push(a);e0.push(b);e1.push(b);eu.push(0)}tied.add(s.id)}}
+      tie(da,db,an,ua);tie(db,da,anB,ub);if(process_pairs_as_ties)for(const [a,b] of myPairs){ea.push(a);e0.push(b);e1.push(b);eu.push(0)}tied.add(s.id)}
+    /* 縫い目の折り角度（マーベラスの Fold Angle）：s.fang＝縫い目をはさんだ2枚の開き角（180°＝平ら、0°＝中表にぴったり折り返す、360°＝外へ折り返す） */
+    if(s.fang!=null&&Math.abs(s.fang-180)>.5&&myPairs.length>1)seamAng(s,myPairs)}
   /* 留める：ボタンとボタンホールを上から順に組にして縫い止める */
   if(st.fasten){const bs=BTN.filter(b=>b.kind!=='hole').sort((a,b)=>b.y-a.y),hs=BTN.filter(b=>b.kind==='hole').sort((a,b)=>b.y-a.y);
     for(let k=0;k<Math.min(bs.length,hs.length);k++){const a=bs[k].i,b=hs[k].i;if(a===b)continue;sa.push(a);sb.push(b);S.seamOf.push('btn');S.partner.add(a<b?a*1e6+b:b*1e6+a)}}
@@ -174,7 +182,7 @@ function build(st,F,opt){
   const nearPt=(pid,x,y)=>{const pp=pieces.find(q=>q.pc.id===pid);if(!pp)return -1;let bi=-1,bd=1e9;for(let i=pp.start;i<pp.end;i++){const d=(PX[i]-x)**2+(PY[i]-y)**2;if(d<bd){bd=d;bi=i}}return bi};
   for(const t of st.tacks||[]){const a=nearPt(t.a.p,t.a.x,t.a.y),b=nearPt(t.b.p,t.b.x,t.b.y);if(a<0||b<0||a===b)continue;sa.push(a);sb.push(b);S.seamOf.push(t.id||'tack');S.partner.add(a<b?a*1e6+b:b*1e6+a)}
   S.lay=Float32Array.from(LAY);S.gm=Float32Array.from(GM);S.fr=Float32Array.from(FR);S.th=Float32Array.from(TH);
-  S.bnd=BND;S.sa=Int32Array.from(sa);S.sb=Int32Array.from(sb);S.onSeam=new Uint8Array(n);for(const i of sa)S.onSeam[i]=1;for(const i of sb)S.onSeam[i]=1;for(const i of S.onSeamX)S.onSeam[i]=1;delete S.onSeamX;S.ea=Int32Array.from(ea);if(process_pairs_as_ties)S.pairOn=Uint8Array.from(S.seamOf,id=>tied.has(id)?0:1);S.e0=Int32Array.from(e0);S.e1=Int32Array.from(e1);S.eu=Float32Array.from(eu);
+  S.bnd=BND;S.sa=Int32Array.from(sa);S.sb=Int32Array.from(sb);S.onSeam=new Uint8Array(n);for(const i of sa)S.onSeam[i]=1;for(const i of sb)S.onSeam[i]=1;for(const i of S.onSeamX)S.onSeam[i]=1;delete S.onSeamX;S.ea=Int32Array.from(ea);if(process_pairs_as_ties)S.pairOn=Uint8Array.from(S.seamOf,id=>tied.has(id)?0:1);S.e0=Int32Array.from(e0);if(FA.length){S.fa=Int32Array.from(FA);S.fb=Int32Array.from(FB);S.frs=Float32Array.from(FRS);S.fk=Float32Array.from(FK)}S.e1=Int32Array.from(e1);S.eu=Float32Array.from(eu);
   /* フリーズしたパーツは動かさない */
   S.flatP=new Uint8Array(S.n);for(const pp of pieces){if(pp.pc.frozen||pp.pc.flat3)for(let i=pp.start;i<pp.end;i++)S.w[i]=0;if(pp.pc.flat3)S.flatP.fill(1,pp.start,pp.end)}
   if(STOP.some(v=>v)){S.stopP=STOP;S.stopY=new Float32Array(S.n).fill(NaN)}
@@ -236,6 +244,7 @@ function step(S,F){
       if(ea)tieSeams(S,sk);
       for(let c=0;c<ca.length;c++){const a=ca[c],b=cb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,k0=ck[c];
         if(k0<0&&L<=cr[c])continue;const f=(L-cr[c])/L*(k0<0?-k0:k0)/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}
+      if(S.fa){const {fa,fb,frs,fk}=S;for(let c=0;c<fa.length;c++){const a=fa[c],b=fb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,f=(L-frs[c])/L*fk[c]/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}}
       if(S.ba&&(it&1)===0){const {ba,bb,bmin,bk}=S;for(let c=0;c<ba.length;c++){const a=ba[c],b=bb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L2=dx*dx+dy*dy+dz*dz,mn=bmin[c];if(L2>=mn*mn)continue;const L=Math.sqrt(L2)||1e-9,f=(L-mn)/L*bk[c]/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}}
       for(let c=0;c<sa.length;c++){if(po&&!po[c])continue;const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
         x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}

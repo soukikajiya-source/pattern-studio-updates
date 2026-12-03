@@ -1,7 +1,7 @@
 {
- "version": "0.12.39",
+ "version": "0.12.40",
  "minShell": "0.5.0",
- "notes": "ドキュメント設定（⌘⌥P）と用紙の枠、ガイド・グリッドの設定をイラレと同じに",
+ "notes": "左右対称の右クリック解除、内部線の3D反映切り替え、縫製タイプと折り角度、曲げ縦横・しわの大きさ、品質は常に完全、歩くアニメ録画",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "bee65149c7865add1e3202c71f69da305110d2cf7ef8230563c8962a69d99220"
+   "sha256": "af894ca1ac88943cec83d0a32d9c087fe71b8d9c15bc4a381ab300fff55672fd"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "16b584d2c6f24d11693c8c086fb6d9ee8e7eb9e0bcdac67a214084663f50d0ef"
+   "sha256": "881da62e2efd63506cd2345af38af9ca7ce1320f4927a093e19dfc1a449a4fd9"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "0a127c45c6b78969c262ffc049657219702b72e036c68d6900b6d6a2b5524798"
+   "sha256": "67a6c61bd8002c606729733950000e1c181556cc7f473ed00f94bee6b9e057ef"
   },
   {
    "path": "js/editor2d.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "35b23943ced48b62c9e825fa5630ecb89376b952d75b0efeb2dbde33f08194cf"
+   "sha256": "db8965f5d8e4740b3dfb077c7c8bffe74a88b290116b3b4a139f9759102a435c"
   },
   {
    "path": "js/mhdata.js",
