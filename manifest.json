@@ -1,11 +1,11 @@
 {
- "version": "0.12.35",
+ "version": "0.12.36",
  "minShell": "0.5.0",
- "notes": "縫製タブ",
+ "notes": "内部線の表示ロック・スナップ文字",
  "files": [
   {
    "path": "index.html",
-   "sha256": "29fb745de1302871247b0b73a4bb34a23b8800d96a71df80c253dcb5a338f88c"
+   "sha256": "a81e33cdc009c18bceea80da51007a1d1f32de600be041ba26fa8856be6dba06"
   },
   {
    "path": "js/ai.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "1748e822e641ccff886286d444f1318965a296670c71b772affcd296c7bacb0c"
+   "sha256": "d098c789ec4502003e941772333778a1924aee72aa0171bf774a8f47008986a7"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "b0c62f6b8bb2580a3bb773b07733396598e895f64fbf11c12a52c42439e225c1"
+   "sha256": "ca8a1bc0451c56e29e52e725059a28a15e10448714f63da1f3ed9df6ded81679"
   },
   {
    "path": "js/geom.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "02d21daeae9fb0e8ad1bd152dde4a5fc94637e64a02c7be49395a745a499c3d0"
+   "sha256": "bb3723d2ab5837f4627471814bbf91b37a6faf66d3c2c85df5958d08a4dec1ad"
   },
   {
    "path": "js/library.js",
