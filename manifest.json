@@ -1,11 +1,11 @@
 {
- "version": "0.12.22",
+ "version": "0.12.23",
  "minShell": "0.5.0",
- "notes": "髪の毛を毛束の板の重ねに作り直し、耳まわりのとがりを修正",
+ "notes": "内部線をイラレの普通の線と同じ扱いに、パーツの下の線も触れるように、髪の改善",
  "files": [
   {
    "path": "index.html",
-   "sha256": "314a6a355f5b4a7feeecedae4b7283c9550b6b2e7c7a66fee14e1642467af5ad"
+   "sha256": "175d8d22ea6518c861e8ea3afc73332be849d5aa774878f8a25cb5bd5779cf09"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "36c7d1484a6127f8397d0603a1f5ef76515fb9f5e175100349140b216f5d3ba4"
+   "sha256": "1ff159c3abb586133869c94cd48adcc5c9dae6c6ebbebc565c813b1734920e98"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "17797cb88c12ef5a186a5cf71349749d0493760741d14b355b75706fd54ee4bd"
+   "sha256": "cd02ea4a6ede278d1201c863eb759c2cdad9a6ef17079d0c389c7e6307917b5a"
   },
   {
    "path": "js/changes.js",
-   "sha256": "9580b21bda266bfddf3a4ff34592b71219a4d66e61fb1e42f51f0eca7c0f991e"
+   "sha256": "f03e02a87a015d36271ef0934aaff16592a936cae441a7d2385448bb2ba71a0f"
   },
   {
    "path": "js/cloth.js",
@@ -33,15 +33,15 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "655cfc6103eba63db3e205e044a9e99af527b6bf868612b410c2928d7eead872"
+   "sha256": "ba87c6ffb58aef82926e0b02ed1b9b88a2b199cfbb8123ac073ab770394c7074"
   },
   {
    "path": "js/geom.js",
-   "sha256": "cfb46bf71330d2b31cdcb2f8c21e2c58295a42ea844050a8e2ee1d5428c66d4b"
+   "sha256": "2f660118193b7419469bc3c168ec028dba08b25b58b10454c997b0c737df8f71"
   },
   {
    "path": "js/layers.js",
-   "sha256": "0160a99af49abf7a9f61643239961d6a72cab251e2a16c64914d1ecb08a5e997"
+   "sha256": "b55c7a3a6687fbacea222cc63d08c8ec7063c5caf9ce36c51fa7343b73d0126a"
   },
   {
    "path": "js/library.js",

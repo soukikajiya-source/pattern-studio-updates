@@ -89,7 +89,14 @@ app.addSeam=(a,b,kind)=>{if(a.p===b.p&&a.from===b.from&&a.to===b.to&&!a.line){ap
 const piece=id=>app.st.pieces.find(p=>p.id===id);
 /* 左右対称の連動：選択中のパーツの形を相方へ写す */
 function syncLinks(){const P=piece(app.sel.p);if(!P||!P.link)return;for(const Q of app.st.pieces)if(Q!==P&&Q.link===P.link){Q.lmap=Q.lmap||{};G.linkSync(P,Q);P.lmap=P.lmap||{};for(const k in Q.lmap)P.lmap[Q.lmap[k]]=k}}
-const simState=()=>{const gr=app.st.grading;if(!gr||gr.active===gr.base)return app.st;return{...app.st,pieces:app.st.pieces.map(P=>G.graded(P,gr.active))}};
+/* シミュレーションには布のパーツだけを渡す。線（内部線オブジェクト）は、その下にあるパーツの内部線（折り目など）として渡す */
+const simState=()=>{const gr=app.st.grading,src=app.st.pieces;const ps=(!gr||gr.active===gr.base)?src:src.map(P=>G.graded(P,gr.active));if(!src.some(G.isLine))return ps===src?app.st:{...app.st,pieces:ps};
+  const fab=ps.filter(P=>!G.isLine(P)&&P.pts&&P.pts.length>2).map(P=>P),out=new Map();
+  for(const O of ps){if(!G.isLine(O)||O.hidden||!O.pts||O.pts.length<2)continue;const F=G.fl(O).map(q=>({x:q.x+O.ox,y:q.y+O.oy}));if(F.length<2)continue;const m=F[Math.floor(F.length/2)];
+    let host=null;for(let k=fab.length-1;k>=0;k--){const H=fab[k];if(G.inside(G.flat(H.pts),m.x-H.ox,m.y-H.oy)){host=H;break}}if(!host)continue;
+    let H=out.get(host.id);if(!H){H={...host,lines:[...(host.lines||[])]};out.set(host.id,H)}
+    for(let i=0;i<F.length-1;i++)H.lines.push({id:O.id+'_'+i,kind:'internal',fold:O.fold||0,a:{x:F[i].x-host.ox,y:F[i].y-host.oy},b:{x:F[i+1].x-host.ox,y:F[i+1].y-host.oy}})}
+  return{...app.st,pieces:fab.map(P=>out.get(P.id)||P)}};
 const sameSide=(a,b)=>a.p===b.p&&(a.line?a.line===b.line:(a.from===b.from&&a.to===b.to));
 /* 縫製：1本目 → 2本目（2D・3D共通） */
 app.sewClick=(side,extend,kind)=>{const pd=app.pending;
@@ -104,7 +111,18 @@ app.multiNext=()=>{const m=app.multi;if(!m)return false;
   if(m.stage==='a'){if(!m.a.length){app.hint('まず縫いたい線をクリックしてください');return true}m.stage='b';app.hint('次に相手側の線をクリックし、Enterで縫い合わせ');E.render();return true}
   if(!m.b.length){app.hint('相手側の線をクリックしてください');return true}
   const pack=L=>L.length===1?L[0]:{list:L};app.multi=null;app.apply(()=>{const s={id:G.uid('s'),a:pack(m.a),b:pack(m.b),rev:null};app.st.seams.push(s);app.select({type:'seam',s:s.id});return true});app.hint('複数の線を縫い合わせました');return true};
-function load(st){app.st=st;app.sel={type:null};app.pending=null;if(!$('#svg').clientWidth)app.needFit=true;E.fit();E.render();app.panel();scheduleRebuild(false)}
+/* 以前の内部線（パーツの中の線分）を、イラレと同じ「普通の線」オブジェクトに変える。縫製・ゴム・ストップで使っている線はそのまま */
+function liftLines(st){if(!st||!st.pieces)return;const used=new Set();for(const m of st.seams||[])for(const x of [m.a,m.b])for(const q of G.parts(x))if(q.line)used.add(q.line);
+  for(const P of st.pieces)for(const k of Object.keys(P.elastic||{}).concat(Object.keys(P.stopE||{})))used.add(k);
+  const out=[];for(const P of st.pieces){out.push(P);if(G.isLine(P)||!(P.lines||[]).length)continue;const keep=[],objs=[];let cur=null;
+    for(const L of P.lines){if(used.has(L.id)||(L.kind&&L.kind!=='internal')){keep.push(L);cur=null;continue}
+      const same=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<.01;if(cur&&cur.path&&cur.path===L.path&&same(cur.pts[cur.pts.length-1],L.a)){cur.pts.push(G.P(L.b.x,L.b.y));continue}
+      cur={path:L.path,fold:L.fold,pts:[G.P(L.a.x,L.a.y),G.P(L.b.x,L.b.y)]};objs.push(cur)}
+    if(!objs.length)continue;P.lines=keep;const gid=P.grp||G.uid('gp');P.grp=gid;st.grpNames=st.grpNames||{};if(!st.grpNames[gid])st.grpNames[gid]=P.name;
+    objs.forEach((o,i)=>{let pts=o.pts,open=true;if(pts.length>3&&Math.hypot(pts[0].x-pts[pts.length-1].x,pts[0].y-pts[pts.length-1].y)<.01){pts=pts.slice(0,-1);open=false}
+      const O=PS.newPiece('内部線'+(objs.length>1?' '+(i+1):''),[],{kind:'line',fabric:null,color:'none',ox:P.ox,oy:P.oy,lyr:P.lyr,grp:gid});delete O.lines;O.pts=pts;if(open)O.open=true;if(o.fold)O.fold=o.fold;out.push(O)})}
+  st.pieces=out}
+function load(st){liftLines(st);app.st=st;app.sel={type:null};app.pending=null;if(!$('#svg').clientWidth)app.needFit=true;E.fit();E.render();app.panel();scheduleRebuild(false)}
 function fromPreset(k){const snap=app.st?JSON.stringify(app.st):null;load(PS.presets[k].make());if(snap){undo.push(snap);redo.length=0}store.set('st',app.st)}
 function doUndo(){if(!undo.length){toast('これ以上戻せません');return}redo.push(JSON.stringify(app.st));app.st=JSON.parse(undo.pop());app.sel={type:null};store.set('st',app.st);E.render();app.panel();scheduleRebuild()}
 function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(app.st));app.st=JSON.parse(redo.pop());store.set('st',app.st);E.render();app.panel();scheduleRebuild()}
@@ -231,9 +249,17 @@ app.panel=()=>{
   {const U=st.under;h+=`<h3>下絵（トレース用）</h3>`+(U?num('und.w','幅 (cm)',U.w)+num('und.x','X (cm)',U.x)+num('und.y','Y (cm)',U.y)+rng('und.op','濃さ',.1,1,.05,U.op??.5,'')+`<div class="btns"><button class="btn" data-a="und-h">${U.hide?'表示する':'隠す'}</button><label class="btn" for="f-und" style="cursor:pointer">画像を変える</label><button class="btn" data-a="und-x">下絵を消す</button></div>`:`<p class="note">写真やスケッチを型紙の下に敷いて、ペンでなぞれます。</p><div class="btns"><label class="btn" for="f-und" style="cursor:pointer">画像を読み込む</label></div>`)+`<input type="file" id="f-und" accept="image/*" hidden>`}
   h+=`<h3>配置</h3><div class="btns"><button class="btn" data-a="autoArr" title="パーツ名（前・後ろ・袖・左右・スカート・パンツ）から体のどこに置くかを自動で決める">名前から自動で配置</button></div>`;
   h+=`<h3>シミュレーション</h3>`+rng('m.h','布の細かさ',1,4,.1,app.sim.h,' cm')+`<div class="btns"><button class="btn${app.sim.h>=3?' on':''}" data-a="simq-fast">速い</button><button class="btn${app.sim.h<3&&app.sim.h>2?' on':''}" data-a="simq-norm">標準</button><button class="btn${app.sim.h<=2&&app.sim.h>1.3?' on':''}" data-a="simq-fine">精密</button><button class="btn${app.sim.h<=1.3?' on':''}" data-a="simq-ultra">超精密</button></div>`+`<p class="note">数値が小さいほど細かく正確ですが重くなります。</p>`+`<div class="row"><label for="f-fas">ボタンを留める</label><input type="checkbox" id="f-fas" data-k="st.fasten"${st.fasten?' checked':''}></div>`+`<div class="row"><label for="f-snap">方眼スナップ</label><input type="checkbox" id="f-snap" data-k="o.snap"${app.opt.snap?' checked':''}></div>`;
-  if(s.type==='piece'){/* イラレのプロパティパネルと同じ順：パーツ → 変形 → 外観 → クイック操作 → ほか */const ord=['パーツ','変形','外観','クイック操作','整列','情報','配置（3D）','3Dの配置','布の物性'];const parts=h.split(/(?=<h3[ >])/),head=parts[0].startsWith('<h3')?'':parts.shift();
+  if(s.type==='piece'||((s.type==='point'||s.type==='edge')&&G.isLine(piece(s.p)))){/* イラレのプロパティパネルと同じ順：パーツ → 変形 → 外観 → クイック操作 → ほか */const ord=['アンカーポイント','パス','パーツ','変形','外観','クイック操作','整列','情報','配置（3D）','3Dの配置','布の物性'];const parts=h.split(/(?=<h3[ >])/),head=parts[0].startsWith('<h3')?'':parts.shift();
     const key=c=>{const m=c.match(/^<h3[^>]*>([^<]*)/);const t=m?m[1].replace(/（\d+つ選択中）|（調整済み）/g,'').trim():'';const i=ord.findIndex(o=>t.startsWith(o));return i<0?99:i};
-    h=head+parts.map((c,i)=>({c,i,k:key(c)})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>x.c).join('')}
+    let PS2=parts;const LP=piece(s.p);if(LP&&G.isLine(LP)){/* 線（パーツにならないパス）：イラレのパスと同じプロパティ */
+      PS2=parts.filter(c=>!/^<h3[^>]*>(配置（3D）|3Dの配置|外観|布の物性|情報)/.test(c)).map(c=>c.replace(/^<h3>パーツ<\/h3>/,'<h3>パス</h3>'));
+      const FLn=G.fl(LP),len=G.polyLen(FLn);
+      PS2.push(`<h3>外観</h3><div class="row"><label for="f-lstroke">線の色</label><input type="color" id="f-lstroke" data-k="lstroke" value="${LP.stroke||'#e3e6ec'}"></div>`+num('lsw','線幅 (pt)',LP.sw||1.2)
+        +sel('lkind','線の種類',{line:'実線',dash:'破線'},LP.dash?'dash':'line'));
+      PS2.push(`<h3>情報</h3><div class="kv"><span>長さ</span><b>${app.fmtL?app.fmtL(len):len.toFixed(1)+' cm'}</b><span>アンカー</span><b>${LP.pts.length}</b><span>パス</span><b>${LP.open?'オープンパス':'クローズパス'}</b></div>`
+        +num('lfold','折り目の角度 (°)',LP.fold||0,1)+`<p class="note">線はパーツ（布）にはなりません。下にあるパーツの内部線（折り目など）として3Dに反映されます。</p>`
+        +`<div class="btns"><button class="btn" data-a="lclose">${LP.open?'パスを閉じる':'パスを開く'}</button><button class="btn" data-a="lsel2p">線からパーツを作る</button></div>`)}
+    h=head+PS2.map((c,i)=>({c,i,k:key(c)})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>x.c).join('')}
   $('#panel').innerHTML=h;if(!app._refW){app._refW=1;$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-refpt]');if(!b)return;app.opt.refPt=+b.dataset.refpt;store.set('opt',app.opt);app.panel()})}
   const gr=st.grading,ss=$('#sizeSel');ss.hidden=!gr;if(gr){ss.innerHTML=gr.sizes.map(z=>`<option${z===gr.active?' selected':''}>${esc(z)}</option>`).join('')}
 };
@@ -338,6 +364,7 @@ function onPanel(e,final){
   if(k.startsWith('gr.')){app.apply(()=>{const gr=app.st.grading,kk=k.slice(3);if(kk==='sizes'){const z=String(v).split(/[\s,、]+/).filter(Boolean);if(!z.length)return false;gr.sizes=[...new Set(z)];if(!gr.sizes.includes(gr.base))gr.base=gr.sizes[0];if(!gr.sizes.includes(gr.active))gr.active=gr.base}else gr[kk]=v;return true});return}
   if(k.startsWith('g.')){const [,z,ax]=k.split('.'),P2=piece(s.p),p=P2&&P2.pts[s.i];if(p)app.apply(()=>{p.g=p.g||{};p.g[z]=p.g[z]||{x:0,y:0};p.g[z][ax]=v;return true});return}
   if(k==='edge.sa'||k==='edge.el'||k==='line.el'){const P2=piece(s.p);if(!P2)return;const id=k==='line.el'?s.l:P2.pts[s.i].id;app.apply(()=>{if(k==='edge.sa'){P2.saE=P2.saE||{};if(v===(P2.sa??1))delete P2.saE[id];else P2.saE[id]=Math.max(0,v)}else{P2.elastic=P2.elastic||{};if(v>=100)delete P2.elastic[id];else P2.elastic[id]=Math.max(30,v)}return true});return}
+  if(['lstroke','lsw','lkind','lfold'].includes(k)){const P2=piece(s.p);if(P2)app.apply(()=>{if(k==='lstroke')P2.stroke=v;if(k==='lsw')P2.sw=Math.max(.1,+v);if(k==='lkind'){if(v==='dash')P2.dash=true;else delete P2.dash}if(k==='lfold'){if(+v)P2.fold=+v;else delete P2.fold}return true});return}
   if(k.startsWith('ph.')){const P2=piece(s.p);if(P2)app.apply(()=>{P2.phys=P2.phys||{};P2.phys[k.slice(3)]=v;return true});return}
   if(k==='sm.pucker'){const m=app.st.seams.find(x=>x.id===s.s);if(m)app.apply(()=>{m.pucker=Math.max(0,Math.min(30,v));return true});return}
   if(k.startsWith('stc.')){const P2=piece(s.p),T=P2&&(P2.stitches||[]).find(t=>t.id===s.t);if(T)app.apply(()=>{T[k.slice(4)]=k==='stc.color'?v:Math.max(k==='stc.off'?0:.05,v);return true});return}
@@ -410,6 +437,8 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
       L.forEach((Q,i)=>{const b=B[i];if(m==='l')Q.ox+=X0-b.x0;if(m==='r')Q.ox+=X1-b.x1;if(m==='c')Q.ox+=(X0+X1)/2-(b.x0+b.x1)/2;if(m==='t')Q.oy+=Y0-b.y0;if(m==='b')Q.oy+=Y1-b.y1;if(m==='m')Q.oy+=(Y0+Y1)/2-(b.y0+b.y1)/2});
       if(m==='dh'||m==='dv'||m==='gh'||m==='gv'){const hz=m==='dh'||m==='gh',o=L.map((Q,i)=>({Q,b:B[i]})).sort((p,q)=>hz?p.b.x0-q.b.x0:p.b.y0-q.b.y0),tot=o.reduce((t,e)=>t+(hz?e.b.w:e.b.h),0),gap=m[0]==='g'?(app.opt.pgap||5):((hz?X1-X0:Y1-Y0)-tot)/Math.max(1,o.length-1);let cur=hz?X0:Y0;
         for(const e of o){if(hz)e.Q.ox+=cur-e.b.x0;else e.Q.oy+=cur-e.b.y0;cur+=(hz?e.b.w:e.b.h)+gap}}return true});toast('整列しました')}if(a==='t3reset'&&P){app.apply(()=>{delete P.t3;delete P.shift;delete P.ax;return true});buildSim(false)}if(a==='tool-move3'){setTool3('move3')}
+  if(a==='lclose'&&P&&G.isLine(P))app.apply(()=>{if(P.open)delete P.open;else P.open=true;return true});
+  if(a==='lsel2p'&&P&&G.isLine(P)){if(P.pts.length<3){toast('3つ以上の点がある線からパーツを作れます');return}app.apply(()=>{const Q=PS.newPiece(P.name==='線'?'パーツ'+(app.st.pieces.length+1):P.name,[],{ox:P.ox,oy:P.oy,lyr:P.lyr});Q.pts=P.pts.map(p=>{const q={...p,id:G.uid('p')};if(p.hi)q.hi={...p.hi};if(p.ho)q.ho={...p.ho};return q});const i=app.st.pieces.indexOf(P);app.st.pieces.splice(i+1,0,Q);app.select({type:'piece',p:Q.id});return true});toast('線からパーツを作りました（元の線は残しています）')}
   if(a==='unlink'&&P)app.apply(()=>{for(const Q of app.st.pieces)if(Q.link===P.link&&Q!==P){delete Q.link;delete Q.lmap;delete Q.lsame}delete P.link;delete P.lmap;delete P.lsame;return true});
   if((a==='corner'||a==='smooth')&&P)app.apply(()=>{const i=app.sel.i,p=P.pts[i],n=P.pts.length;if(a==='corner'){delete p.hi;delete p.ho;p.smooth=false}else{const q0=P.pts[(i-1+n)%n],q1=P.pts[(i+1)%n],dx=(q1.x-q0.x)/6,dy=(q1.y-q0.y)/6;p.hi={x:-dx,y:-dy};p.ho={x:dx,y:dy};p.smooth=true}return true});
   if(a==='straight'&&P)app.apply(()=>{const i=app.sel.i,n=P.pts.length;delete P.pts[i].ho;delete P.pts[(i+1)%n].hi;P.pts[i].smooth=P.pts[(i+1)%n].smooth=false;return true});
@@ -727,14 +756,25 @@ let bodyMesh=null,hairMeshObj=null,eyeObjs=[];
 const hairTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d'),im=g.createImageData(256,64);let v=0;const col=[];for(let x=0;x<256;x++){v=v*.6+Math.random()*.4;col.push(.72+v*.28)}
   for(let y=0;y<64;y++)for(let x=0;x<256;x++){const k=col[x]*(.94+.06*Math.sin(y*.2+x))*255,i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=k;im.data[i+3]=255}g.putImageData(im,0,0);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})();
-const hairMat=new THREE.MeshPhysicalMaterial({color:0x070402,map:hairTex,roughness:.5,sheen:.6,sheenRoughness:.4,sheenColor:new THREE.Color(0x2a1c12),side:THREE.DoubleSide});
+const hairMat=new THREE.MeshPhysicalMaterial({color:0x070402,map:hairTex,roughness:.85,sheen:.15,sheenRoughness:.6,sheenColor:new THREE.Color(0x2a1c12),side:THREE.DoubleSide});
 const cardTex=(()=>{const W=128,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.clearRect(0,0,W,H);g.lineCap='round';
-  for(let i=0;i<70;i++){const x0=8+Math.random()*(W-16),edge=Math.min(x0,W-x0)/(W/2),end=H*(.55+.45*Math.random()),b=185+Math.random()*70,a=(.35+.65*Math.random())*(.35+.65*Math.min(1,edge*1.6));
-    g.strokeStyle=`rgba(${b|0},${b|0},${b|0},${a.toFixed(3)})`;g.lineWidth=.8+Math.random()*2.2;g.beginPath();const wv=Math.random()*4,f=Math.random()*.02;g.moveTo(x0,0);
+  for(let i=0;i<160;i++){const x0=6+Math.random()*(W-12),edge=Math.min(x0,W-x0)/(W/2),end=H*(.55+.45*Math.random()),b=185+Math.random()*70,a=(.35+.65*Math.random())*(.35+.65*Math.min(1,edge*1.6));
+    g.strokeStyle=`rgba(${b|0},${b|0},${b|0},${a.toFixed(3)})`;g.lineWidth=.6+Math.random()*1.5;g.beginPath();const wv=Math.random()*4,f=Math.random()*.02;g.moveTo(x0,0);
     for(let y=0;y<=end;y+=8)g.lineTo(x0+Math.sin(y*f)*wv+(y/H)*(x0-W/2)*-.25,y);g.stroke()}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
-const cardMat=new THREE.MeshPhysicalMaterial({color:0x2f2012,map:cardTex,alphaTest:.3,alphaToCoverage:true,vertexColors:true,roughness:.5,specularIntensity:.7,side:THREE.DoubleSide});
-function hairColorSet(){const c=new THREE.Color(app.body.hairColor||'#2f2012').convertSRGBToLinear();hairMat.color.copy(c.clone().multiplyScalar(.5));cardMat.color.copy(c);cardMat.needsUpdate=true;hairMat.sheenColor.copy(c.clone().lerp(new THREE.Color(1,.95,.9),.25));hairMat.needsUpdate=true}hairColorSet();
+const cardMat=new THREE.MeshStandardMaterial({color:0x2f2012,map:cardTex,alphaTest:.3,alphaToCoverage:true,vertexColors:true,roughness:.62,metalness:0,side:THREE.DoubleSide});
+/* 髪のツヤ：毛の流れに直角な帯（天使の輪）。白い主ツヤと髪色の副ツヤの2本 */
+cardMat.userData.hk={uL:{value:new THREE.Vector3(.5,.8,.4)},uHC:{value:new THREE.Color(.3,.2,.12)}};
+cardMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,cardMat.userData.hk);
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 tng;varying vec3 vT;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=normalize(normalMatrix*tng);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vT;uniform vec3 uL;uniform vec3 uHC;\nfloat kk(vec3 T,vec3 H,float e){float d=dot(T,H);return pow(sqrt(max(0.,1.-d*d)),e);}')
+   .replace('#include <output_fragment>',`{vec3 Vv=normalize(vViewPosition);vec3 Nn=normalize(vNormal)*(gl_FrontFacing?1.:-1.);vec3 Tt=normalize(vT);vec3 Ll=normalize(uL);vec3 Hh=normalize(Ll+Vv);
+      float nl=clamp(dot(Nn,Ll)*.5+.5,0.,1.);float m=diffuseColor.a;
+      vec3 T1=normalize(Tt+Nn*.12),T2=normalize(Tt-Nn*.18);
+      outgoingLight+=(vec3(1.,.97,.92)*kk(T1,Hh,160.)*.45+uHC*kk(T2,Hh,28.)*.9)*nl*smoothstep(.2,.9,m);}
+#include <output_fragment>`)};
+
+function hairColorSet(){const c=new THREE.Color(app.body.hairColor||'#2f2012').convertSRGBToLinear();hairMat.color.copy(c.clone().multiplyScalar(.5));cardMat.color.copy(c);cardMat.userData.hk.uHC.value.copy(c.clone().multiplyScalar(2.2).lerp(new THREE.Color(.9,.8,.65),.25));cardMat.needsUpdate=true;hairMat.sheenColor.copy(c.clone().multiplyScalar(.8));(()=>0)(c.clone().lerp(new THREE.Color(1,.95,.9),.25));hairMat.needsUpdate=true}hairColorSet();
 const eyeSoftTex=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle='#e9e1d8';g.fillRect(0,0,512,256);
   const gr=g.createRadialGradient(256,128,3,256,128,23);gr.addColorStop(0,'#2a1c13');gr.addColorStop(.55,'#4e3626');gr.addColorStop(1,'#3a281b');g.fillStyle=gr;g.beginPath();g.arc(256,128,23,0,7);g.fill();g.fillStyle='#1d140e';g.beginPath();g.arc(256,128,8,0,7);g.fill();
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
@@ -770,7 +810,7 @@ function buildBody(){setTimeout(()=>{if(app.tool3==='arr')arrDots(true)},0);F=PS
   for(const o of [bodyMesh,hairMeshObj,...eyeObjs])if(o){scene.remove(o);o.geometry.dispose();o.children.forEach(ch=>ch.geometry&&ch.geometry.dispose())}
   if(bodyMat.vertexColors!==!!m.col){bodyMat.vertexColors=!!m.col;bodyMat.needsUpdate=true}bodyMesh=new THREE.Mesh(geo(m),bodyMat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;scene.add(bodyMesh);
   const real=app.body.skin!=='mannequin'&&app.body.skin!=='dark';hairMeshObj=null;eyeObjs=[];
-  if(real&&PS.body.hairMesh&&F.M.hair){const hm=PS.body.hairMesh(F);if(hm){hairMeshObj=new THREE.Mesh(geo(hm),hairMat);hairMeshObj.castShadow=true;if(hm.cards){const cm=new THREE.Mesh(geo(hm.cards),cardMat);cm.castShadow=true;hairMeshObj.add(cm)}scene.add(hairMeshObj);hairMeshObj.userData.base=F.M.eyes[0].c.slice()}
+  if(real&&PS.body.hairMesh&&F.M.hair){const hm=PS.body.hairMesh(F);if(hm){hairMeshObj=new THREE.Mesh(geo(hm),hairMat);hairMeshObj.castShadow=true;if(hm.cards){const cg=geo(hm.cards);if(hm.cards.tng)cg.setAttribute('tng',new THREE.BufferAttribute(hm.cards.tng,3));const cm=new THREE.Mesh(cg,cardMat);cm.onBeforeRender=(r,sc,cam)=>{cardMat.userData.hk.uL.value.copy(key.position).normalize().transformDirection(cam.matrixWorldInverse)};cm.castShadow=true;hairMeshObj.add(cm)}scene.add(hairMeshObj);hairMeshObj.userData.base=F.M.eyes[0].c.slice()}
     const nat=(app.body.faceLook||'natural')==='natural';eyeObjs=F.M.eyes.map(E=>{const o=new THREE.Mesh(new THREE.SphereGeometry(E.r*(nat?1:1.04),32,24),nat?eyeMat:bodyMat);o.position.set(E.c[0],E.c[1],E.c[2]-(nat?.0012:0));o.rotation.set(0,-Math.PI/2,0);o.userData.c=E.c.slice();scene.add(o);return o});
     /* 口：唇のすき間を自然な暗い色でふさぐ */{const E2=F.M.eyes,ey=(E2[0].c[1]+E2[1].c[1])/2,ez=(E2[0].c[2]+E2[1].c[2])/2,sc=Math.abs(E2[0].c[0]-E2[1].c[0])/2/.032,P=m.pos;let zf=-9;for(let k=0;k<P.length;k+=3){if(Math.abs(P[k])<.006*sc&&Math.abs(P[k+1]-(ey-.071*sc))<.012*sc&&P[k+2]>ez-.03&&P[k+2]>zf)zf=P[k+2]}
       if(zf>-9){const mo=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),new THREE.MeshStandardMaterial({color:0x5a2a2a,roughness:.6}));mo.scale.set(.02*sc,.0035*sc,.012*sc);mo.position.set(0,ey-.0712*sc,zf-.0155*sc);mo.userData.c=[0,ey-.0712*sc,zf-.0155*sc];scene.add(mo);eyeObjs.push(mo)}}}}

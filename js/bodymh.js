@@ -216,24 +216,34 @@ const capUV=P=>{const n=P.length/3,uv=new Float32Array(n*2);let cz=0;for(let i=0
 /* 髪型：ボブ・ロング・ポニーテール・おだんごは、頭のまわりに「髪の面」を作る（体の距離場に沿って垂らす） */
 /* 毛束の板（ヘアカード）：髪の面に沿って細い板を何層も重ねる */
 function hairCards(parts0,specs){let rs=12345;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
-  const P=[],N=[],U=[],C=[],I=[];
-  for(const sp of specs){const{pos,NA,NK,ix,wrap,n,len,w,off,lay,cen,crown}=sp;
-    const at=(a,k,o)=>{if(wrap)a=((a%NA)+NA)%NA;else a=Math.max(0,Math.min(NA,a));k=Math.max(0,Math.min(NK,k));const a0=Math.floor(a),k0=Math.floor(k),a1=wrap?(a0+1)%NA:Math.min(NA,a0+1),k1=Math.min(NK,k0+1),fa=a-a0,fk=k-k0;
+  const P=[],N=[],U=[],C=[],I=[],T=[];
+  for(const sp of specs){const{pos,NA,NK,ix,wrap,n,len,w,off,lay,cen,crown}=sp,ext=sp.ext||0,lift=sp.lift||0;
+    const at0=(a,k,o)=>{if(wrap)a=((a%NA)+NA)%NA;else a=Math.max(0,Math.min(NA,a));k=Math.max(0,Math.min(NK,k));const a0=Math.floor(a),k0=Math.floor(k),a1=wrap?(a0+1)%NA:Math.min(NA,a0+1),k1=Math.min(NK,k0+1),fa=a-a0,fk=k-k0;
       for(let c=0;c<3;c++){const v00=pos[ix(a0,k0)*3+c],v10=pos[ix(a1,k0)*3+c],v01=pos[ix(a0,k1)*3+c],v11=pos[ix(a1,k1)*3+c];o[c]=(v00*(1-fa)+v10*fa)*(1-fk)+(v01*(1-fa)+v11*fa)*fk}return o};
+    /* 面の下端より先は、最後の向きのまま少し下へ垂らして伸ばす */
+    const qa=[0,0,0],qb=[0,0,0];const at=(a,k,o)=>{if(k<=NK)return at0(a,k,o);at0(a,NK,qa);at0(a,NK-1,qb);const e=k-NK;o[0]=qa[0]+(qa[0]-qb[0])*e;o[1]=qa[1]+(qa[1]-qb[1])*e-.0006*e*e;o[2]=qa[2]+(qa[2]-qb[2])*e;return o};
     const p=[0,0,0],pa=[0,0,0],pb=[0,0,0],pk=[0,0,0],pm=[0,0,0];
-    for(let c=0;c<n;c++){const L=Math.floor(rnd()*lay),a0=rnd()*NA,k0=(crown||0)*rnd()*NK,k1=NK*(len[0]+(len[1]-len[0])*rnd()),NS=14,wd=w*(.7+.6*rnd()),
-        sw=(rnd()-.5)*1.2,fr=1.5+rnd()*2,ph=rnd()*6.3,br=.82+.3*rnd(),hu=(rnd()-.5)*.08,base=P.length/3;let fl=0;
-      for(let s=0;s<=NS;s++){const t=s/NS,k=k0+(k1-k0)*t,a=a0+sw*Math.sin(t*fr+ph)*t;
-        at(a,k,p);at(a+.6,k,pa);at(a-.6,k,pb);at(a,Math.min(NK,k+.5),pk);at(a,Math.max(0,k-.5),pm);
+    const card=(a0,k0,k1,wd,L,sw,fr,ph,br,hu,cv,da,lf,thin)=>{const NS=16,base=P.length/3;let fl=0;
+      for(let s=0;s<=NS;s++){const t=s/NS,k=k0+(k1-k0)*t,a=a0+da*(1-cv*Math.pow(t,1.3))+sw*Math.sin(t*fr+ph)*t;
+        at(a,k,p);at(a+.6,k,pa);at(a-.6,k,pb);at(a,k+.5,pk);at(a,Math.max(0,k-.5),pm);
         let dx=pa[0]-pb[0],dy=pa[1]-pb[1],dz=pa[2]-pb[2];const dl=Math.hypot(dx,dy,dz)||1;dx/=dl;dy/=dl;dz/=dl;
-        const tx=pk[0]-pm[0],ty=pk[1]-pm[1],tz=pk[2]-pm[2];let nx=dy*tz-dz*ty,ny=dz*tx-dx*tz,nz=dx*ty-dy*tx;
-        let ce=cen;if(sp.tube){ce=[0,0,0];const q=[0,0,0];for(let j=0;j<6;j++){at(j*NA/6,k,q);ce[0]+=q[0]/6;ce[1]+=q[1]/6;ce[2]+=q[2]/6}}const ox=p[0]-ce[0],oy=p[1]-ce[1],oz=p[2]-ce[2];if(nx*ox+ny*oy+nz*oz<0){nx=-nx;ny=-ny;nz=-nz;if(s===0)fl=1}let nl=Math.hypot(nx,ny,nz);if(!(nl>1e-12)){nx=ox;ny=oy;nz=oz;nl=Math.hypot(nx,ny,nz)||1;if(!(nl>1e-12)){nx=0;ny=1;nz=0;nl=1}}nx/=nl;ny/=nl;nz/=nl;
-        const o=off*(.35+L)*(.45+.55*Math.min(1,t*3)),hw=wd*(1-.6*Math.pow(t,1.6))*(.55+.45*Math.min(1,t*6));
-        for(const sd of[-1,1]){P.push(p[0]+nx*o+dx*hw*sd,p[1]+ny*o+dy*hw*sd,p[2]+nz*o+dz*hw*sd);
-          const mx=nx+dx*sd*.45,my=ny+dy*sd*.45,mz=nz+dz*sd*.45,ml=Math.hypot(mx,my,mz)||1;N.push(mx/ml,my/ml,mz/ml);U.push(sd<0?0:1,t);
-          const sh=br*(.72+.28*Math.min(1,t*4))*(.88+.12*L/Math.max(1,lay-1));C.push(sh*(1+hu),sh,sh*(1-hu))}}
-      for(let s=0;s<NS;s++){const v=base+s*2;if(fl)I.push(v,v+1,v+2,v+1,v+3,v+2);else I.push(v,v+2,v+1,v+1,v+2,v+3)}}}
-  if(!P.length)return null;return{pos:new Float32Array(P),nrm:new Float32Array(N),uv:new Float32Array(U),col:new Float32Array(C),idx:new Uint32Array(I)}}
+        let tx=pk[0]-pm[0],ty=pk[1]-pm[1],tz=pk[2]-pm[2];let nx=dy*tz-dz*ty,ny=dz*tx-dx*tz,nz=dx*ty-dy*tx;const tl=Math.hypot(tx,ty,tz)||1;tx/=tl;ty/=tl;tz/=tl;
+        let ce=cen;if(sp.tube){ce=[0,0,0];const q=[0,0,0];for(let j=0;j<6;j++){at0(j*NA/6,k,q);ce[0]+=q[0]/6;ce[1]+=q[1]/6;ce[2]+=q[2]/6}}const ox=p[0]-ce[0],oy=p[1]-ce[1],oz=p[2]-ce[2];if(nx*ox+ny*oy+nz*oz<0){nx=-nx;ny=-ny;nz=-nz;if(s===0)fl=1}let nl=Math.hypot(nx,ny,nz);if(!(nl>1e-12)){nx=ox;ny=oy;nz=oz;nl=Math.hypot(nx,ny,nz)||1;if(!(nl>1e-12)){nx=0;ny=1;nz=0;nl=1}}nx/=nl;ny/=nl;nz/=nl;
+        const o=off*(.35+L)*(.45+.55*Math.min(1,t*3))+lf*Math.pow(t,2.2),hw=wd*(thin?1:(1-.7*Math.pow(t,1.4)))*(.5+.5*Math.min(1,t*6));
+        for(const sd of[-1,1]){P.push(p[0]+nx*o+dx*hw*sd,p[1]+ny*o+dy*hw*sd,p[2]+nz*o+dz*hw*sd);T.push(tx,ty,tz);
+          const mx=nx+dx*sd*.4,my=ny+dy*sd*.4,mz=nz+dz*sd*.4,ml=Math.hypot(mx,my,mz)||1;N.push(mx/ml,my/ml,mz/ml);U.push(sd<0?0:1,t);
+          /* 根元は暗く、外側の層ほど明るく、毛先はわずかに明るい */
+          const sh=br*(.55+.45*Math.min(1,t*3.5))*(.8+.2*L/Math.max(1,lay-1))*(1+.1*t*t);C.push(sh*(1+hu),sh,sh*(1-hu*.8))}}
+      for(let s=0;s<NS;s++){const v=base+s*2;if(fl)I.push(v,v+1,v+2,v+1,v+3,v+2);else I.push(v,v+2,v+1,v+1,v+2,v+3)}};
+    /* 房（クランプ）ごとに数本の毛束：根元は広がり、毛先で集まってとがる */
+    const per=sp.per||6,ncl=Math.ceil(n/per);
+    for(let c=0;c<ncl;c++){const ac=rnd()*NA,L0=rnd()*lay,k0=(crown||0)*rnd()*NK,kl=NK*(len[0]+(len[1]-len[0])*Math.pow(rnd(),.6))+ext*NK*rnd(),
+        cw=(sp.cw||1.6)*(.6+.8*rnd()),sw=(rnd()-.5)*1.4,fr=1.2+rnd()*2,ph=rnd()*6.3,br=.8+.32*rnd(),hu=(rnd()-.5)*.07,cv=.55+.4*rnd(),lf=lift*rnd()*rnd();
+      for(let j=0;j<per;j++){const L=Math.min(lay-1,Math.floor(L0+rnd()*1.2)),k1=kl*(.88+.12*rnd());
+        card(ac,k0+rnd()*NK*.02,k1,w*(.6+.6*rnd()),L,sw+(rnd()-.5)*.25,fr,ph,br*(.92+.16*rnd()),hu,cv,(rnd()-.5)*cw,lf*(.7+.6*rnd()),0)}}
+    /* はね毛：細くて少し浮いた毛を少しだけ */
+    for(let c=0;c<(sp.fly||0);c++){const ac=rnd()*NA;card(ac,rnd()*NK*.3,NK*(.5+.55*rnd()),w*.16,lay-1,(rnd()-.5)*4,1+rnd()*3,rnd()*6.3,1,0,0,0,.004+.012*rnd(),1)}}
+  if(!P.length)return null;return{pos:new Float32Array(P),nrm:new Float32Array(N),uv:new Float32Array(U),col:new Float32Array(C),idx:new Uint32Array(I),tng:new Float32Array(T)}}
 function hairShell(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;
   const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
   let top=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<NB;i++){const y=X[i*3+1];if(y<ey-.02||Math.abs(X[i*3])>.12)continue;top=Math.max(top,y);z0=Math.min(z0,X[i*3+2]);z1=Math.max(z1,X[i*3+2])}
@@ -264,14 +274,14 @@ function hairShell(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;
       pos[v*3]=dx*r;pos[v*3+1]=Yv[v];pos[v*3+2]=zc+dz*r;uv[v*2]=a/NT*36;uv[v*2+1]=(yTop-Yv[v])*10}}
   const idx=[];for(let a=0;a<NT;a++)for(let k=0;k<NR;k++){const v=a*(NR+1)+k,w=(a+1)*(NR+1)+k;idx.push(v,w,v+1,v+1,w,w+1)}
   const parts=[{pos,idx:new Uint32Array(idx),uv}];
-  const cen=[0,ey-.03,zc],specs=bz?[]:[{pos,NA:NT,NK:NR,ix:(a,k)=>a*(NR+1)+k,wrap:true,n:sh?700:st==='long'?1500:1100,len:sh?[.55,1]:[.8,1],w:sh?.0075:.011,off:sh?.0016:.0024,lay:3,cen,crown:.06}];
+  const cen=[0,ey-.03,zc],specs=bz?[]:[{pos,NA:NT,NK:NR,ix:(a,k)=>a*(NR+1)+k,wrap:true,n:sh?900:st==='long'?2100:1600,len:sh?[.85,1]:[.78,1],ext:sh||tied?0:st==='long'?.05:.07,lift:sh?.002:tied?.002:.007,fly:sh?10:30,per:6,cw:1.8,w:sh?.0065:.0095,off:sh?.0015:.0022,lay:3,cen,crown:.06}];
   /* ポニーテール・おだんご：根元は髪の面の少し内側から出す */
   if(st==='pony'||st==='bun'){const cy=st==='pony'?ey+.035:ey+.08,ar=Math.round(NT/2),kk=(()=>{let best=0,bd=1e9;for(let k=0;k<=NR;k++){const d=Math.abs(Yv[ar*(NR+1)+k]-cy);if(d<bd){bd=d;best=k}}return best})(),rr=R[ar*(NR+1)+kk],P0=[0,cy,zc-rr];
     if(st==='pony'){const NS=30,NC=20,tp=[],tu=[],ti=[];let pz=P0[2]+.012;
       for(let k=0;k<=NS;k++){const t=k/NS,y=P0[1]-.012-t*.3,rad=.026*(1-.7*t)*(.55+.45*ss(0,.12,t)),bulge=.012*Math.sin(Math.min(1,t*2.2)*Math.PI*.5);
         let z=P0[2]+.012-.03*ss(0,.2,t)-bulge+.01*t;const cl=(rad+.005)*ss(.08,.3,t)-.004;for(let q=0;q<25&&F.sample(0,y,z)<cl;q++)z-=.003;if(k>0)z=Math.min(z,pz+.008);pz=z;
         for(let j=0;j<=NC;j++){const an=j/NC*2*Math.PI;tp.push(Math.cos(an)*rad,y,z+Math.sin(an)*rad*.8);tu.push(j/NC*6,t*5)}}
-      for(let k=0;k<NS;k++)for(let j=0;j<NC;j++){const v=k*(NC+1)+j,w=v+NC+1;ti.push(v,v+1,w,v+1,w+1,w)}parts.push({pos:new Float32Array(tp),idx:new Uint32Array(ti),uv:new Float32Array(tu)});specs.push({pos:new Float32Array(tp),NA:NC,NK:NS,ix:(j,k)=>k*(NC+1)+j,wrap:true,n:260,len:[.75,1],w:.008,off:.0018,lay:3,cen:[0,0,0],tube:true})}
+      for(let k=0;k<NS;k++)for(let j=0;j<NC;j++){const v=k*(NC+1)+j,w=v+NC+1;ti.push(v,v+1,w,v+1,w+1,w)}parts.push({pos:new Float32Array(tp),idx:new Uint32Array(ti),uv:new Float32Array(tu)});specs.push({pos:new Float32Array(tp),NA:NC,NK:NS,ix:(j,k)=>k*(NC+1)+j,wrap:true,n:360,len:[.75,1],ext:.04,lift:.006,fly:8,per:6,cw:2,w:.007,off:.0018,lay:3,cen:[0,0,0],tube:true})}
     else{const g=[],gi=[],gu=[],Rb=.034,c=[0,cy,P0[2]-Rb*.45],NA=28,NB2=18;for(let i=0;i<=NB2;i++){const ph=i/NB2*Math.PI;for(let j=0;j<=NA;j++){const an=j/NA*2*Math.PI,w=1+.04*Math.sin(an*5+ph*3);g.push(c[0]+Math.sin(ph)*Math.cos(an)*Rb*w,c[1]+Math.cos(ph)*Rb*.82,c[2]+Math.sin(ph)*Math.sin(an)*Rb*.88*w);gu.push(j/NA*8+i*.3,i/NB2*3)}}
       for(let i=0;i<NB2;i++)for(let j=0;j<NA;j++){const v=i*(NA+1)+j,w=v+NA+1;gi.push(v,w,v+1,v+1,w,w+1)}parts.push({pos:new Float32Array(g),idx:new Uint32Array(gi),uv:new Float32Array(gu)})}}
   let nv=0,ni=0;for(const q of parts){nv+=q.pos.length/3;ni+=q.idx.length}const P=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);let ov=0,oi=0;

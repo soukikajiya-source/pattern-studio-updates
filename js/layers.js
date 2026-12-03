@@ -71,7 +71,7 @@ function layers(){const el=$('#layers');if(!el||el.hidden||el.dataset.ren)return
     h+=`<li class="lyr lyL${lyActive===L.id?' act':''}${L.hidden?' hid':''}" data-ly="${L.id}" draggable="true" style="--lc:${c}">${eye(L.hidden,'（レイヤー全体）')}${lk(L.locked,'（レイヤー全体）')}${car(L.id,open)}${thumb(ps)}<span class="lyn" title="ダブルクリックでレイヤーオプション（名前・カラー）">${esc(L.name)}</span>${tgt(anyS,c,'L'+L.id)}</li>`;
     if(!open)continue;const seen=new Set();
     for(const P of ps){if(P.grp){if(seen.has(P.grp))continue;seen.add(P.grp);const G2=ps.filter(Q=>Q.grp===P.grp),go=lyOpen.has(P.grp),gs=G2.some(Q=>sel.includes(Q.id));
-        h+=`<li class="lyr lyG lybar" data-g="${P.grp}" style="--lc:${c}">${eye(G2.every(Q=>Q.hidden))}${lk(G2.every(Q=>Q.locked))}${car(P.grp,go)}<span class="lyic">${svg('grp')}</span><span class="lyn">グループ（${G2.length}）</span>${tgt(gs,c,'G'+P.grp)}</li>`;
+        h+=`<li class="lyr lyG lybar" data-g="${P.grp}" style="--lc:${c}">${eye(G2.every(Q=>Q.hidden))}${lk(G2.every(Q=>Q.locked))}${car(P.grp,go)}<span class="lyic">${svg('grp')}</span><span class="lyn">${esc((st.grpNames||{})[P.grp]||'グループ')}</span>${tgt(gs,c,'G'+P.grp)}</li>`;
         if(go)for(const Q of G2)h+=prow(Q,2)}
       else h+=prow(P,1)}}
   function prow(P,d){const on=sel.includes(P.id),po=lyOpen.has(P.id),kids=[...(()=>{const seen=new Set(),out=[];for(const l of P.lines||[]){if(l.path){if(seen.has(l.path))continue;seen.add(l.path);const c=P.lines.filter(x=>x.path===l.path).length;out.push({t:'line',id:l.id,n:c>1?`内部線パス（${c}本）`:'内部線'})}else out.push({t:'line',id:l.id,n:'内部線'})}return out})(),...(P.shapes||[]).map(x=>({t:'ishape',id:x.id,n:{rect:'内部長方形',ell:'内部楕円'}[x.k]||'内部図形'}))];

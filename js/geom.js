@@ -19,7 +19,7 @@ G.sidePts=(pc,s)=>{
   const n=pc.pts.length,out=[];let guard=0;for(let i=i0;i!==i1;i=(i+1)%n){out.push(...G.segPts(pc.pts,i));if(++guard>n)return null}out.push(pc.pts[i1]);return out};
 G.parts=s=>s.list||[s];
 /* 点(x,y)に一番近いアンカー間の辺 {e,t,d,x,y} */
-G.nearestAnchorEdge=(pc,x,y)=>{const n=pc.pts.length;let best=null;for(let e=0;e<n;e++){const sp=G.segPts(pc.pts,e),b=pc.pts[(e+1)%n],all=[...sp,{x:b.x,y:b.y,t:1}];
+G.nearestAnchorEdge=(pc,x,y)=>{const n=pc.pts.length;let best=null;for(let e=0;e<(pc.open?n-1:n);e++){const sp=G.segPts(pc.pts,e),b=pc.pts[(e+1)%n],all=[...sp,{x:b.x,y:b.y,t:1}];
   for(let k=0;k<all.length-1;k++){const pr=G.proj(all[k],all[k+1],x,y);if(!best||pr.d<best.d)best={e,d:pr.d,t:all[k].t+((all[k+1].t??1)-all[k].t)*pr.t,x:pr.x,y:pr.y}}}return best};
 G.edgeSide=(pc,e)=>({p:pc.id,from:pc.pts[e].id,to:pc.pts[(e+1)%pc.pts.length].id});
 G.polyLen=pts=>{let s=0;for(let i=1;i<pts.length;i++)s+=G.dist(pts[i-1],pts[i]);return s};
@@ -129,7 +129,8 @@ G.bezD=(c,t)=>{const u=1-t;return{x:3*u*u*(c[1].x-c[0].x)+6*u*t*(c[2].x-c[1].x)+
 /* 辺 e を折れ線に（終点は含まない） */
 G.segPts=(pts,e)=>{const n=pts.length,a=pts[e],b=pts[(e+1)%n],c=G.curve(a,b);if(!c)return[{x:a.x,y:a.y,e,t:0}];
   const L=G.dist(a,c[1])+G.dist(c[1],c[2])+G.dist(c[2],b),k=Math.max(4,Math.min(64,Math.ceil(L/1.2))),out=[];for(let i=0;i<k;i++){const q=G.bez(c,i/k);q.e=e;q.t=i/k;out.push(q)}return out};
-G.flat=pts=>{const out=[];for(let e=0;e<pts.length;e++)out.push(...G.segPts(pts,e));return out};
+G.flat=(pts,open)=>{const out=[];const m=open?pts.length-1:pts.length;for(let e=0;e<m;e++)out.push(...G.segPts(pts,e));if(open&&pts.length){const q=pts[pts.length-1];out.push({x:q.x,y:q.y,e:pts.length-1,t:0})}return out};
+/* 開いたパス（内部線）はパーツ（布）にならない線 */G.fl=P=>G.flat(P.pts,P.open);G.isLine=P=>!!(P&&P.kind==='line');
 G.hasCurve=pts=>pts.some(p=>p.hi||p.ho);
 /* 曲線上の位置 t で分割して新しいアンカーを入れる（形を保つ） */
 G.splitAt=(pc,e,t)=>{const n=pc.pts.length,a=pc.pts[e],b=pc.pts[(e+1)%n],c=G.curve(a,b);let P;
