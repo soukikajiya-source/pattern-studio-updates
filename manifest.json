@@ -1,11 +1,11 @@
 {
- "version": "0.12.53",
+ "version": "0.12.54",
  "minShell": "0.5.0",
- "notes": "A4分割印刷・仕様書に型紙サイズ展開とマーキングのページ",
+ "notes": "3Dで服の寸法を測るツール・ハンガーに掛ける",
  "files": [
   {
    "path": "index.html",
-   "sha256": "ee75f34d88db88d0ac765e46cf9fc16979787e82ad43295d3c69924287e75fbd"
+   "sha256": "d397810e8fa60eea6e683247f108ecc0ef6fcf8cfe3c5c3919d7b06fb781ba76"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "87cc74e812a92370fadb72ff561eda5dd979fdda9c8a4142b553fa851d10ba25"
+   "sha256": "cfa9f0e6f51ef99888221dac8226c3bc339970603f9da2eb9ba6eaa0522ff697"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "1af01821c9e9d0c52111e6c68378ff405ea0c5966f9839561d37455e1b4ebdc5"
+   "sha256": "13be4cc3b39618efbada6f3f52162d211a8f50cd5b9dbeefeef29b5e602454c7"
   },
   {
    "path": "js/cloth.js",
