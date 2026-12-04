@@ -132,6 +132,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #svg.noedge .pt,#svg.noedge .pcsel,#svg.noedge .ctr{display:none}
 #svg .ctr2{cursor:move}
 .mbar{display:flex;gap:0;margin:0 4px}.mbar .mb{background:none;border:0;color:#d9d9d9;font-size:12.5px;padding:5px 9px;border-radius:4px;cursor:default}.mbar .mb:hover,.mbar .mb.on{background:#3d3d3d;color:#fff}
+.noPanels #dock,.noPanels #dgrip,.noPanels #tools,.noPanels #tools3,.noTools #tools{display:none!important}.infoP{position:absolute;right:10px;top:44px;z-index:6;background:rgba(40,40,40,.92);color:#ddd;border:1px solid #555;border-radius:6px;padding:6px 10px;font:11.5px ui-monospace,Menlo,monospace;line-height:1.6;pointer-events:none}.infoP b{font:600 11px system-ui;color:#aaa;display:block}#panel h3.flash{background:#3a63c9;color:#fff;transition:background .3s}
 .mdrop{position:fixed;z-index:9999;min-width:230px;background:#393939;border:1px solid #3a3e46;border-radius:6px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.45)}.mdrop button{display:flex;justify-content:space-between;gap:24px;width:100%;background:none;border:0;color:#e4e4e4;font-size:12.5px;text-align:left;padding:5px 10px;border-radius:4px}.mdrop button:hover{background:#3a63c9;color:#fff}.mdrop kbd{font:11px ui-monospace,Menlo,monospace;color:#9aa1ad}.mdrop button:hover kbd{color:#e6ecff}.mdrop hr{border:0;border-top:1px solid #3a3e46;margin:4px 6px}
 .zbar{position:absolute;left:8px;bottom:6px;display:flex;align-items:center;gap:2px;background:rgba(38,38,38,.85);border:1px solid #474747;border-radius:5px;padding:2px 4px;z-index:3}.zbar input{width:56px;background:#262626;border:1px solid #474747;color:#e4e4e4;font-size:11.5px;padding:2px 4px;border-radius:3px;text-align:right}.zbar .zb{background:none;border:0;color:#d2d2d2;font-size:12px;padding:2px 6px;cursor:pointer;border-radius:3px}.zbar .zb:hover{background:#3d3d3d}
 #info2d{position:absolute;right:10px;bottom:6px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#b3b3b3;background:rgba(38,38,38,.78);padding:2px 8px;border-radius:4px;pointer-events:none;z-index:3;white-space:nowrap}
@@ -293,7 +294,61 @@ kbd{font-family:ui-monospace,Menlo,monospace}
 @media print{body.printSpec>*:not(.app){}body.printSpec header.top,body.printSpec .page:not(#pg-spec),body.printSpec .spbar,body.printSpec .spadd,body.printSpec .spx,body.printSpec .spop{display:none!important}
  body.printSpec #pg-spec{display:block!important;position:static!important;overflow:visible!important}body.printSpec .specwrap{background:#fff;overflow:visible;height:auto}body.printSpec .sppages{padding:0;gap:0}
  body.printSpec .sppage{box-shadow:none;page-break-after:always}body.printSpec .sptb input,body.printSpec .spv input,body.printSpec .spv select{border-color:transparent;appearance:none}@page{size:A4 landscape;margin:0}}
+/* ライトテーマ（イラレ風の明るいグレー） */
+html.light{color-scheme:light;--bg:#e6e6e6;--pane:#f2f2f2;--pane2:#e8e8e8;--line:#cfcfcf;--ink:#222;--mute:#6e6e6e;--sel:#1473e6;--selbg:rgba(20,115,230,.12);--selln:rgba(20,115,230,.6);--mut:#777}
+html.light body{background:#e6e6e6;color:#222}
+html.light .top{background:#f5f5f5;border-bottom:1px solid #d4d4d4}
+html.light .mbar .mb{color:#333}html.light .mbar .mb:hover,html.light .mbar .mb.on{background:#e0e0e0;color:#111}
+html.light .mdrop{background:#fbfbfb;border-color:#cfcfcf;box-shadow:0 8px 24px rgba(0,0,0,.18)}html.light .mdrop button{color:#222}html.light .mdrop button:hover{background:#1473e6;color:#fff}html.light .mdrop kbd{color:#888}html.light .mdrop hr{border-top-color:#e0e0e0}
+html.light .btn,html.light .top select{background:#fff;color:#222;border-color:#c9c9c9}
+html.light .btn:hover{background:#f0f0f0;border-color:#b0b0b0}
+html.light .btn.on,html.light .seg .btn.on,html.light .cbar .cbt.sg.on{background:#dbe8fb;color:#0d5bbd;border-color:#8bb6ee}
+html.light .btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}html.light .btn.primary:hover{background:#f05a4e;border-color:#f05a4e}
+html.light .tabs a{color:#555}html.light .tabs a.on{background:#e3e3e3;color:#111}
+html.light .tb{color:#444}html.light .tb:hover{background:#e3e3e3;color:#111}html.light .tb.on{background:#d3d3d3;color:#111}
+html.light .tb.grp::after{border-right-color:#777;border-bottom-color:#777}
+html.light .pal{background:#ededed;border-color:#d4d4d4}html.light .pal hr{border-top-color:#d4d4d4}
+html.light .pal3,html.light .vbtns .btn,html.light .ov.tr .btn,html.light .ov.tl .btn{background:rgba(250,250,250,.94);color:#333}
+html.light .v3{background:radial-gradient(110% 80% at 50% 25%,#f4f4f4 0%,#d9d9d9 55%,#c4c4c4 100%)}
+html.light .v2{background:#c9c9c9}
+html.light .dtabs{background:#e8e8e8}html.light .dtabs button{color:#666}html.light .dtabs button.on{color:#111;background:#f2f2f2}
+html.light .panel h3,html.light .panel h3.fh:hover{color:#222}
+html.light .row input[type=text],html.light .row input[type=number],html.light .row input[data-num],html.light .ro,html.light select,html.light textarea,html.light .refpt,html.light .refpt button,html.light .lyin,html.light .cmd input,html.light .snapm select{background:#fff;color:#222;border-color:#c4c4c4}
+html.light .refpt button{border-color:#999}
+html.light .cbar{background:#f2f2f2;border-bottom-color:#d4d4d4}html.light .cbar .cn input,html.light .cbar .cbt{background:#fff;color:#222;border-color:#c4c4c4}html.light .cbar .cb{color:#444}html.light .cbar .cb:hover{background:#e3e3e3;color:#111}html.light .cbar .sep{background:#d0d0d0}html.light .cbar .cseg{border-color:#c4c4c4}
+html.light .ctx,html.light .fly,html.light .lymenu,html.light .snapm{background:#fbfbfb;border-color:#cfcfcf;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+html.light .ctx button,html.light .fly button,html.light .lymenu button,html.light .ctx .cgrp summary{color:#222}
+html.light .ctx button:hover,html.light .fly button:hover,html.light .ctx .cgrp summary:hover,html.light .snapm label:hover{background:#e6eefb}
+html.light .lymenu button:hover{background:#1473e6;color:#fff}
+html.light .ctx kbd,html.light .fly kbd,html.light .ctx .ch{color:#888}html.light .ctx hr,html.light .lymenu hr,html.light .snapm hr{border-top-color:#e0e0e0}
+html.light .tip{background:#fff;color:#333;border-color:#ccc;box-shadow:0 6px 24px rgba(0,0,0,.18)}html.light .tip b{color:#111}
+html.light #hint,html.light #info2d,html.light .zbar{background:rgba(245,245,245,.9);color:#444;border-color:#cfcfcf}
+html.light .zbar input{background:#fff;color:#222;border-color:#c4c4c4}html.light .zbar .zb{color:#333}html.light .zbar .zb:hover{background:#e3e3e3}
+html.light .infoP{background:rgba(250,250,250,.95);color:#333;border-color:#ccc}
+html.light .lyh{color:#333}html.light .lyr:hover,html.light .histtab .hpi:hover{background:#e6eefb}html.light .lyb{color:#666}html.light .lyb:hover{color:#111;background:#e0e0e0}
+html.light .lyL.act{background:#dbe8fb}html.light .lyK,html.light .lyc{color:#666}html.light .lyar{color:#555}html.light .lyar:hover{background:#e0e0e0;color:#111}
+html.light .lyr .lyb[data-v=hide],html.light .lyr .lyb[data-v=lock]{box-shadow:inset -1px 0 0 #ddd}
+html.light .lytag{background:#e0e0e0;color:#333}html.light .lyth{background:#fff;border-color:#ccc}
+html.light .lytg.on{box-shadow:0 0 0 2px #f2f2f2,0 0 0 3.5px var(--lc,#4f8bff)}html.light .lyr .lytg.on{border-color:#333}
+html.light .chl li,html.light .histtab .hpi{color:#333;border-bottom-color:#e2e2e2}
+html.light .allh{color:#333}html.light .allr{border-bottom-color:#e0e0e0}
+html.light .specwrap{background:#d0d0d0}
+html.light .toast{background:#333}
+html.light .memoEd{background:rgba(255,255,255,.96);color:#222}
+html.light .hcard .hth{background-color:#f6f6f6}
+/* 2D 型紙：明るいグレーの台紙に濃い線 */
+html.light #svg{background:#d4d4d4}
+html.light #svg .g1{stroke:var(--gridc,#c6c6c6)}html.light #svg .g2{stroke:var(--gridc,#b4b4b4)}
+html.light #svg .pc{stroke:#2a2a2a}html.light #svg .sa{stroke:#6a6a6a}
+html.light #svg .pt,html.light #svg .pt.sm,html.light #svg .hd,html.light #svg .lep,html.light #svg .lcw,html.light #svg .cpm{fill:#fff}
+html.light #svg .nm{fill:#1f1f1f}html.light #svg .dm{fill:#555}
+html.light #svg .rul{fill:#ececec}html.light #svg .rulc{fill:#e0e0e0}html.light #svg .rt{stroke:#888}html.light #svg .rtx{fill:#555}
+html.light #svg .pend,html.light #svg .nt,html.light #svg .hvA{stroke:#222}html.light #svg .hvE,html.light #svg .bbh{fill:#fff}
+html.light #svg.outline .pc:not(.plh){stroke:#222!important}
+html.light #svg .memo text{stroke:rgba(255,255,255,.8)}
+html.light #svg .gl{stroke:#888}
 </style>
+<script>try{document.documentElement.classList.toggle('light',localStorage.getItem('ps_theme')!=='dark')}catch(e){document.documentElement.classList.add('light')}</script>
 </head>
 <body>
 <header class="top">

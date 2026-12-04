@@ -1,11 +1,11 @@
 {
- "version": "0.12.50",
+ "version": "0.12.51",
  "minShell": "0.5.0",
- "notes": "顔立ちに「すっきり（キリッと）」を追加、アジア系・アフリカ系を削除",
+ "notes": "ライトテーマ（イラレ風の明るいグレー）と、表示・ウィンドウメニューの追加",
  "files": [
   {
    "path": "index.html",
-   "sha256": "27cf370a3622502e615cc29928afe717be0b2b41b9c5a60a361ccedc4462205a"
+   "sha256": "67024f55178480a9893cf9c541b28a303fafdec6c3eea486bf3082c8a2c3f2c3"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "aaf9e5645ca44860e1c21f6457629a43be4d90c5d6c18dd04c58361a15a6ccd6"
+   "sha256": "c0e9e3370c1fdc4865c11e2367b89e19b9e257e8252cb970f45325c37e59dc0a"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b0aaf7f86653317bbb7fa20b8b803892d0cbe49f275074c643fc9df166e77808"
+   "sha256": "5f20f9181110c5d6c7480b42e3a6fd654abc3be7a848a09bc3e3d99575856dd4"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "f36266bc803e22abb20be5d05799df5250dd49ceb7f4b6002fd62780534ecf1f"
+   "sha256": "2b4369d9d4d0e764793266f7a1c873bbbce9b147fa70e8ff5be1e86ab4d4089f"
   },
   {
    "path": "js/geom.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "9cd4fd627fe78d46f1d9dc71260249bc9682edc19db137c2702aa85e1f0478a2"
+   "sha256": "9194a951af30feb4330c31e92cc12b41ecd5d124f0eb66f943766669a374e9fe"
   },
   {
    "path": "js/mhdata.js",
