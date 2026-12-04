@@ -1,11 +1,11 @@
 {
- "version": "0.12.63",
+ "version": "0.12.64",
  "minShell": "0.5.0",
- "notes": "ヘルプ（なんでも聞いて）・パーツ別保存・マイ生地",
+ "notes": "コメントと共有ファイルでの共同作業",
  "files": [
   {
    "path": "index.html",
-   "sha256": "b101a65ea4d6850222e0ed0799f850d2dd6c6f7b4e3af400f6af4ffb674a2607"
+   "sha256": "4bd8a5784d03e39437f7d98bc225d10352f1e4d92fee14551b302980fdeeb546"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "86fac5817aba010d7fedd36487b9448f7769e06d452b4c7cf283b4c2b7e216de"
+   "sha256": "7b0881353cca251cca5a5726d6a228cf0a07c75f76e44cdddc90fa9953ab2fd8"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "3f8b523ed7f87f87d9c1bb9ae8c1b5e985a5dcff04731a23aa95023b4ceb6a7c"
+   "sha256": "6349709013797e7dc1d523d1e659067fb7e7c4633532d6138ed54ee50db53d1a"
   },
   {
    "path": "js/cloth.js",
@@ -53,7 +53,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "f36f80b8a10dbddfb9accf0d4d6a0c1898344a483c11191f5f264928e8201eac"
+   "sha256": "1e6d4124310c3f4d97bfc0b40941fe9f7100ccb2a1091b08ce93c9d1c6657941"
   },
   {
    "path": "js/mhdata.js",
