@@ -1,11 +1,11 @@
 {
- "version": "0.12.42",
+ "version": "0.12.43",
  "minShell": "0.5.0",
- "notes": "髪のてっぺんの穴と、唇が二重に見えるのを修正",
+ "notes": "唇の二重を形で修正、髪を細く、複数縫製の向き、レイヤーのゴミ箱ドラッグ、ホバーで光る・中心と辺の真ん中の印、整列ガイド",
  "files": [
   {
    "path": "index.html",
-   "sha256": "ad5a68bc78b7a2a52da9a9af99f0404bb088cd83cfd9b6d3e52f49213a5a664f"
+   "sha256": "c934247c2eb7ebd1125bf69c69092ffeb550e76fb98c8621b50b474825c3a166"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2c648cd1e538c5ece66469acf1b08bbb50041479c266eb07222fe15895da449a"
+   "sha256": "1d3976dff61289bf8861781b44d357ba1d11435cc9083bb0b9c1c8931376912d"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "706b0aa69efb836ba9df92fff938fbbc1a8d49c3e7e604d7e8beb7a74e6639bd"
+   "sha256": "bd57f45f00a345784b566fc7091c600d75ff29e4527ef67a5d49e65d34556dda"
   },
   {
    "path": "js/changes.js",
-   "sha256": "4186a837fea1bb5f7dd8c3a5d21613bd08ee65c06b1fc66b679d21ab883c1a32"
+   "sha256": "f02bbfec144402d03072353a4451b63c7f042976e3dc420e2fd125b64a32d705"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "d7d841193c7a9c851d3a6c834b38557192d5d2803c85115eca34e104279b23b4"
+   "sha256": "875d0cf6b7c4a25ad9a432f5553391f5aa35a2ae895585ee8cd927724b78b133"
   },
   {
    "path": "js/geom.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "8abcb3c78612824999cb7525b59520bec90969836e4c0ecb4d13f85006845ead"
+   "sha256": "836e4cf490edf8c22372f41d9e8ed7504b3b80138453e6bd88149c3b7da9605b"
   },
   {
    "path": "js/library.js",

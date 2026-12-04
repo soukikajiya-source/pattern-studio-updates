@@ -103,7 +103,12 @@ function shape(o,M){
       if(best){let ya=9,yb=-9;for(let i=0;i<NB;i++){const fx=(Y[i*3]-cx)/sc,fy=(Y[i*3+1]-ey)/sc;if(Math.abs(fx)<.004&&Y[i*3+2]>ez-.06*sc&&Math.abs(fy-best.c)<.012){if(fy>best.c)ya=Math.min(ya,fy);else yb=Math.max(yb,fy)}}
         if(ya<9&&yb>-9){const mf=(ya+yb)/2,c0=(ya-yb)/2*sc,my=ey+mf*sc,g=.012*sc,e=.00025;J.mouthFy=mf;
           if(c0>e)for(let i=0;i<NB;i++){const fx=Math.abs((Y[i*3]-cx)/sc)/.0255;if(fx>1.2||Y[i*3+2]<ez-.08*sc)continue;const d=Y[i*3+1]-my,ad=Math.abs(d);if(ad>=g)continue;
-            const t=Math.max(0,Math.min(1,(fx-.75)/.45)),c=c0*(1-t*t*(3-2*t));if(c<=e)continue;const nd=ad<c?ad/c*e:e+(ad-c)*(g-e)/(g-c);Y[i*3+1]=my+Math.sign(d)*nd}}}}
+            const t=Math.max(0,Math.min(1,(fx-.75)/.45)),c=c0*(1-t*t*(3-2*t));if(c<=e)continue;const nd=ad<c?ad/c*e:e+(ad-c)*(g-e)/(g-c);Y[i*3+1]=my+Math.sign(d)*nd}}
+        /* 口の中の壁（唇の裏側）を口の線へ寄せてつぶす：唇の間から口の中や暗い帯が見えない、閉じた口にする */
+        {const my2=ey+J.mouthFy*sc,NC=24,zc=new Float32Array(NC*2).fill(-9),col=x=>Math.max(0,Math.min(NC-1,Math.floor((x/sc/.0255+1.1)/2.2*NC)));
+          for(let i=0;i<NB;i++){const x=Y[i*3]-cx,fx=Math.abs(x/sc)/.0255;if(fx>1.1)continue;const d=Y[i*3+1]-my2;if(Math.abs(d)>.012*sc||Y[i*3+2]<ez-.07*sc)continue;const c=col(x)*2+(d>0?1:0);zc[c]=Math.max(zc[c],Y[i*3+2])}
+          for(let i=0;i<NB;i++){const x=Y[i*3]-cx,fx=Math.abs(x/sc)/.0255;if(fx>1.1)continue;const d=Y[i*3+1]-my2;if(Math.abs(d)>.011*sc)continue;const z=Y[i*3+2],zf=zc[col(x)*2+(d>0?1:0)];if(zf<-8||z<ez-.07*sc)continue;
+            const back=zf-z;if(back<.003*sc)continue;const k=Math.min(1,(back-.003*sc)/(.003*sc))*(1-Math.max(0,(fx-.85)/.25));Y[i*3+1]=my2+d*(1-.97*k)}}}}
   }
   return{Y,J,hs}}
 function pose(o,M,Y,J,hs){
@@ -295,7 +300,7 @@ function hairShell(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;
     const capY=ey+.035;if(!bz)for(let v=0;v<R.length;v++){const y=pos[v*3+1];if(y<capY)continue;const [a,b,r]=bin(pos[v*3],y,pos[v*3+2]),need=M2[b*NTH+a];if(!need)continue;const want=need+(bz?.003:sh?.006:.008)*ss(capY,capY+.03,y);if(r<want){const k=want/r;pos[v*3]=C[0]+(pos[v*3]-C[0])*k;pos[v*3+1]=C[1]+(y-C[1])*k;pos[v*3+2]=C[2]+(pos[v*3+2]-C[2])*k}}}
   const idx=[];for(let a=0;a<NT;a++)for(let k=0;k<NR;k++){const v=a*(NR+1)+k,w=(a+1)*(NR+1)+k;idx.push(v,w,v+1,v+1,w,w+1)}
   const parts=[{pos,idx:new Uint32Array(idx),uv}];
-  const cen=[0,ey-.03,zc],specs=bz?[]:[{pos,NA:NT,NK:NR,ix:(a,k)=>a*(NR+1)+k,wrap:true,n:sh?900:st==='long'?2100:1600,len:sh?[.85,1]:[.78,1],ext:sh||tied?0:st==='long'?.05:.07,lift:sh?.002:tied?.002:.007,fly:sh?10:30,per:6,cw:1.8,w:sh?.0065:.0095,off:sh?.0015:.0022,lay:3,cen,crown:.06}];
+  const cen=[0,ey-.03,zc],specs=bz?[]:[{pos,NA:NT,NK:NR,ix:(a,k)=>a*(NR+1)+k,wrap:true,n:sh?1800:st==='long'?4000:3200,len:sh?[.85,1]:[.8,1],ext:sh||tied?0:st==='long'?.04:.05,lift:sh?.002:tied?.002:.006,fly:sh?4:10,per:8,cw:1.5,w:sh?.0042:.0055,off:sh?.0015:.0022,lay:3,cen,crown:.06}];
   /* ポニーテール・おだんご：根元は髪の面の少し内側から出す */
   if(st==='pony'||st==='bun'){const cy=st==='pony'?ey+.035:ey+.08,ar=Math.round(NT/2),kk=(()=>{let best=0,bd=1e9;for(let k=0;k<=NR;k++){const d=Math.abs(Yv[ar*(NR+1)+k]-cy);if(d<bd){bd=d;best=k}}return best})(),rr=R[ar*(NR+1)+kk],P0=[0,cy,zc-rr];
     if(st==='pony'){const NS=30,NC=20,tp=[],tu=[],ti=[];let pz=P0[2]+.012;
