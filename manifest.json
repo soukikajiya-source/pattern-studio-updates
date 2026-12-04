@@ -1,11 +1,11 @@
 {
- "version": "0.12.62",
+ "version": "0.12.63",
  "minShell": "0.5.0",
- "notes": "DXF読み込み・複数スラッシュ展開・ブレンド",
+ "notes": "ヘルプ（なんでも聞いて）・パーツ別保存・マイ生地",
  "files": [
   {
    "path": "index.html",
-   "sha256": "a6e79a71bf4c0c00267bfa5fd76c4ac827e6fe38fe69d762c704f90a3028bf6c"
+   "sha256": "b101a65ea4d6850222e0ed0799f850d2dd6c6f7b4e3af400f6af4ffb674a2607"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "ecf525cc4c6cc14153a36e4e007d598b2aa497f5676fe0aeaf6cf7a617ea7f40"
+   "sha256": "86fac5817aba010d7fedd36487b9448f7769e06d452b4c7cf283b4c2b7e216de"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d38c445262c5b948d4ca0192f49565673ec890584c1548d0e265537dbdffc356"
+   "sha256": "3f8b523ed7f87f87d9c1bb9ae8c1b5e985a5dcff04731a23aa95023b4ceb6a7c"
   },
   {
    "path": "js/cloth.js",
@@ -40,6 +40,10 @@
    "sha256": "13a235ec4e5ad6a416b6f2168a573640c4042442b57da42f8b1edb8cfd927f15"
   },
   {
+   "path": "js/help.js",
+   "sha256": "dadc44ad18629e048fc40de7115756c86d27304ad1308b2dcfe479204fc93f1b"
+  },
+  {
    "path": "js/layers.js",
    "sha256": "454926599f1cebc6a8588f6851b66ede94ae7a001f502cdf5087140f4006649a"
   },
@@ -49,7 +53,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "ca66f76422f1f638a70ac25e9eff972deb5095431273319e1f12efd0a1e80e6b"
+   "sha256": "f36f80b8a10dbddfb9accf0d4d6a0c1898344a483c11191f5f264928e8201eac"
   },
   {
    "path": "js/mhdata.js",

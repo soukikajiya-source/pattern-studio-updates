@@ -1,0 +1,71 @@
+/* ヘルプ（なんでも聞いて）：やりたいことを日本語で打つと、使う機能・ツール・メニューを探して、その場で使えるようにする。
+   通信はしない（この中の説明・ツール・メニュー・更新内容から探す） */
+(()=>{
+const X=()=>window.__ps,A=()=>X()&&X().app;
+/* 自分で書いた「やりたいこと → 手順」 */
+const TOPICS=[
+ ['服を着せる・3Dで見る','縫い合わせたい辺を縫製ツール（N）で2本続けてクリックすると縫い目ができ、3Dで自動で着せます。うまく着ないときは「着せ直す」。','tool:sew'],
+ ['縫い合わせる・縫い目を作る','縫製ツール（N）：1本目の辺→2本目の辺の順にクリック。何本もまとめるときは複数縫製（⇧N）。','tool:sew'],
+ ['ダーツを入れる','ダーツツール（D）で辺の上をクリックすると、その位置にダーツが入ります。幅と長さは右のパネルで変えられます。','tool:dart'],
+ ['タック・プリーツを入れる','タック（⇧T）やプリーツ（⇧P）ツールで辺をクリック。本数・幅は右のパネルで。','tool:tuck'],
+ ['フレア・ギャザー分を足す（切り開き）','1本なら展開ツール（K）で線を引いて広げる側をクリック。等分に何本も開くなら、パーツを選んで「スラッシュ展開（複数）」。','act:mslash'],
+ ['縫い代を付ける・変える','パーツを選んで右のパネルの縫い代、または縫い代ツール（E）で辺ごとに変えられます。角の形（突き合わせ・直角など）もパネルで。','tool:satool'],
+ ['サイズ展開（グレーディング）','パーツを選んで右のパネルの「グレーディングを始める」。サイズごとに点を動かす量を入れます。','none'],
+ ['合印（ノッチ）を入れる・合わせる','合印ツール（U）で辺をクリック。縫い合わせる辺どうしの合印をそろえるには、縫い目を選んで「合印を合わせる」。','tool:notch'],
+ ['寸法を測る','2Dは計測ツール（I）。3Dで服の上を測るときは「服の寸法を測る」（3Dで M）。縫い目の長さはパネルの「縫い目の長さチェック」。','tool:measure'],
+ ['アバターの体型・髪型・顔・ポーズを変える','上の「アバター編集」で身長・バスト・ウエストなどの寸法、髪型（アフロ・ドレッドなども）、顔、ポーズを変えられます。','hash:#avatar'],
+ ['ポケット・ヨークの位置を描く','内部の長方形（⇧G）や内部線ツール（G）でパーツの中に描きます。別のパーツにするならトレース（⇧I）。','tool:irect'],
+ ['生地・色を変える','パーツを選んで右のパネルの「外観」で生地と色を選びます。よく使う生地は「マイ生地」に保存できます。','none'],
+ ['柄・画像・ロゴを入れる（プリント・刺繍）','プリントツール（Y）でパーツの上をクリックして文字や画像を置きます。刺繍にすると3Dで盛り上がります。','tool:print'],
+ ['ボタン・ファスナーを付ける','ボタンツール（⇧O）やファスナーツール（⇧X）。いろいろな形は「ボタン集」「ファスナー集」から。','tool:button'],
+ ['ステッチ（飾り縫い）を入れる','ステッチツール（J）で辺をクリック。針目・幅・糸の太さはパネルで。','tool:stitch'],
+ ['実寸で印刷する・PDFにする','ファイル →「PDF で書き出し（実寸）」。家のプリンターなら「A4 に分割して印刷用」。','menu:PDF で書き出し（A4'],
+ ['イラストレーターで開く・やり取りする','ファイル →「イラレ連携…」、または書き出しで Illustrator（.ai）を選びます。.ai はこのアプリでそのまま開き直せます。','menu:イラレ連携'],
+ ['CADに渡す・DXF','書き出し → DXF（CAD・カッティング用）。CADの型紙を読み込むときはファイル →「読み込む（SVG・AI・PDF・DXF）」。','menu:読み込む（SVG'],
+ ['用尺を計算する・マーキング','書き出し →「用尺・マーカーを計算…」。生地幅を入れると必要な長さが出ます。','none'],
+ ['仕様書（テックパック）を作る','上の「仕様書」タブで、ハンガーイラスト・寸法表・縫製仕様が自動でできます。項目は編集できます。','hash:#spec'],
+ ['画像で保存する・レンダリング','ファイル →「レンダリング（3D の画像）…」で照明・背景を選んで高画質で保存。','menu:レンダリング'],
+ ['他の3Dソフトに持っていく','ファイル →「OBJ で書き出す」。テクスチャの並びは「UV 編集…」で調整できます。','menu:OBJ で書き出す'],
+ ['小物・家具・マネキンを置く','ファイル →「3Dモデル（OBJ）を読み込む…」。布がその形に当たります。','menu:3Dモデル（OBJ）'],
+ ['歩かせる・動きを見る','3D上の「歩く」ボタン。BVH のモーションはアバター編集から読み込めます。','none'],
+ ['きつい所を見る（フィット）','3D上の「フィットマップ」「ストレイン」「圧力」で色分けして見られます。','none'],
+ ['元に戻す・やり直す','⌘Z で元に戻す、⇧⌘Z でやり直す。履歴パネルから好きな時点にも戻れます。','none'],
+ ['保存する・開く','⌘S で保存。作った服はライブラリにも入ります。型紙だけ・アバターだけ・生地だけの保存はファイル メニューから。','none'],
+ ['あいだの形・中間サイズを作る（ブレンド）','2つのパーツを選んで ⌥⌘B。あいだの形を好きな枚数作れます。','act:blend'],
+ ['左右対称のパーツを作る','パーツを選んで「左右反転コピー」。縫うときは「左右対称に縫う」をオンにすると反対側も一緒に縫われます。','none'],
+ ['画面の色・ダークモード','表示 →「画面の色」でライト／ダークを切り替えます。','none'],
+];
+/* 言い方のゆれ（打った言葉 → 中で使っている言葉） */
+const SYN=[['ぬう','縫'],['縫う','縫製 縫い合わせ'],['くっつけ','縫製 連結'],['つなげ','縫製 連結'],['きせ','着せ 3D'],['着せ','3D 縫製'],['広げ','展開 フレア'],['ひろげ','展開'],['フレア','展開'],['ギャザー','展開 シャーリング'],['布','生地'],['きじ','生地'],['いろ','色'],['カラー','色'],['印刷','PDF 実寸'],['プリンタ','PDF A4'],['はかる','計測 測る 寸法'],['測る','計測 寸法'],['サイズ','寸法 グレーディング'],['体型','アバター 寸法'],['体','アバター'],['マネキン','アバター OBJ'],['ロゴ','プリント 刺繍'],['文字','プリント 文字'],['刺繍','プリント 刺繍'],['保存','保存 書き出し'],['書き出','書き出し 保存'],['エクスポート','書き出し'],['インポート','読み込む'],['読み込','読み込む'],['ひらく','開く'],['もどす','元に戻す'],['戻','元に戻す'],['取り消','元に戻す'],['消す','削除 消しゴム'],['削除','削除'],['切る','はさみ ナイフ 切り開き'],['きる','はさみ ナイフ'],['回す','回転'],['反転','反転 リフレクト'],['左右','左右 反転 対称'],['大きく','拡大'],['小さく','縮小'],['ボタン','ボタン'],['チャック','ファスナー'],['ジッパー','ファスナー'],['ポケット','ポケット 内部 長方形'],['髪','髪型 アバター'],['顔','顔 アバター'],['線','内部線 ペン'],['曲線','曲線 ペン'],['ペン','ペン'],['点','アンカーポイント'],['角','角 アンカー'],['ズーム','ズーム'],['動かす','移動 選択'],['並べ','整列 配置'],['揃え','整列'],['画像','画像 レンダリング PNG'],['写真','レンダリング 画像'],['動画','ターンテーブル 動画'],['歩','歩く'],['きつ','フィット ストレイン 圧力'],['しわ','アイロン ストレイン'],['アイロン','アイロン'],['仕様書','仕様書 テックパック'],['イラレ','Illustrator イラレ'],['ai','Illustrator'],['cad','DXF'],['3d','3D'],['ダーツ','ダーツ'],['タック','タック'],['プリーツ','プリーツ'],['ひだ','プリーツ タック'],['縫い代','縫い代'],['ぬいしろ','縫い代'],['合印','合印 ノッチ'],['ノッチ','合印 ノッチ'],['用尺','用尺 マーカー'],['生地幅','用尺']];
+const STOP=/(したい|したらいい|したら|できる|できます|ですか|ますか|ません|どうやって|どうすれば|どうする|やり方|方法|には|って|かな|ください|教えて|ほしい|欲しい|たい|の|を|が|に|で|は|と|へ|も|か|？|\?|。|、|！|!|\s)+/g;
+const norm=s=>String(s||'').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[（）()「」『』・…:：\/\[\]【】,，.．]/g,' ');
+const grams=s=>{const t=norm(s).replace(/\s+/g,' '),g=new Set();for(const w of t.split(' ')){if(!w)continue;if(w.length===1)g.add(w);for(let i=0;i+1<w.length;i++)g.add(w.slice(i,i+2))}return g};
+let IDX=null;
+function build(){const a=A(),L=[];if(!a)return[];const H=a._helpSrc||{};
+  for(const [t,d,act] of TOPICS)L.push({kind:'やり方',title:t,desc:d,act});
+  for(const [id,n,k] of H.TL||[])L.push({kind:'ツール',title:n,desc:(H.HINTS||{})[id]||'',key:k,act:'tool:'+id});
+  for(const x of H.TOOLS3||[])if(x)L.push({kind:'3Dツール',title:x[1],desc:'3D の画面で使うツール',key:x[2],act:'tool3:'+x[0]});
+  const M=PS.menuAll?PS.menuAll():[];for(const [mn,items] of M)for(const it of items||[]){if(!it)continue;const f=typeof it[1]==='function'?it[1]:it[2];if(typeof f!=='function')continue;L.push({kind:'メニュー',title:it[0],desc:mn+' メニュー',key:typeof it[1]==='string'?it[1]:'',act:f})}
+  const C=PS.changes&&PS.changes.done||[];for(const v of C)for(const s of v.items||[]){const m=/^([^：:]{2,30})[：:](.+)$/.exec(s);L.push({kind:'できること',title:m?m[1]:s.slice(0,28),desc:m?m[2]:s,act:null,ver:v.v})}
+  for(const r of L){r.g=grams(r.title+' '+r.title+' '+r.desc);r.gt=grams(r.title)}return L}
+function expand(q){let s=q;for(const [k,v] of SYN)if(norm(q).includes(norm(k)))s+=' '+v;return s}
+function search(q){if(!IDX)IDX=build();const raw=norm(q).replace(STOP,' ').trim();if(!raw)return[];const Q=grams(expand(raw)),Qr=grams(raw);
+  const out=[];for(const r of IDX){let sc=0;for(const g of Q){if(r.gt.has(g))sc+=2.2;else if(r.g.has(g))sc+=1}for(const g of Qr)if(r.gt.has(g))sc+=1.2;sc=sc/Math.sqrt(4+r.g.size*.15);if(r.kind==='やり方')sc*=1.35;if(r.kind==='できること')sc*=.8;if(r.kind==='3Dツール')sc*=.85;if(norm(r.title).includes(raw))sc+=3;if(sc>.35)out.push({r,sc})}
+  out.sort((a,b)=>b.sc-a.sc);const seen=new Set();return out.filter(({r})=>{const k=r.kind+r.title;if(seen.has(k))return false;seen.add(k);return true}).slice(0,8).map(x=>x.r)}
+function run(r){const a=A();if(!r.act||!a)return;if(typeof r.act==='function'){close();setTimeout(r.act,0);return}const [k,v]=r.act.split(/:(.*)/s);
+  if(k==='tool'){if(location.hash!=='#work')location.hash='#work';a.setTool&&a.setTool(v);X().toast(`「${r.title}」ツールにしました`)}else if(k==='tool3'){a._helpSrc.setTool3(v);X().toast(`3D の「${r.title}」にしました`)}
+  else if(k==='hash')location.hash=v;else if(k==='menu'){const it=IDX.find(x=>x.kind==='メニュー'&&x.title.startsWith(v));if(it){close();setTimeout(it.act,0)}}
+  else if(k==='act'){if(v==='mslash'){const P=a.sel&&a.sel.type==='piece'&&a.st.pieces.find(q=>q.id===a.sel.p);if(P)a.multiSlash(P);else X().toast('先にパーツを選んでください')}if(v==='blend')a.blendDlg()}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let el=null;
+function close(){if(el){el.remove();el=null}}
+function open(q){if(el){el.querySelector('input').focus();return}IDX=null;el=document.createElement('div');el.className='helpP';
+  el.innerHTML=`<div class="hh"><b>ヘルプ</b><button class="btn" data-hx>×</button></div><input type="search" placeholder="やりたいことを入れてください（例：裾を広げたい、実寸で印刷）"><div class="hr"></div>`;
+  document.body.appendChild(el);const inp=el.querySelector('input'),res=el.querySelector('.hr');let cur=[];
+  const show=()=>{const q2=inp.value.trim();cur=q2?search(q2):[];res.innerHTML=!q2?`<p class="note">例：「服を着せたい」「ダーツを入れる」「CAD に渡したい」「ロゴを刺繍に」</p><div class="hex">${['服を着せたい','フレアを足したい','実寸で印刷','寸法を測りたい','他の3Dソフトに持っていく'].map(s=>`<button class="btn" data-hq="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:cur.length?cur.map((r,i)=>`<div class="hi" data-hi="${i}"><div class="ht"><span class="hk">${r.kind}</span>${esc(r.title)}${r.key?`<kbd>${esc(r.key)}</kbd>`:''}</div>${r.desc&&r.desc!==r.title?`<div class="hd">${esc(r.desc)}</div>`:''}${r.act?`<button class="btn primary" data-hgo="${i}">使う</button>`:''}</div>`).join(''):'<p class="note">見つかりませんでした。別の言い方で試してください（例：「縫う」「広げる」「保存」）。</p>'};
+  inp.addEventListener('input',show);inp.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&cur[0]&&cur[0].act)run(cur[0])});
+  el.addEventListener('click',e=>{if(e.target.closest('[data-hx]'))close();const g=e.target.closest('[data-hgo]');if(g)run(cur[+g.dataset.hgo]);const h=e.target.closest('[data-hq]');if(h){inp.value=h.dataset.hq;show()}});
+  if(q){inp.value=q}show();inp.focus()}
+document.addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();e.stopPropagation();el?close():open()}},true);
+PS.help={open,close,search,_build:()=>{IDX=build();return IDX.length}};
+})();
