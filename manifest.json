@@ -1,7 +1,7 @@
 {
- "version": "0.12.47",
+ "version": "0.12.48",
  "minShell": "0.5.0",
- "notes": "パンツが落ちる修正・重なり縫製・縫い合わせ編集・表示非表示・⇧R",
+ "notes": "仕様書のフラット図・項目編集",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f36d4f85af45c5bc71ae914f5e46ae63f554c70d83f2971751ceee9cf263b41e"
+   "sha256": "6126b2f7369e5cb31c466ce7a1cb10a938ad0c8aa980ece6ac62fdf57c8b1c5d"
   },
   {
    "path": "js/cloth.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "960c61365478f17e15755091178a9160983b7393450fb47270f4d30fc0ab84d5"
+   "sha256": "1569006dd756ca2463e186b1b6a2d0064644011d3ac769d74513feeeeb8efb4f"
   },
   {
    "path": "vendor/OrbitControls.js",
