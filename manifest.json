@@ -1,11 +1,11 @@
 {
- "version": "0.12.45",
+ "version": "0.12.46",
  "minShell": "0.5.0",
- "notes": "複数縫製の向き・中心つまみ・仕様書プロ化",
+ "notes": "縫製タブの右クリック・…メニュー",
  "files": [
   {
    "path": "index.html",
-   "sha256": "1a897aeb1e9dfe30cbc6d72575c55ae64cb7dfb28f38a797263bf9f23eb9fd2e"
+   "sha256": "25b07e1c561e17ad1839168c6ca915bd33bba23f4867dde1ecd9ad4f746d7844"
   },
   {
    "path": "js/ai.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b41f5c8f47c9d69496f8784beed662db07cc54f6eb0146b87007731e5d954e22"
+   "sha256": "3895410d48e5e0c41b61af647bef65b7dcc4a75cbfdc9a4cdf11577f8aef833f"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "86c1ebb86d679da48cb1172d5d63bb74171ac71ffc2529c9056b3ba2631be914"
+   "sha256": "4be34cf9bd76fbf8c7f6c55e3cb0acac174a833dbb4070e411bffe19d90904c6"
   },
   {
    "path": "js/geom.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "836e4cf490edf8c22372f41d9e8ed7504b3b80138453e6bd88149c3b7da9605b"
+   "sha256": "87033e4b8a297dcb5f01abac0f8b1f73b7b280480bcf657d8d5e15366dac54af"
   },
   {
    "path": "js/library.js",
