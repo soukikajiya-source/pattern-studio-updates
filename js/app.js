@@ -106,11 +106,18 @@ app.sewClick=(side,extend,kind)=>{const pd=app.pending;
   if(!pd){app.pending=side;E.render();app.hint('もう一方の線をクリック');return}
   app.pending=null;app.addSeam(pd,side,kind)};
 /* 複数縫製：A側の線を何本でも → Enter → B側の線を何本でも → Enter */
+/* 複数縫製の向き：同じパーツで続けてクリックした線は、クリックした順に一続き（前の線の終わり→次の線の始まり）になるよう向きを決める。
+   端がぴったり一致しなくても一番近いつながり方を選ぶ（マーベラスと同じく、最初にクリックした線から順に縫う） */
+function chainFlip(L){const d=(u,v)=>Math.hypot(u.x-v.x,u.y-v.y);let i=0;while(i<L.length){let j=i;const P=piece(L[i].p);while(j+1<L.length&&piece(L[j+1].p)===P)j++;
+    if(P&&j>i){const S=[];for(let k=i;k<=j;k++){const o=G._sidePts(P,L[k]);S.push(o&&o.length>1?[o[0],o[o.length-1]]:null)}
+      if(S.every(Boolean)){const n=j-i+1,cost=[[0,0]],from=[[0,0]];/* f=0:そのまま（始→終） f=1:逆向き */const en=(k,f)=>f?S[k][0]:S[k][1],stt=(k,f)=>f?S[k][1]:S[k][0];
+        for(let k=1;k<n;k++){cost[k]=[0,0];from[k]=[0,0];for(const f of [0,1]){let bc=1e9,bf=0;for(const g of [0,1]){const c=cost[k-1][g]+d(en(k-1,g),stt(k,f));if(c<bc){bc=c;bf=g}}cost[k][f]=bc;from[k][f]=bf}}
+        let f=cost[n-1][0]<=cost[n-1][1]?0:1;for(let k=n-1;k>=0;k--){L[i+k].flip=!!f;f=from[k][f]}}}
+    i=j+1}}
 app.multiAdd=side=>{const m=app.multi||(app.multi={a:[],b:[],stage:'a'}),L=m[m.stage],i=L.findIndex(x=>sameSide(x,side));
   if(i>=0)L.splice(i,1);else{L.push(side);
     /* つながった辺を続けてクリックしたら、クリックした順に一続きで縫う（1本ずつのクリック位置で向きが逆にならない） */
-    if(L.length>1){const A=L[L.length-2],B=side,pA=piece(A.p),pB=piece(B.p);if(pA&&pA===pB){const sa=G._sidePts(pA,A),sb=G._sidePts(pB,B);if(sa&&sb&&sa.length>1&&sb.length>1){const eq=(u,v)=>Math.hypot(u.x-v.x,u.y-v.y)<.05,a0=sa[0],a1=sa[sa.length-1],b0=sb[0],b1=sb[sb.length-1];
-      const prevFixed=L.length>2&&piece(L[L.length-3].p)===pA;if(prevFixed){const end=A.flip?a0:a1;if(eq(end,b0))B.flip=false;else if(eq(end,b1))B.flip=true}else{const pick=[[a1,b0,false,false],[a1,b1,false,true],[a0,b0,true,false],[a0,b1,true,true]].find(([u,v])=>eq(u,v));if(pick){A.flip=pick[2];B.flip=pick[3]}}}}}}
+    chainFlip(L)}
   E.render();
   app.hint(m.stage==='a'?`1組目：${m.a.length}本選択中。Enterで相手側の選択へ（Escで中止）`:`2組目：${m.b.length}本選択中。Enterで縫い合わせ（Escで中止）`)};
 app.multiNext=()=>{const m=app.multi;if(!m)return false;

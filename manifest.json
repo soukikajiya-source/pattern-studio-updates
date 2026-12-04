@@ -1,11 +1,11 @@
 {
- "version": "0.12.44",
+ "version": "0.12.45",
  "minShell": "0.5.0",
- "notes": "肌テクスチャ・内部線のセンター点・仕様書ページ",
+ "notes": "複数縫製の向き・中心つまみ・仕様書プロ化",
  "files": [
   {
    "path": "index.html",
-   "sha256": "4a876bdbd51ebfa521d7a5bfb60acb197823d2871e8cfa2fb2af1671015aa256"
+   "sha256": "1a897aeb1e9dfe30cbc6d72575c55ae64cb7dfb28f38a797263bf9f23eb9fd2e"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "af8bf4f3e73e7541d0acefebc6dfbe0f9a75cfef5cafa0eb93fb4f3990f85aa2"
+   "sha256": "bd35bacdb26641e618dfc7567e6757fab4903062c39dda9c95039152d12c1efe"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f50b9c2685983971f25e4f275574d1bc2d7df2b3f0c29e1f4640f3c3a4a72e1a"
+   "sha256": "b41f5c8f47c9d69496f8784beed662db07cc54f6eb0146b87007731e5d954e22"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "f2974d8aadc155a4482deba8f91a432f57774538aebd277285b39026a8bf1e41"
+   "sha256": "86c1ebb86d679da48cb1172d5d63bb74171ac71ffc2529c9056b3ba2631be914"
   },
   {
    "path": "js/geom.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "3dbb3e8fe4d13be5b1622414e99c16a2e61457c1aa14b79c306091e2aec847ee"
+   "sha256": "960c61365478f17e15755091178a9160983b7393450fb47270f4d30fc0ab84d5"
   },
   {
    "path": "vendor/OrbitControls.js",
