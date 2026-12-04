@@ -422,6 +422,7 @@ const BSHAPE={round:'丸',square:'四角',oval:'楕円',dome:'ドーム'};const 
 const ZT={coil:'コイル',metal:'金属',vislon:'ビスロン（樹脂）',concealed:'コンシール（隠し）'},ZE={closed:'止め（片開き）',open:'オープン（分かれる）',two:'ダブル（両開き）'},ZP={std:'標準',ring:'リング',tab:'細長タブ',leather:'革タブ'};
 const HAIRS={short:'ショート',buzz:'ベリーショート（坊主）',mash:'マッシュ',cpart:'センターパート',bob:'ボブ',perm:'パーマ',afro:'アフロ',long:'ロング',dread:'ドレッド',pony:'ポニーテール',bun:'おだんご',none:'なし'};
 const HAIRC={'#1a1614':'黒','#2f2012':'こげ茶','#5a3a22':'茶','#8a6040':'明るい茶','#c9a66b':'金','#7a3020':'赤茶','#8a8580':'グレー','#d8d4cc':'白','#b8707e':'ピンク','#36456e':'青'};
+const SHOES_L={'':'はだし',sneaker:'スニーカー（底 3cm）',loafer:'ローファー（2.5cm）',pumps:'パンプス（ヒール 5cm）',heel:'ハイヒール（9cm）',boots:'ショートブーツ（4cm）'},SHOES={sneaker:{h:.03,hb:.03,c:0xf2f2f2,sole:0xd8d8d8,top:.085},loafer:{h:.025,hb:.025,c:0x3b2a20,sole:0x1d1612,top:.06},pumps:{h:.012,hb:.05,c:0x161616,sole:0x111111,top:.045,heel:1},heel:{h:.015,hb:.09,c:0x7a1020,sole:0x111111,top:.04,heel:1},boots:{h:.04,hb:.04,c:0x4a3324,sole:0x1d1612,top:.17}};
 const FACES={'':'標準','oval':'たまご形','round':'丸顔','square':'四角','triangular':'三角（あごが広い）','diamond':'ひし形','rectangular':'面長'};
 app.setGender=g=>{if((app.body.form==='m'?'m':'f')===g&&app.body.height!==130)return;const keep={armAngle:app.body.armAngle,elbow:app.body.elbow,skin:app.body.skin};Object.assign(app.body,BODYP[g],keep);delete app.body.name;store.set('body',app.body);
   if(page==='avatar')app.avPanel();syncGender();scheduleBody();toast(g==='m'?'男性の体に切り替えました':'女性の体に切り替えました')};
@@ -454,6 +455,7 @@ app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変�
     <h3>顔</h3>${sel('b.faceLook','顔の表現',{mannequin:'マネキン風（なめらか）',soft:'やわらかい',natural:'ナチュラル（目・鼻・口がはっきり）'},app.body.faceLook||'natural')}
     ${sel('b.faceShape','顔の形',FACES,app.body.faceShape||'')}${sel('b.faceEth','顔立ち',{'':'標準',sharp:'すっきり（キリッと）'},['','sharp'].includes(app.body.faceEth)?app.body.faceEth:'')}
     ${[['noseW','鼻の幅'],['noseL','鼻の長さ'],['mouthW','口の幅'],['lips','唇の厚み'],['chinW','あごの幅'],['chinP','あごの出方'],['cheek','頬骨']].map(([k,l])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="-1" max="1" step="0.1" value="${+(app.body[k]||0)}"><span>−1〜1</span></div></div>`).join('')}
+    <h3>靴</h3>${sel('b.shoes','靴',SHOES_L,app.body.shoes||'')}<p class="note">靴の底・ヒールの高さの分だけ床が下がるので、裾の長さを靴を履いた状態で確かめられます。</p>
     <h3>髪</h3><div class="btns">${Object.entries(HAIRS).map(([k,v])=>`<button class="btn${(app.body.hair||'short')===k?' on':''}" data-hair="${k}">${v}</button>`).join('')}</div>
     <div class="hcol">${Object.entries(HAIRC).map(([c,n])=>`<button class="sw${(app.body.hairColor||'#2f2012')===c?' on':''}" data-hc="${c}" style="background:${c}" title="${n}" aria-label="髪の色：${n}"></button>`).join('')}</div>
     <p class="note">マネキンの肌を選んでいるときは、髪は出ません。</p><h3>寸法（cm）</h3>`;
@@ -475,7 +477,7 @@ function onPanel(e,final){
   if(k.startsWith('t3.')){const P=piece(app.sel.p);if(!P)return;const kk=k.slice(3),T=Object.assign({x:0,y:0,z:0,rx:0,ry:0,rz:0},P.t3||{}),dv=+v-(T[kk]||0);if(!dv)return;
     const snap=JSON.stringify(app.st);T[kk]=+(+v).toFixed(2);P.t3=T;if(kk.length===1)move3(P,{[kk]:dv/100});else rot3(P,'xyz'.indexOf(kk[1]),dv*Math.PI/180);app.commit(snap,false);return}
   if(k.startsWith('o.')){if(k==='o.lineWu'){const cur=E.lineWpx();app.opt.lineWu=v;app.opt.lineWv=+(cur/{px:1,pt:96/72,mm:96/25.4}[v]).toFixed(2)}else app.opt[k.slice(2)]=v;store.set('opt',app.opt);E.render();if(k==='o.unit'||k==='o.lineWu'){app.setPanel();app.panel();const h=$('#u2d');if(h)h.textContent=app.uLabel()}if(k==='o.tips'&&!v)$('#tip').classList.remove('on');return}
-  if(k.startsWith('b.')){const kk=k.slice(2);app.body[kk]=['skin','form','model','faceShape','faceEth','faceLook','hair','hairColor'].includes(kk)?v:Math.max(+t.min||0,Math.min(+t.max||999,+v));store.set('body',app.body);
+  if(k.startsWith('b.')){const kk=k.slice(2);app.body[kk]=['skin','form','model','faceShape','faceEth','faceLook','hair','hairColor','shoes'].includes(kk)?v:Math.max(+t.min||0,Math.min(+t.max||999,+v));store.set('body',app.body);
     t.value=app.body[kk];
     if(kk==='skin'){skinMat();scheduleBody()}else if(kk==='hairColor'){hairColorSet()}else if(PK.includes(kk)&&!app.opt.poseKeep&&previewBody()){scheduleBody()}else scheduleBody();return}
   if(k.startsWith('m.')){if(!final)return;app.sim[k.slice(2)]=v;store.set('sim',app.sim);scheduleRebuild(false);return}
@@ -1014,7 +1016,7 @@ function skinTint(F,m){faceU.uFOn.value=0;if(!F.mh||!F.M.eyes)return;const P=m.p
 function buildBody(){setTimeout(()=>{if(app.tool3==='arr')arrDots(true)},0);F=PS.body.bake(app.body);const m=PS.body.mesh(F);skinTint(F,m);
   for(const o of [bodyMesh,hairMeshObj,...eyeObjs])if(o){scene.remove(o);o.geometry.dispose();o.children.forEach(ch=>ch.geometry&&ch.geometry.dispose())}
   {const real=app.body.skin!=='mannequin'&&app.body.skin!=='dark',t=real&&m.uv?skinTexFor(F.M.o.form==='m'?'m':'f'):null;faceU.uSk.value=t;faceU.uSkOn.value=t?1:0;if(t&&t.userData.avg)faceU.uSkAvg.value.copy(t.userData.avg)}
-  if(bodyMat.vertexColors!==!!m.col){bodyMat.vertexColors=!!m.col;bodyMat.needsUpdate=true}bodyMesh=new THREE.Mesh(geo(m),bodyMat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;scene.add(bodyMesh);
+  if(bodyMat.vertexColors!==!!m.col){bodyMat.vertexColors=!!m.col;bodyMat.needsUpdate=true}bodyMesh=new THREE.Mesh(geo(m),bodyMat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;scene.add(bodyMesh);buildShoes(m);
   const real=app.body.skin!=='mannequin'&&app.body.skin!=='dark';hairMeshObj=null;eyeObjs=[];
   if(real&&PS.body.hairMesh&&F.M.hair){const hm=PS.body.hairMesh(F);if(hm){try{hairlineTex(hm)}catch(e){}hairMeshObj=new THREE.Mesh(geo(hm),hairMat);hairMeshObj.castShadow=true;if(hm.cards){const cg=geo(hm.cards);if(hm.cards.tng)cg.setAttribute('tng',new THREE.BufferAttribute(hm.cards.tng,3));const cm=new THREE.Mesh(cg,cardMat);cm.onBeforeRender=(r,sc,cam)=>{cardMat.userData.hk.uL.value.copy(key.position).normalize().transformDirection(cam.matrixWorldInverse)};cm.castShadow=true;hairMeshObj.add(cm)}scene.add(hairMeshObj);hairMeshObj.userData.base=F.M.eyes[0].c.slice()}
     const nat=(app.body.faceLook||'natural')==='natural';eyeObjs=F.M.eyes.map(E=>{const o=new THREE.Mesh(new THREE.SphereGeometry(E.r*(nat?1:1.04),32,24),nat?eyeMat:bodyMat);o.position.set(E.c[0],E.c[1],E.c[2]-(nat?.0012:0));o.rotation.set(0,-Math.PI/2,0);o.userData.c=E.c.slice();scene.add(o);return o});
@@ -1611,6 +1613,27 @@ app.walkAnim=walkAnim;
 /* ---------- 断面表示（体と服を切って内側を見る） ---------- */
 const clipModes=[null,{n:[0,0,-1],l:'前半分を切る'},{n:[-1,0,0],l:'右半分を切る'}];let clipK=0;
 function setClip(k){clipK=k%clipModes.length;const m=clipModes[clipK];renderer.clippingPlanes=m?[new THREE.Plane(new THREE.Vector3(...m.n),0)]:[];bodyMat.side=m?THREE.DoubleSide:THREE.FrontSide;bodyMat.needsUpdate=true;$('#tClip').classList.toggle('on',!!m);{const b=$('#tClip');if(b.dataset.ico)b.dataset.tip=m?'断面：'+m.l.replace('を切る',''):'断面';else b.textContent=m?'断面：'+m.l.replace('を切る',''):'断面'}toast(m?`断面表示：${m.l}`:'断面表示をやめました')}
+/* ---------- 靴：足の形をもとに少し膨らませた靴を作り、底・ヒールの分だけ床を下げる ---------- */
+let shoeObj=null;app.floorY=0;
+function buildShoes(m){if(shoeObj){scene.remove(shoeObj);shoeObj.traverse(o=>o.geometry&&o.geometry.dispose());shoeObj=null}const T=SHOES[app.body.shoes];app.floorY=T?-T.hb:0;floor.position.y=app.floorY;if(S)S.floorY=app.floorY;if(!T||!m||!m.pos)return;
+  const P=m.pos,n=P.length/3,c1=new THREE.Color(T.c).convertSRGBToLinear(),c2=new THREE.Color(T.sole).convertSRGBToLinear(),grp=new THREE.Group();
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:app.body.shoes==='sneaker'?.85:.32,metalness:0});
+  const mk=(pos,col,idx)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.castShadow=true;grp.add(o)};
+  /* 輪をつないだ筒（rings: [[x,y,z]...] の配列） */const loft=(R,colF,capA,capB,inv)=>{const pos=[],col=[],idx=[],K=R[0].length;R.forEach((r,i)=>r.forEach((q,j)=>{pos.push(...q);const c=colF(q,i,j);col.push(c.r,c.g,c.b)}));
+    for(let i=0;i<R.length-1;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;if(inv)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d)}
+    for(const [ci,flip] of [[0,capA],[R.length-1,capB]]){if(flip==null)continue;let cx=0,cy=0,cz=0;for(const q of R[ci]){cx+=q[0];cy+=q[1];cz+=q[2]}const c0=pos.length/3;pos.push(cx/K,cy/K,cz/K);const cc=colF([cx/K,cy/K,cz/K],ci,0);col.push(cc.r,cc.g,cc.b);for(let j=0;j<K;j++){const a=ci*K+j,b=ci*K+(j+1)%K;if(!!flip!==!!inv)idx.push(c0,a,b);else idx.push(c0,b,a)}}
+    mk(pos,col,idx)};
+  for(const sd of [-1,1]){const V=[];for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(x*sd>.01&&y<.11)V.push([x,y,z])}if(V.length<20)continue;
+    let z0=1e9,z1=-1e9;for(const q of V)if(q[1]<.03){z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2])}const NZ=22,K=28,R=[],e=.006;
+    for(let i=0;i<=NZ;i++){const t=i/NZ,z=z0-.006+(z1-z0+.026)*t,band=V.filter(q=>Math.abs(q[2]-z)<(z1-z0)/NZ*1.2);let x0=1e9,x1=-1e9,yt=0;for(const q of band){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);yt=Math.max(yt,q[1])}if(!band.length){x0=x1=R.length?0:0}
+      const end=Math.min(1,Math.sin(Math.min(1,t/.08)*Math.PI/2),Math.sin(Math.min(1,(1-t)/.2)*Math.PI/2)),cx=band.length?(x0+x1)/2:sd*.09,hw=Math.max(.006,(band.length?(x1-x0)/2:.01)+e)*(.35+.65*end);
+      const yb=-T.h,ytop=Math.min(T.top,(band.length?yt:.03)+e)*(.45+.55*end)+(1-end)*.0,ring=[];
+      for(let j=0;j<K;j++){const an=j/K*2*Math.PI,c=Math.cos(an),s2=Math.sin(an),sx=Math.sign(c)*Math.pow(Math.abs(c),.5),sy=Math.sign(s2)*Math.pow(Math.abs(s2),.5),ym=(yb+ytop)/2,hh=(ytop-yb)/2;ring.push([cx+sx*hw,ym+sy*hh,z])}R.push(ring)}
+    loft(R,q=>q[1]<.002?c2:c1,false,true,true);
+    /* ヒール：かかとの下に細めのブロック */if(T.heel){const zc=z0+(z1-z0)*.1,cx=V.reduce((a,q)=>a+q[0],0)/V.length,hr=[],K2=16;for(const [y,r] of [[-T.h,.016],[-T.hb,.009]]){const ring=[];for(let j=0;j<K2;j++){const an=j/K2*2*Math.PI;ring.push([cx+Math.cos(an)*r,y,zc+Math.sin(an)*r*1.2])}hr.push(ring)}loft(hr,()=>c2,true,false)}
+    /* ブーツ：足首から上の筒 */if(T.top>.1){const R2=[],K3=28;for(let y=.06;y<=T.top+1e-6;y+=.01){const L=[];for(let i=0;i<n;i++){const yy=P[i*3+1];if(Math.abs(yy-y)<.006&&P[i*3]*sd>.01)L.push([P[i*3],P[i*3+2]])}if(L.length<6)continue;let ax0=1e9,ax1=-1e9,az0=1e9,az1=-1e9;for(const q of L){ax0=Math.min(ax0,q[0]);ax1=Math.max(ax1,q[0]);az0=Math.min(az0,q[1]);az1=Math.max(az1,q[1])}const cx=(ax0+ax1)/2,cz=(az0+az1)/2,rx=(ax1-ax0)/2+.008,rz=(az1-az0)/2+.008,ring=[];
+        for(let j=0;j<K3;j++){const an=j/K3*2*Math.PI;ring.push([cx+Math.cos(an)*rx,y,cz+Math.sin(an)*rz])}R2.push(ring)}if(R2.length>1)loft(R2,()=>c1,null,null)}}
+  shoeObj=grp;scene.add(shoeObj);if(app.hangerOn)shoeObj.visible=false}
 /* ---------- ハンガーに掛ける（アバターを消して、ハンガーだけに布を当てる） ---------- */
 let HF=null,hangerObj=null;app.hangerOn=false;
 function makeHanger(){if(!F||!F.M)return null;const E=F.M.eyes,ey=(E[0].c[1]+E[1].c[1])/2,W=Math.max(.15,(+app.body.shoulder||40)/200*1.02),ys=ey-.14;
@@ -1628,9 +1651,9 @@ function makeHanger(){if(!F||!F.M)return null;const E=F.M.eyes,ey=(E[0].c[1]+E[1
   grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hk),40,.0025,8,false),metal));grp.traverse(o=>{if(o.isMesh)o.castShadow=true});return{H,grp}}
 app.toggleHanger=on=>{app.hangerOn=on??!app.hangerOn;if(hangerObj){scene.remove(hangerObj);hangerObj=null}HF=null;
   if(app.hangerOn){const r=makeHanger();if(!r){app.hangerOn=false;toast('アバターの準備ができてから使ってください');return}HF=r.H;hangerObj=r.grp;scene.add(hangerObj)}
-  for(const o of [bodyMesh,hairMeshObj,...eyeObjs])if(o)o.visible=!app.hangerOn;floor.visible=true;$('#tHang')&&$('#tHang').classList.toggle('on',app.hangerOn);
+  for(const o of [bodyMesh,hairMeshObj,shoeObj,...eyeObjs])if(o)o.visible=!app.hangerOn;floor.visible=true;$('#tHang')&&$('#tHang').classList.toggle('on',app.hangerOn);
   if(S){S.settled=false;S.wake=S.t;S.t=0}if(app.hangerOn){buildSim(false);if(!playing)togglePlay()}toast(app.hangerOn?'ハンガーに掛けました（もう一度押すとアバターに戻します）':'アバターに戻しました');if(!app.hangerOn){buildSim(false);if(!playing)togglePlay()}};
-const simF=()=>app.hangerOn&&HF?HF:F;
+const simF=()=>{if(S)S.floorY=app.floorY;return app.hangerOn&&HF?HF:F};
 /* ---------- 服の上で寸法を測る（3D） ---------- */
 const M3={pts:[],closed:false};const m3Line=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x1fb8ff,depthTest:false}));m3Line.renderOrder=13;m3Line.visible=false;scene.add(m3Line);
 const m3Lab=document.createElement('div');m3Lab.className='m3lab';m3Lab.hidden=true;stage.appendChild(m3Lab);

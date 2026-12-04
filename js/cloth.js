@@ -202,13 +202,13 @@ function tieSeams(S,sk,fix){const {x,y,z,w,ea,e0,e1,eu,ox,oy,oz}=S,fp=S.flatP;fo
   x[a]+=cx*wa;y[a]+=cy*wa;z[a]+=cz*wa;x[b]-=cx*wb;y[b]-=cy*wb;z[b]-=cz*wb;x[d]-=cx*wd;y[d]-=cy*wd;z[d]-=cz*wd;
   /* fix：位置だけ直して速さは変えない（揺れの原因にしない） */if(fix){ox[a]+=cx*wa;oy[a]+=cy*wa;oz[a]+=cz*wa;ox[b]-=cx*wb;oy[b]-=cy*wb;oz[b]-=cz*wb;ox[d]-=cx*wd;oy[d]-=cy*wd;oz[d]-=cz*wd}}}
 function collide(S,F,fric){
-  const {n,x,y,z,ox,oy,oz,w}=S,m0=.006,g=F.g,LY=S.lay;
+  const {n,x,y,z,ox,oy,oz,w}=S,m0=.006,g=F.g,LY=S.lay,FY=S.floorY||0;
   for(let i=0;i<n;i++){if(w[i]===0)continue;let px=x[i],py=y[i],pz=z[i];const d=F.sample(px,py,pz);let hit=false;const m=(LY?m0+LY[i]*.004:m0)+(S.th?Math.max(0,S.th[i]-.0005):0);
     if(d<m){const vx=px-ox[i],vy=py-oy[i],vz=pz-oz[i];
       /* 細い腕や脚を突き抜けた（内側で外向きに進んでいる）ときは、来た側へ戻す */
       if(d<-.004&&g[0]*vx+g[1]*vy+g[2]*vz>0){const gx=g[0],gy=g[1],gz=g[2],od=F.sample(ox[i],oy[i],oz[i]);if(od>d){px=ox[i];py=oy[i];pz=oz[i];const d2=F.sample(px,py,pz);if(d2<m){const k=m-d2;px+=g[0]*k;py+=g[1]*k;pz+=g[2]*k}}else{const k=m-d;px+=gx*k;py+=gy*k;pz+=gz*k}}
       else{const k=m-d;px+=g[0]*k;py+=g[1]*k;pz+=g[2]*k}hit=true}
-    if(py<.002){py=.002;hit=true}
+    if(py<FY+.002){py=FY+.002;hit=true}
     if(!hit)continue;
     if(fric){const dx=px-x[i],dy=py-y[i],dz=pz-z[i],dl=Math.sqrt(dx*dx+dy*dy+dz*dz);
       if(dl>1e-7){const nx=dx/dl,ny=dy/dl,nz=dz/dl,vx=px-ox[i],vy=py-oy[i],vz=pz-oz[i],vn=vx*nx+vy*ny+vz*nz,tx=vx-vn*nx,ty=vy-vn*ny,tz=vz-vn*nz,tl=Math.sqrt(tx*tx+ty*ty+tz*tz),lim=fric*(S.fr?S.fr[i]:1)*dl,s=tl<=lim?1:lim/tl;

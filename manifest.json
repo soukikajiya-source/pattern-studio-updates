@@ -1,7 +1,7 @@
 {
- "version": "0.12.54",
+ "version": "0.12.55",
  "minShell": "0.5.0",
- "notes": "3Dで服の寸法を測るツール・ハンガーに掛ける",
+ "notes": "アバターに靴・ヒール",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "cfa9f0e6f51ef99888221dac8226c3bc339970603f9da2eb9ba6eaa0522ff697"
+   "sha256": "88a618dce8c7682f952f563c24769fdd4e2a4f1d54787dd4328e6d67842b8cc6"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "13be4cc3b39618efbada6f3f52162d211a8f50cd5b9dbeefeef29b5e602454c7"
+   "sha256": "4489e88112f6124ea14f820cf211b36a469ea714871b00419f6bb63fb8ce50ca"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "b36006bf26008285e1363449721c9018952317aadceda0ec8a3ed04c820b6fa6"
+   "sha256": "fd62b355716940d038f6dde095312571c9d531df3a4449aeb6ef51567930f77f"
   },
   {
    "path": "js/editor2d.js",
