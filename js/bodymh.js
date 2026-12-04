@@ -26,7 +26,7 @@ function rotAbout(p,c,ax,ang){/* ロドリゲスの回転 */const x=p[0]-c[0],y=
 /* 顔の形（MakeHuman CC0 のターゲット）：疎な差分を足す */
 const FD=(()=>{const F=PS.mhface;if(!F)return null;const o={};for(const k in F)o[k]={i:b64(F[k].i,Uint16Array),d:b64(F[k].d,Int16Array)};return o})();
 function addFace(X,o){if(!FD)return;const add=(k,w)=>{const T=FD[k];if(!w||!T)return;const I=T.i,Dd=T.d;for(let n=0;n<I.length;n++){const v=I[n]*3;X[v]+=Dd[n*3]*1e-4*w;X[v+1]+=Dd[n*3+1]*1e-4*w;X[v+2]+=Dd[n*3+2]*1e-4*w}};
-  if(o.faceShape)add('h_'+o.faceShape,o.faceShapeK??.8);if(o.faceEth)add('eth_'+o.faceEth,o.faceEthK??1);
+  if(o.faceShape)add('h_'+o.faceShape,o.faceShapeK??.8);const FP={sharp:{h_oval:.5,nose_w:-.5,nose_l:.25,chin_p:.5,chin_w:-.3,cheek:.5,lips:-.08,mouth_w:-.1}}[o.faceEth];if(FP)for(const k in FP)add(k,FP[k]*(o.faceEthK??1));
   for(const [k,f] of [['noseW','nose_w'],['noseL','nose_l'],['mouthW','mouth_w'],['lips','lips'],['chinW','chin_w'],['chinP','chin_p'],['cheek','cheek']])add(f,(+o[k]||0)*.5)}
 /* ポーズに関係する値（これ以外が同じなら、ポーズの前までの形を使い回す＝ポーズの切り替えがなめらか） */
 const POSEK=['abdL','abdR','armAngle','elbow','armFwd','legSpread','swingL','swingR','elbowL','elbowR','elbowInL','elbowInR','legFwdL','legFwdR','kneeL','kneeR','skin','hair','hairColor','model'];
