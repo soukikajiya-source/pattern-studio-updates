@@ -1,7 +1,7 @@
 {
- "version": "0.12.61",
+ "version": "0.12.62",
  "minShell": "0.5.0",
- "notes": "UV編集・OBJ書き出し・折り角度ハンドル",
+ "notes": "DXF読み込み・複数スラッシュ展開・ブレンド",
  "files": [
   {
    "path": "index.html",
@@ -9,11 +9,11 @@
   },
   {
    "path": "js/ai.js",
-   "sha256": "060a3aafb6f4ff84e625b5d0e6bad3ce28375398b0dd5fe12d7dc3d671982376"
+   "sha256": "de144ad9695fa9ce0daccc483e3e8e6dbc66a2d1c0b9919ea115856571bc969b"
   },
   {
    "path": "js/app.js",
-   "sha256": "702ca5160f9da232a1e6531083dad3376c98bed77124ccf7207555039f673595"
+   "sha256": "ecf525cc4c6cc14153a36e4e007d598b2aa497f5676fe0aeaf6cf7a617ea7f40"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a077c114d93cd0b04d2f507eafd4fe98baabad9c6f21283ed935e6fd54e22218"
+   "sha256": "d38c445262c5b948d4ca0192f49565673ec890584c1548d0e265537dbdffc356"
   },
   {
    "path": "js/cloth.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "ab635fcbf86f63483d20c0457867fad5a6c61f70d84f8095b5d0dbf9ee7622db"
+   "sha256": "13a235ec4e5ad6a416b6f2168a573640c4042442b57da42f8b1edb8cfd927f15"
   },
   {
    "path": "js/layers.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "68ba2d43d13601a1e85ee847f5a6161c58d4a2638d9e5110704ced0513bbb266"
+   "sha256": "ca66f76422f1f638a70ac25e9eff972deb5095431273319e1f12efd0a1e80e6b"
   },
   {
    "path": "js/mhdata.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "e9f67919818cf00e3fd285ecd20db826f64fa3504aaa8b6e9fce2c736a51912f"
+   "sha256": "dd38651e86e51f8f6b21592d5cdb825bd926e10d02667fc3ac55eef62f65af24"
   },
   {
    "path": "js/spec.js",

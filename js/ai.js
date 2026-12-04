@@ -195,34 +195,112 @@ function build({paths,texts}){const g=G();if(paths.some(p=>p.grp==='PATTERN')){p
       if(q.hi&&q.ho){const c=q.hi.x*q.ho.y-q.hi.y*q.ho.x,L=Math.hypot(q.hi.x,q.hi.y)*Math.hypot(q.ho.x,q.ho.y);if(Math.abs(c)<.02*L&&q.hi.x*q.ho.x+q.hi.y*q.ho.y<0)q.smooth=true}return q});
     /* 時計回りにそろえる（パーツの向きを統一） */
     if(area(t.F)<0){pts.reverse();for(const p of pts){const h=p.hi;p.hi=p.ho;p.ho=h;if(!p.hi)delete p.hi;if(!p.ho)delete p.ho}}
-    const tx=texts.filter(x=>inside(t.F,x.x,x.y)).sort((a,b)=>a.y-b.y);const name=(tx[0]&&tx[0].s)||t.s.name||'';
+    const tx=texts.filter(x=>inside(t.F,x.x,x.y)).sort((a,b)=>(b.named?1:0)-(a.named?1:0)||a.y-b.y);const name=(tx[0]&&tx[0].s)||t.s.name||'';
     const lines=[];for(const s of paths){if(s.closed||s.pts.length<2)continue;const F=flatOf(s);if(!F.every(p=>inside(t.F,p.x,p.y)))continue;for(let i=0;i+1<F.length;i++)if(Math.hypot(F[i+1].x-F[i].x,F[i+1].y-F[i].y)>.2)lines.push({id:G().uid('l'),a:{x:F[i].x-b.x0,y:F[i].y-b.y0},b:{x:F[i+1].x-b.x0,y:F[i+1].y-b.y0}})}
     for(const {c,host} of inner)if(host===t){const F=c.F;for(let i=0;i<F.length;i++){const p=F[i],q=F[(i+1)%F.length];if(Math.hypot(q.x-p.x,q.y-p.y)>.2)lines.push({id:G().uid('l'),a:{x:p.x-b.x0,y:p.y-b.y0},b:{x:q.x-b.x0,y:q.y-b.y0}})}}
-    out.push({name:t.s.rid?(t.s.name||name):name,rid:t.s.rid,pts,lines,ox:b.x0,oy:b.y0})}
+    out.push({name:t.s.rid?(t.s.name||name):name,rid:t.s.rid,pts,lines,ox:b.x0,oy:b.y0,sa:t.s.sa})}
   return out}
 
 /* 埋め込んだ型紙アプリの情報を取り出す（見つからなければ null） */
 function projectFrom(text){const m=/\/PSProject (\d+) 0 R/.exec(text);if(!m)return null;const i=text.indexOf('\n'+m[1]+' 0 obj');if(i<0)return null;const a=text.indexOf('stream\n',i),b=text.indexOf('endstream',a);if(a<0||b<0)return null;
   const hx=text.slice(a+7,b).replace(/[^0-9a-fA-F]/g,'');const by=new Uint8Array(hx.length>>1);for(let k=0;k<by.length;k++)by[k]=parseInt(hx.substr(k*2,2),16);try{return new TextDecoder().decode(by)}catch(e){return null}}
 PS.projectFrom=projectFrom;
+/* ---------- DXF の読み込み（CAD・AAMA/ASTM の型紙） ---------- */
+function parseDXF(text){const L=text.split(/\r?\n/),pr=[];for(let i=0;i+1<L.length;i+=2){const c=parseInt(L[i].trim(),10);if(isNaN(c)){i--;continue}pr.push([c,L[i+1].trim()])}
+  let ins=0,sec='',poly=null,tgt=null,blk=null,list=null,bhead=false;const blocks={},ents=[];
+  for(let i=0;i<pr.length;i++){const [c,v]=pr[i];
+    if(c===9&&v==='$INSUNITS'){const n=pr[i+1];if(n&&n[0]===70)ins=+n[1]}
+    if(c!==0){if(bhead){if(c===2&&!blk.name)blk.name=v;else if(c===10)blk.bx=+v;else if(c===20)blk.by=+v}else if(tgt)tgt.g.push([c,v]);continue}
+    bhead=false;
+    if(v==='SECTION'){sec=(pr[i+1]||[])[1]||'';tgt=poly=null;list=sec==='ENTITIES'?ents:null;continue}if(v==='ENDSEC'){sec='';tgt=poly=null;list=null;continue}
+    if(sec==='BLOCKS'&&v==='BLOCK'){blk={name:'',bx:0,by:0,ents:[]};list=blk.ents;tgt=poly=null;bhead=true;continue}
+    if(sec==='BLOCKS'&&v==='ENDBLK'){if(blk&&blk.name)blocks[blk.name]=blk;blk=null;list=null;tgt=poly=null;continue}
+    if(!list){tgt=poly=null;continue}
+    if(v==='VERTEX'&&poly){const vx={t:'VERTEX',g:[]};poly.v.push(vx);tgt=vx;continue}
+    if(v==='SEQEND'){tgt=poly=null;continue}
+    const e={t:v,g:[],v:[]};list.push(e);tgt=e;poly=v==='POLYLINE'?e:null}
+  return{ins,blocks,ents}}
+const gv=(e,c,d)=>{const q=e.g.find(p=>p[0]===c);return q?q[1]:d},gn=(e,c,d=0)=>{const q=e.g.find(p=>p[0]===c);return q?+q[1]:d};
+/* 図形を「点の列（ベジェの取っ手つき）」にする。座標はファイルの単位のまま、変換 M をかける */
+function dxfShapes(D){const out=[],texts=[];
+  const arcSeg=(pts,cx,cy,r,a0,a1)=>{/* a0→a1（ラジアン）を90°以下に分けてベジェに */const n=Math.max(1,Math.ceil(Math.abs(a1-a0)/(Math.PI/2)-1e-9)),da=(a1-a0)/n,k=4/3*Math.tan(da/4)*r;
+    for(let s=0;s<n;s++){const t0=a0+da*s,t1=t0+da,P0=pts[pts.length-1];P0.ho={x:cx+r*Math.cos(t0)-k*Math.sin(t0),y:cy+r*Math.sin(t0)+k*Math.cos(t0)};const x1=cx+r*Math.cos(t1),y1=cy+r*Math.sin(t1);pts.push({x:x1,y:y1,hi:{x:x1+k*Math.sin(t1),y:y1-k*Math.cos(t1)}})}};
+  const bulgeTo=(pts,x1,y1,b)=>{const P0=pts[pts.length-1];if(!b||Math.abs(b)<1e-9){pts.push({x:x1,y:y1});return}const th=4*Math.atan(b),dx=x1-P0.x,dy=y1-P0.y,ch=Math.hypot(dx,dy);if(ch<1e-12)return;const r=ch/(2*Math.sin(Math.abs(th)/2)),mx=(P0.x+x1)/2,my=(P0.y+y1)/2,h=r*Math.cos(Math.abs(th)/2)*(b>0?1:-1)*(Math.abs(th)>Math.PI?-1:1);
+    const cx=mx-dy/ch*h,cy=my+dx/ch*h,a0=Math.atan2(P0.y-cy,P0.x-cx);arcSeg(pts,cx,cy,r,a0,a0+th);const L=pts[pts.length-1];L.x=x1;L.y=y1};
+  const vtx=(e)=>{/* LWPOLYLINE の 10/20/42 の並び */const V=[];let c=null;for(const [k,v] of e.g){if(k===10){c={x:+v,y:0,b:0};V.push(c)}else if(k===20&&c)c.y=+v;else if(k===42&&c)c.b=+v}return V};
+  const bspline=(e)=>{const deg=gn(e,71,3),K=e.g.filter(p=>p[0]===40).map(p=>+p[1]),C=[];let c=null;for(const [k,v] of e.g){if(k===10){c={x:+v,y:0};C.push(c)}else if(k===20&&c)c.y=+v}
+    const F=[];c=null;for(const [k,v] of e.g){if(k===11){c={x:+v,y:0};F.push(c)}else if(k===21&&c)c.y=+v}
+    if(C.length<deg+1||K.length!==C.length+deg+1)return F.length>1?F:C;const lo=K[deg],hi=K[C.length],N=Math.max(16,C.length*6),P=[];
+    for(let s=0;s<=N;s++){const t=Math.min(hi-1e-9,lo+(hi-lo)*s/N);let k=deg;while(k<C.length-1&&K[k+1]<=t)k++;const d=[];for(let j=0;j<=deg;j++)d.push({...C[k-deg+j]});
+      for(let r=1;r<=deg;r++)for(let j=deg;j>=r;j--){const i=k-deg+j,a=(t-K[i])/((K[i+deg-r+1]-K[i])||1);d[j]={x:(1-a)*d[j-1].x+a*d[j].x,y:(1-a)*d[j-1].y+a*d[j].y}}P.push(d[deg])}return P};
+  const tf=(M,p)=>({x:M[0]*p.x+M[1]*p.y+M[4],y:M[2]*p.x+M[3]*p.y+M[5]}),mul=(A,B)=>[A[0]*B[0]+A[1]*B[2],A[0]*B[1]+A[1]*B[3],A[2]*B[0]+A[3]*B[2],A[2]*B[1]+A[3]*B[3],A[0]*B[4]+A[1]*B[5]+A[4],A[2]*B[4]+A[3]*B[5]+A[5]];
+  const walk=(list,M,grpName,depth,blkLayer)=>{for(const e of list){const lay=String(gv(e,8,blkLayer||'0'));let pts=null,closed=false;
+    const push=(P,cl)=>{for(const p of P){const q=tf(M,p);for(const k of ['hi','ho'])if(p[k])p[k]=tf(M,p[k]);p.x=q.x;p.y=q.y}out.push({pts:P,closed:cl,layer:lay,grpName})};
+    if(e.t==='LINE')push([{x:gn(e,10),y:gn(e,20)},{x:gn(e,11),y:gn(e,21)}],false);
+    else if(e.t==='LWPOLYLINE'||e.t==='POLYLINE'){const V=e.t==='LWPOLYLINE'?vtx(e):e.v.map(v=>({x:gn(v,10),y:gn(v,20),b:gn(v,42)}));if(V.length<2)continue;closed=!!(gn(e,70)&1);const P=[{x:V[0].x,y:V[0].y}];
+      for(let i=1;i<V.length;i++)bulgeTo(P,V[i].x,V[i].y,V[i-1].b);if(closed&&V[V.length-1].b){bulgeTo(P,V[0].x,V[0].y,V[V.length-1].b)}else if(closed){const a=P[0],b=P[P.length-1];if(Math.hypot(a.x-b.x,a.y-b.y)>1e-9)P.push({x:a.x,y:a.y})}push(P,closed)}
+    else if(e.t==='ARC'||e.t==='CIRCLE'){const cx=gn(e,10),cy=gn(e,20),r=gn(e,40);let a0=e.t==='ARC'?gn(e,50)*Math.PI/180:0,a1=e.t==='ARC'?gn(e,51)*Math.PI/180:2*Math.PI;if(a1<=a0)a1+=2*Math.PI;const P=[{x:cx+r*Math.cos(a0),y:cy+r*Math.sin(a0)}];arcSeg(P,cx,cy,r,a0,a1);push(P,e.t==='CIRCLE')}
+    else if(e.t==='ELLIPSE'){const cx=gn(e,10),cy=gn(e,20),mx=gn(e,11),my=gn(e,21),ra=gn(e,40,1),t0=gn(e,41,0);let t1=gn(e,42,2*Math.PI);if(t1<=t0)t1+=2*Math.PI;const n=Math.max(12,Math.ceil((t1-t0)/(Math.PI/16))),P=[];for(let s=0;s<=n;s++){const t=t0+(t1-t0)*s/n;P.push({x:cx+mx*Math.cos(t)-my*ra*Math.sin(t),y:cy+my*Math.cos(t)+mx*ra*Math.sin(t)})}push(P,Math.abs(t1-t0-2*Math.PI)<1e-6)}
+    else if(e.t==='SPLINE'){const P=bspline(e);if(P.length>1)push(P.map(p=>({x:p.x,y:p.y})),!!(gn(e,70)&1))}
+    else if(e.t==='TEXT'||e.t==='MTEXT'){let s=String(gv(e,1,'')).replace(/\\P/g,' ').replace(/\\[A-Za-z][^;]*;/g,'').replace(/[{}]/g,'').trim();const m=/piece\s*name\s*:\s*(.+)/i.exec(s);if(m)s=m[1].trim();if(s){const q=tf(M,{x:gn(e,10),y:gn(e,20)});texts.push({x:q.x,y:q.y,s,named:!!m,layer:lay,grpName})}}
+    else if(e.t==='INSERT'&&depth<6){const B=D.blocks[gv(e,2,'')];if(!B)continue;const sx=gn(e,41,1),sy=gn(e,42,1),a=gn(e,50,0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+      const T=mul(M,[c*sx,-s*sy,s*sx,c*sy,gn(e,10),gn(e,20)]),T2=mul(T,[1,0,0,1,-B.bx,-B.by]);walk(B.ents,T2,grpName||B.name,depth+1,lay)}}};
+  walk(D.ents,[1,0,0,1,0,0],'',0,'');
+  /* INSERT が1つもない（ブロックに型紙だけ入っている）ファイルはブロックを並べる */
+  if(!out.length&&Object.keys(D.blocks).length){let x=0;for(const B of Object.values(D.blocks)){if(/^\*/.test(B.name))continue;const n0=out.length;walk(B.ents,[1,0,0,1,x-B.bx,-B.by],B.name,1,'');if(out.length>n0){let mx=-1e9;for(let k=n0;k<out.length;k++)for(const p of out[k].pts)mx=Math.max(mx,p.x);x=mx+10}}}
+  return{shapes:out,texts}}
+/* 開いた線（LINE・ARC のつながり）を端点でつないで閉じた輪郭にする */
+function chainShapes(S,tol){const open=S.filter(s=>!s.closed),res=S.filter(s=>s.closed),used=new Set(),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const rev=P=>P.slice().reverse().map(p=>({x:p.x,y:p.y,hi:p.ho,ho:p.hi}));
+  for(let i=0;i<open.length;i++){if(used.has(i))continue;used.add(i);let P=open[i].pts.map(p=>({...p})),grow=true;
+    while(grow){grow=false;const end=P[P.length-1];for(let j=0;j<open.length;j++){if(used.has(j)||open[j].layer!==open[i].layer||open[j].grpName!==open[i].grpName)continue;const Q=open[j].pts;let R=null;if(d(Q[0],end)<tol)R=Q.map(p=>({...p}));else if(d(Q[Q.length-1],end)<tol)R=rev(Q);if(!R)continue;used.add(j);if(R[0].hi===undefined)delete R[0].hi;end.ho=R[0].ho;R.shift();P.push(...R);grow=true;break}}
+    const cl=P.length>2&&d(P[0],P[P.length-1])<tol;res.push({pts:P,closed:cl,layer:open[i].layer,grpName:open[i].grpName})}
+  for(const s of res){for(const p of s.pts){for(const k of ['hi','ho'])if(!p[k])delete p[k]}if(s.closed){const a=s.pts[0],b=s.pts[s.pts.length-1];if(s.pts.length>2&&d(a,b)<tol){if(b.hi)a.hi=b.hi;s.pts.pop()}}}
+  return res}
+const DXFU={1:['インチ',2.54],2:['フィート',30.48],4:['mm',.1],5:['cm',1],6:['m',100]};
+/* 単位（cm に何倍するか）を決めて、取り込み用の {paths,texts} にする */
+function dxfData(text){const D=parseDXF(text),{shapes,texts}=dxfShapes(D);if(!shapes.length)throw'DXF の中に線が見つかりませんでした';
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of shapes)for(const p of s.pts){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}const ext=Math.max(x1-x0,y1-y0,1e-9);
+  const S=chainShapes(shapes,ext*4e-4),lays=new Set(S.map(s=>s.layer.toUpperCase()));
+  const aama=lays.has('1')&&[...D.ents].some(e=>e.t==='INSERT')||lays.has('1')&&lays.has('14');
+  /* 輪郭：仕上がり線（14・SEW）があればそれ、なければ裁ち線（1・CUT）、どちらもなければ全部 */
+  const has=n=>lays.has(n),netL=has('14')?'14':has('SEW')?'SEW':null,cutL=has('1')?'1':has('CUT')?'CUT':null,intL=new Set(['8','11','INTERNAL','DRILL','13']),skip=new Set(['4','NOTCH','7','GRAIN','2','TEXT','15']);
+  const guess=D.ins&&DXFU[D.ins]?D.ins:aama?1:ext>300?4:5;
+  const conv=k=>{const M=p=>({x:p.x*k,y:-p.y*k});const paths=[];for(const s of S){const U=s.layer.toUpperCase();let grp=null;if(netL||cutL){if(U===(netL||cutL))grp='PATTERN';else if(intL.has(U))grp='INTERNAL';else if(U===cutL&&netL)continue;else if(skip.has(U))continue;else grp='INTERNAL'}else if(skip.has(U))continue;
+      const P=s.pts.map(p=>{const q=M(p);if(p.hi){const h=M(p.hi);q.hi={x:h.x-q.x,y:h.y-q.y}}if(p.ho){const h=M(p.ho);q.ho={x:h.x-q.x,y:h.y-q.y}}return q});const o={pts:P,closed:s.closed,grp,name:s.grpName||''};
+      /* 縫い代：裁ち線と仕上がり線の面積の差 ÷ 周の長さ */
+      if(grp==='PATTERN'&&netL&&cutL&&s.closed){const fl=Q=>{const F=[];for(let i=0;i<Q.length;i++){const p=Q[i],q=Q[(i+1)%Q.length],h1=p.ho||p,h2=q.hi||q;for(let t=0;t<8;t++){const u=t/8,v=1-u;F.push({x:v*v*v*p.x+3*v*v*u*h1.x+3*v*u*u*h2.x+u*u*u*q.x,y:v*v*v*p.y+3*v*v*u*h1.y+3*v*u*u*h2.y+u*u*u*q.y})}}return F};
+        const N=fl(s.pts),ins=(F,x,y)=>{let c=false;for(let i=0,j=F.length-1;i<F.length;j=i++){const a=F[i],b=F[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c}return c};
+        const host=S.filter(c=>c.closed&&c.layer.toUpperCase()===cutL&&c.grpName===s.grpName).map(c=>fl(c.pts)).find(F=>ins(F,N[0].x,N[0].y));
+        if(host){const sd=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/L));return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t)};
+          const D=N.filter((_,i)=>i%2).map(p=>{let m=1e9;for(let i=0;i<host.length;i++)m=Math.min(m,sd(p,host[i],host[(i+1)%host.length]));return m}).sort((a,b)=>a-b),sa=D[D.length>>1]*k;if(sa>.05&&sa<6)o.sa=Math.round(sa*10)/10}}
+      paths.push(o)}
+    const tx=texts.filter(t=>!/^(\d+|annotation.*|size.*|quantity.*|category.*|style.*)$/i.test(t.s)||t.named).map(t=>({x:t.x*k,y:-t.y*k,s:t.s,named:t.named}));
+    /* 名前のついたテキスト（Piece Name:）を前に */tx.sort((a,b)=>(b.named?1:0)-(a.named?1:0));return{paths,texts:tx}};
+  return{conv,guess,ext,aama,count:S.filter(s=>s.closed).length}}
+function dxfDlg(text){return new Promise(res=>{let R;try{R=dxfData(text)}catch(e){X().toast('DXF を読めませんでした：'+(e.message||e));res(null);return}
+  const d=document.createElement('div');d.className='uvdlg';const opts=Object.entries(DXFU).map(([k,[n,f]])=>`<option value="${k}"${+k===R.guess?' selected':''}>${n}（全体 ${(R.ext*f).toFixed(1)} cm）</option>`).join('');
+  d.innerHTML=`<div class="uv-in" style="width:360px"><div class="rdh"><b>DXF を読み込む</b><button class="btn" data-d="x">×</button></div><p class="note">${R.aama?'AAMA / ASTM 形式の型紙です。':''}閉じた輪郭 ${R.count} 個。ファイルの単位を確かめてください（全体の大きさが合っていれば正解です）。</p>
+    <div class="row" style="display:grid;grid-template-columns:70px 1fr;gap:6px;align-items:center;margin:8px 0"><label>単位</label><select data-d="u">${opts}</select></div><div class="btns" style="display:flex;justify-content:flex-end;gap:6px"><button class="btn" data-d="x">やめる</button><button class="btn primary" data-d="ok">読み込む</button></div></div>`;
+  document.body.appendChild(d);d.addEventListener('click',e=>{const a=e.target.dataset.d;if(a==='x'){d.remove();res(null)}else if(a==='ok'){const u=+d.querySelector('select').value;d.remove();res(R.conv(DXFU[u][1]))}})})}
 async function importFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();let data;
   if(ext==='ai'||ext==='pdf'){const t=new TextDecoder('latin1').decode(new Uint8Array(await file.arrayBuffer()));const j=projectFrom(t);if(j&&X().app.openText){if(X().app.openText(j,file.name))X().toast('イラレ形式（.ai）の型紙を開きました（縫い合わせ・配置もそのまま）');return}}
-  try{if(ext==='svg'||file.type==='image/svg+xml')data=fromSVG(await file.text());else if(ext==='ai'||ext==='pdf'){const buf=await file.arrayBuffer(),head=new TextDecoder('latin1').decode(new Uint8Array(buf).slice(0,2048));
+  try{if(ext==='dxf'){data=await dxfDlg(await file.text());if(!data)return 0}else if(ext==='svg'||file.type==='image/svg+xml')data=fromSVG(await file.text());else if(ext==='ai'||ext==='pdf'){const buf=await file.arrayBuffer(),head=new TextDecoder('latin1').decode(new Uint8Array(buf).slice(0,2048));
       if(!head.includes('%PDF')&&head.includes('%!PS'))throw'古い形式の .ai です。イラストレーターで「PDF互換ファイルを作成」にチェックして保存し直すか、SVGで書き出してください';data=await fromPDF(buf)}
-    else throw'SVG・.ai・PDF を選んでください';
+    else throw'SVG・.ai・PDF・DXF を選んでください';
     const ps=build(data),app=X().app;
     /* 今の型紙の右側に並べる */let ox=0;for(const P of app.st.pieces){const b=G().bbox(G().flat(P.pts));ox=Math.max(ox,b.x0+b.w+P.ox)}const minx=Math.min(...ps.map(p=>p.ox)),miny=Math.min(...ps.map(p=>p.oy)),shift=app.st.pieces.length?ox+8-minx:-minx;
     const colors=['#2f4a7a','#7a2f3c','#3f6b5a','#8a7b5a','#6f8fb0','#c9a3d4'];const ids=[];
-    app.apply(()=>{ps.forEach((q,i)=>{const P=PS.newPiece(q.name||('パーツ'+(app.st.pieces.length+1)),[],{ox:+(q.ox+shift).toFixed(2),oy:+(q.oy-miny).toFixed(2),color:colors[i%colors.length],top:1.45});P.pts=q.pts;P.lines=q.lines;app.st.pieces.push(P);ids.push(P.id)});
+    app.apply(()=>{ps.forEach((q,i)=>{const P=PS.newPiece(q.name||('パーツ'+(app.st.pieces.length+1)),[],{ox:+(q.ox+shift).toFixed(2),oy:+(q.oy-miny).toFixed(2),color:colors[i%colors.length],top:1.45});P.pts=q.pts;P.lines=q.lines;if(q.sa!=null)P.sa=q.sa;app.st.pieces.push(P);ids.push(P.id)});
       app.select({type:'piece',p:ids[0],multi:ids.slice(1)});return true});
     if(app.autoArrange)app.autoArrange();
     PS.E&&PS.E.fit&&(PS.E.fit(),PS.E.render());
     toast(`${ps.length} 枚のパーツを読み込みました。縫製ツール（N）で縫い合わせると3Dで着せられます`);return ps.length}
   catch(e){toast('読み込めませんでした：'+(e&&e.message||e));console.error(e);return 0}}
-function pickFile(){const i=document.createElement('input');i.type='file';i.accept='.svg,.ai,.pdf,image/svg+xml,application/pdf';i.onchange=()=>{if(i.files[0])importFile(i.files[0])};i.click()}
+function pickFile(){const i=document.createElement('input');i.type='file';i.accept='.svg,.ai,.pdf,.dxf,image/svg+xml,application/pdf';i.onchange=()=>{if(i.files[0])importFile(i.files[0])};i.click()}
 /* 2Dの画面にファイルを落としても読み込む */
 addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.items||[]].some(x=>x.kind==='file'))e.preventDefault()});
-addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f||!/\.(svg|ai|pdf)$/i.test(f.name))return;e.preventDefault();importFile(f)});
+addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f||!/\.(svg|ai|pdf|dxf)$/i.test(f.name))return;e.preventDefault();importFile(f)});
 
 /* ================= 連携ファイル（イラストレーターと双方向） =================
    アプリ → 連携ファイル（SVG）に自動で書き込む。イラストレーターで編集して保存 → アプリが気づいて読み込み直す */
@@ -281,5 +359,5 @@ function linkMenu(btn){if(LK.h){stopLink();return}document.querySelectorAll('.ct
 function initLink(){const head=document.getElementById('expBtn')||document.getElementById('export');if(!head||document.getElementById('aiLink'))return;const b=document.createElement('button');b.className='btn';b.id='aiLink';head.after(b);b.onclick=()=>linkMenu(b);linkUI()}
 setTimeout(initLink,0);addEventListener('load',initLink);
 
-PS.ai={exportTile,aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
+PS.ai={dxfData,exportTile,aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
 })();

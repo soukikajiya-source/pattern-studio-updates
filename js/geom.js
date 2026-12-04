@@ -87,6 +87,24 @@ G.slash=(pc,P1,P2,amount,mode,side,hinge)=>{
     const out=[...F];if(H!==Eb){const r=rot(Eb);r.id=G.uid('p');out.push(r)}out.push(...M.map(rot));if(H!==Ea){const r=rot(Ea);r.id=G.uid('p');out.push(r)}return out};
   const A=build(1),B=build(-1);pc.pts=Math.abs(G.area(A))>=Math.abs(G.area(B))?A:B;
   return true};
+/* 複数スラッシュ展開：n 本の線で等分に切って、合計 total cm 広げる。dir：hem＝縦線・上が支点（裾を広げる）／top＝縦線・下が支点／par＝縦線・平行／hl・hr・hpar＝横線（左支点・右支点・平行） */
+G.multiSlash=(pc,n,total,dir)=>{G.flatten(pc);const F=G.flat(pc.pts),b=G.bbox(F),vert=!['hl','hr','hpar'].includes(dir),mode=/par$/.test(dir)?'parallel':'rotate',hinge=dir==='hem'||dir==='hl'?'a':'b',each=total/n;let ok=0;
+  /* 真ん中は動かさず、外側へ向かって開く：中心より右（下）の線は右（下）側を、左（上）の線は左（上）側を動かす。
+     外側の線から先に切ると、残りの線の位置は元のまま使える */
+  const fs=[];for(let i=1;i<=n;i++)fs.push(i/(n+1));const hi2=fs.filter(f=>f>=.5).sort((p,q)=>q-p),lo2=fs.filter(f=>f<.5).sort((p,q)=>p-q);
+  for(const f of [...hi2,...lo2]){const pos=f>=.5;let P1,P2,side;
+    if(vert){const x=b.x0+b.w*f;P1={x,y:b.y0-1};P2={x,y:b.y0+b.h+1};side={x:x+(pos?1:-1),y:b.cy}}else{const y=b.y0+b.h*f;P1={x:b.x0-1,y};P2={x:b.x0+b.w+1,y};side={x:b.cx,y:y+(pos?1:-1)}}
+    if(G.slash(pc,P1,P2,each,mode,side,hinge))ok++}
+  return ok};
+/* ブレンド：2つの形のあいだの形（t＝0〜1）。点の数が同じならそのまま、ちがえば長さで同じ数に取り直す */
+G.blendPts=(A,B,t)=>{const L=(a,b2)=>a+(b2-a)*t;
+  if(A.length===B.length)return A.map((p,i)=>{const q=B[i],r=G.P(L(p.x,q.x),L(p.y,q.y));for(const k of ['hi','ho'])if(p[k]||q[k]){const u=p[k]||{x:0,y:0},v=q[k]||{x:0,y:0};r[k]={x:L(u.x,v.x),y:L(u.y,v.y)}}if(p.smooth&&q.smooth)r.smooth=true;return r});
+  const rs=(pts,N)=>{const F=G.flat(pts),C=[0];for(let i=1;i<=F.length;i++)C.push(C[i-1]+G.dist(F[i-1],F[i%F.length]));const T=C[C.length-1],out=[];let j=0;for(let k=0;k<N;k++){const d=T*k/N;while(j<F.length-1&&C[j+1]<d)j++;const a=F[j],c=F[(j+1)%F.length],u=(d-C[j])/((C[j+1]-C[j])||1);out.push({x:a.x+(c.x-a.x)*u,y:a.y+(c.y-a.y)*u})}return out};
+  const N=Math.max(24,Math.min(200,Math.round((G.flat(A).length+G.flat(B).length)/2))),a=rs(A,N);let c=rs(B,N);
+  /* 向きをそろえて、始点は a の始点にいちばん近い点に */if(Math.sign(G.area(a))!==Math.sign(G.area(c)))c.reverse();const ca=G.bbox(a),cb=G.bbox(c);let bi=0,bd=1e9;for(let k=0;k<N;k++){const d=Math.hypot(c[k].x-cb.cx-(a[0].x-ca.cx),c[k].y-cb.cy-(a[0].y-ca.cy));if(d<bd){bd=d;bi=k}}c=[...c.slice(bi),...c.slice(0,bi)];
+  let R=a.map((p,i)=>G.P(L(p.x,c[i].x),L(p.y,c[i].y)));
+  /* まっすぐ並んだ点は省く（編集しやすく） */for(let k=0;k<R.length&&R.length>3;){const p=R[(k+R.length-1)%R.length],q=R[k],r=R[(k+1)%R.length],dx=r.x-p.x,dy=r.y-p.y,l=Math.hypot(dx,dy)||1;if(Math.abs((q.x-p.x)*dy-(q.y-p.y)*dx)/l<.03)R.splice(k,1);else k++}
+  return R};
 /* ---------- セグメント（辺）編集 ---------- */
 G.segEnds=(P,i)=>{const n=P.pts.length;return[P.pts[i],P.pts[(i+1)%n]]};
 G.segLen=(P,i)=>{const [a,c]=G.segEnds(P,i);return G.polyLen([...G.segPts(P.pts,i),c])};
