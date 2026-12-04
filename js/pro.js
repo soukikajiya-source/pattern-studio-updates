@@ -133,6 +133,18 @@ function applyWind(){const o=X.app.opt,S=X.S;if(!S)return;const a=(o.windDir||0)
 /* ---------- 縫い目の長さチェック（オブジェクト一覧の下に出す） ---------- */
 function seamCheck(){const st=X.app.st,g=G();const L=x=>g.parts(x).reduce((t,q)=>{const P=st.pieces.find(y=>y.id===q.p),sp=P&&g.sidePts(P,q);return t+(sp?g.polyLen(sp):0)},0);
   return st.seams.map((s,i)=>({s,i,a:L(s.a),b:L(s.b)})).filter(r=>!r.s.kind&&!(r.s.pucker>0)&&Math.abs(r.a-r.b)>(X.app.opt.seamTol??.3))}
+/* 合印（ノッチ）合わせ：縫い合わせる両側の合印が、同じ位置（長さの比率）に来ているか */
+function sideNotches(x){const st=X.app.st,g=G();let off=0;const out=[];for(const q of g.parts(x)){if(q.line)continue;const P=st.pieces.find(y=>y.id===q.p),sp=P&&g.sidePts(P,q);if(!sp)continue;const cum=[0];for(let i=1;i<sp.length;i++)cum.push(cum[i-1]+Math.hypot(sp[i].x-sp[i-1].x,sp[i].y-sp[i-1].y));
+    for(const n of P.notches||[]){const c=g.atDist(P,n.a,n.d);if(!c)continue;let bd=1e9,bt=0;for(let i=0;i<sp.length-1;i++){const r=g.proj(sp[i],sp[i+1],c.x,c.y);if(r.d<bd){bd=r.d;bt=cum[i]+r.t*(cum[i+1]-cum[i])}}if(bd<.15&&bt>.2&&bt<cum[cum.length-1]-.2)out.push({P,n,d:off+bt})}off+=cum[cum.length-1]}
+  return{L:off,N:out.sort((a,b)=>a.d-b.d)}}
+function notchCheck(){const st=X.app.st,tol=X.app.opt.seamTol??.3,res=[];st.seams.forEach((s,i)=>{if(s.kind)return;const A=sideNotches(s.a),B=sideNotches(s.b);if(!A.N.length&&!B.N.length)return;const RV=s.rev!=null?s.rev:!!s._rev;
+    const bd=B.N.map(q=>({...q,d:(RV?B.L-q.d:q.d)*(A.L/(B.L||1))})).sort((a,b)=>a.d-b.d);let worst=0;const pairs=[];
+    if(A.N.length!==bd.length)res.push({s,i,msg:`合印の数がちがいます（${A.N.length} 個 / ${bd.length} 個）`,a:A,b:B,fix:false});
+    else{for(let k=0;k<bd.length;k++){const e=Math.abs(A.N[k].d-bd[k].d);worst=Math.max(worst,e);pairs.push([A.N[k],bd[k]])}if(worst>tol)res.push({s,i,msg:`合印が最大 ${worst.toFixed(1)} cm ずれています`,a:A,b:B,fix:true})}});return res}
+/* B 側の合印を A 側と同じ位置（比率）に動かす */
+function matchNotches(id){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x.id===id);if(!s)return;app.apply(()=>{const A=sideNotches(s.a),B=sideNotches(s.b);if(A.N.length!==B.N.length||!A.N.length)return false;const RV=s.rev!=null?s.rev:!!s._rev;
+    const Bs=B.N.map(q=>({...q,o:RV?B.L-q.d:q.d})).sort((a,b)=>a.o-b.o);
+    for(let k=0;k<Bs.length;k++){const want=A.N[k].d*(B.L/(A.L||1)),dB=RV?B.L-want:want;let off=0;for(const q of g.parts(s.b)){if(q.line)continue;const P=st.pieces.find(y=>y.id===q.p),sp=P&&g.sidePts(P,q);if(!sp)continue;const L=g.polyLen(sp);if(dB<=off+L+1e-6){let r=dB-off;for(let i=0;i<sp.length-1;i++){const l=Math.hypot(sp[i+1].x-sp[i].x,sp[i+1].y-sp[i].y);if(r<=l||i===sp.length-2){const t=l?Math.min(1,r/l):0,x=sp[i].x+(sp[i+1].x-sp[i].x)*t,y=sp[i].y+(sp[i+1].y-sp[i].y)*t,nd=g.distOf(P,x,y);const N=(P.notches||[]).find(n=>n===Bs[k].n);if(nd&&N&&P===Bs[k].P){N.a=nd.a;N.d=nd.d}break}r-=l}break}off+=L}}return true});toast('合印の位置を合わせました')}
 /* 長さを合わせる：B 側の最後の辺を伸び縮みさせて A 側と同じ長さにする */
 function matchSeam(id){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x.id===id);if(!s||s.b.list||s.b.line)return false;const P=st.pieces.find(q=>q.id===s.b.p);if(!P)return false;
   const L=x=>g.parts(x).reduce((t,q)=>{const Q=st.pieces.find(y=>y.id===q.p),sp=Q&&g.sidePts(Q,q);return t+(sp?g.polyLen(sp):0)},0),want=L(s.a);
@@ -162,5 +174,5 @@ function init(x){X=x;const head=$('#export');if(head&&!$('#expBtn')){const b=doc
     const h=document.createElement('button');h.className='btn';h.id='histBtn';h.textContent='履歴';h.title='編集の履歴（クリックでその時点に戻る）';b.after(h);h.onclick=history}
   const ov=$('#tShot');if(ov&&!$('#tSpin')){const s=document.createElement('button');s.className='btn';s.id='tSpin';s.textContent='回転';s.title='ターンテーブル：服をゆっくり回して見る';ov.before(s);s.onclick=()=>turntable()}
   watchHist();setInterval(()=>{const S=X.S;const o=X.app.opt;if(S&&((S.wind?S.wind.s:0)!==(o.wind||0)||(S.wind&&S.wind.dir!==(o.windDir||0))))applyWind()},500)}
-PS.pro={init,sizeChart,dxf,obj,glb,marker,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,histLabel};
+PS.pro={init,sizeChart,dxf,obj,glb,marker,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,notchCheck,matchNotches,histLabel};
 })();
