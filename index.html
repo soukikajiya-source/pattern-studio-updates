@@ -283,12 +283,33 @@ kbd{font-family:ui-monospace,Menlo,monospace}
 /* 編集画面：ひな形の選択はホームにある（ファイル → 新規）ので出さない */body:not(.isHome) header.top #preset{display:none}
 .lyb.dzt{background:#c0392b!important;color:#fff!important;outline:2px solid #ff6b5b}
 #svg .hovhi,#svg .hovmk{pointer-events:none;vector-effect:non-scaling-stroke}#svg .hovhi{opacity:.9}
+
+.specwrap{height:100%;overflow:auto;background:#3a3a3a;box-sizing:border-box}
+.spbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:10px 18px;background:var(--pane);border-bottom:1px solid var(--line)}.spbar .spsp{flex:1}
+.sppages{display:flex;flex-direction:column;align-items:center;gap:22px;padding:22px}
+.sppage{width:1123px;min-height:794px;box-sizing:border-box;background:#fff;color:#222;padding:26px 30px;box-shadow:0 4px 18px rgba(0,0,0,.45);font-size:12px}
+.sphd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #222;padding-bottom:6px;margin-bottom:14px;font-size:12px}.sphd .spt{font-size:16px;font-weight:700}
+.spgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px 10px;margin-bottom:14px}
+.spf{display:flex;flex-direction:column;gap:2px}.spf span{font-size:10px;color:#666}.spf input,.sptb input,.spnote{border:1px solid #ccc;border-radius:3px;padding:4px 6px;font:inherit;color:#222;background:#fff}
+.spimgs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.spimg{margin:0;border:1px solid #ddd;border-radius:4px;display:flex;flex-direction:column;min-height:300px}.spimg img{width:100%;height:100%;max-height:520px;object-fit:contain;flex:1;background:#fff}
+.spimg figcaption{font-size:11px;padding:4px 6px;border-top:1px solid #eee;color:#444;display:flex;justify-content:space-between}
+.spph{flex:1;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;color:#999;background:#f6f6f6;font-size:12px}
+.sp2{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}.sp2 .spimg{min-height:620px}
+.sptbw h4,.sppage h4{margin:4px 0 6px;font-size:13px}
+.sptb{width:100%;border-collapse:collapse;margin-bottom:6px}.sptb th{background:#222;color:#fff;font-weight:600;font-size:11px;padding:5px;text-align:left}.sptb td{border-bottom:1px solid #e3e3e3;padding:2px}.sptb input{width:100%;box-sizing:border-box;border-color:transparent}.sptb input:hover,.sptb input:focus{border-color:#bbb}
+.sptb th:first-child{width:44%}.sppage .spadd{background:#fff;color:#333;border:1px dashed #aaa;font-size:11px;padding:4px 10px}.sppage .spadd:hover{background:#f3f3f3}
+.spop{width:22px}.spx{border:0;background:none;color:#999;cursor:pointer;font-size:14px}.spx:hover{color:#c0392b}
+.spadd{font-size:11px;padding:3px 10px}.spnote{width:100%;min-height:220px;box-sizing:border-box}
+@media print{body.printSpec>*:not(.app){}body.printSpec header.top,body.printSpec .page:not(#pg-spec),body.printSpec .spbar,body.printSpec .spadd,body.printSpec .spx,body.printSpec .spop{display:none!important}
+ body.printSpec #pg-spec{display:block!important;position:static!important;overflow:visible!important}body.printSpec .specwrap{background:#fff;overflow:visible;height:auto}body.printSpec .sppages{padding:0;gap:0}
+ body.printSpec .sppage{box-shadow:none;page-break-after:always;width:auto;min-height:0}body.printSpec .sptb input,body.printSpec .spf input{border-color:transparent}@page{size:A4 landscape;margin:8mm}}
 </style>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="#home" id="brand" title="ホームに戻る">Pattern <b>Studio</b></a>
-  <nav class="tabs" aria-label="ページ"><a href="#work" id="nWork" class="on">型紙・3D</a><a href="#avatar" id="nAvatar">アバター編集</a><a href="#settings" id="nSet">設定</a></nav>
+  <nav class="tabs" aria-label="ページ"><a href="#work" id="nWork" class="on">型紙・3D</a><a href="#avatar" id="nAvatar">アバター編集</a><a href="#spec" id="nSpec">仕様書</a><a href="#settings" id="nSet">設定</a></nav>
   <select id="preset" aria-label="ひな形"></select>
   <button class="btn" id="undo" title="元に戻す (Ctrl+Z)">元に戻す</button><button class="btn" id="redo" title="やり直す (Ctrl+Shift+Z)">やり直す</button>
   <div class="sp"></div>
@@ -308,6 +329,7 @@ kbd{font-family:ui-monospace,Menlo,monospace}
   </section>
 </main>
 <main class="page" id="pg-home"><div id="home" class="home"></div></main>
+<main class="page" id="pg-spec"><div id="spec" class="specwrap"></div></main>
 <main class="page" id="pg-settings"><div id="setpanel" class="setwrap"></div></main>
 <main class="page" id="pg-avatar">
   <section id="avstage" aria-label="アバター3D"></section>
@@ -321,13 +343,13 @@ kbd{font-family:ui-monospace,Menlo,monospace}
 <script src="js/presets.js"></script>
 <script src="js/body.js"></script>
 <script src="js/mhdata.js"></script><script src="js/mhmus.js"></script><script src="js/mhface.js"></script>
-<script src="js/bodymh.js"></script>
+<script src="js/mhuv.js"></script><script src="js/mhskin.js"></script><script src="js/bodymh.js"></script>
 <script src="js/cloth.js"></script>
 <script src="js/editor2d.js"></script>
 <script src="js/library.js"></script>
 <script src="js/pro.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/app.js"></script>
-<script src="js/changes.js"></script><script src="js/layers.js"></script><script src="js/menu.js"></script>
+<script src="js/changes.js"></script><script src="js/layers.js"></script><script src="js/menu.js"></script><script src="js/spec.js"></script>
 </body>
 </html>

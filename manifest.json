@@ -1,11 +1,11 @@
 {
- "version": "0.12.43",
+ "version": "0.12.44",
  "minShell": "0.5.0",
- "notes": "唇の二重を形で修正、髪を細く、複数縫製の向き、レイヤーのゴミ箱ドラッグ、ホバーで光る・中心と辺の真ん中の印、整列ガイド",
+ "notes": "肌テクスチャ・内部線のセンター点・仕様書ページ",
  "files": [
   {
    "path": "index.html",
-   "sha256": "c934247c2eb7ebd1125bf69c69092ffeb550e76fb98c8621b50b474825c3a166"
+   "sha256": "4a876bdbd51ebfa521d7a5bfb60acb197823d2871e8cfa2fb2af1671015aa256"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "1d3976dff61289bf8861781b44d357ba1d11435cc9083bb0b9c1c8931376912d"
+   "sha256": "af8bf4f3e73e7541d0acefebc6dfbe0f9a75cfef5cafa0eb93fb4f3990f85aa2"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "bd57f45f00a345784b566fc7091c600d75ff29e4527ef67a5d49e65d34556dda"
+   "sha256": "6ee41a1060f2ad24bff97029a8f8723426afc9afacb424889e3cbef8625e940f"
   },
   {
    "path": "js/changes.js",
-   "sha256": "f02bbfec144402d03072353a4451b63c7f042976e3dc420e2fd125b64a32d705"
+   "sha256": "f50b9c2685983971f25e4f275574d1bc2d7df2b3f0c29e1f4640f3c3a4a72e1a"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "875d0cf6b7c4a25ad9a432f5553391f5aa35a2ae895585ee8cd927724b78b133"
+   "sha256": "f2974d8aadc155a4482deba8f91a432f57774538aebd277285b39026a8bf1e41"
   },
   {
    "path": "js/geom.js",
@@ -64,12 +64,24 @@
    "sha256": "3b4f5cd7ec88317bae83baf9579bb68ad34d077e4ef12fa581e0cd376b97f5a1"
   },
   {
+   "path": "js/mhskin.js",
+   "sha256": "7cc12685e1eb0a0c32ac008a406f22f002f28368c0e2486b2794ffc2b797567c"
+  },
+  {
+   "path": "js/mhuv.js",
+   "sha256": "ea61e873b8ceec595feae6cb07e15a8844b48ad70c98e61e1804ffe3936c8789"
+  },
+  {
    "path": "js/presets.js",
    "sha256": "477b319cc67449af1844c0630965b19f3eb009b2c22eefbfef3e5ca728decd84"
   },
   {
    "path": "js/pro.js",
    "sha256": "147b85d43517f84425e8f0e05cd1afcfaa4d759cab5d91300b58d297a2b53dd6"
+  },
+  {
+   "path": "js/spec.js",
+   "sha256": "3dbb3e8fe4d13be5b1622414e99c16a2e61457c1aa14b79c306091e2aec847ee"
   },
   {
    "path": "vendor/OrbitControls.js",

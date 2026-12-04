@@ -209,7 +209,11 @@ function mesh(F){if(!F.mh)return old.mesh(F);const P=F.mh.X.slice(0,NB*3),E=F.mh
   const Nn=normals(P,IB,NB);const ar=F.mh.arms.map(A=>{const d=[A.W[0]-A.E[0],A.W[1]-A.E[1],A.W[2]-A.E[2]],l=Math.hypot(...d);return{W:A.W,u:d.map(v=>v/l)}});
   for(let i=0;i<NB;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y>yN||y<.09)continue;let k=Math.min(1,(yN-y)/.04);for(const A of ar){const t=(x-A.W[0])*A.u[0]+(y-A.W[1])*A.u[1]+(z-A.W[2])*A.u[2];if(t>-.06&&Math.hypot(x-A.W[0],y-A.W[1],z-A.W[2])<.25)k=Math.min(k,Math.max(0,(-.03-t)/.03))}
     const d=.004*k;P[i*3]-=Nn[i*3]*d;P[i*3+1]-=Nn[i*3+1]*d;P[i*3+2]-=Nn[i*3+2]*d}
-  return{pos:P,nrm:normals(P,IB,NB),idx:new Uint32Array(IB)}}
+  const nr=normals(P,IB,NB);
+  /* 肌の画像を貼るため、UV の縫い目で頂点を分けた表示用の網目にする（法線は分ける前に計算して縫い目で段が出ないように） */
+  if(UVX){const n=UVX.n,p2=new Float32Array(n*3),n2=new Float32Array(n*3);for(let r=0;r<n;r++){const v=UVX.rv[r]*3;p2[r*3]=P[v];p2[r*3+1]=P[v+1];p2[r*3+2]=P[v+2];n2[r*3]=nr[v];n2[r*3+1]=nr[v+1];n2[r*3+2]=nr[v+2]}return{pos:p2,nrm:n2,uv:UVX.uv,idx:UVX.tri,rv:UVX.rv}}
+  return{pos:P,nrm:nr,idx:new Uint32Array(IB)}}
+const UVX=(()=>{const U=PS.mhuv;if(!U)return null;const dec=(s,T)=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new T(a.buffer)};const rv=dec(U.rv,Uint16Array),uq=dec(U.uv,Uint16Array),tri=dec(U.tri,Uint16Array),uv=new Float32Array(uq.length);for(let i=0;i<uq.length;i++)uv[i]=uq[i]/65535;return{n:U.n,rv,uv,tri:new Uint32Array(tri)}})();
 /* 髪：頭の皮ふのうち髪の生える範囲を少し浮かせて「短い髪」にする（女性は襟足まで長め） */
 function capMesh(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2,ez=(E[0].c[2]+E[1].c[2])/2,ex=Math.abs(E[0].c[0]),fem=st==='buzz'?false:st==='short'?F.M.o.form!=='m':true;
   const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};

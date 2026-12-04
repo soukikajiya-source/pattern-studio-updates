@@ -52,6 +52,10 @@ const nearestPiece=q=>{let best=null,bd=1e9;for(const P of app.st.pieces){if(P.h
 /* スナップ：既存のアンカー（6px以内）→ 方眼 0.5cm（Altで無効） */
 /* スナップ（イラレと同じ：ポイント・パス・スマートガイド・グリッド）。E.snapHit に吸い付いた場所と種類（アンカー・パス・中心・中点）を入れる */
 const SN=k=>app.opt['snap_'+k]!==false&&!(k==='grid'&&!app.opt.snap);
+/* 内部の図形（長方形・楕円・多角形）の目印になる点：角・辺の真ん中・中心（イラレと同じ） */
+const shPts=(Sh,P)=>{const cx=Sh.x+Sh.w/2+P.ox,cy=Sh.y+Sh.h/2+P.oy,rx=Sh.w/2,ry=Sh.h/2,o=[];if(Sh.k==='rect'){for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]])o.push({x:cx+sx*rx,y:cy+sy*ry,l:'アンカー',k:'a'});for(const [sx,sy] of [[0,-1],[1,0],[0,1],[-1,0]])o.push({x:cx+sx*rx,y:cy+sy*ry,l:'中点',k:'m'})}
+  else if(Sh.k==='ell'){for(const [sx,sy] of [[0,-1],[1,0],[0,1],[-1,0]])o.push({x:cx+sx*rx,y:cy+sy*ry,l:'アンカー',k:'m'})}else{const n=Sh.n||6,V=[];for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n;V.push({x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)})}V.forEach((v,k)=>{o.push({...v,l:'アンカー',k:'a'});const w=V[(k+1)%n];o.push({x:(v.x+w.x)/2,y:(v.y+w.y)/2,l:'中点',k:'m'})})}
+  o.push({x:cx,y:cy,l:'中心',k:'c'});return o};E.shPts=shPts;
 function snapPt(q,e,skip,skipP){E.snapHit=null;E.alignG=null;if(e&&e.altKey&&app.tool!=='direct')return{x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10};
   const r=(+app.opt.snapTol||7)*px(),hit=(x,y,label)=>{E.snapHit={x,y,label};return{x,y,snapped:true}};
   if(pen&&pen.pts.length>2){const f=pen.pts[0];if(Math.abs(f.x-q.x)<r&&Math.abs(f.y-q.y)<r)return{x:f.x,y:f.y,snapped:true,first:true}}
@@ -59,7 +63,7 @@ function snapPt(q,e,skip,skipP){E.snapHit=null;E.alignG=null;if(e&&e.altKey&&app
     for(const P of app.st.pieces){if(P.hidden||P===skipP)continue;for(const p of P.pts){if(skip&&skip===p)continue;tr(p.x+P.ox,p.y+P.oy,'アンカー')}
       for(const L of P.lines||[]){if(L===skip||L.hidden)continue;tr(L.a.x+P.ox,L.a.y+P.oy,'アンカー');tr(L.b.x+P.ox,L.b.y+P.oy,'アンカー');tr((L.a.x+L.b.x)/2+P.ox,(L.a.y+L.b.y)/2+P.oy,'中点')}
       const n=P.pts.length;for(let i=0;i<(P.open?n-1:n);i++){const a=P.pts[i],b=P.pts[(i+1)%n];if(!G.curve(a,b))tr((a.x+b.x)/2+P.ox,(a.y+b.y)/2+P.oy,'中点');else{const sp=[...G.segPts(P.pts,i),b],L=G.polyLen(sp);let acc=0;for(let k=0;k<sp.length-1;k++){const l=Math.hypot(sp[k+1].x-sp[k].x,sp[k+1].y-sp[k].y);if(acc+l>=L/2){const t=(L/2-acc)/(l||1);tr(sp[k].x+(sp[k+1].x-sp[k].x)*t+P.ox,sp[k].y+(sp[k+1].y-sp[k].y)*t+P.oy,'中点');break}acc+=l}}}
-      const bb=G.bbox(G.flat(P.pts));tr(bb.cx+P.ox,bb.cy+P.oy,'中心')}
+      const bb=G.bbox(G.flat(P.pts));tr(bb.cx+P.ox,bb.cy+P.oy,'中心');for(const Sh of P.shapes||[])if(!Sh.hidden&&Sh!==skip)for(const t of shPts(Sh,P))tr(t.x,t.y,t.l)}
     for(const g of app.st.guides||[])if(g.k==='path'&&g!==skipP)for(const p of g.pts)if(p!==skip)tr(p.x,p.y,'アンカー');
     if(best)return hit(best.x,best.y,best.l)
     /* 交差（イラレのスマートガイドと同じ）：近くの線どうしが交わる点 */
@@ -536,7 +540,10 @@ function wbox(list){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const P of list){const
 function extraSVG(u){let s='';const sw=k=>(k*u).toFixed(3),S=app.sel;
   /* マウスが乗っている物：線の色で縁取り＋中心（×）と辺の真ん中（◇）の印。選択中の物にも印を出す */
   if(app.opt.hoverHi!==false&&!drag){const list=[];if(E.hovO&&app.st.pieces.includes(E.hovO.P))list.push(E.hovO);if(S.type==='piece')for(const P of selList())if(!list.some(o=>o.P===P&&!o.L))list.push({P,sel:1});
-    for(const o of list){const P=o.P,c=selCol(P),r=4.2*u;if(o.L){const L=o.L,a={x:L.a.x+P.ox,y:L.a.y+P.oy},b={x:L.b.x+P.ox,y:L.b.y+P.oy},m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    if(S.type==='ishape'){const P=pc(S.p),Sh=P&&(P.shapes||[]).find(x=>x.id===S.s);if(Sh&&!list.some(o=>o.Sh===Sh))list.push({P,Sh,sel:1})}
+    for(const o of list){const P=o.P,c=selCol(P),r=4.2*u;if(o.Sh){const Sh=o.Sh,cx=Sh.x+Sh.w/2+P.ox,cy=Sh.y+Sh.h/2+P.oy;let d;if(Sh.k==='rect')d=`M${cx-Sh.w/2} ${cy-Sh.h/2}h${Sh.w}v${Sh.h}h${-Sh.w}z`;else if(Sh.k==='ell'){const rx=Sh.w/2,ry=Sh.h/2;d=`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0z`}else d=shPts(Sh,P).filter(t=>t.k==='a').map((t,k)=>`${k?'L':'M'}${t.x} ${t.y}`).join('')+'z';
+        if(!o.sel)s+=`<path class="hovhi" d="${d}" fill="none" stroke="${c}" stroke-width="${sw(2.2)}"/>`;for(const t of shPts(Sh,P)){if(t.k==='m')s+=`<path class="hovmk" d="M${t.x} ${t.y-r}L${t.x+r} ${t.y}L${t.x} ${t.y+r}L${t.x-r} ${t.y}Z" fill="#1e1e1e" stroke="${c}" stroke-width="${sw(1)}"/>`;else if(t.k==='c'){const k=r*1.3;s+=`<path class="hovmk" d="M${t.x-k} ${t.y-k}L${t.x+k} ${t.y+k}M${t.x+k} ${t.y-k}L${t.x-k} ${t.y+k}" stroke="${c}" stroke-width="${sw(1.4)}"/>`}else s+=`<rect class="hovmk" x="${t.x-r*.75}" y="${t.y-r*.75}" width="${r*1.5}" height="${r*1.5}" fill="#1e1e1e" stroke="${c}" stroke-width="${sw(1)}"/>`}continue}
+      if(o.L){const L=o.L,a={x:L.a.x+P.ox,y:L.a.y+P.oy},b={x:L.b.x+P.ox,y:L.b.y+P.oy},m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
         s+=`<line class="hovhi" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${sw(2.4)}"/><path class="hovmk" d="M${m.x} ${m.y-r}L${m.x+r} ${m.y}L${m.x} ${m.y+r}L${m.x-r} ${m.y}Z" fill="#1e1e1e" stroke="${c}" stroke-width="${sw(1)}"/>`;continue}
       const F=G.flat(P.pts),n=P.pts.length;if(!o.sel){const d=F.map((p,k)=>`${k?'L':'M'}${(p.x+P.ox).toFixed(2)} ${(p.y+P.oy).toFixed(2)}`).join('')+(P.open?'':'Z');s+=`<path class="hovhi" d="${d}" fill="none" stroke="${c}" stroke-width="${sw(2.2)}"/>`}
       for(let i=0;i<(P.open?n-1:n);i++){const sp=[...G.segPts(P.pts,i),P.pts[(i+1)%n]];const L=G.polyLen(sp);let acc=0,m=sp[0];for(let k=0;k<sp.length-1;k++){const l=Math.hypot(sp[k+1].x-sp[k].x,sp[k+1].y-sp[k].y);if(acc+l>=L/2){const t=(L/2-acc)/(l||1);m={x:sp[k].x+(sp[k+1].x-sp[k].x)*t,y:sp[k].y+(sp[k+1].y-sp[k].y)*t};break}acc+=l}
@@ -670,8 +677,9 @@ function move(e){
   if(!drag&&cdraft){cdraft.cur=snapPt(q,e);render();return}
   if(!drag){if(pen){pen.cur=snapPt(q,e);if(e.shiftKey&&!pen.cur.snapped&&pen.pts.length)pen.cur=con45(pen.pts[pen.pts.length-1],pen.cur);render();return}
     /* いまマウスが乗っているパーツ・線（内部線）を光らせる（イラレと同じ）。中心と辺の真ん中にも印を出す */
-    if(!space){let hp=pieceAt(q,true);if(!hp){const u=px();for(const P of app.st.pieces){if(P.hidden||!P.lines)continue;for(const L of P.lines){if(L.hidden)continue;const pr=G.proj({x:L.a.x+P.ox,y:L.a.y+P.oy},{x:L.b.x+P.ox,y:L.b.y+P.oy},q.x,q.y);if(pr.d<5*u){hp={P,L};break}}if(hp)break}}else hp={P:hp};
-      const hk=hp?(hp.P.id+(hp.L?':'+hp.L.id:'')):'';if(hk!==E.hovK){E.hovK=hk;E.hovO=hp;render()}}
+    if(!space){let hp=null;{const u=px();for(let k=app.st.pieces.length-1;k>=0&&!hp;k--){const P=app.st.pieces[k];if(P.hidden)continue;for(const Sh of P.shapes||[]){if(Sh.hidden)continue;const cx=Sh.x+Sh.w/2+P.ox,cy=Sh.y+Sh.h/2+P.oy,dx=(q.x-cx)/(Sh.w/2+6*u),dy=(q.y-cy)/(Sh.h/2+6*u);const ins=Sh.k==='rect'?Math.max(Math.abs(dx),Math.abs(dy))<=1:dx*dx+dy*dy<=1;if(ins){hp={P,Sh};break}}}}
+      if(!hp){hp=pieceAt(q,true);if(!hp){const u=px();for(const P of app.st.pieces){if(P.hidden||!P.lines)continue;for(const L of P.lines){if(L.hidden)continue;const pr=G.proj({x:L.a.x+P.ox,y:L.a.y+P.oy},{x:L.b.x+P.ox,y:L.b.y+P.oy},q.x,q.y);if(pr.d<5*u){hp={P,L};break}}if(hp)break}}else hp={P:hp}}
+      const hk=hp?(hp.P.id+(hp.L?':'+hp.L.id:'')+(hp.Sh?':'+hp.Sh.id:'')):'';if(hk!==E.hovK){E.hovK=hk;E.hovO=hp;render()}}
     /* イラレのスマートガイド風：近くのアンカー／パスを強調して「アンカー」「パス」と表示 */
     if(HOVT.includes(app.tool)&&!space){const na=nearAnchor(q,9);let nh=null;if(na)nh={k:'a',P:na.P,i:na.i};else if(HOVE.includes(app.tool)){const u=px();let bd=7*u;for(const Q of app.st.pieces){if(Q.hidden)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;nh={k:'e',P:Q,x:ne.x+Q.ox,y:ne.y+Q.oy}}}}
       const key=nh?nh.k+nh.P.id+(nh.i??Math.round(nh.x*4)+','+Math.round(nh.y*4)):'';if(key!==hovKey){hovKey=key;hovA=nh;svg.classList.toggle('onA',!!(nh&&nh.k==='a'));svg.classList.toggle('onE',!!(nh&&nh.k==='e'));if(!['pen','iline'].includes(app.tool))render()}}
