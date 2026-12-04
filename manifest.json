@@ -1,7 +1,7 @@
 {
- "version": "0.12.57",
+ "version": "0.12.58",
  "minShell": "0.5.0",
- "notes": "モーション読み込み（BVH）・ポーズ追加",
+ "notes": "ステッチ3D・シャーリング・スモッキング",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "cad54a85934d966d05e5b0e7b354f58599475c7aa9e67e2ded72d1759d75f2ec"
+   "sha256": "c82e16be6b2e97841fafc54b1422ddd2e67498185312bd9822eadfbe72f11ad9"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "7bf30d72c375c8d0b5047b2c6a8ec217c4411df35a27173574486a583770e6ac"
+   "sha256": "2288bdbbd53e7c05ecd5b7d1d9638d8510b1bbb7bb61cf10e3a8f865c216dbf0"
   },
   {
    "path": "js/cloth.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "b249144b99594b09a7c34429f1847ecd06c5ca0561f9a6aea7a207ea40a7a8c9"
+   "sha256": "ab635fcbf86f63483d20c0457867fad5a6c61f70d84f8095b5d0dbf9ee7622db"
   },
   {
    "path": "js/layers.js",
