@@ -129,7 +129,19 @@ function tbl(key,cols0,rows,o={}){const s=spec(),H=s.colh[key]||{},X=s.colx[key]
   return `<table class="sptb" data-tb="${key}"><thead><tr>${cols.map((c,i)=>`<th${c[2]?` style="width:${c[2]}"`:''}${c[3]?' class="'+c[3]+'"':''}>${/^v\d+$/.test(c[0])||c[0]==='_grade'?esc(c[1]):`<input class="spth" data-colh="${key}:${c[0]}" value="${esc(c[1])}" title="列の名前（書き換えられます）">${i?`<button class="spx spxh" data-coldel="${key}:${c[0]}" title="この列を消す">×</button>`:''}`}</th>`).join('')}<th class="spop"><button class="spx spcadd" data-coladd="${key}" title="列を足す">＋</button></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(([k,,,cl])=>{if(k==='_grade'){const v=(r.v||[]).map(parseFloat);const d=v.length>1&&v.every(isFinite)?v.slice(1).map((x,j)=>x-v[j]):[];const avg=d.length?d.reduce((a,b)=>a+b,0)/d.length:null;return `<td class="spg">${avg==null?'':(avg>=0?'+':'')+n1(avg)}</td>`}
       const v=/^v\d+$/.test(k)&&Array.isArray(r.v)?r.v[+k.slice(1)]:r[k];const dl=OPTS[key+'.'+k]?` list="spdl-${key}-${k}"`:'';return `<td${cl?' class="'+cl+'"':''}><input data-r="${i}" data-c="${k}" value="${esc(v)}"${dl}></td>`}).join('')}<td class="spop"><button class="spx" data-del="${key}:${i}" title="行を削除">×</button></td></tr>`).join('')}</tbody></table><button class="btn spadd" data-add="${key}">＋ 行を追加</button>`}
 const area=(k,cls)=>`<textarea class="spnote ${cls||''}" data-txt="${k}">${esc(spec()[k])}</textarea>`;
-const PAGES=['表紙・デザイン','寸法指示図','寸法表・グレーディング','資材（BOM）','縫製仕様','ラベル・付属位置','洗濯表示・たたみ・改訂履歴'];
+const PAGES=['表紙・デザイン','寸法指示図','寸法表・グレーディング','資材（BOM）','縫製仕様','ラベル・付属位置','洗濯表示・たたみ・改訂履歴','型紙（サイズ展開）','マーキング（用尺）'];
+/* 型紙のサイズ展開：パーツごとに全サイズの外形を重ねて描く（基準サイズは太線） */
+const SZC=['#2f6fd6','#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#a6761d','#e6ab02'];
+function sizePatSVG(){const g=G(),st=A().st,sz=sizesOf(),bi=baseIdx(),ps=(st.pieces||[]).filter(P=>!P.hidden);if(!ps.length)return'<p class="spmut">パーツがありません</p>';
+  const cells=ps.map(P=>{const outs=sz.map((z,i)=>({i,z,pts:g.flat((z?g.graded(P,z):P).pts)}));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const o of outs)for(const p of o.pts){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}return{P,outs,x0,y0,w:x1-x0,h:y1-y0}});
+  const cols=Math.min(4,cells.length),cw=Math.max(...cells.map(c=>c.w))+8,ch=Math.max(...cells.map(c=>c.h))+12,rows=Math.ceil(cells.length/cols);
+  let o=`<svg viewBox="0 0 ${cols*cw} ${rows*ch}" style="width:100%;max-height:118mm" xmlns="http://www.w3.org/2000/svg">`;
+  cells.forEach((c,k)=>{const ox=(k%cols)*cw+4-c.x0+(cw-8-c.w)/2,oy=Math.floor(k/cols)*ch+8-c.y0;
+    for(const q of c.outs)o+=`<polygon points="${q.pts.map(p=>`${(p.x+ox).toFixed(2)},${(p.y+oy).toFixed(2)}`).join(' ')}" fill="${q.i===bi?'rgba(47,111,214,.06)':'none'}" stroke="${sz.length>1?SZC[q.i%SZC.length]:'#222'}" stroke-width="${q.i===bi?.45:.22}"/>`;
+    o+=`<text x="${(k%cols)*cw+cw/2}" y="${Math.floor(k/cols)*ch+5}" font-size="3" text-anchor="middle" fill="#222">${esc(c.P.name)}（${c.w.toFixed(1)}×${c.h.toFixed(1)}cm）</text>`});
+  o+='</svg>';const leg=sz.length>1?`<div class="spleg">${sz.map((z,i)=>`<span><i style="background:${SZC[i%SZC.length]}"></i>${esc(z)}${i===bi?'（基準）':''}</span>`).join('')}</div>`:'<p class="spmut">グレーディングを設定すると、全サイズの外形を重ねて表示します。</p>';return leg+o}
+function markPage(){const W=+(A().opt.fabW||145),R=PS.pro&&PS.pro.marker?PS.pro.marker(W):null;if(!R||!R.length)return'<p class="spmut">パーツがありません</p>';
+  return `<p class="spmut">有効布幅 ${W}cm で自動配置した目安のマーキングです（縫い代込み・1枚ずつ）。布幅は 用尺（マーカー）画面で変えられます。</p><div class="spmk">${R.map(m=>m.err?`<p class="spmut">${esc(m.fab)}：${esc(m.err)}</p>`:`<div><h4>${esc(m.name)}：用尺 ${(m.len/100).toFixed(2)} m（効率 ${Math.round(m.eff*100)}%）</h4>${PS.pro.markerSVG(m)}</div>`).join('')}</div>`}
 function draw(){const el=$('#spec');if(!el||!A()||!A().st)return;const s=spec(),I=s.info,sz=sizesOf(),bi=baseIdx(),N=PAGES.length;
   const head=(n)=>`<header class="sphd"><div class="spbr">${esc(I.brand||'BRAND')}<small>${esc(I.season||'シーズン')}</small></div>
       <div class="spttl"><b>${n+1}. ${esc(PAGES[n])}</b><small>TECH PACK ／ 仕様書</small></div>
@@ -147,11 +159,12 @@ function draw(){const el=$('#spec');if(!el||!A()||!A().st)return;const s=spec(),
   const p5=tbl('sew',[['no','No.','38px'],['part','縫う所','26%'],['stitch','ステッチ（ISO 4915）','24%'],['spi','針目','11%'],['sa','縫い代','58px'],['thread','糸','50px'],['note','注意点','']],s.sew)+`<h4>全体の注意点</h4>${area('notes','sm')}`;
   const p6=`<div class="sp2"><div>${tbl('labels',[['item','ラベル・付属','18%'],['place','付ける位置','34%'],['size','大きさ','12%'],['attach','付け方','20%'],['note','メモ','']],s.labels)}</div>${img('label','ラベル・付属の位置（画像）',1)}</div>`;
   const p7=`<div class="sp3"><div><h4>洗濯表示・取り扱い</h4>${area('care')}<h4>たたみ方・包装</h4>${area('pack')}</div><div><h4>改訂履歴</h4>${tbl('rev',[['r','版','46px'],['date','日付','90px'],['what','変更内容',''],['by','担当','70px']],s.rev)}${img('pattern','型紙（全パーツ）',1)}</div></div>`;
+  const p8=sizePatSVG(),p9=markPage();
   el.innerHTML=`<div class="spbar"><b>仕様書（テックパック）</b><span class="spsp"></span>
     <button class="btn" data-act="pat">型紙から全部取り込む</button>
     <label class="btn" style="cursor:pointer">デザイン画を追加<input type="file" accept="image/*" data-file="sketch" hidden></label>
     <button class="btn" data-act="print">印刷</button><button class="btn primary" data-act="pdf">PDFで保存</button></div>
-  <div class="sppages">${[p1,p2,p3,p4,p5,p6,p7].map((b,i)=>page(i,b)).join('')}</div>${dls()}`}
+  <div class="sppages">${[p1,p2,p3,p4,p5,p6,p7,p8,p9].map((b,i)=>page(i,b)).join('')}</div>${dls()}`}
 
 /* 3Dの画像のまわりの白い余白を切り落として、服を大きく見せる */
 function trim(url){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
@@ -192,7 +205,8 @@ function bind(){const el=$('#spec');if(!el||el.__b)return;el.__b=1;
   el.addEventListener('dragover',e=>{if(e.target.closest('[data-img]'))e.preventDefault()});
   el.addEventListener('drop',e=>{const f=e.target.closest('[data-img]');if(!f)return;e.preventDefault();readImg(e.dataTransfer.files[0],f.dataset.img)})}
 
-const CSS=`.sppage{width:1123px;height:794px;box-sizing:border-box;background:#fff;color:#1a1a1a;padding:22px 28px 16px;box-shadow:0 4px 18px rgba(0,0,0,.45);font:11px/1.4 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+const CSS2='.spleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin:0 0 4px}.spleg i{display:inline-block;width:14px;height:3px;margin-right:4px;vertical-align:middle}.spmk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.spmk svg{max-height:110mm!important}';
+const CSS=CSS2+`.sppage{width:1123px;height:794px;box-sizing:border-box;background:#fff;color:#1a1a1a;padding:22px 28px 16px;box-shadow:0 4px 18px rgba(0,0,0,.45);font:11px/1.4 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;flex-direction:column;overflow:hidden}
 .sphd{display:grid;grid-template-columns:200px 1fr 400px;align-items:stretch;border:1.5px solid #1a1a1a;margin-bottom:10px}
 .spbr{font-size:17px;font-weight:800;letter-spacing:.06em;padding:6px 10px;border-right:1.5px solid #1a1a1a;display:flex;flex-direction:column;justify-content:center}.spbr small{font-size:10px;font-weight:500;color:#666;letter-spacing:0}
 .spttl{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:15px}.spttl small{font-size:9px;color:#888;letter-spacing:.12em}

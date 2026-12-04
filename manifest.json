@@ -1,7 +1,7 @@
 {
- "version": "0.12.52",
+ "version": "0.12.53",
  "minShell": "0.5.0",
- "notes": "縫い目の長さ表示・左右対称の縫製・合印チェック・縫い代の角の処理",
+ "notes": "A4分割印刷・仕様書に型紙サイズ展開とマーキングのページ",
  "files": [
   {
    "path": "index.html",
@@ -9,7 +9,7 @@
   },
   {
    "path": "js/ai.js",
-   "sha256": "c3a015bf739f45ba958a8fead88febf2038ef99555a2121d9bca3f7ab4ffeab5"
+   "sha256": "060a3aafb6f4ff84e625b5d0e6bad3ce28375398b0dd5fe12d7dc3d671982376"
   },
   {
    "path": "js/app.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "18caa2653d8b4171a38cfc182206a189e763aef54c0d5a54d4ed7a5daac201bb"
+   "sha256": "1af01821c9e9d0c52111e6c68378ff405ea0c5966f9839561d37455e1b4ebdc5"
   },
   {
    "path": "js/cloth.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "8a8ccb38da99fe0699b512f406a6aa3c41013b7c9c8490ec9c2cbd8a954cae23"
+   "sha256": "5b87ca2fb5e383efee1f2c6b1a28506b7edec757021c4cb96a47c2f7bd8a08a6"
   },
   {
    "path": "js/mhdata.js",
@@ -77,11 +77,11 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "c19c1e2dc033430b3772f44850d7e18a455cd37f802c5e2b3acfa13b6be4a0e8"
+   "sha256": "e9f67919818cf00e3fd285ecd20db826f64fa3504aaa8b6e9fce2c736a51912f"
   },
   {
    "path": "js/spec.js",
-   "sha256": "1569006dd756ca2463e186b1b6a2d0064644011d3ac769d74513feeeeb8efb4f"
+   "sha256": "54e33d3c73d8492e69a81e4730e2acb71509e3f257be2b60a35bf43900fe85f0"
   },
   {
    "path": "vendor/OrbitControls.js",

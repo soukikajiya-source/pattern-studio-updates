@@ -174,5 +174,5 @@ function init(x){X=x;const head=$('#export');if(head&&!$('#expBtn')){const b=doc
     const h=document.createElement('button');h.className='btn';h.id='histBtn';h.textContent='履歴';h.title='編集の履歴（クリックでその時点に戻る）';b.after(h);h.onclick=history}
   const ov=$('#tShot');if(ov&&!$('#tSpin')){const s=document.createElement('button');s.className='btn';s.id='tSpin';s.textContent='回転';s.title='ターンテーブル：服をゆっくり回して見る';ov.before(s);s.onclick=()=>turntable()}
   watchHist();setInterval(()=>{const S=X.S;const o=X.app.opt;if(S&&((S.wind?S.wind.s:0)!==(o.wind||0)||(S.wind&&S.wind.dir!==(o.windDir||0))))applyWind()},500)}
-PS.pro={init,sizeChart,dxf,obj,glb,marker,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,notchCheck,matchNotches,histLabel};
+PS.pro={init,sizeChart,dxf,obj,glb,marker,markerSVG,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,notchCheck,matchNotches,histLabel};
 })();

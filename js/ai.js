@@ -23,7 +23,7 @@ function shapes(){const g=G(),ps=pieces();if(!ps.length)return null;const out=[]
   const m=2;return{list:out,x0:x0-m,y0:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}
 
 /* ---------- PDF（.ai としても開ける） ---------- */
-function pdfBytes(){const D=shapes();if(!D)return null;const W=D.w*K,H=D.h*K,f=v=>v.toFixed(2),X_=p=>f((p.x-D.x0)*K),Y_=p=>f((D.y0+D.h-p.y)*K),P_=p=>X_(p)+' '+Y_(p);
+function pdfBytes(opt){opt=opt||{};const D=shapes();if(!D)return null;const W=D.w*K,H=D.h*K,f=v=>v.toFixed(2),X_=p=>f((p.x-D.x0)*K),Y_=p=>f((D.y0+D.h-p.y)*K),P_=p=>X_(p)+' '+Y_(p);
   const hex=s=>{let h='';for(const ch of String(s)){const c=ch.codePointAt(0);if(c>0xffff){const v=c-0x10000;h+=(0xd800+(v>>10)).toString(16).padStart(4,'0')+(0xdc00+(v&1023)).toString(16).padStart(4,'0')}else h+=c.toString(16).padStart(4,'0')}return'<'+h+'>'};
   const textW=s=>{let w=0;for(const ch of String(s))w+=ch.charCodeAt(0)>255?1:.55;return w};
   /* レイヤー（オプショナルコンテンツ）ごとに描く */
@@ -46,9 +46,27 @@ function pdfBytes(){const D=shapes();if(!D)return null;const W=D.w*K,H=D.h*K,f=v
   const app0=X().app,proj=JSON.stringify({app:'pattern-studio',version:2,...app0.st,body:app0.body});let hx='';for(const b of enc.encode(proj))hx+=(b<16?'0':'')+b.toString(16);hx+='>';
   const embN=add({dict:`<< /Type /EmbeddedFile /Subtype /application#2Fjson /Filter /ASCIIHexDecode /Length ${hx.length} >>`,bytes:enc.encode(hx)}),fsN=add(`<< /Type /Filespec /F (pattern-studio.json) /UF (pattern-studio.json) /EF << /F ${embN} 0 R >> /Desc (Pattern Studio project) >>`);
   objs[cat-1]=`<< /Type /Catalog /Pages ${pagesN} 0 R /PSProject ${embN} 0 R /Names << /EmbeddedFiles << /Names [(pattern-studio.json) ${fsN} 0 R] >> >> /OCProperties << /OCGs [${ocN.map(n=>n+' 0 R').join(' ')}] /D << /Order [${ocN.map(n=>n+' 0 R').join(' ')}] /ON [${ocN.map(n=>n+' 0 R').join(' ')}] >> >> >>`;
+  const RES=`/Font << /F1 ${fontN} 0 R >> /Properties << ${ocN.map((n,i)=>`/oc${i} ${n} 0 R`).join(' ')} >>`;
+  if(!opt.tile){
   objs[pagesN-1]=`<< /Type /Pages /Kids [${pageN} 0 R] /Count 1 >>`;
-  objs[pageN-1]=`<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${f(W)} ${f(H)}] /ArtBox [0 0 ${f(W)} ${f(H)}] /Resources << /Font << /F1 ${fontN} 0 R >> /Properties << ${ocN.map((n,i)=>`/oc${i} ${n} 0 R`).join(' ')} >> >> /Contents ${contN} 0 R >>`;
+  objs[pageN-1]=`<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${f(W)} ${f(H)}] /ArtBox [0 0 ${f(W)} ${f(H)}] /Resources << ${RES} >> /Contents ${contN} 0 R >>`;
   const cb=enc.encode(content);objs[contN-1]={dict:`<< /Length ${cb.length} >>`,bytes:cb};
+  }else{/* A4 分割印刷：型紙全体を1つの部品（XObject）にして、のりしろ1cmを重ねながら A4 に並べる */
+    const land=opt.tile==='A4L',PW=(land?29.7:21)*K,PH=(land?21:29.7)*K,M=1*K,OV=1*K,IW=PW-2*M,IH=PH-2*M,SX=IW-OV,SY=IH-OV,nc=Math.max(1,Math.ceil((W-OV)/SX)),nr=Math.max(1,Math.ceil((H-OV)/SY));
+    const cb=enc.encode(content);objs[contN-1]={dict:`<< /Type /XObject /Subtype /Form /BBox [0 0 ${f(W)} ${f(H)}] /Resources << ${RES} >> /Length ${cb.length} >>`,bytes:cb};
+    const BB=D.list.map(S=>{const pts=[...(S.cut||[]),S.start,...S.segs.map(q=>q.l||q.c[2])].filter(Boolean);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of pts){const x=(q.x-D.x0)*K,y=(D.y0+D.h-q.y)*K;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return[x0,y0,x1,y1]});
+    const used=(tx,ty)=>BB.some(b=>b[2]>tx&&b[0]<tx+IW&&b[3]>ty&&b[1]<ty+IH);const keep=[];for(let r=0;r<nr;r++)for(let c=0;c<nc;c++)if(used(c*SX,H-IH-r*SY))keep.push([r,c]);
+    const kids=[];const col=c=>String.fromCharCode(65+c%26)+(c>=26?Math.floor(c/26):'');
+    keep.forEach(([r,c],pi)=>{const tx=c*SX,ty=H-IH-r*SY,lab=`${col(c)}${r+1}`;let pc=`q ${f(M)} ${f(M)} ${f(IW)} ${f(IH)} re W n 1 0 0 1 ${f(M-tx)} ${f(M-ty)} cm /Fm0 Do Q\n`;
+      pc+=`q 0.6 0.6 0.6 RG 0.3 w [2 2]0 d ${f(M)} ${f(M)} ${f(IW)} ${f(IH)} re S Q\n`;
+      /* のりしろ（重なり）の帯：右と下 */if(c<nc-1)pc+=`q 0.85 0.9 1 rg ${f(M+IW-OV)} ${f(M)} ${f(OV)} ${f(IH)} re f Q\n`;if(r<nr-1)pc+=`q 0.85 0.9 1 rg ${f(M)} ${f(M)} ${f(IW)} ${f(OV)} re f Q\n`;
+      /* 合わせの三角：上・左の辺に */const tri=(x,y,dx,dy)=>`${f(x)} ${f(y)} m ${f(x+dx+dy)} ${f(y+dy-dx)} l ${f(x+dx-dy)} ${f(y+dy+dx)} l h f`;
+      pc+=`q 0.85 0.1 0.1 rg ${tri(M+IW/2,M+IH,0,-8)} ${tri(M,M+IH/2,8,0)} Q\n`;
+      pc+=`q 0 0 0 rg BT /F1 9 Tf ${f(M)} ${f(PH-M*.65)} Td ${hex(`${X().app.docName||'型紙'}　${lab}（${pi+1}/${keep.length}枚）　列A〜${col(nc-1)}・行1〜${nr}・青い帯（1cm）を隣の紙に重ねて貼る`)} Tj ET Q\n`;
+      pc+=`q 0.2 0.2 0.2 rg BT /F1 22 Tf ${f(PW-M-30)} ${f(M+8)} Td ${hex(lab)} Tj ET Q\n`;
+      if(pi===0)pc+=`q 0 0 0 RG 0.6 w ${f(M+10)} ${f(M+10)} ${f(5*K)} ${f(5*K)} re S 0 0 0 rg BT /F1 8 Tf ${f(M+10)} ${f(M+14+5*K)} Td ${hex('5cm 角：この四角が 5cm になるよう「実際のサイズ（100%）」で印刷')} Tj ET Q\n`;
+      const pb=enc.encode(pc),cn=add({dict:`<< /Length ${pb.length} >>`,bytes:pb}),pn=add('');objs[pn-1]=`<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${f(PW)} ${f(PH)}] /Resources << ${RES} /XObject << /Fm0 ${contN} 0 R >> >> /Contents ${cn} 0 R >>`;kids.push(pn)})
+    objs[pagesN-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;objs[pageN-1]='<< >>';}
   objs[fontN-1]=`<< /Type /Font /Subtype /Type0 /BaseFont /KozGoPr6N-Regular /Encoding /UniJIS-UTF16-H /DescendantFonts [${cidN} 0 R] >>`;
   objs[cidN-1]=`<< /Type /Font /Subtype /CIDFontType0 /BaseFont /KozGoPr6N-Regular /CIDSystemInfo << /Registry (Adobe) /Ordering (Japan1) /Supplement 6 >> /FontDescriptor ${fdN} 0 R /DW 1000 >>`;
   objs[fdN-1]=`<< /Type /FontDescriptor /FontName /KozGoPr6N-Regular /Flags 4 /FontBBox [-538 -374 1254 1418] /ItalicAngle 0 /Ascent 880 /Descent -120 /CapHeight 763 /StemV 116 >>`;
@@ -59,6 +77,7 @@ function pdfBytes(){const D=shapes();if(!D)return null;const W=D.w*K,H=D.h*K,f=v
   let x=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;for(const o of xref)x+=String(o).padStart(10,'0')+' 00000 n \n';
   x+=`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info << /Producer (Pattern Studio) /Title ${hex(X().app.docName||'pattern').replace('<','<FEFF')} >> >>\nstartxref\n${off}\n%%EOF\n`;parts.push(enc.encode(x));
   return new Blob(parts,{type:'application/pdf'})}
+function exportTile(land){const b=pdfBytes({tile:land?'A4L':'A4'});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,'_A4分割.pdf'),'application/pdf');toast('A4 分割の PDF を書き出しました（実際のサイズ・100% で印刷してください）')}
 function exportAI(ext){const b=pdfBytes();if(!b){toast('パーツがありません');return}download(b,fname(ext||'ai'),ext==='pdf'?'application/pdf':'application/postscript')}
 
 /* ---------- レイヤー付き SVG（実寸。イラストレーターで開くとグループ名がレイヤーになる） ---------- */
@@ -262,5 +281,5 @@ function linkMenu(btn){if(LK.h){stopLink();return}document.querySelectorAll('.ct
 function initLink(){const head=document.getElementById('expBtn')||document.getElementById('export');if(!head||document.getElementById('aiLink'))return;const b=document.createElement('button');b.className='btn';b.id='aiLink';head.after(b);b.onclick=()=>linkMenu(b);linkUI()}
 setTimeout(initLink,0);addEventListener('load',initLink);
 
-PS.ai={aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
+PS.ai={exportTile,aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
 })();
