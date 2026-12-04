@@ -1380,7 +1380,7 @@ function iron(){if(!ironing||!ironing.pt||!S)return;const {x,y,z,ox,oy,oz,ca,cb,
     x[i]+=(nb[i*4]/m-x[i])*f;y[i]+=(nb[i*4+1]/m-y[i])*f;z[i]+=(nb[i*4+2]/m-z[i])*f;ox[i]=x[i];oy[i]=y[i];oz[i]=z[i]}
   S.settled=false;S.wake=S.t}
 const ndcOf=e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)};
-stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas||page!=='work')return;if(gizDown(e)){e.stopPropagation();e.preventDefault();return}
+stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas||page!=='work')return;if(foldDown(e)){e.stopPropagation();e.preventDefault();return}if(gizDown(e)){e.stopPropagation();e.preventDefault();return}
   if(app.tool3==='meas3'){const h=pick(e);let pt=null;if(h)pt={i:h.i};else if(bodyMesh){ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];if(hb)pt={p:hb.point.clone()}}if(pt){M3.pts.push(pt);M3.closed=false;m3Draw()}e.stopPropagation();e.preventDefault();return}
   if(app.tool3==='pen3'){const h0=S&&pick(e);if(!h0){/* 体の上に描く → 閉じた形を型紙にする */if(!bodyMesh)return;ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];if(!hb)return;pen3={av:true,w:[hb.point.clone()]};controls.enabled=false;canvas.setPointerCapture(e.pointerId);pen3Draw();e.stopPropagation();e.preventDefault();return}const p=S.pieces[S.pid[h0.i]];pen3={p,pts:[{x:S.PX[h0.i],y:S.PY[h0.i]}],w:[h0.point.clone()]};controls.enabled=false;canvas.setPointerCapture(e.pointerId);pen3Draw();e.stopPropagation();e.preventDefault();return}
   if(app.tool3==='arr'){const h0=pick(e);const P0=app.sel&&app.sel.p&&piece(app.sel.p);if(h0){const p=S.pieces[S.pid[h0.i]];app.select({type:'piece',p:p.pc.id});$('#help3').textContent=`「${p.pc.name}」を選びました。体の上の置きたい場所をクリック`;e.stopPropagation();e.preventDefault();return}
@@ -1405,14 +1405,14 @@ stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas|
   grabbing=true;controls.enabled=false;canvas.setPointerCapture(e.pointerId);const n=new THREE.Vector3();camera.getWorldDirection(n);plane.setFromNormalAndCoplanarPoint(n,new THREE.Vector3(S.x[h.i],S.y[h.i],S.z[h.i]));
   S.grab={i:h.i,x:S.x[h.i],y:S.y[h.i],z:S.z[h.i],w0:S.w[h.i]};S.w[h.i]=0;S.settled=false;S.wake=S.t},true);
 canvas.addEventListener('pointermove',e=>{pinMouse={x:e.clientX,y:e.clientY};if(S&&S.pins.size)drawPinHot()});canvas.addEventListener('pointerleave',()=>{pinMouse=null;drawPinHot()});
-canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;if(!e.buttons){const h=pick(e),pid=h?S.pieces[S.pid[h.i]].pc.id:null;if(pid!==hoverPid){hoverPid=pid;glow()}let on=pid?'p':'';if(arrG){const d=arrPick(e);if(d!==arrHov){if(arrHov){arrHov.scale.setScalar(1);arrHov.material.color.set(0x2f7bff)}arrHov=d;if(d){d.scale.setScalar(1.6);d.material.color.set(0x7fb2ff)}}if(d)on='d'}if(canvas.dataset.on!==on)canvas.dataset.on=on}if(gdrag){gizMove(e);return}if(pdrag){ndcOf(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(pdrag.pl,q))return;const d=q.clone().sub(pdrag.last);if(e.shiftKey){d.x=0;d.z=0}else if(e.ctrlKey||e.metaKey){const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const k=-(e.movementY||0)*.003;d.copy(f.multiplyScalar(k))}pdrag.last.copy(q);pdrag.tot.add(d);move3(pdrag.P,{x:d.x,y:d.y,z:d.z});$('#help3').textContent=`移動 ${app.fmtL(pdrag.tot.length()*100,1)}`;return}if(pen3&&pen3.av){ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];if(hb&&hb.point.distanceTo(pen3.w[pen3.w.length-1])>.008){pen3.w.push(hb.point.clone());pen3Draw()}return}if(pen3){const h=pick(e);if(h&&S.pieces[S.pid[h.i]]===pen3.p){const q={x:S.PX[h.i],y:S.PY[h.i]},l=pen3.pts[pen3.pts.length-1];if(Math.hypot(q.x-l.x,q.y-l.y)>.8){pen3.pts.push(q);pen3.w.push(h.point.clone());pen3Draw()}}return}
+canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;if(!e.buttons){const h=pick(e),pid=h?S.pieces[S.pid[h.i]].pc.id:null;if(pid!==hoverPid){hoverPid=pid;glow()}let on=pid?'p':'';if(arrG){const d=arrPick(e);if(d!==arrHov){if(arrHov){arrHov.scale.setScalar(1);arrHov.material.color.set(0x2f7bff)}arrHov=d;if(d){d.scale.setScalar(1.6);d.material.color.set(0x7fb2ff)}}if(d)on='d'}if(canvas.dataset.on!==on)canvas.dataset.on=on}if(fdrag){foldMove(e);return}if(gdrag){gizMove(e);return}if(pdrag){ndcOf(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(pdrag.pl,q))return;const d=q.clone().sub(pdrag.last);if(e.shiftKey){d.x=0;d.z=0}else if(e.ctrlKey||e.metaKey){const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const k=-(e.movementY||0)*.003;d.copy(f.multiplyScalar(k))}pdrag.last.copy(q);pdrag.tot.add(d);move3(pdrag.P,{x:d.x,y:d.y,z:d.z});$('#help3').textContent=`移動 ${app.fmtL(pdrag.tot.length()*100,1)}`;return}if(pen3&&pen3.av){ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];if(hb&&hb.point.distanceTo(pen3.w[pen3.w.length-1])>.008){pen3.w.push(hb.point.clone());pen3Draw()}return}if(pen3){const h=pick(e);if(h&&S.pieces[S.pid[h.i]]===pen3.p){const q={x:S.PX[h.i],y:S.PY[h.i]},l=pen3.pts[pen3.pts.length-1];if(Math.hypot(q.x-l.x,q.y-l.y)>.8){pen3.pts.push(q);pen3.w.push(h.point.clone());pen3Draw()}}return}
   if(ironing){ndcOf(e);const hit=ray.intersectObjects(S.pieces.map(p=>p.mesh).filter(m=>m.visible),false)[0];ironing.pt=hit?hit.point.clone():null;return}
   if(grabbing&&S.grab){ndcOf(e);const q=new THREE.Vector3();if(ray.ray.intersectPlane(plane,q)){S.grab.x=q.x;S.grab.y=Math.max(.01,q.y);S.grab.z=q.z}return}
   if(['sew','msew'].includes(app.tool3)&&!e.buttons){const h=pick(e),q=h&&edgeAt(h.i),ns=q&&q.d<=Math.max(3,S.h*1.6)?G.edgeSide(q.P,q.e):null;
     if(JSON.stringify(ns)!==JSON.stringify(hoverSide)){hoverSide=ns;updateHi()}}});
 const endGrab=()=>{if(pdrag){const {P,tot,snap}=pdrag,pdragAlt=pdrag.alt;pdrag=null;controls.enabled=true;$('#help3').textContent=HINTS3[app.tool3]||'';if(tot.lengthSq()<1e-8)return;const key=P.flat3?'t3f':'t3',T=Object.assign({x:0,y:0,z:0,rx:0,ry:0,rz:0},P[key]||{});T.x=+(T.x+tot.x*100).toFixed(2);T.y=+(T.y+tot.y*100).toFixed(2);T.z=+(T.z+tot.z*100).toFixed(2);
   if(pdragAlt){/* Option(Alt)＋ドラッグで複製：元のパーツはそのまま、複製をドラッグ先に置く */const b=G.bbox(G.flat(P.pts)),Q=app.clonePiece(P,b.w+4,0);Q.name=P.name+' のコピー';Q[key]=T;P.rf=(P.rf||0)+1;app.st.pieces.push(Q);app.commit(snap,true);app.select({type:'piece',p:Q.id});toast(`「${P.name}」を複製しました`);return}
-  P[key]=T;app.commit(snap,false);return}if(pen3){pen3End();return}if(gizUp())return;if(ironing){ironing=null;controls.enabled=true;return}if(!grabbing)return;grabbing=false;controls.enabled=true;if(S&&S.grab){S.w[S.grab.i]=S.pins.has(S.grab.i)?0:1;S.grab=null;S.wake=S.t}};
+  P[key]=T;app.commit(snap,false);return}if(pen3){pen3End();return}if(foldUp())return;if(gizUp())return;if(ironing){ironing=null;controls.enabled=true;return}if(!grabbing)return;grabbing=false;controls.enabled=true;if(S&&S.grab){S.w[S.grab.i]=S.pins.has(S.grab.i)?0:1;S.grab=null;S.wake=S.t}};
 canvas.addEventListener('pointerup',endGrab);canvas.addEventListener('pointercancel',endGrab);
 
 /* ---------- 3Dの配置：矢印（移動）と輪（回転）・配置点 ---------- */
@@ -1432,6 +1432,20 @@ const giz=new THREE.Group();giz.visible=false;giz.renderOrder=10;scene.add(giz);
 let gdrag=null;
 function gizUpdate(){const P=app.sel&&app.sel.p&&piece(app.sel.p),on=page==='work'&&app.tool3==='move3'&&P&&S&&pcRange(P);giz.visible=!!on;if(!on)return;const c=pcCenter(P);if(!gdrag)giz.position.copy(c);giz.scale.setScalar(Math.max(.4,camera.position.distanceTo(giz.position)/2.2))}
 const axV=i=>new THREE.Vector3(i===0?1:0,i===1?1:0,i===2?1:0);
+/* ---------- 折り角度ハンドル：内部線を選ぶと 3D の折れ目にハンドルが出て、上下ドラッグで角度を変える ---------- */
+const foldH=new THREE.Group(),fhMat=new THREE.MeshBasicMaterial({color:0xff7a00,depthTest:false,transparent:true,toneMapped:false});foldH.renderOrder=14;foldH.visible=false;scene.add(foldH);
+{const s=new THREE.Mesh(new THREE.SphereGeometry(.012,16,12),fhMat);s.userData.fh=1;s.renderOrder=14;foldH.add(s);const t=new THREE.Mesh(new THREE.TorusGeometry(.024,.003,8,32,Math.PI*1.5),fhMat);t.renderOrder=14;foldH.add(t)}
+const fLab=document.createElement('div');fLab.className='m3lab';fLab.style.display='none';stage.appendChild(fLab);let fdrag=null,fCache=null;
+function foldTarget(){const s=app.sel;if(page!=='work'||!S||!s||s.type!=='line')return null;const P=piece(s.p),L=P&&(P.lines||[]).find(l=>l.id===s.l);if(!L||L.no3d||!S.foldRec||!S.foldRec[L.id])return null;const p=S.pieces.find(q=>q.pc.id===P.id);if(!p)return null;
+  const key=L.id+':'+S.n+':'+L.a.x+','+L.a.y+','+L.b.x+','+L.b.y;if(!fCache||fCache.key!==key){const mx=(L.a.x+L.b.x)/2,my=(L.a.y+L.b.y)/2;let bi=-1,bd=1e9;for(let i=p.start;i<p.end;i++){const d=(S.PX[i]-mx)**2+(S.PY[i]-my)**2;if(d<bd){bd=d;bi=i}}fCache={key,i:bi}}return{P,L,i:fCache.i}}
+function foldUpdate(){const T=foldTarget();foldH.visible=!!T;if(!T){fLab.style.display='none';return}const i=T.i;foldH.position.set(S.x[i],S.y[i],S.z[i]);foldH.quaternion.copy(camera.quaternion);foldH.scale.setScalar(Math.max(.5,camera.position.distanceTo(foldH.position)/3));
+  const v=foldH.position.clone().project(camera),r=canvas.getBoundingClientRect(),sr=stage.getBoundingClientRect();fLab.style.display='';fLab.style.left=(r.left-sr.left+(v.x*.5+.5)*r.width+18)+'px';fLab.style.top=(r.top-sr.top+(-v.y*.5+.5)*r.height-10)+'px';
+  const d=fdrag?fdrag.deg:(T.L.fold||0);fLab.textContent=`折り ${d}°`+(fdrag?'':'（上下にドラッグ）')}
+function foldDown(e){if(!foldH.visible)return false;ndcOf(e);const hit=ray.intersectObjects(foldH.children,false).find(h=>h.object.userData.fh);if(!hit)return false;const T=foldTarget();if(!T)return false;
+  fdrag={L:T.L,y0:e.clientY,d0:T.L.fold||0,deg:T.L.fold||0,snap:JSON.stringify(app.st)};controls.enabled=false;canvas.setPointerCapture(e.pointerId);if(!playing)togglePlay();return true}
+function foldMove(e){if(!fdrag)return;let d=fdrag.d0+(fdrag.y0-e.clientY)*.75;d=e.shiftKey?Math.round(d):Math.round(d/5)*5;d=Math.max(-180,Math.min(180,d));if(d===fdrag.deg)return;fdrag.deg=d;C.setFold(S,fdrag.L.id,d,fdrag.L.foldK);foldUpdate()}
+function foldUp(){if(!fdrag)return false;const {L,deg,d0,snap}=fdrag;fdrag=null;controls.enabled=true;if(deg!==d0){if(deg)L.fold=deg;else delete L.fold;app.commit(snap,false)}return true}
+app._fold={foldTarget,foldH};
 function gizDown(e){if(app.tool3!=='move3'||!giz.visible)return false;ndcOf(e);const hit=ray.intersectObjects(giz.children,true).find(h=>h.object.userData.k);if(!hit)return false;
   const P=piece(app.sel.p),u=hit.object.userData,c=giz.position.clone(),n=new THREE.Vector3();camera.getWorldDirection(n);const pl=new THREE.Plane();
   if(u.k==='mv'){const a=axV(u.ax),w=new THREE.Vector3().crossVectors(a,n).cross(a).normalize();pl.setFromNormalAndCoplanarPoint(w.lengthSq()>1e-6?w:n,c)}else pl.setFromNormalAndCoplanarPoint(axV(u.ax),c);
@@ -1792,6 +1806,48 @@ app.objDlg=()=>{document.querySelector('.rdlg')?.remove();const d=document.creat
   d.addEventListener('change',e=>{const k=e.target.dataset.ok;if(k!=='mode'&&k!=='zup')return;OBJ.o[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;objRebuild();store.set('objo',OBJ.o);if(k==='mode'){buildSim(false);if(!playing)togglePlay()}});
   d.addEventListener('click',e=>{const a=e.target.dataset.oa;if(a==='close')d.remove();else if(a==='del'){OBJ.raw=null;objIDB('del');objRebuild();app.objDlg();toast('3Dモデルを外しました')}
     else if(a==='load'){const inp=document.createElement('input');inp.type='file';inp.accept='.obj';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const txt=await f.text();app.loadOBJ(txt);objIDB('put',txt);app.objDlg()}catch(err){toast('OBJ を読めませんでした：'+err.message)}};inp.click()}})};
+/* ---------- UV 編集と OBJ 書き出し：パーツを 0〜1 の正方形に並べ、テクスチャ1枚＋OBJ で他のソフトへ ---------- */
+function uvPack(){const L=app.st.pieces.filter(P=>P.pts&&P.pts.length>2&&!P.hidden).map(P=>{const b=G.bbox(G.flat(simPiece(P).pts));return{P,w:b.w,h:b.h}});if(!L.length)return null;
+  const fit=k=>{const pad=.012;let x=pad,y=pad,row=0;const at={};for(const r of [...L].sort((a,b)=>b.h-a.h)){const w=r.w*k,h=r.h*k;if(x+w+pad>1){x=pad;y+=row+pad;row=0}if(w+2*pad>1||y+h+pad>1)return null;at[r.P.id]=[x,1-y-h];x+=w+pad;row=Math.max(row,h)}return at};
+  let lo=0,hi=1/Math.max(...L.map(r=>Math.max(r.w,r.h))),best=fit(hi*.99)?null:null;hi*=1.01;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(fit(m))lo=m;else hi=m}
+  return{k:lo,at:fit(lo)}}
+function uvLayout(){let U=app.st.uvL;const ids=app.st.pieces.filter(P=>P.pts&&P.pts.length>2&&!P.hidden).map(P=>P.id);if(!U||!U.at||ids.some(id=>!U.at[id])){U=uvPack();if(U)app.st.uvL=U}return U}
+function uvRect(P,U){const b=G.bbox(G.flat(simPiece(P).pts)),a=U.at[P.id];return{b,x:a[0],y:a[1],w:b.w*U.k,h:b.h*U.k}}
+/* テクスチャ（色・柄・プリント）を1枚の画像にまとめる */
+function uvAtlas(U,S2,outline){const c=document.createElement('canvas');c.width=c.height=S2;const g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,S2,S2);
+  for(const P of app.st.pieces){if(!U.at[P.id])continue;const r=uvRect(P,U),m=matFor(P),im=m.map&&m.map.image;g.save();
+    const pts=simPiece(P).pts,path=new Path2D();G.flat(pts).forEach((q,i)=>{const X=(r.x+(q.x-r.b.x0)/r.b.w*r.w)*S2,Y=(1-r.y-r.h+(q.y-r.b.y0)/r.b.h*r.h)*S2;i?path.lineTo(X,Y):path.moveTo(X,Y)});path.closePath();
+    if(im){g.save();g.clip(path);g.drawImage(im,r.x*S2,(1-r.y-r.h)*S2,r.w*S2,r.h*S2);g.restore()}else{g.fillStyle=P.color||'#ccc';g.fill(path)}
+    if(outline){g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=Math.max(1,S2/1024);g.stroke(path)}g.restore()}return c}
+const dl=(name,data,type)=>{const a=document.createElement('a');a.href=typeof data==='string'&&data.startsWith('data:')?data:URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),100)};
+app.exportOBJ=(size=2048)=>{if(!S||!S.pieces.length){toast('3Dに服がありません（縫い合わせてから書き出してください）');return null}const U=uvLayout();if(!U)return null;const nm=(app.st.name||'garment').replace(/[\\/:*?"<>|\s]+/g,'_');
+  const out=[`# Pattern Studio`,`mtllib ${nm}.mtl`];let vo=1;const V=new THREE.Vector3();
+  for(const p of S.pieces){const P=piece(p.pc.id);if(!P||!U.at[P.id]||!p.mesh)continue;const r=uvRect(P,U),g=p.mesh.geometry,pos=g.attributes.position,uv=g.attributes.uv,ix=g.index.array;p.mesh.updateMatrixWorld();
+    out.push(`o ${(P.name||P.id).replace(/\s+/g,'_')}`,'usemtl garment');for(let i=0;i<pos.count;i++){V.fromBufferAttribute(pos,i).applyMatrix4(p.mesh.matrixWorld);out.push(`v ${V.x.toFixed(5)} ${V.y.toFixed(5)} ${V.z.toFixed(5)}`)}
+    for(let i=0;i<uv.count;i++)out.push(`vt ${(r.x+uv.getX(i)*r.w).toFixed(5)} ${(r.y+uv.getY(i)*r.h).toFixed(5)}`);
+    for(let t=0;t<ix.length;t+=3){const a=ix[t]+vo,b=ix[t+1]+vo,c=ix[t+2]+vo;out.push(`f ${a}/${a} ${b}/${b} ${c}/${c}`)}vo+=pos.count}
+  const obj=out.join('\n')+'\n',mtl=`newmtl garment\nKd 1 1 1\nKa 0 0 0\nNs 10\nmap_Kd ${nm}.png\n`;
+  dl(nm+'.obj',obj,'text/plain');dl(nm+'.mtl',mtl,'text/plain');dl(nm+'.png',uvAtlas(U,size,false).toDataURL('image/png'));toast('OBJ・MTL・PNG の3つを書き出しました');return{obj,mtl}};
+app.uvDlg=()=>{document.querySelector('.uvdlg')?.remove();if(!uvLayout()){toast('パーツがありません');return}const d=document.createElement('div');d.className='uvdlg';
+  d.innerHTML=`<div class="uv-in"><div class="rdh"><b>UV 編集</b><button class="btn" data-u="x">×</button></div><div class="uv-body"><canvas width="1040" height="1040"></canvas><div class="uv-side">
+   <p class="note">パーツをドラッグして UV（テクスチャの中の位置）を動かせます。他のソフトに OBJ で持っていくとき、この並びで画像が1枚にまとまります。</p>
+   <div class="row"><label>大きさ <small data-uk></small></label><input type="range" data-u="k" min="20" max="100" step="1" value="100"></div>
+   <div class="row"><label>画像サイズ</label><select data-u="size"><option>1024</option><option selected>2048</option><option>4096</option></select></div>
+   <div class="btns" style="flex-wrap:wrap;gap:6px"><button class="btn" data-u="auto">自動で並べ直す</button><button class="btn" data-u="png">UV画像（PNG）</button><button class="btn primary" data-u="obj">OBJ で書き出す</button></div></div></div></div>`;
+  document.body.appendChild(d);const cv=d.querySelector('canvas'),g=cv.getContext('2d'),W=cv.width;let U=app.st.uvL,kMax=uvPack().k;const ks=d.querySelector('[data-u="k"]');ks.value=Math.round(U.k/kMax*100);
+  let bg=null;const draw=(rebake)=>{if(rebake||!bg)bg=uvAtlas(U,W,true);g.clearRect(0,0,W,W);g.drawImage(bg,0,0);g.strokeStyle='rgba(255,255,255,.25)';for(let i=1;i<10;i++){g.beginPath();g.moveTo(i*W/10,0);g.lineTo(i*W/10,W);g.moveTo(0,i*W/10);g.lineTo(W,i*W/10);g.stroke()}
+    g.strokeStyle='#1fb8ff';g.lineWidth=2;g.strokeRect(1,1,W-2,W-2);d.querySelector('[data-uk]').textContent=Math.round(U.k/kMax*100)+'%';
+    for(const P of app.st.pieces){if(!U.at[P.id])continue;const r=uvRect(P,U),out=r.x<0||r.y<0||r.x+r.w>1||r.y+r.h>1;g.fillStyle=out?'#e5484d':'#fff';g.font='600 20px system-ui';g.fillText(P.name||'',r.x*W+6,(1-r.y-r.h)*W+22)}};
+  const save=()=>{app.apply(()=>{app.st.uvL=JSON.parse(JSON.stringify(U));return true});U=app.st.uvL};draw(true);
+  const hitP=(u,v)=>app.st.pieces.find(P=>{if(!U.at[P.id])return false;const r=uvRect(P,U);return u>=r.x&&u<=r.x+r.w&&v>=r.y&&v<=r.y+r.h});
+  const uvOf=e=>{const R=cv.getBoundingClientRect();return[(e.clientX-R.left)/R.width,1-(e.clientY-R.top)/R.height]};let drag=null;
+  cv.addEventListener('pointerdown',e=>{const [u,v]=uvOf(e),P=hitP(u,v);if(!P)return;drag={id:P.id,u,v,a:U.at[P.id].slice()};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const [u,v]=uvOf(e);U.at[drag.id]=[drag.a[0]+u-drag.u,drag.a[1]+v-drag.v];draw(true)});
+  cv.addEventListener('pointerup',()=>{if(drag){drag=null;save()}});
+  d.addEventListener('input',e=>{if(e.target.dataset.u==='k'){U.k=kMax*e.target.value/100;draw(true)}});d.addEventListener('change',e=>{if(e.target.dataset.u==='k')save()});
+  d.addEventListener('click',e=>{const a=e.target.dataset.u,sz=+d.querySelector('[data-u="size"]').value;if(a==='x'||e.target===d)d.remove();else if(a==='auto'){U=uvPack();kMax=U.k;ks.value=100;save();draw(true)}
+    else if(a==='png')dl((app.st.name||'uv')+'_uv.png',uvAtlas(U,sz,true).toDataURL('image/png'));else if(a==='obj')app.exportOBJ(sz)})};
+app._uv={uvPack,uvLayout,uvAtlas};
 app.loadOBJ=(txt,opt)=>{OBJ.raw=parseOBJ(txt);if(opt)Object.assign(OBJ.o,opt);const t0=performance.now();objRebuild();toast(`3Dモデルを置きました（${(OBJ.raw.T.length/3).toLocaleString()} 面）`);return performance.now()-t0};
 app._obj=OBJ;objIDB('get').then(t=>{if(t&&!OBJ.raw)try{OBJ.raw=parseOBJ(t);setTimeout(objRebuild,1500)}catch(e){}});
 /* ---------- 服の上で寸法を測る（3D） ---------- */
@@ -1964,7 +2020,7 @@ const saved=store.get('st',null);
 setTimeout(()=>{buildBody();load(saved&&saved.pieces?saved:PS.presets.tshirt.make());if(page==='home')app.homePanel();$('#status').textContent='縫い合わせ中…'},30);
 if(app.opt.homeStart!==false&&!location.hash)location.hash='#home';
 route();
-let acc=0;(function loop(){requestAnimationFrame(loop);if(ironing)iron();if(page==='work'&&S&&playing&&!S.settled){C.step(S,simF());updateMeshes();status()}else if(page==='work'&&S&&acc++%30===0)status();gizUpdate();controls.update();renderer.render(scene,camera)})();
+let acc=0;(function loop(){requestAnimationFrame(loop);if(ironing)iron();if(page==='work'&&S&&playing&&!S.settled){C.step(S,simF());updateMeshes();status()}if(page==='work')foldUpdate();else if(page==='work'&&S&&acc++%30===0)status();gizUpdate();controls.update();renderer.render(scene,camera)})();
 /* 3D画面の上の「女性｜男性」ボタン */
 $('#ov3').addEventListener('click',e=>{const b=e.target.closest('[data-gender]');if(b)app.setGender(b.dataset.gender)});syncGender();
 window.__ps={load:st=>load(st),faceU,app,camera,controls,giz,renderer,scene,undo,redo,doUndo,doRedo,store,toast,get bodyMesh(){return bodyMesh},get playing(){return playing},togglePlay:()=>togglePlay(),buildSim:k=>buildSim(k),updateMeshes:()=>updateMeshes(),get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};

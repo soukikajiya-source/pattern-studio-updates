@@ -1,11 +1,11 @@
 {
- "version": "0.12.60",
+ "version": "0.12.61",
  "minShell": "0.5.0",
- "notes": "OBJ読み込み（小物・アバター代わり）",
+ "notes": "UV編集・OBJ書き出し・折り角度ハンドル",
  "files": [
   {
    "path": "index.html",
-   "sha256": "5c37551aab1c22cc9dc95bc346b77fbf60bfd7ef488fa89b027b8018a3eb51ac"
+   "sha256": "a6e79a71bf4c0c00267bfa5fd76c4ac827e6fe38fe69d762c704f90a3028bf6c"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d05b3d272b3aafe13a558accfd7cc6ea50b0a179b1690e9ff4ad37af5c1456e6"
+   "sha256": "702ca5160f9da232a1e6531083dad3376c98bed77124ccf7207555039f673595"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "5094a431b4d47fd70e8ac423b471a4c9abbd23e304b90595a7d11fcdd6b7ed36"
+   "sha256": "a077c114d93cd0b04d2f507eafd4fe98baabad9c6f21283ed935e6fd54e22218"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "7934d4a8ada3a26150d3741de189243660e960cf050795c8947a200cafc0e9a5"
+   "sha256": "7ca51916288dadb2d1258915b35e62f8f64c974822626309e27c9e50cf426a4e"
   },
   {
    "path": "js/editor2d.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "267fb8eb98d32d927b8ac6c98d98cc1bf6976ef66b24d551a43af26d2460c8bd"
+   "sha256": "68ba2d43d13601a1e85ee847f5a6161c58d4a2638d9e5110704ced0513bbb266"
   },
   {
    "path": "js/mhdata.js",

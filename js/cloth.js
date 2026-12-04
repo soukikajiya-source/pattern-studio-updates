@@ -143,16 +143,18 @@ function build(st,F,opt){
       for(let c=0;c<ca.length;c++)if(on.has(ca[c])&&on.has(cb[c])&&ck[c]>0)cr[c]*=r}}
   /* 折り目：内部線をまたぐ曲げの拘束を短くして、その角度に折る（L.fold 度） */
   const cross=(a,b,c,d)=>{const o=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
-  for(const pp of pieces)for(const L of pp.pc.lines||[]){if(!L.fold)continue;const th=Math.min(170,Math.abs(L.fold))*Math.PI/180,f=Math.cos(th/2);
+  const FOLDR={},FOLDL=[];
+  for(const pp of pieces)for(const L of pp.pc.lines||[]){if(L.no3d)continue;const pi=pieces.indexOf(pp),rec=[];
     const ex=G.dist(L.a,L.b)||1,ux=(L.b.x-L.a.x)/ex,uy=(L.b.y-L.a.y)/ex,A={x:L.a.x-ux*h,y:L.a.y-uy*h},B={x:L.b.x+ux*h,y:L.b.y+uy*h};
-    for(let c=0;c<ca.length;c++){const a=ca[c],b=cb[c];if(PID[a]!==pieces.indexOf(pp)||ck[c]<0)continue;const P1={x:PX[a],y:PY[a]},P2={x:PX[b],y:PY[b]};if(!cross(A,B,P1,P2))continue;
-      const da=Math.abs((P1.x-L.a.x)*uy-(P1.y-L.a.y)*ux),db=Math.abs((P2.x-L.a.x)*uy-(P2.y-L.a.y)*ux);/* 折れ線の両側の距離から折った後の長さを出す */
-      cr[c]=Math.sqrt(da*da+db*db-2*da*db*Math.cos(Math.PI-th))/100||cr[c]*f;const fk=.15+.85*((L.foldK??50)/100);if(ck[c]<fk)ck[c]=fk}}
+    for(let c=0;c<ca.length;c++){const a=ca[c],b=cb[c];if(PID[a]!==pi||ck[c]<0)continue;const P1={x:PX[a],y:PY[a]},P2={x:PX[b],y:PY[b]};if(!cross(A,B,P1,P2))continue;
+      /* 折れ線の両側の距離から折った後の長さを出す */rec.push({c,da:Math.abs((P1.x-L.a.x)*uy-(P1.y-L.a.y)*ux),db:Math.abs((P2.x-L.a.x)*uy-(P2.y-L.a.y)*ux),r0:cr[c],k0:ck[c]})}
+    FOLDR[L.id]=rec;if(L.fold)FOLDL.push(L)}
   /* ボタン・ボタンホール：最寄りの布の点にくっつける */
   const BTN=[];for(const pp of pieces)for(const B of pp.pc.buttons||[]){let bi=-1,bd=1e9;for(let i=pp.start;i<pp.end;i++){const d=(PX[i]-B.x)**2+(PY[i]-B.y)**2;if(d<bd){bd=d;bi=i}}if(bi>=0)BTN.push({...B,i:bi,y:Y[bi],pi:pieces.indexOf(pp)})}
   const n=X.length,S={n,x:new Float32Array(X),y:new Float32Array(Y),z:new Float32Array(Z),ox:new Float32Array(X),oy:new Float32Array(Y),oz:new Float32Array(Z),
     w:new Float32Array(n).fill(1),damp:new Float32Array(DAMP),ca:Int32Array.from(ca),cb:Int32Array.from(cb),cr:Float32Array.from(cr),ck:Float32Array.from(ck),
     ba:Int32Array.from(BA),bb:Int32Array.from(BB),bmin:Float32Array.from(BMIN),bk:Float32Array.from(BK),pieces,t:0,wake:0,settled:false,grab:null,pins:new Set(),PX,PY,seamOf:[],pid:Int16Array.from(PID),h,rad:Math.min(.016,h*.0058),partner:new Set()};
+  S.foldRec=FOLDR;for(const L of FOLDL)setFold(S,L.id,L.fold,L.foldK);S.settled=false;S.wake=0;
   if(reused){S.t=S.wake=2}
   /* 縫製：両側の線を同じ数の点で等分し、最寄りの布の点どうしをペアにする（長さが違えば自動で「いせ込み」になる） */
   const sa=[],sb=[],seen=new Set();
@@ -218,6 +220,9 @@ function tieSeams(S,sk,fix){const {x,y,z,w,ea,e0,e1,eu,ox,oy,oz}=S,fp=S.flatP;fo
   const k=sk/ws,cx=(x[b]*v+x[d]*u-x[a])*k,cy=(y[b]*v+y[d]*u-y[a])*k,cz=(z[b]*v+z[d]*u-z[a])*k;
   x[a]+=cx*wa;y[a]+=cy*wa;z[a]+=cz*wa;x[b]-=cx*wb;y[b]-=cy*wb;z[b]-=cz*wb;x[d]-=cx*wd;y[d]-=cy*wd;z[d]-=cz*wd;
   /* fix：位置だけ直して速さは変えない（揺れの原因にしない） */if(fix){ox[a]+=cx*wa;oy[a]+=cy*wa;oz[a]+=cz*wa;ox[b]-=cx*wb;oy[b]-=cy*wb;oz[b]-=cz*wb;ox[d]-=cx*wd;oy[d]-=cy*wd;oz[d]-=cz*wd}}}
+/* 折り角度をその場で変える（作り直さない）。記録した元の長さ・強さから計算し直す */
+function setFold(S,lid,deg,K){const r=S.foldRec&&S.foldRec[lid];if(!r)return false;const th=Math.min(170,Math.abs(deg))*Math.PI/180,fk=.15+.85*((K??50)/100);
+  for(const q of r){if(!deg){S.cr[q.c]=q.r0;S.ck[q.c]=q.k0;continue}S.cr[q.c]=Math.sqrt(q.da*q.da+q.db*q.db-2*q.da*q.db*Math.cos(Math.PI-th))/100||q.r0*Math.cos(th/2);S.ck[q.c]=Math.max(q.k0,fk)}S.settled=false;S.wake=S.t;return true}
 function collide(S,F,fric){
   const {n,x,y,z,ox,oy,oz,w}=S,m0=.006,g=F.g,LY=S.lay,FY=S.floorY||0;
   for(let i=0;i<n;i++){if(w[i]===0)continue;let px=x[i],py=y[i],pz=z[i];const d=F.sample(px,py,pz);let hit=false;const m=(LY?m0+LY[i]*.004:m0)+(S.th?Math.max(0,S.th[i]-.0005):0);
@@ -300,5 +305,5 @@ function pressure(S,F,E,out,tmp){const {n,x,y,z,ca,cb,cr,ck}=S;tmp.fill(0);const
   const acc=new Float32Array(n);for(let it=0;it<3;it++){tmp.set(out);acc.fill(0);cnt.fill(0);for(let c=0;c<ca.length;c++){if(ck[c]<.7)continue;const a=ca[c],b=cb[c];if(tmp[a]<0||tmp[b]<0)continue;acc[a]+=tmp[b];acc[b]+=tmp[a];cnt[a]++;cnt[b]++}
     for(let i=0;i<n;i++)if(cnt[i]&&tmp[i]>=0)out[i]=tmp[i]*.5+acc[i]/cnt[i]*.5}
   return out}
-PS.cloth={build,step,strain,pressure,FAB,SLOTS,bary};
+PS.cloth={setFold,build,step,strain,pressure,FAB,SLOTS,bary};
 })();
