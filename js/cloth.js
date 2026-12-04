@@ -35,7 +35,24 @@ const FAB={
   cableknit:{name:'ケーブル編みニット（縄編み）',cat:'伸びる',weight:420,bend:.18,shear:.3,stretch:.4,stretchX:0.32,stretchY:0.6,damp:.985,limit:false,thick:5,friction:1.2,rmin:2.2,vis:{w:'cable',r:.95,sh:.45}},
   waffle:{name:'ワッフル',cat:'伸びる',weight:240,bend:.08,shear:.4,stretch:.6,damp:.986,limit:false,thick:2.5,rmin:1.2,vis:{w:'waffle',r:.92,sh:.35}},
   wcord:{name:'太畝コーデュロイ',cat:'起毛・ふわふわ',weight:380,bend:.42,shear:.85,stretch:1,damp:.98,limit:true,thick:2.5,rmin:3,vis:{w:'wcord',r:.95,sh:.85,shr:.5}},
-  down:{name:'ダウン（キルト）',cat:'革・特殊',weight:220,bend:.4,shear:.6,stretch:1,damp:.98,limit:true,thick:6,friction:.7,rmin:6,vis:{w:'quilt',r:.35,sh:.5,coat:.3}}
+  down:{name:'ダウン（キルト）',cat:'革・特殊',weight:220,bend:.4,shear:.6,stretch:1,damp:.98,limit:true,thick:6,friction:.7,rmin:6,vis:{w:'quilt',r:.35,sh:.5,coat:.3}},
+  poplin:{name:'ポプリン',cat:'薄手・普通',weight:120,bend:.07,shear:.75,stretch:1,damp:.987,limit:true,thick:.3,rmin:1.0,vis:{w:'plain',r:.8,sh:.4}},
+  chambray:{name:'シャンブレー',cat:'薄手・普通',weight:140,bend:.09,shear:.8,stretch:1,damp:.986,limit:true,thick:.35,rmin:1.2,vis:{w:'slub',r:.88,sh:.3}},
+  seersucker:{name:'シアサッカー',cat:'薄手・普通',weight:130,bend:.06,shear:.6,stretch:.95,damp:.987,limit:true,thick:.9,rmin:0.9,vis:{w:'crepe',r:.9,sh:.3}},
+  voile:{name:'ボイル',cat:'薄手・とろみ',weight:60,bend:.01,shear:.4,stretch:1,damp:.992,limit:true,thick:.15,rmin:0.35,vis:{w:'fine',r:.8,sh:.4,op:.7}},
+  cdc:{name:'クレープデシン',cat:'薄手・とろみ',weight:85,bend:.009,shear:.35,stretch:.95,damp:.993,limit:true,thick:.2,rmin:0.3,vis:{w:'crepe',r:.6,sh:.7}},
+  taffeta:{name:'タフタ',cat:'薄手・とろみ',weight:90,bend:.09,shear:.8,stretch:1,damp:.989,limit:true,thick:.2,rmin:1.4,vis:{w:'satin',r:.35,sh:.9,shr:.3}},
+  chino:{name:'チノ（ツイル）',cat:'厚手・ジャケット',weight:250,bend:.3,shear:.9,stretch:1,damp:.982,limit:true,thick:.6,rmin:2.2,vis:{w:'twill',r:.85,sh:.3}},
+  flannel:{name:'フランネル',cat:'起毛・ふわふわ',weight:220,bend:.15,shear:.7,stretch:1,damp:.984,limit:true,thick:1,rmin:1.6,vis:{w:'wool',r:.95,sh:.2}},
+  melton:{name:'メルトン',cat:'厚手・ジャケット',weight:480,bend:.6,shear:.9,stretch:1,damp:.979,limit:true,thick:2.2,rmin:3.2,vis:{w:'wool',r:.97,sh:.15}},
+  cashmere:{name:'カシミヤ',cat:'起毛・ふわふわ',weight:300,bend:.12,shear:.6,stretch:.95,damp:.985,limit:true,thick:1.4,rmin:1.4,vis:{w:'wool',r:.9,sh:.35}},
+  boucle:{name:'ブークレ',cat:'厚手・ジャケット',weight:400,bend:.35,shear:.8,stretch:.95,damp:.981,limit:true,thick:2.5,rmin:2.4,vis:{w:'tweed',r:.98,sh:.15}},
+  moleskin:{name:'モールスキン',cat:'起毛・ふわふわ',weight:340,bend:.4,shear:.9,stretch:1,damp:.98,limit:true,thick:1.2,rmin:2.6,vis:{w:'suede',r:.92,sh:.2}},
+  ponte:{name:'ポンチ（ダブルニット）',cat:'伸びる',weight:300,bend:.12,shear:.35,stretch:.5,stretchX:0.45,stretchY:0.65,damp:.985,limit:false,thick:1.2,rmin:1.4,vis:{w:'knit',r:.85,sh:.3}},
+  scuba:{name:'ダンボールニット（スクーバ）',cat:'伸びる',weight:330,bend:.25,shear:.4,stretch:.55,stretchX:0.5,stretchY:0.7,damp:.983,limit:false,thick:2.5,rmin:2.2,vis:{w:'knit',r:.6,sh:.5}},
+  terry:{name:'タオル（パイル）',cat:'起毛・ふわふわ',weight:400,bend:.2,shear:.5,stretch:.85,damp:.983,limit:true,thick:3,rmin:2,vis:{w:'pile',r:.98,sh:.1}},
+  mesh:{name:'メッシュ',cat:'透ける・ネット',weight:110,bend:.05,shear:.4,stretch:.6,stretchX:0.55,stretchY:0.7,damp:.988,limit:false,thick:.6,rmin:0.8,vis:{w:'net',r:.7,sh:.4,op:.6}},
+  ripstop:{name:'リップストップ',cat:'革・特殊',weight:80,bend:.07,shear:.75,stretch:1,damp:.989,limit:true,thick:.2,friction:.6,rmin:1.3,vis:{w:'basket',r:.5,sh:.6}},
 };
 const SLOTS={front:'体の前',back:'体の後ろ',around:'体のまわり（前後つながり）',armL:'左腕',armR:'右腕'};
 function placer(pc,F){

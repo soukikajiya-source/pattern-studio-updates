@@ -1,11 +1,11 @@
 {
- "version": "0.12.55",
+ "version": "0.12.56",
  "minShell": "0.5.0",
- "notes": "アバターに靴・ヒール",
+ "notes": "生地ライブラリ追加・測った値から生地・ボタン/ファスナー種類集・レンダリング",
  "files": [
   {
    "path": "index.html",
-   "sha256": "d397810e8fa60eea6e683247f108ecc0ef6fcf8cfe3c5c3919d7b06fb781ba76"
+   "sha256": "5c37551aab1c22cc9dc95bc346b77fbf60bfd7ef488fa89b027b8018a3eb51ac"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "88a618dce8c7682f952f563c24769fdd4e2a4f1d54787dd4328e6d67842b8cc6"
+   "sha256": "1797f374e0c4eb6b7304fa8730bdc7675eb532b27ed283c8a92330a7eb8a49a7"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "4489e88112f6124ea14f820cf211b36a469ea714871b00419f6bb63fb8ce50ca"
+   "sha256": "60d36311b8f435a9b235e0c0ad716d782d084cefa8e593db9d5b3a1833766c45"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "fd62b355716940d038f6dde095312571c9d531df3a4449aeb6ef51567930f77f"
+   "sha256": "7934d4a8ada3a26150d3741de189243660e960cf050795c8947a200cafc0e9a5"
   },
   {
    "path": "js/editor2d.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "5b87ca2fb5e383efee1f2c6b1a28506b7edec757021c4cb96a47c2f7bd8a08a6"
+   "sha256": "ce5a6f6262e97f70480997416f80b434824b6e48768c64e284bcdd0818533e9d"
   },
   {
    "path": "js/mhdata.js",
