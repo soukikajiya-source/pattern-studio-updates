@@ -1,7 +1,7 @@
 {
- "version": "0.12.56",
+ "version": "0.12.57",
  "minShell": "0.5.0",
- "notes": "生地ライブラリ追加・測った値から生地・ボタン/ファスナー種類集・レンダリング",
+ "notes": "モーション読み込み（BVH）・ポーズ追加",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "1797f374e0c4eb6b7304fa8730bdc7675eb532b27ed283c8a92330a7eb8a49a7"
+   "sha256": "cad54a85934d966d05e5b0e7b354f58599475c7aa9e67e2ded72d1759d75f2ec"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "60d36311b8f435a9b235e0c0ad716d782d084cefa8e593db9d5b3a1833766c45"
+   "sha256": "7bf30d72c375c8d0b5047b2c6a8ec217c4411df35a27173574486a583770e6ac"
   },
   {
    "path": "js/cloth.js",

@@ -415,7 +415,11 @@ const POSES={a:{name:'Aポーズ',armAngle:50,elbow:0,armFwd:0,legSpread:0},t:{n
   onehip:{name:'片手を腰に',armAngle:20,abdL:20,elbowInL:100,elbow:8,swingL:-6,kneeR:8},
   wave:{name:'片手を上げる',armAngle:20,abdR:100,elbowR:25,elbow:8},
   back:{name:'腕を後ろへ',armAngle:16,armFwd:-18,elbow:6},
-  step:{name:'一歩前へ',armAngle:20,elbow:8,legFwdL:12,kneeL:6,swingR:8}};
+  step:{name:'一歩前へ',armAngle:20,elbow:8,legFwdL:12,kneeL:6,swingR:8},
+  run:{name:'走る',armAngle:14,elbowL:85,elbowR:85,swingL:-35,swingR:40,legFwdL:38,legFwdR:-22,kneeL:30,kneeR:50},
+  raise:{name:'両手を上げる',armAngle:20,abdL:105,abdR:105,elbow:10},
+  cross:{name:'腕を前で組む',armAngle:12,swingL:35,swingR:35,elbowInL:115,elbowInR:115},
+  pocket:{name:'ポケットに手',armAngle:14,elbowL:30,elbowR:30,swingL:-14,swingR:-14,abdL:6,abdR:6}};
 const POSEX=[['abdL','左腕を開く（追加）',-40,110],['abdR','右腕を開く（追加）',-40,110],['swingL','左腕を前後に',-60,90],['swingR','右腕を前後に',-60,90],['elbowL','左ひじ（追加）',0,120],['elbowR','右ひじ（追加）',0,120],['elbowInL','左ひじを内へ',0,130],['elbowInR','右ひじを内へ',0,130],['legFwdL','左脚を前後に',-30,45],['legFwdR','右脚を前後に',-30,45],['kneeL','左ひざ',0,60],['kneeR','右ひざ',0,60]];
 const BKIND={button:'ボタン（穴あき）',shank:'足つきボタン',hole:'ボタンホール',snap:'スナップ',hook:'カギホック',toggle:'トグル',rivet:'リベット・ドット'};
 const BSHAPE={round:'丸',square:'四角',oval:'楕円',dome:'ドーム'};const BMAT={plastic:'プラスチック',wood:'木',metal:'金属',shell:'貝（シェル）',horn:'水牛（ホーン）',fabric:'くるみ（布）'};
@@ -453,7 +457,7 @@ $('#setpanel').addEventListener('input',e=>{const k=e.target.dataset.sc;if(!k)re
   if(v&&v!==DEFK[k])K[k]=v;else delete K[k];store.set('opt',app.opt);applyKeys(K);drawPal();if(typeof drawPal3==='function')drawPal3()});
 $('#setpanel').addEventListener('click',e=>{if(e.target.id==='scReset'){app.opt.keys={};store.set('opt',app.opt);applyKeys({});drawPal();if(typeof drawPal3==='function')drawPal3();app.setPanel();toast('ショートカットを元に戻しました');return}const gb=e.target.closest('[data-gender]');if(gb){app.setGender(gb.dataset.gender);app.setPanel()}});
 app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変えると3Dの体がすぐ作り直されます。服の画面に戻ると新しい体で着せ直します。</p><h3>性別</h3><div class="seg gsw"><button class="btn${app.body.form!=='m'?' on':''}" data-gender="f">女性</button><button class="btn${app.body.form==='m'?' on':''}" data-gender="m">男性</button></div><p class="note">押すとその性別の標準の寸法に切り替わります（あとから寸法を変えられます）。</p><h3>体型プリセット</h3><div class="btns">${Object.entries(BODYP).map(([k,v])=>`<button class="btn" data-bp="${k}">${v.name}</button>`).join('')}</div><h3>マイサイズ（保存した寸法）</h3>${(()=>{const L=store.get('mySizes',[]);return L.length?`<div class="msl">${L.map(m=>`<span class="ms"><button class="btn" data-ms="${m.id}" title="このサイズで開く">${esc(m.name)}<small>${m.body.height||''}・B${m.body.B||''} W${m.body.W||''} H${m.body.H||''}</small></button><button class="btn msx" data-msx="${m.id}" title="削除">×</button></span>`).join('')}</div>`:'<p class="note">今の寸法に名前を付けて保存すると、次からワンクリックでそのサイズに戻せます。</p>'})()}<div class="btns"><button class="btn primary" data-mssave>＋ 今のサイズを保存</button></div><h3>ポーズ</h3><div class="btns">${Object.entries(POSES).map(([k,v])=>`<button class="btn" data-pose="${k}">${v.name}</button>`).join('')}</div><div class="row"><label for="f-posekeep">服を着たまま動かす</label><input type="checkbox" id="f-posekeep" data-k="o.poseKeep"${app.opt.poseKeep?' checked':''}></div><p class="note">入れておくと、服を着せたまま少しずつポーズを変えます（服の画面でも確認できます）。</p>
-    <details class="pdet"><summary>細かいポーズ（左右べつべつ）</summary>${POSEX.map(([k,l,mn,mx])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="1" value="${+(app.body[k]||0).toFixed(1)}"><span>°</span></div></div>`).join('')}<div class="btns"><button class="btn" data-pose="a">Aポーズに戻す</button></div></details>
+    <details class="pdet"><summary>細かいポーズ（左右べつべつ）</summary>${POSEX.map(([k,l,mn,mx])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="1" value="${+(app.body[k]||0).toFixed(1)}"><span>°</span></div></div>`).join('')}<div class="btns"><button class="btn" data-pose="a">Aポーズに戻す</button></div></details><div class="btns"><button class="btn" data-a2="motion">モーションを読み込む（BVH）…</button></div><p class="note">Mixamo などの BVH を読み込むと、その動きで服を確認できます（もう一度「歩く」ボタンを押すと止まります）。</p>
     <h3>顔</h3>${sel('b.faceLook','顔の表現',{mannequin:'マネキン風（なめらか）',soft:'やわらかい',natural:'ナチュラル（目・鼻・口がはっきり）'},app.body.faceLook||'natural')}
     ${sel('b.faceShape','顔の形',FACES,app.body.faceShape||'')}${sel('b.faceEth','顔立ち',{'':'標準',sharp:'すっきり（キリッと）'},['','sharp'].includes(app.body.faceEth)?app.body.faceEth:'')}
     ${[['noseW','鼻の幅'],['noseL','鼻の長さ'],['mouthW','口の幅'],['lips','唇の厚み'],['chinW','あごの幅'],['chinP','あごの出方'],['cheek','頬骨']].map(([k,l])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="-1" max="1" step="0.1" value="${+(app.body[k]||0)}"><span>−1〜1</span></div></div>`).join('')}
@@ -527,6 +531,7 @@ $('#panel').addEventListener('change',e=>{if(e.target.id!=='f-primg'||!e.target.
   app.printImg={src:c.toDataURL('image/png'),w:c.width,h:c.height};toast('画像を読み込みました。パーツの中をクリックして置いてください');app.panel()};im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
 for(const el of [$('#panel'),$('#avpanel'),$('#setpanel')]){new MutationObserver(()=>unitize(el)).observe(el,{childList:true});el.addEventListener('input',e=>onPanel(e,false));el.addEventListener('change',e=>onPanel(e,true))}
 $('#avpanel').addEventListener('click',e=>{const hb=e.target.closest('[data-hair]');if(hb){app.body.hair=hb.dataset.hair;store.set('body',app.body);app.avPanel();buildBody();return}const hc=e.target.closest('[data-hc]');if(hc){app.body.hairColor=hc.dataset.hc;store.set('body',app.body);hairColorSet();app.avPanel();return}
+  if(e.target.closest('[data-a2="motion"]')){app.importMotion();return}
   const ps=e.target.closest('[data-pose]');if(ps){animatePose(POSES[ps.dataset.pose]);return}
   const gb=e.target.closest('[data-gender]');if(gb){app.setGender(gb.dataset.gender);return}
   if(e.target.closest('[data-mssave]')){app.askText('このサイズの名前',`マイサイズ ${store.get('mySizes',[]).length+1}`).then(n=>{if(!n)return;const L=store.get('mySizes',[]);const ex=L.find(m=>m.name===n);const body=JSON.parse(JSON.stringify(app.body));if(ex)ex.body=body;else L.push({id:'ms'+Date.now().toString(36),name:n,body});store.set('mySizes',L);app.avPanel();toast(`「${n}」を保存しました`)});return}
@@ -1621,12 +1626,12 @@ function pen3Avatar(W){if(W.length<6){toast('体の上をぐるっとドラッ�
   toast('体の上に描いた形から型紙を作りました（2D画面に追加）')}
 /* ---------- 歩くアニメ（体の形と距離場を前もって作り、順にくり返す） ---------- */
 let walking=null;
-async function walkAnim(on){if(on===undefined)on=!walking;if(!on){if(walking)walking.stop=true;return}
+async function walkAnim(on,spec,period,label){if(on===undefined)on=!walking;if(!on){if(walking)walking.stop=true;return}
   if(walking||posing)return;if(app.body.model==='simple'){toast('この体型モデルでは歩くアニメは使えません');return}
-  const keep={...app.body},K=12,frames=[];walking={stop:false,frames:null};$('#tWalk').classList.add('on');
+  const keep={...app.body},K=spec?spec.length:12,frames=[];walking={stop:false,frames:null};const PER=period||1150;$('#tWalk').classList.add('on');
   for(let k=0;k<K;k++){if(walking.stop)break;const ph=k/K*2*Math.PI,s=Math.sin(ph),c=Math.cos(ph),o={...keep};PK.forEach(q=>o[q]=0);
-    Object.assign(o,{armAngle:16,elbow:14,swingL:-18*s,swingR:18*s,legFwdL:19*s,legFwdR:-19*s,kneeL:5+16*Math.max(0,c),kneeR:5+16*Math.max(0,-c)});
-    const Fk=PS.body.bake(o),m=PS.body.mesh(Fk);frames.push({F:Fk,pos:m.pos,nrm:m.nrm,ey:Fk.M.eyes?Fk.M.eyes.map(E=>E.c[1]):null});$('#status').textContent=`歩くアニメを準備中… ${k+1}/${K}`;await new Promise(r=>setTimeout(r,0))}
+    Object.assign(o,spec?spec[k]:{armAngle:16,elbow:14,swingL:-18*s,swingR:18*s,legFwdL:19*s,legFwdR:-19*s,kneeL:5+16*Math.max(0,c),kneeR:5+16*Math.max(0,-c)});
+    const Fk=PS.body.bake(o),m=PS.body.mesh(Fk);frames.push({F:Fk,pos:m.pos,nrm:m.nrm,ey:Fk.M.eyes?Fk.M.eyes.map(E=>E.c[1]):null});$('#status').textContent=`${label||'歩くアニメ'}を準備中… ${k+1}/${K}`;await new Promise(r=>setTimeout(r,0))}
   if(walking.stop||!bodyMesh){walking=null;$('#tWalk').classList.remove('on');return}
   const g=bodyMesh.geometry;if(g.attributes.position.count*3!==frames[0].pos.length){walking=null;$('#tWalk').classList.remove('on');toast('この体型では歩くアニメを作れませんでした');return}
   walking.frames=frames;const t0=performance.now(),base=hairMeshObj&&hairMeshObj.userData.base;if(!playing)togglePlay();toast('歩くアニメ：もう一度押すと止まります');
@@ -1635,12 +1640,35 @@ async function walkAnim(on){if(on===undefined)on=!walking;if(!on){if(walking)wal
     rec.onstop=()=>{const u=URL.createObjectURL(new Blob(ch,{type:'video/webm'})),a=document.createElement('a');a.href=u;a.download='walk.webm';document.body.appendChild(a);a.click();a.remove();toast('歩くアニメの動画を保存しました')};rec.start();walking.rec=rec;toast('歩くアニメを録画中：もう一度押すと止めて保存します')}}
   const tmp=new Float32Array(frames[0].pos.length),tn=new Float32Array(frames[0].nrm.length);
   (function lp(){if(walking.stop){if(walking.rec&&walking.rec.state!=='inactive')walking.rec.stop();walking=null;$('#tWalk').classList.remove('on');app.body=keep;buildBody();if(S){S.F=F;S.settled=false;S.wake=S.t}status();return}
-    const f=((performance.now()-t0)/1150%1)*K,k0=Math.floor(f)%K,k1=(k0+1)%K,u=f-Math.floor(f),A=frames[k0],B=frames[k1];
+    const f=((performance.now()-t0)/PER%1)*K,k0=Math.floor(f)%K,k1=(k0+1)%K,u=f-Math.floor(f),A=frames[k0],B=frames[k1];
     for(let i=0;i<tmp.length;i++){tmp[i]=A.pos[i]+(B.pos[i]-A.pos[i])*u;tn[i]=A.nrm[i]+(B.nrm[i]-A.nrm[i])*u}
     g.attributes.position.array.set(tmp);g.attributes.normal.array.set(tn);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();
     const nf=u<.5?A:B;F=nf.F;if(S){S.F=F;S.settled=false;S.wake=S.t}if(nf.ey){eyeObjs.forEach((o,i)=>{o.position.y=A.ey[i]+(B.ey[i]-A.ey[i])*u});if(hairMeshObj&&base)hairMeshObj.position.y=A.ey[0]+(B.ey[0]-A.ey[0])*u-base[1]}
     requestAnimationFrame(lp)})()}
 app.walkAnim=walkAnim;
+/* ---------- モーション読み込み（BVH）：骨の動きから、腕・ひじ・脚・ひざの角度を取り出して動かす ---------- */
+function parseBVH(txt){const T=txt.split(/\s+/).filter(Boolean);let i=0;const joints=[],stack=[];let cur=null;
+  while(i<T.length&&T[i]!=='MOTION'){const t=T[i++];if(t==='ROOT'||t==='JOINT'){const j={name:T[i++],parent:cur,off:[0,0,0],ch:[],ci:0};joints.push(j);stack.push(cur);cur=j}else if(t==='End'){i++;const j={name:(cur?cur.name:'')+'_end',parent:cur,off:[0,0,0],ch:[],end:true};joints.push(j);stack.push(cur);cur=j}else if(t==='OFFSET'){cur.off=[+T[i],+T[i+1],+T[i+2]];i+=3}else if(t==='CHANNELS'){const n=+T[i++];cur.ch=T.slice(i,i+n);i+=n}else if(t==='}'){cur=stack.pop()}}
+  i++;if(T[i]==='Frames:')i++;const nf=+T[i++];if(T[i]==='Frame')i+=2;const ft=+T[i++];let ci=0;for(const j of joints){j.ci=ci;ci+=j.ch.length}const frames=[];for(let f=0;f<nf&&i<T.length;f++){frames.push(T.slice(i,i+ci).map(Number));i+=ci}return{joints,frames,ft}}
+function bvhPose(B,fr){const W=new Map(),M=THREE.Matrix4,E=new THREE.Euler();
+  for(const j of B.joints){const m=new M(),p=j.off.slice();const R=new M();for(let c=0;c<j.ch.length;c++){const nm=j.ch[c],v=fr[j.ci+c];if(nm==='Xposition')p[0]+=v;else if(nm==='Yposition')p[1]+=v;else if(nm==='Zposition')p[2]+=v;else{const r=new M(),a=v*Math.PI/180;if(nm==='Xrotation')r.makeRotationX(a);else if(nm==='Yrotation')r.makeRotationY(a);else r.makeRotationZ(a);R.multiply(r)}}
+    m.makeTranslation(p[0],p[1],p[2]).multiply(R);const w=j.parent?W.get(j.parent).clone().multiply(m):m;W.set(j,w)}
+  const pos=re=>{const j=B.joints.find(q=>re.test(q.name.replace(/^.*:/,'')));return j?new THREE.Vector3().setFromMatrixPosition(W.get(j)):null};
+  const J={hip:pos(/^(Hips|pelvis|root)$/i),neck:pos(/^(Neck|Neck1|neck)$/i)||pos(/^Head$/i),la:pos(/^(LeftArm|LeftUpperArm|l_?upperarm|LeftShoulder)$/i),lf:pos(/^(LeftForeArm|LeftLowerArm|l_?forearm)$/i),lh:pos(/^(LeftHand|l_?hand)$/i),ra:pos(/^(RightArm|RightUpperArm|r_?upperarm|RightShoulder)$/i),rf:pos(/^(RightForeArm|RightLowerArm|r_?forearm)$/i),rh:pos(/^(RightHand|r_?hand)$/i),
+    lu:pos(/^(LeftUpLeg|LeftThigh|LeftUpperLeg|l_?thigh|LHipJoint)$/i),lk:pos(/^(LeftLeg|LeftShin|LeftLowerLeg|LeftKnee|l_?calf)$/i),lfo:pos(/^(LeftFoot|l_?foot)$/i),ru:pos(/^(RightUpLeg|RightThigh|RightUpperLeg|r_?thigh|RHipJoint)$/i),rk:pos(/^(RightLeg|RightShin|RightLowerLeg|RightKnee|r_?calf)$/i),rfo:pos(/^(RightFoot|r_?foot)$/i)};
+  if(Object.values(J).some(v=>!v))return null;
+  const up=J.neck.clone().sub(J.hip).normalize(),rt=J.ra.clone().sub(J.la).normalize();rt.sub(up.clone().multiplyScalar(rt.dot(up))).normalize();let fw=new THREE.Vector3().crossVectors(rt,up);
+  const toe=J.lfo.clone().add(J.rfo).multiplyScalar(.5).sub(J.lk.clone().add(J.rk).multiplyScalar(.5));if(toe.dot(fw)<0&&Math.abs(toe.dot(fw))>.2*toe.length())fw.negate();
+  const D=180/Math.PI,ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,a.clone().normalize().dot(b.clone().normalize()))))*D;
+  const arm=(s,e,h,side)=>{const u=e.clone().sub(s).normalize();return{abd:Math.atan2(Math.max(0,u.dot(side)),-u.dot(up))*D,swing:Math.atan2(u.dot(fw),-u.dot(up))*D,elb:180-ang(s.clone().sub(e),h.clone().sub(e))}};
+  const leg=(h,k,f,side)=>{const t=k.clone().sub(h).normalize();return{fwd:Math.atan2(t.dot(fw),-t.dot(up))*D,spr:Math.atan2(Math.max(0,t.dot(side)),-t.dot(up))*D,kn:180-ang(h.clone().sub(k),f.clone().sub(k))}};
+  const L=arm(J.la,J.lf,J.lh,rt.clone().negate()),R=arm(J.ra,J.rf,J.rh,rt),LL=leg(J.lu,J.lk,J.lfo,rt.clone().negate()),RL=leg(J.ru,J.rk,J.rfo,rt);
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),base=Math.min(L.abd,R.abd);
+  return{armAngle:cl(base,0,90),abdL:cl(L.abd-base,-40,110),abdR:cl(R.abd-base,-40,110),swingL:cl(L.swing,-60,90),swingR:cl(R.swing,-60,90),elbow:0,elbowL:cl(L.elb,0,120),elbowR:cl(R.elb,0,120),armFwd:0,legSpread:cl((LL.spr+RL.spr)/2-2,0,25),legFwdL:cl(LL.fwd,-30,45),legFwdR:cl(RL.fwd,-30,45),kneeL:cl(LL.kn,0,60),kneeR:cl(RL.kn,0,60)}}
+app._bvh={parseBVH,bvhPose};app.importMotion=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.bvh';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const B=parseBVH(await f.text());if(!B.frames.length)throw 0;
+    const K=Math.min(16,Math.max(4,B.frames.length)),spec=[];for(let k=0;k<K;k++){const p=bvhPose(B,B.frames[Math.floor(k/K*B.frames.length)]);if(!p){toast('このBVHは骨の名前が読み取れませんでした（Hips・LeftArm・LeftUpLeg などの名前が必要です）');return}spec.push(p)}
+    if(walking){walking.stop=true;await new Promise(r=>setTimeout(r,100))}const per=Math.max(600,Math.min(12000,B.frames.length*(B.ft||1/30)*1000));walkAnim(true,spec,per,'モーション');toast(`モーション「${f.name}」を読み込みました（${B.frames.length}コマ → ${K}コマにまとめて再生）`)}catch(e){toast('BVH ファイルを読み込めませんでした')}};inp.click()};
+
 /* ---------- 断面表示（体と服を切って内側を見る） ---------- */
 const clipModes=[null,{n:[0,0,-1],l:'前半分を切る'},{n:[-1,0,0],l:'右半分を切る'}];let clipK=0;
 function setClip(k){clipK=k%clipModes.length;const m=clipModes[clipK];renderer.clippingPlanes=m?[new THREE.Plane(new THREE.Vector3(...m.n),0)]:[];bodyMat.side=m?THREE.DoubleSide:THREE.FrontSide;bodyMat.needsUpdate=true;$('#tClip').classList.toggle('on',!!m);{const b=$('#tClip');if(b.dataset.ico)b.dataset.tip=m?'断面：'+m.l.replace('を切る',''):'断面';else b.textContent=m?'断面：'+m.l.replace('を切る',''):'断面'}toast(m?`断面表示：${m.l}`:'断面表示をやめました')}
