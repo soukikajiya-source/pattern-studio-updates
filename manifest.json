@@ -1,7 +1,7 @@
 {
- "version": "0.12.41",
+ "version": "0.12.42",
  "minShell": "0.5.0",
- "notes": "生地の大きい凹凸を立体表示、ケーブル編み・ワッフル・太畝コーデュロイ追加",
+ "notes": "髪のてっぺんの穴と、唇が二重に見えるのを修正",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "9261815f21a5315b7fe3bee19fb20b0e2cc40f295d807f25b5520a2fd350390a"
+   "sha256": "2c648cd1e538c5ece66469acf1b08bbb50041479c266eb07222fe15895da449a"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "d6b58b806083ab08c1fc7c5e77d4268c8fa514a557a1c3743a13afc8bd5ce3b4"
+   "sha256": "706b0aa69efb836ba9df92fff938fbbc1a8d49c3e7e604d7e8beb7a74e6639bd"
   },
   {
    "path": "js/changes.js",
-   "sha256": "5ab7c5f1e9fd447bcabfd1ad28d636cbafd5715cb08f33b1e947d90c7be343dd"
+   "sha256": "4186a837fea1bb5f7dd8c3a5d21613bd08ee65c06b1fc66b679d21ab883c1a32"
   },
   {
    "path": "js/cloth.js",

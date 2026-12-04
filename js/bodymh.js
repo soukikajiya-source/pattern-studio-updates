@@ -283,6 +283,16 @@ function hairShell(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;
   for(let a=0;a<=NT;a++){const th=-Math.PI+a/NT*2*Math.PI,dx=Math.sin(th),dz=Math.cos(th);for(let k=0;k<=NR;k++){const v=a*(NR+1)+k,t=k/NR;let r=R[v];
       if(!tied)r=Math.max(Rmin[v]*.985,r-.007*ss(.86,1,t));/* 毛先は内側に入れて厚みを見せる */
       pos[v*3]=dx*r;pos[v*3+1]=Yv[v];pos[v*3+2]=zc+dz*r;uv[v*2]=a/NT*36;uv[v*2+1]=(yTop-Yv[v])*10}}
+  /* 頭のてっぺんが抜けないように：頭の中心から見た向きごとに、肌（頭の点）より必ず外側に髪の面を置く（どの体型・髪型でも頭皮が見えない） */
+  {const C=[0,ey-.01,zc],NTH=48,NPH=24,mx=new Float32Array(NTH*NPH),bin=(x,y,z)=>{const dx=x-C[0],dy=y-C[1],dz=z-C[2],r=Math.hypot(dx,dy,dz)||1e-9,th=Math.atan2(dx,dz),ph=Math.acos(Math.max(-1,Math.min(1,dy/r)));return[Math.min(NTH-1,Math.floor((th+Math.PI)/(2*Math.PI)*NTH)),Math.min(NPH-1,Math.floor(ph/Math.PI*NPH)),r]};
+    for(let i=0;i<NB;i++){const x=X[i*3],y=X[i*3+1],z=X[i*3+2];if(y<ey-.04||Math.abs(x)>.14||z<zc-.16||z>zc+.16)continue;const [a,b,r]=bin(x,y,z);if(r>mx[b*NTH+a])mx[b*NTH+a]=r}
+    const M2=new Float32Array(mx.length);for(let b=0;b<NPH;b++)for(let a=0;a<NTH;a++){let m=0;for(let db=-1;db<=1;db++)for(let da=-1;da<=1;da++){const bb=b+db,aa=(a+da+NTH)%NTH;if(bb<0||bb>=NPH)continue;m=Math.max(m,mx[bb*NTH+aa])}M2[b*NTH+a]=m}
+    /* てっぺん：上の数段は、頭頂の一点から放射状に下りる形に作り直す（輪のまま開かない・段もできない） */
+    const offC=bz?.003:sh?.006:.008,rad=(dx,dy,dz)=>{const [a,b]=bin(C[0]+dx,C[1]+dy,C[2]+dz);return M2[b*NTH+a]||0};
+    if(!bz)for(let a=0;a<=NT;a++){let ks=0;for(let k=0;k<=NR;k++){if(pos[(a*(NR+1)+k)*3+1]<ey+.055){ks=k;break}}if(ks<2)continue;
+      const vs=(a*(NR+1)+ks)*3,qx=pos[vs]-C[0],qy=pos[vs+1]-C[1],qz=pos[vs+2]-C[2],ql=Math.hypot(qx,qy,qz),p1=Math.acos(Math.max(-1,Math.min(1,qy/ql))),az=Math.atan2(qx,qz);
+      for(let k=0;k<ks;k++){const t=k/ks,ph=p1*Math.pow(t,.85),dx=Math.sin(ph)*Math.sin(az),dy=Math.cos(ph),dz=Math.sin(ph)*Math.cos(az),need=rad(dx,dy,dz),L=Math.max(need+offC,ql*(.97+.03*t));const v=(a*(NR+1)+k)*3;pos[v]=C[0]+dx*L;pos[v+1]=C[1]+dy*L;pos[v+2]=C[2]+dz*L}}
+    const capY=ey+.035;if(!bz)for(let v=0;v<R.length;v++){const y=pos[v*3+1];if(y<capY)continue;const [a,b,r]=bin(pos[v*3],y,pos[v*3+2]),need=M2[b*NTH+a];if(!need)continue;const want=need+(bz?.003:sh?.006:.008)*ss(capY,capY+.03,y);if(r<want){const k=want/r;pos[v*3]=C[0]+(pos[v*3]-C[0])*k;pos[v*3+1]=C[1]+(y-C[1])*k;pos[v*3+2]=C[2]+(pos[v*3+2]-C[2])*k}}}
   const idx=[];for(let a=0;a<NT;a++)for(let k=0;k<NR;k++){const v=a*(NR+1)+k,w=(a+1)*(NR+1)+k;idx.push(v,w,v+1,v+1,w,w+1)}
   const parts=[{pos,idx:new Uint32Array(idx),uv}];
   const cen=[0,ey-.03,zc],specs=bz?[]:[{pos,NA:NT,NK:NR,ix:(a,k)=>a*(NR+1)+k,wrap:true,n:sh?900:st==='long'?2100:1600,len:sh?[.85,1]:[.78,1],ext:sh||tied?0:st==='long'?.05:.07,lift:sh?.002:tied?.002:.007,fly:sh?10:30,per:6,cw:1.8,w:sh?.0065:.0095,off:sh?.0015:.0022,lay:3,cen,crown:.06}];
