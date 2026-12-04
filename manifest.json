@@ -1,7 +1,7 @@
 {
- "version": "0.12.48",
+ "version": "0.12.49",
  "minShell": "0.5.0",
- "notes": "仕様書のフラット図・項目編集",
+ "notes": "髪型を追加：アフロ・パーマ・マッシュ・センターパート・ドレッド",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "c764f75c8ab19711181603762f0ed8c3001711748e1f260582eac7a790eb5277"
+   "sha256": "dcbf8142a25142a31bf883eccc1cd894273764d600ab16341de963bed6138a74"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "6ee41a1060f2ad24bff97029a8f8723426afc9afacb424889e3cbef8625e940f"
+   "sha256": "ad5dff2aafd407938ac0fbec0c33ee5b4e8a64009c6685b0667fc536807563f6"
   },
   {
    "path": "js/changes.js",
-   "sha256": "6126b2f7369e5cb31c466ce7a1cb10a938ad0c8aa980ece6ac62fdf57c8b1c5d"
+   "sha256": "cf9b6b530bf6afd6e90c9d15bb8dfd148b4bb269ae63c68e9614120939b3cde4"
   },
   {
    "path": "js/cloth.js",

@@ -408,7 +408,7 @@ const POSEX=[['abdL','左腕を開く（追加）',-40,110],['abdR','右腕を�
 const BKIND={button:'ボタン（穴あき）',shank:'足つきボタン',hole:'ボタンホール',snap:'スナップ',hook:'カギホック',toggle:'トグル',rivet:'リベット・ドット'};
 const BSHAPE={round:'丸',square:'四角',oval:'楕円',dome:'ドーム'};const BMAT={plastic:'プラスチック',wood:'木',metal:'金属',shell:'貝（シェル）',horn:'水牛（ホーン）',fabric:'くるみ（布）'};
 const ZT={coil:'コイル',metal:'金属',vislon:'ビスロン（樹脂）',concealed:'コンシール（隠し）'},ZE={closed:'止め（片開き）',open:'オープン（分かれる）',two:'ダブル（両開き）'},ZP={std:'標準',ring:'リング',tab:'細長タブ',leather:'革タブ'};
-const HAIRS={short:'ショート',buzz:'ベリーショート',bob:'ボブ',long:'ロング',pony:'ポニーテール',bun:'おだんご',none:'なし'};
+const HAIRS={short:'ショート',buzz:'ベリーショート（坊主）',mash:'マッシュ',cpart:'センターパート',bob:'ボブ',perm:'パーマ',afro:'アフロ',long:'ロング',dread:'ドレッド',pony:'ポニーテール',bun:'おだんご',none:'なし'};
 const HAIRC={'#1a1614':'黒','#2f2012':'こげ茶','#5a3a22':'茶','#8a6040':'明るい茶','#c9a66b':'金','#7a3020':'赤茶','#8a8580':'グレー','#d8d4cc':'白','#b8707e':'ピンク','#36456e':'青'};
 const FACES={'':'標準','oval':'たまご形','round':'丸顔','square':'四角','triangular':'三角（あごが広い）','diamond':'ひし形','rectangular':'面長'};
 app.setGender=g=>{if((app.body.form==='m'?'m':'f')===g&&app.body.height!==130)return;const keep={armAngle:app.body.armAngle,elbow:app.body.elbow,skin:app.body.skin};Object.assign(app.body,BODYP[g],keep);delete app.body.name;store.set('body',app.body);
