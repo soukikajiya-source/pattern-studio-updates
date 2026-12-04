@@ -1,7 +1,7 @@
 {
- "version": "0.12.58",
+ "version": "0.12.59",
  "minShell": "0.5.0",
- "notes": "ステッチ3D・シャーリング・スモッキング",
+ "notes": "刺繍の盛り上がり、ノーマルマップ読み込み",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "c82e16be6b2e97841fafc54b1422ddd2e67498185312bd9822eadfbe72f11ad9"
+   "sha256": "fb2f957affd2d0accc6fda182478f407912c82710cf18da64017292699e934d1"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "2288bdbbd53e7c05ecd5b7d1d9638d8510b1bbb7bb61cf10e3a8f865c216dbf0"
+   "sha256": "1582419f5668cf272adb1f05bc0d2f53cdbf91085669f1c2275873b62ed65e3f"
   },
   {
    "path": "js/cloth.js",
