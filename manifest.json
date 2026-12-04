@@ -1,11 +1,11 @@
 {
- "version": "0.12.46",
+ "version": "0.12.47",
  "minShell": "0.5.0",
- "notes": "縫製タブの右クリック・…メニュー",
+ "notes": "パンツが落ちる修正・重なり縫製・縫い合わせ編集・表示非表示・⇧R",
  "files": [
   {
    "path": "index.html",
-   "sha256": "25b07e1c561e17ad1839168c6ca915bd33bba23f4867dde1ecd9ad4f746d7844"
+   "sha256": "27cf370a3622502e615cc29928afe717be0b2b41b9c5a60a361ccedc4462205a"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "bd35bacdb26641e618dfc7567e6757fab4903062c39dda9c95039152d12c1efe"
+   "sha256": "c764f75c8ab19711181603762f0ed8c3001711748e1f260582eac7a790eb5277"
   },
   {
    "path": "js/body.js",
@@ -25,15 +25,15 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "3895410d48e5e0c41b61af647bef65b7dcc4a75cbfdc9a4cdf11577f8aef833f"
+   "sha256": "f36d4f85af45c5bc71ae914f5e46ae63f554c70d83f2971751ceee9cf263b41e"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "edcb73491e0ce0e930ddba8373a3b6cedef8c5488bdbfbdc940466d67d203705"
+   "sha256": "b36006bf26008285e1363449721c9018952317aadceda0ec8a3ed04c820b6fa6"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "4be34cf9bd76fbf8c7f6c55e3cb0acac174a833dbb4070e411bffe19d90904c6"
+   "sha256": "f36266bc803e22abb20be5d05799df5250dd49ceb7f4b6002fd62780534ecf1f"
   },
   {
    "path": "js/geom.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "87033e4b8a297dcb5f01abac0f8b1f73b7b280480bcf657d8d5e15366dac54af"
+   "sha256": "454926599f1cebc6a8588f6851b66ede94ae7a001f502cdf5087140f4006649a"
   },
   {
    "path": "js/library.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "db8965f5d8e4740b3dfb077c7c8bffe74a88b290116b3b4a139f9759102a435c"
+   "sha256": "9cd4fd627fe78d46f1d9dc71260249bc9682edc19db137c2702aa85e1f0478a2"
   },
   {
    "path": "js/mhdata.js",

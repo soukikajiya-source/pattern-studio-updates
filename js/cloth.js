@@ -70,7 +70,7 @@ function withT3(place,pc,bb){const T=pc.flat3?pc.t3f:pc.t3;if(!T||!(T.x||T.y||T.
 function build(st,F,opt){
   const BA=[],BB=[],BMIN=[],BK=[],h=opt.h||2,GM=[],FR=[],TH=[],LAY=[],X=[],Y=[],Z=[],PX=[],PY=[],DAMP=[],BND=[],PID=[],ca=[],cb=[],cr=[],ck=[],pieces=[],prev=opt.prev;let reused=false;
   for(const pc of st.pieces){
-    if(pc.hidden||pc.simOff)continue;
+    if(pc.simOff)continue;/* 隠したパーツも計算する（見えなくするだけ） */
     const poly=G.flat(pc.pts);if(pc.pts.length<2||poly.length<3||Math.abs(G.area(poly))<4)continue;
     const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})};if(pc.fuse){fab.bend=Math.min(1,fab.bend*3+.05);fab.shear=Math.max(fab.shear,.9);fab.stretch=Math.max(fab.stretch,.95)}if(pc.strong){fab.bend=Math.max(fab.bend*8,.6);fab.shear=1;fab.stretch=1;fab.limit=true}const bb=G.bbox(poly),place=withT3(placer(pc,F),pc,bb),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
     const g=new Int32Array(NX*NY).fill(-1),start=X.length,gr=(pc.grain||0)*Math.PI/180,cg=Math.cos(gr),sg=Math.sin(gr),uv=[];
@@ -189,6 +189,10 @@ function build(st,F,opt){
   /* フリーズしたパーツは動かさない */
   S.flatP=new Uint8Array(S.n);for(const pp of pieces){if(pp.pc.frozen||pp.pc.flat3)for(let i=pp.start;i<pp.end;i++)S.w[i]=0;if(pp.pc.flat3)S.flatP.fill(1,pp.start,pp.end)}
   if(STOP.some(v=>v)){S.stopP=STOP;S.stopY=new Float32Array(S.n).fill(NaN)}
+  /* 続きから計算する時でも、新しく縫った（まだ離れている）縫い目があれば、重力をかける前に縫い目を閉じる時間を取り直す。
+     そうしないと縫い合わせる前に布が落ちてしまう（パンツが床に落ちる原因） */
+  if(reused){let open=0;const sa2=S.sa,sb2=S.sb;for(let c=0;c<sa2.length;c++){const a=sa2[c],b=sb2[c],d=Math.hypot(S.x[a]-S.x[b],S.y[a]-S.y[b],S.z[a]-S.z[b]);if(d>.03)open++}
+    if(open>Math.max(3,sa2.length*.05)){S.t=S.wake=0;S.reopen=open}}
   return S;
 }
 const SUB=3,ITER=14;
