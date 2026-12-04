@@ -457,7 +457,7 @@ $('#setpanel').addEventListener('input',e=>{const k=e.target.dataset.sc;if(!k)re
   if(v&&v!==DEFK[k])K[k]=v;else delete K[k];store.set('opt',app.opt);applyKeys(K);drawPal();if(typeof drawPal3==='function')drawPal3()});
 $('#setpanel').addEventListener('click',e=>{if(e.target.id==='scReset'){app.opt.keys={};store.set('opt',app.opt);applyKeys({});drawPal();if(typeof drawPal3==='function')drawPal3();app.setPanel();toast('ショートカットを元に戻しました');return}const gb=e.target.closest('[data-gender]');if(gb){app.setGender(gb.dataset.gender);app.setPanel()}});
 app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変えると3Dの体がすぐ作り直されます。服の画面に戻ると新しい体で着せ直します。</p><h3>性別</h3><div class="seg gsw"><button class="btn${app.body.form!=='m'?' on':''}" data-gender="f">女性</button><button class="btn${app.body.form==='m'?' on':''}" data-gender="m">男性</button></div><p class="note">押すとその性別の標準の寸法に切り替わります（あとから寸法を変えられます）。</p><h3>体型プリセット</h3><div class="btns">${Object.entries(BODYP).map(([k,v])=>`<button class="btn" data-bp="${k}">${v.name}</button>`).join('')}</div><h3>マイサイズ（保存した寸法）</h3>${(()=>{const L=store.get('mySizes',[]);return L.length?`<div class="msl">${L.map(m=>`<span class="ms"><button class="btn" data-ms="${m.id}" title="このサイズで開く">${esc(m.name)}<small>${m.body.height||''}・B${m.body.B||''} W${m.body.W||''} H${m.body.H||''}</small></button><button class="btn msx" data-msx="${m.id}" title="削除">×</button></span>`).join('')}</div>`:'<p class="note">今の寸法に名前を付けて保存すると、次からワンクリックでそのサイズに戻せます。</p>'})()}<div class="btns"><button class="btn primary" data-mssave>＋ 今のサイズを保存</button></div><h3>ポーズ</h3><div class="btns">${Object.entries(POSES).map(([k,v])=>`<button class="btn" data-pose="${k}">${v.name}</button>`).join('')}</div><div class="row"><label for="f-posekeep">服を着たまま動かす</label><input type="checkbox" id="f-posekeep" data-k="o.poseKeep"${app.opt.poseKeep?' checked':''}></div><p class="note">入れておくと、服を着せたまま少しずつポーズを変えます（服の画面でも確認できます）。</p>
-    <details class="pdet"><summary>細かいポーズ（左右べつべつ）</summary>${POSEX.map(([k,l,mn,mx])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="1" value="${+(app.body[k]||0).toFixed(1)}"><span>°</span></div></div>`).join('')}<div class="btns"><button class="btn" data-pose="a">Aポーズに戻す</button></div></details><div class="btns"><button class="btn" data-a2="motion">モーションを読み込む（BVH）…</button></div><p class="note">Mixamo などの BVH を読み込むと、その動きで服を確認できます（もう一度「歩く」ボタンを押すと止まります）。</p>
+    <details class="pdet"><summary>細かいポーズ（左右べつべつ）</summary>${POSEX.map(([k,l,mn,mx])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="1" value="${+(app.body[k]||0).toFixed(1)}"><span>°</span></div></div>`).join('')}<div class="btns"><button class="btn" data-pose="a">Aポーズに戻す</button></div></details><div class="btns"><button class="btn" data-a2="motion">モーションを読み込む（BVH）…</button><button class="btn" data-a2="obj" title="自作アバターや小物を OBJ で置く">3Dモデル（OBJ）…</button></div><p class="note">Mixamo などの BVH を読み込むと、その動きで服を確認できます（もう一度「歩く」ボタンを押すと止まります）。</p>
     <h3>顔</h3>${sel('b.faceLook','顔の表現',{mannequin:'マネキン風（なめらか）',soft:'やわらかい',natural:'ナチュラル（目・鼻・口がはっきり）'},app.body.faceLook||'natural')}
     ${sel('b.faceShape','顔の形',FACES,app.body.faceShape||'')}${sel('b.faceEth','顔立ち',{'':'標準',sharp:'すっきり（キリッと）'},['','sharp'].includes(app.body.faceEth)?app.body.faceEth:'')}
     ${[['noseW','鼻の幅'],['noseL','鼻の長さ'],['mouthW','口の幅'],['lips','唇の厚み'],['chinW','あごの幅'],['chinP','あごの出方'],['cheek','頬骨']].map(([k,l])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="-1" max="1" step="0.1" value="${+(app.body[k]||0)}"><span>−1〜1</span></div></div>`).join('')}
@@ -532,7 +532,7 @@ $('#panel').addEventListener('change',e=>{if(e.target.id!=='f-primg'||!e.target.
   app.printImg={src:c.toDataURL('image/png'),w:c.width,h:c.height};toast('画像を読み込みました。パーツの中をクリックして置いてください');app.panel()};im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
 for(const el of [$('#panel'),$('#avpanel'),$('#setpanel')]){new MutationObserver(()=>unitize(el)).observe(el,{childList:true});el.addEventListener('input',e=>onPanel(e,false));el.addEventListener('change',e=>onPanel(e,true))}
 $('#avpanel').addEventListener('click',e=>{const hb=e.target.closest('[data-hair]');if(hb){app.body.hair=hb.dataset.hair;store.set('body',app.body);app.avPanel();buildBody();return}const hc=e.target.closest('[data-hc]');if(hc){app.body.hairColor=hc.dataset.hc;store.set('body',app.body);hairColorSet();app.avPanel();return}
-  if(e.target.closest('[data-a2="motion"]')){app.importMotion();return}
+  if(e.target.closest('[data-a2="motion"]')){app.importMotion();return}if(e.target.closest('[data-a2="obj"]')){app.objDlg();return}
   const ps=e.target.closest('[data-pose]');if(ps){animatePose(POSES[ps.dataset.pose]);return}
   const gb=e.target.closest('[data-gender]');if(gb){app.setGender(gb.dataset.gender);return}
   if(e.target.closest('[data-mssave]')){app.askText('このサイズの名前',`マイサイズ ${store.get('mySizes',[]).length+1}`).then(n=>{if(!n)return;const L=store.get('mySizes',[]);const ex=L.find(m=>m.name===n);const body=JSON.parse(JSON.stringify(app.body));if(ex)ex.body=body;else L.push({id:'ms'+Date.now().toString(36),name:n,body});store.set('mySizes',L);app.avPanel();toast(`「${n}」を保存しました`)});return}
@@ -1733,9 +1733,67 @@ function makeHanger(){if(!F||!F.M)return null;const E=F.M.eyes,ey=(E[0].c[1]+E[1
   grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hk),40,.0025,8,false),metal));grp.traverse(o=>{if(o.isMesh)o.castShadow=true});return{H,grp}}
 app.toggleHanger=on=>{app.hangerOn=on??!app.hangerOn;if(hangerObj){scene.remove(hangerObj);hangerObj=null}HF=null;
   if(app.hangerOn){const r=makeHanger();if(!r){app.hangerOn=false;toast('アバターの準備ができてから使ってください');return}HF=r.H;hangerObj=r.grp;scene.add(hangerObj)}
-  for(const o of [bodyMesh,hairMeshObj,shoeObj,...eyeObjs])if(o)o.visible=!app.hangerOn;floor.visible=true;$('#tHang')&&$('#tHang').classList.toggle('on',app.hangerOn);
+  objVis();floor.visible=true;$('#tHang')&&$('#tHang').classList.toggle('on',app.hangerOn);
   if(S){S.settled=false;S.wake=S.t;S.t=0}if(app.hangerOn){buildSim(false);if(!playing)togglePlay()}toast(app.hangerOn?'ハンガーに掛けました（もう一度押すとアバターに戻します）':'アバターに戻しました');if(!app.hangerOn){buildSim(false);if(!playing)togglePlay()}};
-const simF=()=>{if(S)S.floorY=app.floorY;return app.hangerOn&&HF?HF:F};
+/* ---------- OBJ の読み込み（小物・自作アバター）：形から距離場を作って布が当たるようにする ---------- */
+const OBJ={raw:null,mesh:null,sdf:null,o:Object.assign({mode:'prop',scale:1,x:0,y:0,z:0,ry:0,zup:false,color:'#c9c4bc'},store.get('objo',{}))};
+const objIDB=(op,v)=>new Promise(res=>{try{const r=indexedDB.open('ps2obj',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>{const t=r.result.transaction('f',op==='get'?'readonly':'readwrite').objectStore('f');const q=op==='get'?t.get('obj'):op==='del'?t.delete('obj'):t.put(v,'obj');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)};r.onerror=()=>res(null)}catch(e){res(null)}});
+function parseOBJ(txt){const V=[],T=[];for(const ln of txt.split('\n')){const s=ln.trim();if(s[0]==='v'&&s[1]===' '){const a=s.split(/\s+/);V.push(+a[1],+a[2],+a[3])}else if(s[0]==='f'&&s[1]===' '){const a=s.split(/\s+/).slice(1).map(t=>{const i=parseInt(t,10);return i<0?V.length/3+i:i-1});for(let k=1;k+1<a.length;k++)T.push(a[0],a[k],a[k+1])}}
+  if(!V.length||!T.length)throw new Error('頂点か面がありません');return{V:Float32Array.from(V),T:Uint32Array.from(T)}}
+/* 単位をそろえてメートルにし、置き方（向き・大きさ・位置）を反映した頂点を返す */
+function objPlaced(){const {V,T}=OBJ.raw,o=OBJ.o,n=V.length/3,P=new Float32Array(V.length);let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+  for(let i=0;i<n;i++){let x=V[i*3],y=V[i*3+1],z=V[i*3+2];if(o.zup){const t=y;y=z;z=-t}P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z;for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],P[i*3+k]);hi[k]=Math.max(hi[k],P[i*3+k])}}
+  const ext=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]),u=ext>300?.001:ext>4?.01:1,s=u*o.scale,cx=(lo[0]+hi[0])/2,cz=(lo[2]+hi[2])/2,c=Math.cos(o.ry*Math.PI/180),sn=Math.sin(o.ry*Math.PI/180);
+  const y0=o.mode==='avatar'?app.floorY||0:0;
+  for(let i=0;i<n;i++){const x=(P[i*3]-cx)*s,y=(P[i*3+1]-lo[1])*s,z=(P[i*3+2]-cz)*s;P[i*3]=x*c+z*sn+o.x/100;P[i*3+1]=y+y0+o.y/100;P[i*3+2]=-x*sn+z*c+o.z/100}
+  return{P,T,unit:u}}
+/* 距離場：表面近くは三角形までの正確な距離、遠くは面取りで広げ、内外は3方向の光線の多数決 */
+function buildSDF(P,T){let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<P.length;i+=3)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],P[i+k]);hi[k]=Math.max(hi[k],P[i+k])}
+  const ext=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]),h=Math.max(.006,ext/120),pad=.04+2*h;for(let k=0;k<3;k++){lo[k]-=pad;hi[k]+=pad}
+  const nx=Math.ceil((hi[0]-lo[0])/h)+1,ny=Math.ceil((hi[1]-lo[1])/h)+1,nz=Math.ceil((hi[2]-lo[2])/h)+1,N=nx*ny*nz,D=new Float32Array(N).fill(1e9),id=(i,j,k)=>(k*ny+j)*nx+i;
+  const A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),Q=new THREE.Vector3(),R=new THREE.Vector3(),tri=new THREE.Triangle();
+  for(let t=0;t<T.length;t+=3){const a=T[t]*3,b=T[t+1]*3,c=T[t+2]*3;A.set(P[a],P[a+1],P[a+2]);B.set(P[b],P[b+1],P[b+2]);C.set(P[c],P[c+1],P[c+2]);tri.set(A,B,C);
+    const i0=Math.max(0,Math.floor((Math.min(A.x,B.x,C.x)-lo[0])/h)-1),i1=Math.min(nx-1,Math.ceil((Math.max(A.x,B.x,C.x)-lo[0])/h)+1),j0=Math.max(0,Math.floor((Math.min(A.y,B.y,C.y)-lo[1])/h)-1),j1=Math.min(ny-1,Math.ceil((Math.max(A.y,B.y,C.y)-lo[1])/h)+1),k0=Math.max(0,Math.floor((Math.min(A.z,B.z,C.z)-lo[2])/h)-1),k1=Math.min(nz-1,Math.ceil((Math.max(A.z,B.z,C.z)-lo[2])/h)+1);
+    for(let k=k0;k<=k1;k++)for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){Q.set(lo[0]+i*h,lo[1]+j*h,lo[2]+k*h);tri.closestPointToPoint(Q,R);const d=R.distanceTo(Q),q=id(i,j,k);if(d<D[q])D[q]=d}}
+  /* 面取り（前後2回の走査）で遠くまで広げる */
+  const off=[];for(let dk=-1;dk<=1;dk++)for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj&&!dk)continue;off.push([di,dj,dk,h*Math.hypot(di,dj,dk)])}
+  const fw=off.filter(o=>o[2]<0||(o[2]===0&&(o[1]<0||(o[1]===0&&o[0]<0)))),bw=off.filter(o=>!fw.includes(o));
+  for(const [L,dir] of [[fw,1],[bw,-1]]){const ks=dir>0?0:nz-1,ke=dir>0?nz:-1;for(let k=ks;k!==ke;k+=dir)for(let j=dir>0?0:ny-1;j!==(dir>0?ny:-1);j+=dir)for(let i=dir>0?0:nx-1;i!==(dir>0?nx:-1);i+=dir){const q=id(i,j,k);let v=D[q];for(const [di,dj,dk,w] of L){const ii=i+di,jj=j+dj,kk=k+dk;if(ii<0||jj<0||kk<0||ii>=nx||jj>=ny||kk>=nz)continue;const u=D[id(ii,jj,kk)]+w;if(u<v)v=u}D[q]=v}}
+  /* 内外：x・y・z 方向の光線で交差の偶奇、3本の多数決（穴のあるモデルでも崩れにくく） */
+  const vote=new Uint8Array(N);const axes=[[0,1,2],[1,2,0],[2,0,1]],n3=[nx,ny,nz];
+  for(const [ax,u,v] of axes){const nu=n3[u],nv=n3[v],nw=n3[ax],cols=new Array(nu*nv);
+    for(let t=0;t<T.length;t+=3){const p=[T[t]*3,T[t+1]*3,T[t+2]*3],U=p.map(i=>P[i+u]),W=p.map(i=>P[i+v]);const a0=Math.max(0,Math.ceil((Math.min(...U)-lo[u])/h)),a1=Math.min(nu-1,Math.floor((Math.max(...U)-lo[u])/h)),b0=Math.max(0,Math.ceil((Math.min(...W)-lo[v])/h)),b1=Math.min(nv-1,Math.floor((Math.max(...W)-lo[v])/h));
+      for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++){const pu=lo[u]+a*h+1e-7,pv=lo[v]+b*h+1.3e-7;const d=(U[1]-U[0])*(W[2]-W[0])-(U[2]-U[0])*(W[1]-W[0]);if(Math.abs(d)<1e-14)continue;const l1=((pu-U[0])*(W[2]-W[0])-(U[2]-U[0])*(pv-W[0]))/d,l2=((U[1]-U[0])*(pv-W[0])-(pu-U[0])*(W[1]-W[0]))/d;if(l1<0||l2<0||l1+l2>1)continue;
+        const wv=P[p[0]+ax]*(1-l1-l2)+P[p[1]+ax]*l1+P[p[2]+ax]*l2,c=b*nu+a;(cols[c]||(cols[c]=[])).push(wv)}}
+    const ijk=[0,0,0];for(let b=0;b<nv;b++)for(let a=0;a<nu;a++){const L=cols[b*nu+a];if(!L||L.length<2)continue;L.sort((p,q)=>p-q);ijk[u]=a;ijk[v]=b;let s=0;for(let w=0;w<nw;w++){const z=lo[ax]+w*h;while(s<L.length&&L[s]<z)s++;if(s%2===1){ijk[ax]=w;vote[id(ijk[0],ijk[1],ijk[2])]++}}}}
+  for(let q=0;q<N;q++)if(vote[q]>=2)D[q]=-D[q];
+  const g=[0,0,0],at=(x,y,z)=>{const fx=Math.min(nx-1.001,Math.max(0,(x-lo[0])/h)),fy=Math.min(ny-1.001,Math.max(0,(y-lo[1])/h)),fz=Math.min(nz-1.001,Math.max(0,(z-lo[2])/h)),i=fx|0,j=fy|0,k=fz|0,u=fx-i,v=fy-j,w=fz-k,q=id(i,j,k),sx=1,sy=nx,sz=nx*ny;
+    const c00=D[q]*(1-u)+D[q+sx]*u,c10=D[q+sy]*(1-u)+D[q+sy+sx]*u,c01=D[q+sz]*(1-u)+D[q+sz+sx]*u,c11=D[q+sz+sy]*(1-u)+D[q+sz+sy+sx]*u;return(c00*(1-v)+c10*v)*(1-w)+(c01*(1-v)+c11*v)*w};
+  return{g,lo,hi,h,sample(x,y,z){const ox=Math.max(lo[0]-x,0,x-hi[0]),oy=Math.max(lo[1]-y,0,y-hi[1]),oz=Math.max(lo[2]-z,0,z-hi[2]);if(ox+oy+oz>0){g[0]=0;g[1]=1;g[2]=0;return pad+Math.hypot(ox,oy,oz)}
+    const e=h*.5;g[0]=at(x+e,y,z)-at(x-e,y,z);g[1]=at(x,y+e,z)-at(x,y-e,z);g[2]=at(x,y,z+e)-at(x,y,z-e);const l=Math.hypot(g[0],g[1],g[2])||1;g[0]/=l;g[1]/=l;g[2]/=l;return at(x,y,z)}}}
+function objRebuild(){if(OBJ.mesh){scene.remove(OBJ.mesh);OBJ.mesh.geometry.dispose();OBJ.mesh=null}OBJ.sdf=null;if(!OBJ.raw){objVis();return}
+  const {P,T}=objPlaced(),gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(P,3));gm.setIndex(new THREE.BufferAttribute(T,1));gm.computeVertexNormals();
+  OBJ.mesh=new THREE.Mesh(gm,new THREE.MeshStandardMaterial({color:new THREE.Color(OBJ.o.color).convertSRGBToLinear(),roughness:.7,side:THREE.DoubleSide}));OBJ.mesh.castShadow=OBJ.mesh.receiveShadow=true;scene.add(OBJ.mesh);
+  OBJ.sdf=buildSDF(P,T);objVis();if(S){S.settled=false;S.wake=S.t}}
+function objVis(){const av=OBJ.raw&&OBJ.o.mode==='avatar';for(const o of [bodyMesh,hairMeshObj,shoeObj,...eyeObjs])if(o)o.visible=!app.hangerOn&&!av}
+const OBJW={g:[0,0,0],sample(x,y,z){const b=this.base,o=OBJ.sdf,g=this.g;let d=1e9;if(!(OBJ.o.mode==='avatar'&&!app.hangerOn)){d=b.sample(x,y,z);g[0]=b.g[0];g[1]=b.g[1];g[2]=b.g[2]}const e=o.sample(x,y,z);if(e<d){d=e;g[0]=o.g[0];g[1]=o.g[1];g[2]=o.g[2]}return d}};
+const simF=()=>{if(S)S.floorY=app.floorY;const b=app.hangerOn&&HF?HF:F;if(!OBJ.sdf||!b)return b;OBJW.base=b;OBJW.M=b.M;OBJW.mh=b.mh;return OBJW};
+app.objDlg=()=>{document.querySelector('.rdlg')?.remove();const d=document.createElement('div');d.id='objDlg';d.className='rdlg';const o=OBJ.o,U={scale:'倍',ry:'°',x:' cm',y:' cm',z:' cm'},R=(k,l,a,b,s,v)=>`<div class="row"><label>${l} <small data-v="${k}">${v}${U[k]}</small></label><input type="range" data-ok="${k}" min="${a}" max="${b}" step="${s}" value="${v}"></div>`;
+  d.innerHTML=`<div class="rdh"><b>3Dモデル（OBJ）</b><button class="btn" data-oa="close">×</button></div><p class="note">ソファ・帽子・マネキンなどの OBJ を置くと、布がその形に当たります。cm・mm・m は自動でそろえます。</p>
+  <div class="btns"><button class="btn primary" data-oa="load">${OBJ.raw?'別のファイル…':'OBJ ファイルを選ぶ…'}</button>${OBJ.raw?'<button class="btn" data-oa="del">外す</button>':''}</div>
+  ${OBJ.raw?`<div class="row"><label>使い方</label><select data-ok="mode"><option value="prop"${o.mode==='prop'?' selected':''}>小物として置く</option><option value="avatar"${o.mode==='avatar'?' selected':''}>アバターの代わり</option></select></div>
+  <div class="row"><label>Z軸が上</label><input type="checkbox" data-ok="zup"${o.zup?' checked':''}></div>
+  ${R('scale','大きさ',.1,3,.01,o.scale)+R('ry','向き',-180,180,5,o.ry)+R('x','左右',-150,150,1,o.x)+R('y','上下',-50,200,1,o.y)+R('z','前後',-150,150,1,o.z)}
+  <div class="row"><label>色</label><input type="color" data-ok="color" value="${o.color}"></div><p class="note">${(OBJ.raw.T.length/3).toLocaleString()} 面</p>`:''}`;
+  stage.appendChild(d);
+  let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{objRebuild();store.set('objo',OBJ.o)},250)};
+  d.addEventListener('input',e=>{const k=e.target.dataset.ok;if(!k||e.target.tagName==='SELECT'||e.target.type==='checkbox')return;const v=e.target.type==='range'?+e.target.value:e.target.value;OBJ.o[k]=v;const sv=d.querySelector(`[data-v="${k}"]`);if(sv)sv.textContent=v+U[k];
+    if(k==='color'){if(OBJ.mesh)OBJ.mesh.material.color.set(v).convertSRGBToLinear();store.set('objo',OBJ.o);return}later()});
+  d.addEventListener('change',e=>{const k=e.target.dataset.ok;if(k!=='mode'&&k!=='zup')return;OBJ.o[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;objRebuild();store.set('objo',OBJ.o);if(k==='mode'){buildSim(false);if(!playing)togglePlay()}});
+  d.addEventListener('click',e=>{const a=e.target.dataset.oa;if(a==='close')d.remove();else if(a==='del'){OBJ.raw=null;objIDB('del');objRebuild();app.objDlg();toast('3Dモデルを外しました')}
+    else if(a==='load'){const inp=document.createElement('input');inp.type='file';inp.accept='.obj';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const txt=await f.text();app.loadOBJ(txt);objIDB('put',txt);app.objDlg()}catch(err){toast('OBJ を読めませんでした：'+err.message)}};inp.click()}})};
+app.loadOBJ=(txt,opt)=>{OBJ.raw=parseOBJ(txt);if(opt)Object.assign(OBJ.o,opt);const t0=performance.now();objRebuild();toast(`3Dモデルを置きました（${(OBJ.raw.T.length/3).toLocaleString()} 面）`);return performance.now()-t0};
+app._obj=OBJ;objIDB('get').then(t=>{if(t&&!OBJ.raw)try{OBJ.raw=parseOBJ(t);setTimeout(objRebuild,1500)}catch(e){}});
 /* ---------- 服の上で寸法を測る（3D） ---------- */
 const M3={pts:[],closed:false};const m3Line=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x1fb8ff,depthTest:false}));m3Line.renderOrder=13;m3Line.visible=false;scene.add(m3Line);
 const m3Lab=document.createElement('div');m3Lab.className='m3lab';m3Lab.hidden=true;stage.appendChild(m3Lab);

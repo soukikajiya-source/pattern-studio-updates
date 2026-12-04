@@ -1,7 +1,7 @@
 {
- "version": "0.12.59",
+ "version": "0.12.60",
  "minShell": "0.5.0",
- "notes": "刺繍の盛り上がり、ノーマルマップ読み込み",
+ "notes": "OBJ読み込み（小物・アバター代わり）",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "fb2f957affd2d0accc6fda182478f407912c82710cf18da64017292699e934d1"
+   "sha256": "d05b3d272b3aafe13a558accfd7cc6ea50b0a179b1690e9ff4ad37af5c1456e6"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "1582419f5668cf272adb1f05bc0d2f53cdbf91085669f1c2275873b62ed65e3f"
+   "sha256": "5094a431b4d47fd70e8ac423b471a4c9abbd23e304b90595a7d11fcdd6b7ed36"
   },
   {
    "path": "js/cloth.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "ce5a6f6262e97f70480997416f80b434824b6e48768c64e284bcdd0818533e9d"
+   "sha256": "267fb8eb98d32d927b8ac6c98d98cc1bf6976ef66b24d551a43af26d2460c8bd"
   },
   {
    "path": "js/mhdata.js",
