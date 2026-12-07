@@ -300,6 +300,7 @@ const unitize=root=>{if(!root)return;const u=app.unit(),L=UL[u];for(const inp of
 app.unitize=unitize;
 const rng=(k,label,min,max,step,val,unit)=>`<div class="row"><label for="f-${k}">${label}</label><div class="nu"><input type="number" id="f-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+val).toFixed(3)}"><span>${unit.trim()}</span></div></div>`;
 const num=(k,label,val,step)=>`<div class="row"><label for="f-${k}">${label}</label><input type="number" id="f-${k}" data-k="${k}" step="${step||.1}" value="${(+val).toFixed(1)}"></div>`;
+const AHS={none:'なし',arrow:'矢印',tri:'三角（細）',circle:'丸',square:'四角',bar:'線'};
 const sel=(k,label,opts,val)=>`<div class="row"><label for="f-${k}">${label}</label><select id="f-${k}" data-k="${k}">${Object.entries(opts).map(([v,t])=>`<option value="${v}"${v===val?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
 app.panel=()=>{
   if(!app.st)return;const s=app.sel,st=app.st;let h='';
@@ -348,6 +349,12 @@ app.panel=()=>{
       +`<div class="row"><label for="f-zip.c">テープ・ムシの色</label><input type="color" id="f-zip.c" data-k="zip.c" value="${m.zc||'#2a2c30'}"></div><div class="row"><label for="f-zo">ファスナーを開く</label><input type="checkbox" id="f-zo" data-k="zip.open"${m.open?' checked':''}></div>`;
     h+=sel('rev','向き',{auto:'自動',same:'そのまま',flip:'反転'},m.rev==null?'auto':m.rev?'flip':'same')+`<div class="btns">${!m.b.list&&!m.b.line&&Math.abs(la-lb)>.05?`<button class="btn" data-a="sk-fix" data-s="${m.id}" title="B側の最後の辺を伸び縮みさせてA側と同じ長さにする">長さを合わせる</button>`:''}<button class="btn" data-a="del">縫製を削除</button></div>`}}
   if(s.type==='ishape'){const P=piece(s.p),Sh=P&&(P.shapes||[]).find(x=>x.id===s.s);if(Sh)h+=`<h3>${Sh.k==='rect'?'内部の長方形':Sh.k==='ell'?'内部の楕円':'内部の多角形'}</h3>`+num('ish.x','X (cm)',Sh.x)+num('ish.y','Y (cm)',Sh.y)+num('ish.w','幅 (cm)',Sh.w)+num('ish.h','高さ (cm)',Sh.h)+(Sh.k==='poly'?num('ish.n','角の数',Sh.n||6,1):'')+`<div class="row"><label for="f-ishcut">くり抜く（穴にする）</label><input type="checkbox" id="f-ishcut" data-k="ish.cut"${Sh.cut?' checked':''}></div><p class="note">入れると3Dでこの形の布がなくなります（カットアウト・のぞき穴など）。</p><div class="btns"><button class="btn" data-a="del">削除</button></div>`}
+  if(s.type==='text'){const T=(st.texts||[]).find(t=>t.id===s.t);if(T){const PT=.03528,fs=T.s||2;h+=`<h3>文字</h3><div class="row"><label for="f-tx.t">テキスト</label><textarea id="f-tx.t" data-k="tx.t" rows="3" style="flex:1;min-width:0">${esc(T.t||'')}</textarea></div>`
+      +sel('tx.f','フォント',{sans:'ゴシック',serif:'明朝',mono:'等幅',round:'丸ゴシック'},T.f||'sans')+sel('tx.b','太さ',{'300':'細','400':'標準','700':'太字','900':'極太'},T.b||'400')
+      +`<div class="row"><label for="f-tx.i">斜体</label><input type="checkbox" id="f-tx.i" data-k="tx.i"${T.i?' checked':''}></div>`
+      +num('tx.pt','フォントサイズ (pt)',fs/PT,1)+num('tx.ld','行送り (pt・0で自動)',T.ld?T.ld/PT:0,1)+num('tx.tr','トラッキング（1/1000 em）',T.tr||0,10)
+      +sel('tx.al','段落揃え',{start:'左揃え',middle:'中央揃え',end:'右揃え'},T.al||'start')+`<div class="row"><label for="f-tx.c">文字の色</label><input type="color" id="f-tx.c" data-k="tx.c" value="${T.c||'#ffd84d'}"></div>`
+      +`<h3>変形</h3>`+num('tx.x','X (cm)',T.x)+num('tx.y','Y (cm)',T.y)+`<h3>透明</h3>`+num('tx.op','不透明度 (%)',T.op??100,5)}}
   if(s.type==='guide'){const g=(app.st.guides||[]).find(x=>x.id===s.g);if(g)h+=`<h3>ガイド</h3>`+(g.k!=='path'?num('gd.pos',g.k==='h'?'Y 位置 (cm)':'X 位置 (cm)',g.pos):'<p class="note">線から作ったガイドです。</p>')+`<p class="note">ドラッグで動かせます。Ctrl/⌘+; で表示切替、Ctrl/⌘+Alt+; でロック、Ctrl/⌘+Alt+5 でパーツに戻せます。</p><div class="btns"><button class="btn" data-a="del">削除</button></div>`}
   if(s.type==='notch'){const P=piece(s.p),N=P&&(P.notches||[]).find(n=>n.id===s.n);if(N)h+=`<h3>合印（ノッチ）</h3>`+num('nt.d','角からの距離 (cm)',N.d)+`<p class="note">辺の始まりのアンカーから外周に沿って測った距離です。</p><div class="btns"><button class="btn" data-a="del">合印を削除</button></div>`}
   {const gr=st.grading;if(gr&&s.type==='point'){const P=piece(s.p),p=P&&P.pts[s.i];if(p){h+=`<h3>この点のグレーディング（基準 ${esc(gr.base)} からの差 cm）</h3>`;
@@ -379,8 +386,9 @@ app.panel=()=>{
   {const U=st.under;h+=`<h3>下絵（トレース用）</h3>`+(U?num('und.w','幅 (cm)',U.w)+num('und.x','X (cm)',U.x)+num('und.y','Y (cm)',U.y)+rng('und.op','濃さ',.1,1,.05,U.op??.5,'')+`<div class="btns"><button class="btn" data-a="und-h">${U.hide?'表示する':'隠す'}</button><label class="btn" for="f-und" style="cursor:pointer">画像を変える</label><button class="btn" data-a="und-x">下絵を消す</button></div>`:`<p class="note">写真やスケッチを型紙の下に敷いて、ペンでなぞれます。</p><div class="btns"><label class="btn" for="f-und" style="cursor:pointer">画像を読み込む</label></div>`)+`<input type="file" id="f-und" accept="image/*" hidden>`}
   h+=`<h3>配置</h3><div class="btns"><button class="btn" data-a="autoArr" title="パーツ名（前・後ろ・袖・左右・スカート・パンツ）から体のどこに置くかを自動で決める">名前から自動で配置</button></div>`;
   h+=`<h3>シミュレーション</h3><div class="kv"><span>品質</span><b>完全（いつも）</b></div>`+rng('m.h','布の細かさ',1,1.6,.05,Math.min(1.6,app.sim.h),' cm')+`<p class="note">いつも一番正確な「完全」で計算します。数値が小さいほど細かくなります。</p>`+`<div class="row"><label for="f-fas">ボタンを留める</label><input type="checkbox" id="f-fas" data-k="st.fasten"${st.fasten?' checked':''}></div>`+`<div class="row"><label for="f-snap">方眼スナップ</label><input type="checkbox" id="f-snap" data-k="o.snap"${app.opt.snap?' checked':''}></div>`;
-  if(s.type==='piece'||((s.type==='point'||s.type==='edge')&&G.isLine(piece(s.p)))){/* イラレのプロパティパネルと同じ順：パーツ → 変形 → 外観 → クイック操作 → ほか */const ord=['アンカーポイント','パス','パーツ','変形','外観','クイック操作','整列','情報','配置（3D）','3Dの配置','布の物性'];const parts=h.split(/(?=<h3[ >])/),head=parts[0].startsWith('<h3')?'':parts.shift();
+  if(s.type==='piece'||((s.type==='point'||s.type==='edge')&&G.isLine(piece(s.p)))){/* イラレのプロパティパネルと同じ順：パーツ → 変形 → 外観 → クイック操作 → ほか */const ord=['アンカーポイント','パス','パーツ','変形','外観','透明','クイック操作','整列','情報','配置（3D）','3Dの配置','布の物性'];const parts=h.split(/(?=<h3[ >])/),head=parts[0].startsWith('<h3')?'':parts.shift();
     const key=c=>{const m=c.match(/^<h3[^>]*>([^<]*)/);const t=m?m[1].replace(/（\d+つ選択中）|（調整済み）/g,'').trim():'';const i=ord.findIndex(o=>t.startsWith(o));return i<0?99:i};
+    {const TP=piece(s.p);if(TP)parts.push(`<h3>透明</h3>`+num('top2d','不透明度 (%)',TP.op2d??100,5)+sel('tblend','描画モード',{normal:'通常',multiply:'乗算',screen:'スクリーン',overlay:'オーバーレイ',darken:'比較（暗）',lighten:'比較（明）',difference:'差の絶対値'},TP.blend||'normal')+`<p class="note">2Dの見た目だけが変わります（3Dの布の透け感は「外観」で）。</p>`)}
     let PS2=parts;const LP=piece(s.p);if(LP&&G.isLine(LP)){/* 線（パーツにならないパス）：イラレのパスと同じプロパティ */
       PS2=parts.filter(c=>!/^<h3[^>]*>(配置（3D）|3Dの配置|外観|布の物性|情報)/.test(c)).map(c=>c.replace(/^<h3>パーツ<\/h3>/,'<h3>パス</h3>'));
       const FLn=G.fl(LP),len=G.polyLen(FLn);
@@ -388,7 +396,7 @@ app.panel=()=>{
         +sel('lkind','線の種類',{line:'実線',dash:'破線'},LP.dash?'dash':'line')
         +(LP.dash?num('ldashA','線分 (pt)',LP.dashA||6)+num('ldashG','間隔 (pt)',LP.dashG||4):'')
         +sel('lcap','線端',{butt:'なし',round:'丸型',square:'突出'},LP.cap||'round')+sel('ljoin','角の形状',{miter:'マイター',round:'ラウンド',bevel:'ベベル'},LP.join||'round')
-        +sel('larS','矢印（始点）',{none:'なし',arrow:'矢印'},LP.arS?'arrow':'none')+sel('larE','矢印（終点）',{none:'なし',arrow:'矢印'},LP.arE?'arrow':'none'));
+        +(LP.join==='miter'?num('lmit','比率（角の比率）',LP.mit||10,1):'')+sel('larS','矢印（始点）',AHS,LP.arS?(LP.arS===true?'arrow':LP.arS):'none')+sel('larE','矢印（終点）',AHS,LP.arE?(LP.arE===true?'arrow':LP.arE):'none')+((LP.arS||LP.arE)?num('larSc','矢印の倍率 (%)',LP.arSc||100,10):''));
       PS2.push(`<h3>情報</h3><div class="kv"><span>長さ</span><b>${app.fmtL?app.fmtL(len):len.toFixed(1)+' cm'}</b><span>アンカー</span><b>${LP.pts.length}</b><span>パス</span><b>${LP.open?'オープンパス':'クローズパス'}</b></div>`
         +num('lfold','折り目の角度 (°)',LP.fold||0,1)+`<div class="row"><label for="f-lno3d">3Dに反映する</label><input type="checkbox" id="f-lno3d" data-k="lno3d"${!LP.no3d?' checked':''}></div>`+(LP.fold?num('lfoldK','折り目の強さ (0〜100)',LP.foldK??50,5):'')+`<p class="note">線はパーツ（布）にはなりません。下にあるパーツの内部線（折り目など）として3Dに反映されます。</p>`
         +`<div class="btns"><button class="btn" data-a="lclose">${LP.open?'パスを閉じる':'パスを開く'}</button><button class="btn" data-a="lsel2p">線からパーツを作る</button></div>`)}
@@ -514,7 +522,9 @@ function onPanel(e,final){
   if(k.startsWith('gr.')){app.apply(()=>{const gr=app.st.grading,kk=k.slice(3);if(kk==='sizes'){const z=String(v).split(/[\s,、]+/).filter(Boolean);if(!z.length)return false;gr.sizes=[...new Set(z)];if(!gr.sizes.includes(gr.base))gr.base=gr.sizes[0];if(!gr.sizes.includes(gr.active))gr.active=gr.base}else gr[kk]=v;return true});return}
   if(k.startsWith('g.')){const [,z,ax]=k.split('.'),P2=piece(s.p),p=P2&&P2.pts[s.i];if(p)app.apply(()=>{p.g=p.g||{};p.g[z]=p.g[z]||{x:0,y:0};p.g[z][ax]=v;return true});return}
   if(k==='edge.sa'||k==='edge.el'||k==='line.el'){const P2=piece(s.p);if(!P2)return;const id=k==='line.el'?s.l:P2.pts[s.i].id;app.apply(()=>{if(k==='edge.sa'){P2.saE=P2.saE||{};if(v===(P2.sa??1))delete P2.saE[id];else P2.saE[id]=Math.max(0,v)}else{P2.elastic=P2.elastic||{};if(v>=100)delete P2.elastic[id];else P2.elastic[id]=Math.max(30,v)}return true});return}
-  if(['lstroke','lsw','lkind','lfold','ldashA','ldashG','lcap','ljoin','larS','larE','lfoldK'].includes(k)){const P2=piece(s.p);if(P2)app.apply(()=>{if(k==='ldashA')P2.dashA=Math.max(.1,+v);if(k==='ldashG')P2.dashG=Math.max(.1,+v);if(k==='lcap')P2.cap=v;if(k==='ljoin')P2.join=v;if(k==='larS'){if(v==='arrow')P2.arS=true;else delete P2.arS}if(k==='larE'){if(v==='arrow')P2.arE=true;else delete P2.arE}if(k==='lstroke')P2.stroke=v;if(k==='lsw')P2.sw=Math.max(.1,+v);if(k==='lkind'){if(v==='dash')P2.dash=true;else delete P2.dash}if(k==='lfold'){if(+v)P2.fold=+v;else delete P2.fold}if(k==='lfoldK')P2.foldK=Math.max(0,Math.min(100,+v));return true});return}
+  if(k==='top2d'||k==='tblend'){const ids=selIds();app.apply(()=>{for(const id of ids){const P2=piece(id);if(!P2)continue;if(k==='top2d'){const o=Math.max(0,Math.min(100,+v));if(o>=100)delete P2.op2d;else P2.op2d=o}else{if(v==='normal')delete P2.blend;else P2.blend=v}}return true});return}
+  if(k.startsWith('tx.')){const T=(app.st.texts||[]).find(t=>t.id===s.t);if(T)app.apply(()=>{const kk=k.slice(3),PT=.03528;if(kk==='t')T.t=v;else if(kk==='pt')T.s=Math.max(.05,+v*PT);else if(kk==='c')T.c=v;else if(kk==='f'){if(v==='sans')delete T.f;else T.f=v}else if(kk==='b'){if(v==='400')delete T.b;else T.b=v}else if(kk==='i'){if(v)T.i=1;else delete T.i}else if(kk==='tr'){if(+v)T.tr=+v;else delete T.tr}else if(kk==='ld'){if(+v>0)T.ld=+v*PT;else delete T.ld}else if(kk==='al'){if(v==='start')delete T.al;else T.al=v}else if(kk==='op'){const o=Math.max(0,Math.min(100,+v));if(o>=100)delete T.op;else T.op=o}else if(kk==='x')T.x=+v;else if(kk==='y')T.y=+v;return true});return}
+  if(['lstroke','lsw','lkind','lfold','ldashA','ldashG','lcap','ljoin','larS','larE','lfoldK','lmit','larSc'].includes(k)){const P2=piece(s.p);if(P2)app.apply(()=>{if(k==='ldashA')P2.dashA=Math.max(.1,+v);if(k==='ldashG')P2.dashG=Math.max(.1,+v);if(k==='lcap')P2.cap=v;if(k==='ljoin')P2.join=v;if(k==='larS'){if(v!=='none')P2.arS=v;else delete P2.arS}if(k==='larE'){if(v!=='none')P2.arE=v;else delete P2.arE}if(k==='lmit')P2.mit=Math.max(1,+v);if(k==='larSc')P2.arSc=Math.max(10,Math.min(1000,+v));if(k==='lstroke')P2.stroke=v;if(k==='lsw')P2.sw=Math.max(.1,+v);if(k==='lkind'){if(v==='dash')P2.dash=true;else delete P2.dash}if(k==='lfold'){if(+v)P2.fold=+v;else delete P2.fold}if(k==='lfoldK')P2.foldK=Math.max(0,Math.min(100,+v));return true});return}
   if(k.startsWith('ph.')){const P2=piece(s.p);if(P2)app.apply(()=>{P2.phys=P2.phys||{};P2.phys[k.slice(3)]=v;return true});return}
   if(k==='sm.ftype'||k==='sm.fang'){const m=app.st.seams.find(x=>x.id===s.s);if(m)app.apply(()=>{const f=k==='sm.fang'?Math.max(0,Math.min(360,+v)):{flat:180,turn:0,out:360}[v];if(f==null)return false;if(f===180)delete m.fang;else m.fang=f;return true});return}
   if(k==='sm.pucker'){const m=app.st.seams.find(x=>x.id===s.s);if(m)app.apply(()=>{m.pucker=Math.max(0,Math.min(30,v));return true});return}
@@ -787,7 +797,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(c==='gdel')delSel();if(c==='grel')releaseGuide();if(c==='glock'){app.opt.glock=!app.opt.glock;store.set('opt',app.opt)}if(c==='ghide'){app.opt.guides=app.opt.guides===false;store.set('opt',app.opt);E.render()}
     if(c==='gclear')ap(()=>{app.st.guides=[];app.sel={type:null}});
     if(c==='fit'){E.fit();E.render()}if(c==='rul'){app.opt.rulers=!app.opt.rulers;store.set('opt',app.opt);E.render()}
-    if(c==='paste'&&clip){const cc=E.center(),bb=G.bbox(G.flat(clip.pts));dup(clip,cc.x-bb.cx-clip.ox,cc.y-bb.cy-clip.oy)}
+    if(c==='paste'&&clip){pasteClip('center')}
     }catch(err){toast(String(err))}app.panel();E.render()}}
 E.onContext=(e,pid,gid,ei,ex)=>ctxMenu(e.clientX,e.clientY,pid,gid,ei,false,ex);
 app.ctxMenu=ctxMenu;
@@ -826,6 +836,12 @@ $('#dockT').onclick=()=>{$('#dock').classList.toggle('off');$('#dock').style.wid
 let over='2d';$('.v2').addEventListener('pointerenter',()=>over='2d');$('#v3').addEventListener('pointerenter',()=>over='3d');
 let clip=null;
 const nudge=(dx,dy)=>{const s=app.sel,P=piece(s.p);if(!P)return;if((s.xtra||[]).length){app.apply(()=>{for(const o of E.selMoveList()){o.pp.x+=dx;o.pp.y+=dy}return true});return}app.apply(()=>{if(s.type==='point'){for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const Q=piece(m.p),q=Q&&Q.pts[m.i];if(q){q.x+=dx;q.y+=dy}}return true}if(s.type==='edge'){/* 辺を選んでいるときは両端の点を動かす */const seen=new Set();for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const Q=piece(m.p);if(!Q)continue;for(const j of [m.i,(m.i+1)%Q.pts.length]){const q=Q.pts[j];if(seen.has(q))continue;seen.add(q);q.x+=dx;q.y+=dy}}return true}P.ox+=dx;P.oy+=dy;return true})};
+function pasteClip(mode){const C=Array.isArray(clip)?clip:[clip];let dx=0,dy=0;if(mode==='center'){const c=E.center();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const P of C){const b=G.bbox(G.flat(P.pts));x0=Math.min(x0,b.x0+P.ox);y0=Math.min(y0,b.y0+P.oy);x1=Math.max(x1,b.x0+b.w+P.ox);y1=Math.max(y1,b.y0+b.h+P.oy)}dx=c.x-(x0+x1)/2;dy=c.y-(y0+y1)/2}
+  app.apply(()=>{const A=app.st.pieces,ids=selIds(),ix=ids.map(id=>A.findIndex(P=>P.id===id)).filter(i=>i>=0),ref=ix.length?A[mode==='back'?Math.min(...ix):Math.max(...ix)]:null;
+    const nw=C.map(P=>{const Q=app.clonePiece(P,dx,dy);Q.name=P.name;if(ref&&(mode==='front'||mode==='back'))Q.lyr=ref.lyr;return Q});
+    let at=mode==='back'?(ref?A.indexOf(ref):0):mode==='front'&&ref?A.indexOf(ref)+1:A.length;A.splice(at,0,...nw);if(typeof PS.layers==='object'&&app.sortByLayer)app.sortByLayer();
+    app.sel={type:'piece',p:nw[0].id,multi:nw.slice(1).map(Q=>Q.id)};return true});
+  toast({front:'前面へペースト',back:'背面へペースト',place:'同じ位置にペースト',center:'ペースト'}[mode]+`（${C.length}個）`)}
 function dup(P,dx,dy){const Q=app.clonePiece(P,dx,dy);Q.name=P.name+'（コピー）';app.apply(()=>{app.st.pieces.push(Q);app.select({type:'piece',p:Q.id});return true});return Q}
 addEventListener('keydown',e=>{
   if(location.hash==='#avatar')return;
@@ -871,8 +887,9 @@ addEventListener('keydown',e=>{
   if(mod&&k==='z'){e.preventDefault();if(!e.shiftKey&&E.drawUndo&&E.drawUndo())return;e.shiftKey?doRedo():doUndo();return}
   if(mod&&k==='y'&&e.shiftKey){e.preventDefault();doRedo();return}
   if(mod&&k==='d'){e.preventDefault();/* イラレと同じ：変形の繰り返し（前の移動・複製移動をもう一度） */const T=app.lastTf,ids=selIds();if(T&&ids.length){app.apply(()=>{if(T.dup){const nw=[];for(const id of ids){const P=piece(id);if(!P)continue;const Q=app.clonePiece(P,T.dx,T.dy);app.st.pieces.splice(app.st.pieces.indexOf(P)+1,0,Q);nw.push(Q.id)}app.sel={type:'piece',p:nw[0],multi:nw.slice(1)}}else for(const id of ids){const P=piece(id);if(P&&!P.locked){P.ox+=T.dx;P.oy+=T.dy}}return true});return}const P=piece(app.sel.p);if(P)dup(P,G.bbox(G.flat(P.pts)).w+5,0);return}
-  if(mod&&k==='c'){const P=piece(app.sel.p);if(P){clip=JSON.parse(JSON.stringify(P));toast('コピーしました')}return}
-  if(mod&&k==='v'){if(clip){e.preventDefault();const c=E.center(),b=G.bbox(G.flat(clip.pts));dup(clip,c.x-b.cx-clip.ox,c.y-b.cy-clip.oy)}return}
+  /* コピー・カット・ペースト（イラレと同じ：選んでいるもの全部。⌘F 前面へ／⌘B 背面へ／⌘⇧V 同じ位置に） */
+  if(mod&&(k==='c'||k==='x')&&!e.altKey){const ids=selIds().filter(id=>piece(id));if(!ids.length)return;e.preventDefault();clip=ids.map(id=>JSON.parse(JSON.stringify(piece(id))));if(k==='x'){app.apply(()=>{app.st.pieces=app.st.pieces.filter(P=>!ids.includes(P.id)||P.locked);const gone=new Set(ids);app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>gone.has(q.p))));app.sel={type:'none'};return true});toast(`${ids.length}個をカットしました`)}else toast(`${ids.length}個をコピーしました`);return}
+  if(mod&&(k==='v'||((k==='f'||k==='b')&&!e.ctrlKey!==!e.metaKey))&&!e.altKey){if(!clip||!clip.length)return;e.preventDefault();pasteClip(k==='f'?'front':k==='b'?'back':e.shiftKey?'place':'center');return}
   /* ガイド・定規（イラストレーターと同じ操作） */
   if(mod&&k==='r'&&!e.shiftKey){e.preventDefault();app.opt.rulers=!app.opt.rulers;store.set('opt',app.opt);E.render();toast(app.opt.rulers?'定規を表示しました（定規からドラッグでガイド）':'定規を隠しました');return}
   if(mod&&e.altKey&&!e.shiftKey&&e.code==='KeyP'){e.preventDefault();app.docSetup();return}
@@ -1663,6 +1680,24 @@ app.queueRecent=()=>{clearTimeout(recentT);recentT=setTimeout(saveRecent,1500)};
 const newDoc=name=>{app.docId='d'+Date.now().toString(36);app.docName=name;store.set('docId',app.docId);store.set('docName',name)};
 app.newFrom=k=>{saveRecent();fromPreset(k);newDoc(k==='empty'?'無題の型紙':PS.presets[k].name.replace(/（.*?）/,''));saveRecent();location.hash='#work'};
 app.openRecent=id=>{const r=recents().find(x=>x.id===id);if(!r)return;if(id!==app.docId){saveRecent();undo.push(JSON.stringify(app.st));redo.length=0;load(r.st);store.set('st',app.st);if(r.body){Object.assign(app.body,r.body);store.set('body',app.body);scheduleBody()}app.docId=r.id;app.docName=r.name;store.set('docId',r.id);store.set('docName',r.name)}location.hash='#work'};
+/* ファイルのタブ（イラレと同じ）：開いている型紙をタブで切り替える。取り消し（⌘Z）の履歴はファイルごと */
+{const DOCS={},UM={};let tabs=store.get('tabs',null);if(!Array.isArray(tabs))tabs=[];{const ok=new Set(recents().map(r=>r.id));tabs=tabs.filter(id=>ok.has(id)||id===app.docId)}
+  const stash=()=>{if(!app.docId||!app.st)return;DOCS[app.docId]={st:app.st,body:JSON.parse(JSON.stringify(app.body||{})),name:app.docName};UM[app.docId]={u:undo.slice(),r:redo.slice()}};
+  const addTab=id=>{if(!tabs.includes(id)){const i=tabs.indexOf(app._prevDoc);tabs.splice(i>=0?i+1:tabs.length,0,id)}store.set('tabs',tabs)};
+  const restoreUM=id=>{const m=UM[id];undo.length=0;redo.length=0;if(m){undo.push(...m.u);redo.push(...m.r)}};
+  const nameOf=id=>id===app.docId?app.docName:(DOCS[id]&&DOCS[id].name)||((recents().find(r=>r.id===id)||{}).name)||'無題の型紙';
+  const nf=app.newFrom;app.newFrom=k=>{stash();app._prevDoc=app.docId;nf(k);undo.length=0;redo.length=0;addTab(app.docId);renderTabs()};
+  const orc=app.openRecent;app.openRecent=id=>{if(id===app.docId){location.hash='#work';return}stash();app._prevDoc=app.docId;const had=UM[id];orc(id);restoreUM(id);addTab(app.docId);renderTabs()};
+  app.switchTab=id=>{if(id===app.docId)return;const d=DOCS[id],r=recents().find(x=>x.id===id);if(!d&&!r){tabs=tabs.filter(x=>x!==id);store.set('tabs',tabs);renderTabs();toast('このファイルは見つかりませんでした');return}
+    stash();saveRecent();const src=d||r;load(src.st);store.set('st',app.st);if(src.body){Object.assign(app.body,src.body);store.set('body',app.body);scheduleBody()}app.docId=id;app.docName=src.name;store.set('docId',id);store.set('docName',src.name);restoreUM(id);renderTabs()};
+  app.closeTab=id=>{const i=tabs.indexOf(id);if(i<0)return;if(id===app.docId)saveRecent();tabs.splice(i,1);store.set('tabs',tabs);delete UM[id];
+    if(id===app.docId){const nx=tabs[Math.min(i,tabs.length-1)];if(nx){delete DOCS[id];app.switchTab(nx)}else{location.hash='#home'}}else delete DOCS[id];renderTabs()};
+  function renderTabs(){const cv=$('#cv');if(!cv)return;if(app.docId&&!tabs.includes(app.docId)){tabs.push(app.docId);store.set('tabs',tabs)}let el=$('#doctabs');if(!el){el=document.createElement('div');el.id='doctabs';el.className='doctabs';cv.appendChild(el);
+      el.addEventListener('click',e=>{const x=e.target.closest('[data-tx]');if(x){e.stopPropagation();app.closeTab(x.dataset.tx);return}const t=e.target.closest('[data-tab]');if(t){app.switchTab(t.dataset.tab);return}if(e.target.closest('[data-tnew]'))app.newFrom('empty')});
+      el.addEventListener('auxclick',e=>{const t=e.target.closest('[data-tab]');if(t&&e.button===1)app.closeTab(t.dataset.tab)})}
+    cv.classList.add('dt');const k=JSON.stringify([tabs,app.docId,tabs.map(nameOf)]);if(el.dataset.k===k)return;el.dataset.k=k;
+    el.innerHTML=tabs.map(id=>`<div class="doctab${id===app.docId?' on':''}" data-tab="${id}" title="${esc(nameOf(id))}"><span class="dtn">${esc(nameOf(id))}</span><button class="dtx" data-tx="${id}" title="閉じる" aria-label="閉じる">×</button></div>`).join('')+`<button class="dtnew" data-tnew="1" title="新規ファイル" aria-label="新規ファイル">＋</button>`}
+  app.renderTabs=renderTabs;setInterval(()=>{if(!document.hidden)renderTabs()},1000);setTimeout(renderTabs,300)}
 const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'たった今':s<3600?Math.floor(s/60)+'分前':s<86400?Math.floor(s/3600)+'時間前':s<86400*7?Math.floor(s/86400)+'日前':new Date(t).toLocaleDateString('ja-JP')};
 const PTH={};
 app.homePanel=()=>{if(app.st&&!recents().some(r=>r.id===app.docId))saveRecent();const q=(($('#hq')||{}).value||'').trim();const L=recents().filter(r=>!q||r.name.includes(q));

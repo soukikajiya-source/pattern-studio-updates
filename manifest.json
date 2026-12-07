@@ -1,11 +1,11 @@
 {
- "version": "0.12.75",
+ "version": "0.12.76",
  "minShell": "0.5.0",
- "notes": "ペンの細かい動きをイラレと同じに（続きを描く・つなぐ・＋−・⌘で一時選択・カーソル）",
+ "notes": "ファイルのタブ、前面・背面へペースト、文字・透明・線パネル",
  "files": [
   {
    "path": "index.html",
-   "sha256": "aa1917e341d8fda4c4ed97b45dc05dece160bbc1b04b354762da62f65f44d08e"
+   "sha256": "26864dcc8e1def437a1ed132697570b61d7538ed3df39d94381e0df606eb648c"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "e66e0dcf5380ef5c18ca53e4eab367bf291b9e2a451a5dcd98f7f51d2193ee07"
+   "sha256": "318547214237f5e893c7d6b85cebe33bff644b55865fbd41730b780a1581984e"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "ea4690071b6fd821b98077473c6cf2fe82817bad45803db4e1d5ce5bc9edef0c"
+   "sha256": "573a0db4217a9cb9be08ef997b857b1410a9cd97c723c70e737c97fbfb75fa51"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "4298e574c1c7d33abf01d3baaf20758852a10fa6a1f98a87e8e88065d153db6f"
+   "sha256": "4fd5b33fc22d81e3faaec5e0f9228d6cecd7e3ff0394258add05690ccb2b60d9"
   },
   {
    "path": "js/geom.js",
@@ -53,7 +53,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "5d4afcee40371904bdfed0866a2b948b56e389734e5641b7b9bab1ebda7d6fd5"
+   "sha256": "e108a374d0d7522fbfd9750078613ca5deb2444ae063d943e20c086a2d1efe2d"
   },
   {
    "path": "js/mhdata.js",
