@@ -1,11 +1,11 @@
 {
- "version": "0.12.74",
+ "version": "0.12.75",
  "minShell": "0.5.0",
- "notes": "内部線を独立したオブジェクトに（レイヤー移動・表示・パーツ間の付け替え）",
+ "notes": "ペンの細かい動きをイラレと同じに（続きを描く・つなぐ・＋−・⌘で一時選択・カーソル）",
  "files": [
   {
    "path": "index.html",
-   "sha256": "a53b0f3a65c359e9108afc25147542b4aaaf181d0918b6ded90ef5151d22a9d0"
+   "sha256": "aa1917e341d8fda4c4ed97b45dc05dece160bbc1b04b354762da62f65f44d08e"
   },
   {
    "path": "js/ai.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "31fbada733582f3f6650b3b64d561d9c486fa8bf6c27da921ebb667583bd72a7"
+   "sha256": "ea4690071b6fd821b98077473c6cf2fe82817bad45803db4e1d5ce5bc9edef0c"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "fa2e20e61730c75d2f4228759c39f91bb63cd791a11baa8b73717fdb69e5c7dd"
+   "sha256": "4298e574c1c7d33abf01d3baaf20758852a10fa6a1f98a87e8e88065d153db6f"
   },
   {
    "path": "js/geom.js",

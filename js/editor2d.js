@@ -342,8 +342,10 @@ function slashSVG(u){const pr=pre,P=pr.P,o=x=>({x:x.x+P.ox,y:x.y+P.oy}),poly=L=>
   s+=`<line class="cut" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke-width="${sw(2)}" style="pointer-events:none"/>`;return s}
 function down(e){
   const q=toSvg(e),h=H(e);let tool=app.tool;
+  /* ペンで ⌘（Ctrl）を押している間は一時的にダイレクト選択（イラレと同じ）。描いている途中で何もない所を ⌘クリックしたら、そこで線を終える */
+  if(tool==='pen'&&(e.metaKey||e.ctrlKey)&&!e.altKey&&e.button===0){if(pen&&pen.pts.length&&!(h.pt||h.hd||h.eh||h.il||h.pc)){closePen(true);return}tool='direct'}
   /* アンカーを優先：点の近く（9px 以内）をクリックしたら、辺や縫い目より先にその点を選ぶ */
-  if(['direct','aconv','adel','curve'].includes(tool)&&!h.hd&&e.button===0){const na=nearAnchor(q,8);if(na){const el=svg.querySelector(`.pt[data-p="${na.P.id}"][data-i="${na.i}"]`);if(el){h.pt=el;h.eh=null;h.sm=null}}}svg.setPointerCapture(e.pointerId);
+  if(['direct','aconv','adel','curve','pen'].includes(tool)&&!h.hd&&e.button===0){const na=nearAnchor(q,8);if(na){const el=svg.querySelector(`.pt[data-p="${na.P.id}"][data-i="${na.i}"]`);if(el){h.pt=el;h.eh=null;h.sm=null}}}svg.setPointerCapture(e.pointerId);
   if(space)E.spaceUsed=true;
   if(pre&&pre.k==='dartp'&&e.button===0&&!space){dartApply();return}
   if(pre&&pre.k==='pleatp'&&e.button===0&&!space){if(pre.stage===1){pre.stage=2;pleatHint();render()}else pleatApply();return}
@@ -456,7 +458,17 @@ function down(e){
   if(tool==='scale'){const T=selP()||pieceAt(q);if(!T){drag={k:'marq',a:q,add:e.shiftKey};return}if(T.locked){app.hint('このパーツはロックされています');return}if(app.sel.p!==T.id)app.select({type:'piece',p:T.id});
     const b=G.bbox(G.flat(T.pts)),c={x:b.cx+T.ox,y:b.cy+T.oy};drag={k:'scl',P:T,orig:JSON.parse(JSON.stringify(T)),c,o:{x:b.cx,y:b.cy},d0:Math.max(.5,Math.hypot(q.x-c.x,q.y-c.y)),v0:{x:q.x-c.x,y:q.y-c.y},snap:JSON.stringify(app.st),q0:q};return}
   if(tool==='pen'){
-    if(!pen&&h.eh){/* 既存の辺をクリック：アンカー追加 */const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e,l=local(P,q),sp=G.segPts(P.pts,i),b=P.pts[(i+1)%P.pts.length];
+    const oEnd=el=>{if(!el)return null;const P=pc(el.dataset.p),i=+el.dataset.i;if(!P||P.locked||!(P.open||P.kind==='line'))return null;if(i!==0&&i!==P.pts.length-1)return null;return{P,i}};
+    if(!pen&&h.pt){const oe=oEnd(h.pt);
+      if(oe){/* オープンパスの端点をクリック：その線の続きを描く（イラレと同じ） */const P=oe.P,W=P.pts.map(p=>{const o={x:p.x+P.ox,y:p.y+P.oy};if(p.hi)o.hi={...p.hi};if(p.ho)o.ho={...p.ho};if(p.smooth)o.smooth=true;return o});
+        if(oe.i===0){W.reverse();for(const o of W){const a=o.hi,b=o.ho;delete o.hi;delete o.ho;if(b)o.hi=b;if(a)o.ho=a}}
+        pen={pts:W,cont:P.id};app.hint('線の続きを描きます（Enter で終了）');render();return}
+      /* アンカーの上をクリック：そのアンカーを消す（イラレの「−」と同じ） */const P=pc(h.pt.dataset.p),i=+h.pt.dataset.i;if(P&&!P.locked&&isSelP(P)){const op=P.open||P.kind==='line',id=P.pts[i].id;if(P.pts.length<=(op?2:3)){app.hint(op?'2点より少なくはできません':'3点より少なくはできません');return}
+        const used=app.st.seams.some(m=>[m.a,m.b].some(x=>G.parts(x).some(q=>q.p===P.id&&(q.from===id||q.to===id))));if(used){app.hint('このアンカーは縫い合わせに使われています（先に縫い合わせを消してください）');return}
+        app.apply(()=>{P.pts.splice(i,1);if(P.saE)delete P.saE[id];app.select({type:'piece',p:P.id});return true});app.hint('アンカーを削除しました');return}}
+    if(pen&&pen.pts.length&&h.pt){const oe=oEnd(h.pt);if(oe&&oe.P.id!==pen.cont){/* 描いている途中でほかのオープンパスの端点をクリック：つないで1本の線にする */const P=oe.P,W=P.pts.map(p=>{const o={x:p.x+P.ox,y:p.y+P.oy};if(p.hi)o.hi={...p.hi};if(p.ho)o.ho={...p.ho};if(p.smooth)o.smooth=true;return o});
+        if(oe.i!==0){W.reverse();for(const o of W){const a=o.hi,b=o.ho;delete o.hi;delete o.ho;if(b)o.hi=b;if(a)o.ho=a}}pen.pts.push(...W);pen.join=P.id;closePen(true);return}}
+    if(!pen&&h.eh&&isSelP(pc(h.eh.dataset.p))){/* 選択中のパスの辺をクリック：アンカー追加（イラレと同じく選んでいるパスだけ） */const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e,l=local(P,q),sp=G.segPts(P.pts,i),b=P.pts[(i+1)%P.pts.length];
       let best=null;const all=[...sp,{x:b.x,y:b.y,t:1}];for(let k=0;k<all.length-1;k++){const pr=G.proj(all[k],all[k+1],l.x,l.y);if(!best||pr.d<best.d)best={d:pr.d,t:all[k].t+((all[k+1].t??1)-all[k].t)*pr.t}}
       app.apply(()=>{G.splitAt(P,i,best.t);app.select({type:'point',p:P.id,i:i+1});return true});return}
     let p=snapPt(q,e);if(pen&&pen.pts.length&&e.shiftKey&&!p.snapped)p=con45(pen.pts[pen.pts.length-1],p);
@@ -870,8 +882,13 @@ E.scalePiece=scalePiece;
 /* 辺ごとの縫い代を数字で入れる */
 E.saEdge=(P,i)=>{const a=P.pts[i],cur=((P.saE||{})[a.id]??(P.sa??1));app.dialog('縫い代（この辺）',[['v','縫い代 (cm)',cur],['all','ほかの辺も同じにする（1=はい）',0]],v=>{app.apply(()=>{const val=Math.max(0,+v.v||0);if(+v.all===1){P.sa=val;delete P.saE}else{(P.saE||(P.saE={}))[a.id]=val}return true});app.hint(`縫い代を ${app.fmtL(+v.v,1)} にしました`)})};
 E.penPath=()=>pen&&pen.pts.length>=2?pen.pts.map(p=>({...p})):null;
-function closePen(open){const pts=pen.pts;pen=null;
+const isSelP=P=>{const S=app.sel;return !!P&&(S.p===P.id&&['piece','point','edge'].includes(S.type)||(S.type==='piece'&&(S.multi||[]).includes(P.id)))};
+function closePen(open){const pen0=pen,pts=pen.pts;pen=null;
   /* イラレと同じ：Enter・Esc・ダブルクリックで終えたらオープンパス（線）。始点をクリックで閉じたらパーツ */
+  const cont=pen0&&pen0.cont&&pc(pen0.cont),join=pen0&&pen0.join;
+  if(cont){/* 続きを描いた線：元の線を描き直す（新しい線は作らない） */if(pts.length<2){render();return}app.apply(()=>{const P=cont;if(join&&join!==P.id){const i=app.st.pieces.findIndex(x=>x.id===join);if(i>=0)app.st.pieces.splice(i,1)}
+      const old=P.pts;P.pts=pts.map((p,k)=>{const q=G.P(p.x-P.ox,p.y-P.oy);const m=old.find(o=>Math.abs(o.x+P.ox-p.x)<1e-6&&Math.abs(o.y+P.oy-p.y)<1e-6);if(m)q.id=m.id;if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});if(!open)P.open=false;app.select({type:'piece',p:P.id});return true});app.hint(join?'線をつなぎました':'線の続きを描きました');return}
+  if(open&&join){app.apply(()=>{const i=app.st.pieces.findIndex(x=>x.id===join);if(i>=0)app.st.pieces.splice(i,1);return true})}
   if(open){if(pts.length<2){render();return}app.apply(()=>{const host=pieceAt(pts[0]);const O=PS.newPiece('線',[],{kind:'line',open:true,fabric:null,color:'none',lyr:host?host.lyr:undefined});delete O.lines;O.pts=pts.map(p=>{const q=G.P(p.x,p.y);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});app.hint('線（オープンパス）を作成しました');return}
   if(pts.length<3){render();return}const b=G.bbox(G.flat(pts));
   app.apply(()=>{const P=PS.newPiece('パーツ'+(app.st.pieces.length+1),[],{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45});P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});app.hint('パーツを作成しました')}
@@ -882,6 +899,15 @@ E.setSpace=v=>{space=v;if(svg)svg.dataset.tool=app.tool+(space?' pan':'')};
 E.init=(el,a)=>{svg=el;app=a;{const d=document.createElement('div');d.id='info2d';d.className='info2d';(svg.parentElement||document.body).appendChild(d);E.infoEl=d}
   /* 縫い合わせ編集ツール：縫い線の上で右クリック → 縫製のメニュー（縫製タブの「…」と同じ） */
   svg.addEventListener('contextmenu',e=>{if(app.tool!=='esew'&&app.tool!=='sew'&&app.tool!=='msew')return;const t=e.target.closest&&e.target.closest('.sm,.smh');if(!t||!PS.seamMenu)return;e.preventDefault();e.stopPropagation();app.select({type:'seam',s:t.dataset.s});PS.seamMenu(t.dataset.s,e.clientX,e.clientY)},true);
+  /* ペンのカーソル：辺の上は＋、アンカーの上は−、線の端は／、始点は○、⌘で選択（イラレと同じ合図） */
+  const penCur=e=>{if(app.tool!=='pen'||space){if(svg.dataset.pc)delete svg.dataset.pc;return}let c='';const t=e.target;
+    const na=!(e.metaKey||e.ctrlKey)&&nearAnchor(toSvg(e),8);
+    if(e.metaKey||e.ctrlKey)c='sel';else if(na||(t&&t.classList)){const P=na?na.P:t.dataset&&t.dataset.p&&pc(t.dataset.p);
+      if((na||t.classList.contains('pt'))&&P){const i=na?na.i:+t.dataset.i,oe=(P.open||P.kind==='line')&&(i===0||i===P.pts.length-1);c=pen?(oe&&P.id!==pen.cont?'join':''):oe?'cont':isSelP(P)?'del':''}
+      else if(t.classList.contains('eh')&&!pen&&P&&isSelP(P))c='add'}
+    if(!c&&pen&&pen.pts.length>2){const q=toSvg(e),f=pen.pts[0];if(Math.hypot(q.x-f.x,q.y-f.y)<(+app.opt.snapTol||7)*px())c='close'}
+    if((svg.dataset.pc||'')!==c){if(c)svg.dataset.pc=c;else delete svg.dataset.pc}};
+  svg.addEventListener('pointermove',penCur);addEventListener('keydown',e=>{if((e.key==='Meta'||e.key==='Control')&&app.tool==='pen')svg.dataset.pc='sel'});addEventListener('keyup',e=>{if((e.key==='Meta'||e.key==='Control')&&svg.dataset.pc==='sel')delete svg.dataset.pc});
   svg.addEventListener('pointerdown',down);svg.addEventListener('pointermove',e=>{inMove=true;try{move(e)}finally{inMove=false}});svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   svg.addEventListener('contextmenu',e=>e.preventDefault());
   svg.addEventListener('dblclick',e=>{const h=H(e);if(app.tool==='curve'){if(cdraft){cdraft.pts.pop();E.curveDone();return}
