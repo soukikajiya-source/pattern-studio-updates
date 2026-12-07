@@ -68,7 +68,7 @@ function layers(){const el=$('#layers'),sT=$('#seamsTab');if(!el||el.dataset.ren
   const LYS=ensureLayers(st);const SC=['#ff6b5b','#ffb84d','#5bc0ff','#7ddc7a','#c58bff','#ff7ac8','#4de0c8','#f2e35b'];const nm=id=>{const P=piece(id);return P?P.name:'?'};
   const car=(k,open)=>`<button class="lyc lyar${open?' open':''}" data-tg="${k}" title="${open?'中身をたたむ':'中身をひらく'}（Alt+クリックで全部）"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M3.2 1.8L6.6 5L3.2 8.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   const eye=(h,t)=>`<button class="lyb" data-v="hide" title="${h?'表示する':'隠す'}${t||''}">${h?'':svg('eye')}</button>`,lk=(l,t)=>`<button class="lyb${l?' act':''}" data-v="lock" title="${l?'ロック解除':'ロック'}${t||''}">${l?svg('lock'):''}</button>`;
-  const tgt=(on,c,k)=>`<span class="lytg${on?' on':''}" data-tgt="${k}" title="クリックで${k[0]==='L'?'このレイヤーの中身を全部':'これを'}選択"></span><span class="lysq${on?' on':''}" ${on?'draggable="true" data-sq="1" title="ドラッグで別のレイヤーへ移動（Altでコピー）"':''} style="--lc:${c}"></span>`;
+  const tgt=(on,c,k)=>`<span class="lytg${on?' on':''}" data-tgt="${k}" title="クリックで${k[0]==='L'?'このレイヤーの中身を全部':'これを'}選択"></span><span class="lysq${on?' on':''}" draggable="true" data-sq="1" title="この四角をドラッグして別のレイヤーやパーツへ移動（Altでコピー）" style="--lc:${c}"></span>`;
   const thumb=list=>{const pts=[];for(const P of list)for(const q of P.pts)pts.push([q.x+P.ox,q.y+P.oy]);if(!pts.length)return'<span class="lyth"></span>';const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0||1,hh=Math.max(...ys)-y0||1,k=16/Math.max(w,hh);
     return`<span class="lyth"><svg viewBox="-2 -2 20 20">${list.slice(0,12).map(P=>`<${P.kind==='line'&&P.open?'polyline':'polygon'} points="${P.pts.map(q=>`${((q.x+P.ox-x0)*k+(16-w*k)/2).toFixed(1)},${((q.y+P.oy-y0)*k+(16-hh*k)/2).toFixed(1)}`).join(' ')}" fill="${P.kind==='line'?'none':esc(P.color||'#888')}" fill-opacity=".55" stroke="${P.kind==='line'?esc(P.stroke||'#ddd'):'#ddd'}" stroke-width="${P.kind==='line'?1:.6}"/>`).join('')}</svg></span>`};
   let h=`<div class="lyh"><span>レイヤー</span><span class="lyhb"><button class="lyb" data-lm="1" title="パネルメニュー">${svg('menu')}</button></span></div><ul class="lyl lyrs-${X().store.get('lyRow','m')}">`;
@@ -233,29 +233,39 @@ function newsCheck(){if(!PS.changes)return;const v=PS.changes.done[0].v,seen=X()
   if(seen){X().toast(`v${v} に更新しました：${PS.changes.done[0].items.slice(0,2).join('・')}…（右の「更新」タブで一覧）`)}else X().store.set('seenVer',v)}
 function bar(){const cv=$('#cv');if(!cv||$('#cbar'))return;const b=document.createElement('div');b.id='cbar';b.className='cbar';cv.appendChild(b)}
 function init(){if(!window.__ps||!A().st){setTimeout(init,200);return}tabs();bar();wireCbar();wireLayers();folds();setTimeout(newsCheck,1500);
-  let last='';setInterval(()=>{if(document.hidden)return;const app=A();if(!app.st)return;const k=JSON.stringify([app.sel,app.st.pieces.length,app.st.seams.length])+app.st.pieces.map(P=>P.name+P.hidden+P.locked+P.color+P.ox+P.oy+P.pts.length+P.lyr+P.grp+(P.lines||[]).length).join('|')+JSON.stringify(app.st.layers||0)+JSON.stringify(app.st.texts||0)+app.st.seams.map(m=>(m.hidden?1:0)+''+(m.locked?1:0)).join('')+app.st.seamsHidden+app.st.seamsLocked;if(k!==last||document.activeElement&&!document.activeElement.closest('#cbar')){if(!(document.activeElement&&document.activeElement.closest('#cbar,#layers input'))){cbar();layers()}last=k}},250)}
+  let last='';document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#layers,#seamsTab'))window.__lyDrag=1},true);document.addEventListener('dragend',()=>{window.__lyDrag=0},true);document.addEventListener('drop',()=>{setTimeout(()=>{window.__lyDrag=0},0)},true);
+setInterval(()=>{if(document.hidden||window.__lyDrag)return;const app=A();if(!app.st)return;const k=JSON.stringify([app.sel,app.st.pieces.length,app.st.seams.length])+app.st.pieces.map(P=>P.name+P.hidden+P.locked+P.color+P.ox+P.oy+P.pts.length+P.lyr+P.grp+(P.lines||[]).length).join('|')+JSON.stringify(app.st.layers||0)+JSON.stringify(app.st.texts||0)+app.st.seams.map(m=>(m.hidden?1:0)+''+(m.locked?1:0)).join('')+app.st.seamsHidden+app.st.seamsLocked+(()=>{const P=app.sel&&app.sel.p&&app.st.pieces.find(q=>q.id===app.sel.p);if(!P)return'';let h=0;for(const q of P.pts)h=(h*31+q.x*7+q.y*13)%1e9;return'#'+h.toFixed(2)})();/* 何か変わったときだけ描き直す（毎回描き直すとカクつく） */if(k!==last){if(!(document.activeElement&&document.activeElement.closest('#cbar,#layers input'))){cbar();layers()}last=k}},250)}
 init();
 PS.layers={cbar,layers};
 /* ---------- 内部線・内部図形をレイヤーパネルでドラッグ（並べ替え・別パーツ／別レイヤーへ移す。Altでコピー） ---------- */
-function dropKid(d,e){const app=A(),st=app.st,P=piece(d.p);if(!P)return;const key=d.kt==='line'?'lines':'shapes',its=kidItems(P,d.kt,d.kid);if(!its.length)return;
+function dropKid(d,e){const app=A(),st=app.st,P0=piece(d.p);if(!P0)return;
+  /* 動かすもの：ドラッグした行が選択に入っていれば、選んでいる内部線・内部図形を全部（Shift で複数選んだもの） */
+  const S0=app.sel,inSel=(S0.xtra||[]).some(m=>(m.l||m.s)===d.kid)||(S0.type==='line'&&S0.l===d.kid&&S0.p===d.p);const groups=new Map();
+  const addG=(P,t,it)=>{const k=P.id+'|'+t;if(!groups.has(k))groups.set(k,{P,t,its:[]});const g=groups.get(k);if(!g.its.includes(it))g.its.push(it)};
+  if(inSel&&(S0.xtra||[]).length){for(const m of S0.xtra){const P=piece(m.p);if(!P)continue;if(m.l){const L=(P.lines||[]).find(x=>x.id===m.l);if(L)addG(P,'line',L)}else{const Sh=(P.shapes||[]).find(x=>x.id===m.s);if(Sh)addG(P,'shape',Sh)}}}
+  else for(const it of kidItems(P0,d.kt,d.kid))addG(P0,d.kt==='line'?'line':'shape',it);
+  if(!groups.size)return;
   const cp=e.altKey,rk=e.target.closest('.lyr[data-kt]'),rp=e.target.closest('.lyr[data-p]'),rl=e.target.closest('.lyr[data-ly]');
-  const mid=()=>{const a=its[0];return d.kt==='line'?{x:(a.a.x+a.b.x)/2+P.ox,y:(a.a.y+a.b.y)/2+P.oy}:{x:a.x+a.w/2+P.ox,y:a.y+a.h/2+P.oy}};
-  let Q=null,before=null;
-  if(rk){Q=piece(rk.dataset.p);if(rk.dataset.kt===d.kt)before=kidItems(Q,rk.dataset.kt,rk.dataset.kid)[0]||null}
-  else if(rp)Q=piece(rp.dataset.p);
-  else if(rl){const c=mid(),cand=st.pieces.filter(q=>q.lyr===rl.dataset.ly&&q.kind!=='line'&&!q.locked);Q=cand.find(q=>G().inside(G().flat(q.pts),c.x-q.ox,c.y-q.oy))||cand[0]||null;if(!Q){X().toast('そのレイヤーには入れられるパーツがありません');return}}
-  if(!Q||Q.kind==='line'){X().toast('内部線はパーツの中にしか入れられません');return}
-  if(Q.locked){X().toast('移す先のパーツはロックされています');return}
-  if(Q===P&&before&&its.includes(before))return;
-  if(Q!==P&&!cp&&d.kt==='line'){const ids=new Set(its.map(x=>x.id));if((st.seams||[]).some(s=>JSON.stringify(s).split('"').some(t=>ids.has(t)))){X().toast('この線は縫い目に使われているので、別のパーツへは移せません（Altでコピーはできます）');return}}
-  const dx=P.ox-Q.ox,dy=P.oy-Q.oy;let moved=[];
-  app.apply(()=>{const src=P[key];let list=its;
-    if(cp){const np=G().uid('pa');list=its.map(x=>{const c=JSON.parse(JSON.stringify(x));c.id=G().uid(d.kt==='line'?'l':'sh');if(c.path)c.path=np;return c})}
-    else for(const x of its){const i=src.indexOf(x);if(i>=0)src.splice(i,1)}
-    if(Q!==P)for(const x of list){if(d.kt==='line'){for(const k of['a','b'])if(x[k]){x[k].x+=dx;x[k].y+=dy}}else{x.x+=dx;x.y+=dy}}
-    const dst=Q[key]||(Q[key]=[]);let at=before?dst.indexOf(before):-1;if(at<0)at=dst.length;dst.splice(at,0,...list);moved=list;return true});
-  if(moved.length)app.select(d.kt==='line'?{type:'line',p:Q.id,l:moved[0].id}:{type:'ishape',p:Q.id,s:moved[0].id});
-  X().toast(Q===P?(cp?'コピーしました':'並べ替えました'):`「${Q.name}」へ${cp?'コピー':'移動'}しました`)}
+  const midOf=(P,it,t)=>t==='line'?{x:(it.a.x+it.b.x)/2+P.ox,y:(it.a.y+it.b.y)/2+P.oy}:{x:it.x+it.w/2+P.ox,y:it.y+it.h/2+P.oy};
+  let fixedQ=null,before=null,toLayer=null;
+  if(rk){fixedQ=piece(rk.dataset.p);before=kidItems(fixedQ,rk.dataset.kt,rk.dataset.kid)[0]||null}else if(rp)fixedQ=piece(rp.dataset.p);else if(rl)toLayer=rl.dataset.ly;else return;
+  if(fixedQ&&fixedQ.kind==='line'){X().toast('線（パス）の中には入れられません。パーツの上に落としてください');return}
+  if(fixedQ&&fixedQ.locked){X().toast('移す先のパーツはロックされています');return}
+  const allIds=new Set([...groups.values()].flatMap(g=>g.its.map(x=>x.id)));
+  if(!cp&&(st.seams||[]).some(sm=>JSON.stringify(sm).split('"').some(t=>allIds.has(t)))&&(toLayer||[...groups.values()].some(g=>g.P!==fixedQ))){X().toast('縫い目に使われている内部線があるので移せません（Altでコピーはできます）');return}
+  let moved=[],madePaths=0,firstSel=null;
+  app.apply(()=>{for(const g of groups.values()){const P=g.P,key=g.t==='line'?'lines':'shapes';let list=g.its;
+      if(cp){const np=G().uid('pa');list=g.its.map(x=>{const c=JSON.parse(JSON.stringify(x));c.id=G().uid(g.t==='line'?'l':'sh');if(c.path)c.path=np;return c})}
+      else{const src=P[key];for(const x of g.its){const i=src.indexOf(x);if(i>=0)src.splice(i,1)}}
+      for(const it of list){let Q=fixedQ;
+        if(toLayer){const c=midOf(P,it,g.t);Q=st.pieces.find(q=>q.lyr===toLayer&&q.kind!=='line'&&!q.locked&&!q.hidden&&G().inside(G().flat(q.pts),c.x-q.ox,c.y-q.oy))||null}
+        if(!Q&&toLayer&&g.t==='line'){/* 入れるパーツがないレイヤー：独立した線（パス）としてそのレイヤーに置く */const O=PS.newPiece('線',[],{kind:'line',open:true,fabric:null,color:'none',lyr:toLayer,ox:P.ox,oy:P.oy});delete O.lines;O.pts=[G().P(it.a.x,it.a.y),G().P(it.b.x,it.b.y)];st.pieces.push(O);madePaths++;moved.push(it);if(!firstSel)firstSel={type:'piece',p:O.id};continue}
+        if(!Q){Q=P}/* 図形は元のパーツに残す */
+        const dx=P.ox-Q.ox,dy=P.oy-Q.oy;if(Q!==P){if(g.t==='line'){for(const k of['a','b'])if(it[k]){it[k].x+=dx;it[k].y+=dy}}else{it.x+=dx;it.y+=dy}}
+        const dst=Q[key]||(Q[key]=[]);let at=before&&Q===fixedQ?dst.indexOf(before):-1;if(at<0)at=dst.length;dst.splice(at,0,it);moved.push(it);if(!firstSel)firstSel=g.t==='line'?{type:'line',p:Q.id,l:it.id}:{type:'ishape',p:Q.id,s:it.id}}}
+    if(typeof sortByLayer==='function')sortByLayer(st);return moved.length>0});
+  if(firstSel)app.select(firstSel);
+  const tn=toLayer?(st.layers.find(L=>L.id===toLayer)||{}).name:fixedQ&&fixedQ.name;X().toast(`${moved.length}本を「${tn}」へ${cp?'コピー':'移動'}しました${madePaths?`（パーツがない所は独立した線にしました）`:''}`)}
 
 })();
 

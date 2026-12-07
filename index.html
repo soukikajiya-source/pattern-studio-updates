@@ -102,7 +102,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #svg .g1{stroke:var(--gridc,#383838);stroke-opacity:.6}#svg.grdot line.g1,#svg.grdot line.g2{stroke-dasharray:1 3}#svg.gdot .gdl{stroke-dasharray:2 3}#svg .paper{fill:none;stroke:#8a8a8a;pointer-events:none;vector-effect:non-scaling-stroke}#svg .g2{stroke:var(--gridc,#383838)}#svg line.g1,#svg line.g2{vector-effect:non-scaling-stroke;stroke-width:1px}
 #svg .pc{fill-opacity:.22;stroke:#d9dde5;cursor:move}#svg .pc.on{stroke:var(--sel);fill-opacity:.32}
 #svg[data-tool^=direct] .pc,#svg[data-tool^=pen] .pc{cursor:default}
-#svg .sa{fill:none;stroke:#8a8f99;opacity:.85}
+#svg .sa{fill:none;stroke:var(--sac,#8a8f99);opacity:.85}
 #svg .eh{fill:none;stroke:transparent;cursor:pointer}#svg .ev{fill:none;stroke:transparent;pointer-events:none}#svg .eg:hover .ev{stroke:rgba(255,184,77,.7)}#svg .ev.on{stroke:var(--sel)}#svg .smh{fill:none;stroke:transparent;cursor:pointer}#svg[data-tool^=direct] .sm,#svg[data-tool^=direct] .smh,#svg[data-tool^=aconv] .smh,#svg[data-tool^=adel] .smh,#svg[data-tool^=aadd] .smh,#svg[data-tool^=notch] .smh,#svg[data-tool^=seg] .smh,#svg[data-tool^=curve] .smh,#svg[data-tool^=stitch] .smh,#svg[data-tool^=pleat] .smh,#svg[data-tool^=dart] .smh,#svg[data-tool^=tuck] .smh,#svg[data-tool^=direct] .tg{pointer-events:none}
 #svg[data-tool^=pen] .eh{cursor:copy}
 #svg .pt{fill:#262626;stroke:var(--sel);cursor:default}#svg .pt.sm{fill:#262626}#svg .pt.on,#svg .pt:hover{fill:var(--sel);stroke:#0b0c0f}#svg .pt.hov{stroke:var(--sel)}#nmTog.off{opacity:.55}
@@ -110,7 +110,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #svg .penp{fill:none;stroke:#6a8cff}#svg .snap{fill:none;stroke:#6a8cff;pointer-events:none}
 #svg .sm{fill:none;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;opacity:.9}#svg .sm.on{opacity:1}
 #svg .pend{fill:none;stroke:#fff;stroke-linecap:round;opacity:.7}
-#svg .il{stroke:#35c8f0;opacity:.9}#svg .il.on{stroke:#7fe0ff;opacity:1}#svg .lep{fill:#262626;stroke:#7fe0ff;cursor:move}#svg .lcw{fill:#262626;stroke:var(--sel);cursor:pointer}#svg .lcw:hover{fill:var(--sel)}#svg .cpm{fill:#262626;stroke:var(--sel);cursor:pointer}#svg .cpm:hover{fill:var(--sel)}#svg .ilh{stroke:transparent;cursor:pointer}#svg .ish{stroke:transparent;cursor:pointer}
+#svg .il{stroke:var(--ilc,#35c8f0);opacity:.9}#svg .il.on{stroke:var(--ilc2,#7fe0ff);opacity:1}html.light #svg .il{stroke:var(--ilc,#0a58c2);opacity:1}html.light #svg .il.on{stroke:var(--ilc2,#e0218a)}html.light #svg .lep{stroke:var(--ilc,#0a58c2)}#svg .lep{fill:#262626;stroke:#7fe0ff;cursor:move}#svg .lcw{fill:#262626;stroke:var(--sel);cursor:pointer}#svg .lcw:hover{fill:var(--sel)}#svg .cpm{fill:#262626;stroke:var(--sel);cursor:pointer}#svg .cpm:hover{fill:var(--sel)}#svg .ilh{stroke:transparent;cursor:pointer}#svg .ish{stroke:transparent;cursor:pointer}
 #svg .gl{stroke:#a5a5a5}#svg .cn{fill:none}#svg .gl,#svg .sa,#svg .cn,#svg .il,#svg .hl,#svg .penp,#svg .prev,#svg .cut,#svg line.g1,#svg line.g2{pointer-events:none}
 #svg text{font-family:inherit;text-anchor:middle;pointer-events:none}
 #svg .nm{fill:#fff;font-weight:700}#svg .dm{fill:#a6a6a6}#svg .len{fill:var(--sel);font-weight:700}#svg .tg{font-weight:700}
@@ -264,7 +264,7 @@ kbd{font-family:ui-monospace,Menlo,monospace}
 .lysw{width:12px;height:12px;border-radius:3px;flex:none;margin:0 4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.lysw.sm{height:4px;border-radius:2px;width:14px}.lyn{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lyk{color:var(--mute);font-size:11px}.lytag{font-size:10px;padding:0 4px;border-radius:3px;background:#474747;color:#ddd}.lytg{width:12px;height:12px;flex:none;margin-left:auto;border:1.5px solid #727272;border-radius:50%;cursor:pointer;box-sizing:border-box}
 .lytg:hover{border-color:#fff}.lytg.on{border-color:var(--lc,#4f8bff);box-shadow:0 0 0 2px #2e2e2e,0 0 0 3.5px var(--lc,#4f8bff)}
 .lyr .lytg{border-color:#727272}.lyr .lytg.on{border-color:#e6e6e6}
-.lysq{width:9px;height:9px;flex:none;margin:0 2px 0 7px;border-radius:1px}.lysq.on{background:var(--lc);cursor:grab}
+.lysq{width:11px;height:11px;flex:none;margin:0 1px 0 6px;border-radius:1px;cursor:move;box-sizing:border-box}.lysq:hover{outline:1.5px solid var(--lc);outline-offset:1px}.lysq.on{background:var(--lc)}.lysq:active{cursor:move}
 .lybar{box-shadow:inset 3px 0 0 var(--lc)}
 .lyth{width:22px;height:22px;flex:none;display:grid;place-items:center;background:#15171b;border:1px solid #474747;border-radius:2px;margin:0 6px 0 2px}.lyth svg{width:20px;height:20px}
 .lyft{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 8px 14px;border-top:1px solid var(--line);margin-top:6px;color:var(--mute);font-size:11.5px;position:sticky;bottom:0;background:var(--pane)}
@@ -356,7 +356,7 @@ html.light .hcard .hth{background-color:var(--t2)}
 /* 2D 型紙：明るいグレーの台紙に濃い線 */
 html.light #svg{background:var(--t5)}
 html.light #svg .g1{stroke:var(--gridc,var(--t6))}html.light #svg .g2{stroke:var(--gridc,#b4b4b4)}
-html.light #svg .pc{stroke:#2a2a2a}html.light #svg .sa{stroke:#6a6a6a}
+html.light #svg .pc{stroke:#2a2a2a}html.light #svg .sa{stroke:var(--sac,#6a6a6a)}
 html.light #svg .pt,html.light #svg .pt.sm,html.light #svg .hd,html.light #svg .lep,html.light #svg .lcw,html.light #svg .cpm{fill:var(--t0)}
 html.light #svg .nm{fill:#1f1f1f}html.light #svg .dm{fill:#555}
 html.light #svg .rul{fill:var(--t3)}html.light #svg .rulc{fill:var(--t4)}html.light #svg .rt{stroke:#888}html.light #svg .rtx{fill:#555}

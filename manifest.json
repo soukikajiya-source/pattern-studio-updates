@@ -1,11 +1,11 @@
 {
- "version": "0.12.67",
+ "version": "0.12.68",
  "minShell": "0.5.0",
- "notes": "縫い代が内側に入り込むのを直した・左上のロゴを決めたデザインに",
+ "notes": "カクつき対策・環境設定で線の色とグリッドのオンオフ・レイヤーの複数ドラッグ",
  "files": [
   {
    "path": "index.html",
-   "sha256": "6165cb0c3dfc5a2c73711270cc8e5c20b5d9e583977bb5d7c4f2b509a414179e"
+   "sha256": "005565180066ac43ac84a00478148a6099910e7b7521cb29e9a51cc999bb128f"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "ca59b3da77ab9dda44e58b61466f42a6f21728a9335c49419ec03a7fa050cee6"
+   "sha256": "32272937ea36622c9ad9c8725d5aeb2bf64f0531a3973e15c1e43e3911c0cd66"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "e10fb032a1642f5889d204193f028fb3349952bc0317a25f2b4dae1a2ab3c725"
+   "sha256": "6f59d623e233d40c2b3101cfb37d72a2e561d977746158b4966e165a903668c9"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "db90ca43ad0df1363e9e74c49a03b40b8f685de69bf6eab308ad4fc4caf151ae"
+   "sha256": "7d9ca05ee7e8856a1bd8031b2b98d3a5dc4a34ad8f17c8951e74993a44a2f8c7"
   },
   {
    "path": "js/geom.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "66e1841f467395194ce24ac7d7664241c9e240278cca3acc8bbb586fc7c95b87"
+   "sha256": "314e65bad48d49efd139b7e6ac93677a6a87ab3ef9258f4a92b4c768c3f1bc87"
   },
   {
    "path": "js/library.js",
