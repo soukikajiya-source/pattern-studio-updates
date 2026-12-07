@@ -152,6 +152,36 @@ G.lineExtend=(P,L)=>{const H=G.lineHitsAll(P,L,true),A={...L.a},d={x:L.b.x-A.x,y
 /* 内部線が外周と交わる所にアンカーを足す */
 G.lineMarkEdge=(P,L)=>{const H=G.lineHitsAll(P,L,false).filter(h=>h.t>-1e-6&&h.t<1+1e-6);let k=0;
   const sp=H.map(h=>({e:h.ref.e,t:h.ref.t0+(h.ref.t1-h.ref.t0)*h.u})).sort((x,y)=>y.e-x.e||y.t-x.t);let le=-1,lt=1;for(const q of sp){if(q.t<.005||q.t>.995)continue;const tt=q.e===le?q.t/lt:q.t;G.splitAt(P,q.e,tt);le=q.e;lt=q.t;k++}return k};
+/* ---------- ダーツ操作（D＝{l1,ap,l2} のアンカーID） ---------- */
+G.dartOf=(pc,seams,startId)=>{for(const s of seams||[]){if(s.kind!=='dart'||s.a.p!==pc.id)continue;if(s.a.from===startId||s.a.to===startId)return{s,l1:s.a.from,ap:s.a.to,l2:s.b.to}}return null};
+/* ダーツ移動・分散：ダーツ先（ap）を中心に、ダーツと目標点のあいだの布を回してダーツを閉じ（share＝閉じる割合）、目標点に新しいダーツを開く */
+G.dartPivot=(pc,D,eT,tT,share,backoff)=>{const n0=pc.pts.length;let i1=G.idx(pc,D.l1),ia=G.idx(pc,D.ap),i2=G.idx(pc,D.l2);if(i1<0||ia<0||i2<0)return null;
+  /* 目標の辺がダーツの中なら不可 */const tgtId=pc.pts[eT].id;if(tgtId===D.l1||tgtId===D.ap)return null;
+  const T=G.splitAt(pc,eT,tT);i1=G.idx(pc,D.l1);ia=G.idx(pc,D.ap);i2=G.idx(pc,D.l2);const n=pc.pts.length,iT=G.idx(pc,T.id);
+  const A=pc.pts[ia],L1=pc.pts[i1],L2=pc.pts[i2],ang=v=>Math.atan2(v.y,v.x);let th=ang({x:L1.x-A.x,y:L1.y-A.y})-ang({x:L2.x-A.x,y:L2.y-A.y});th=Math.atan2(Math.sin(th),Math.cos(th));
+  /* 前向き（l2→T）と後ろ向き（T→l1）の、短い方の布を回す */const fwd=(iT-i2+n)%n,bwd=(i1-iT+n)%n;const rot=(p,a)=>{const c=Math.cos(a),s2=Math.sin(a),x=p.x-A.x,y=p.y-A.y;p.x=A.x+x*c-y*s2;p.y=A.y+x*s2+y*c;for(const k of ['hi','ho'])if(p[k]){const h=p[k];p[k]={x:h.x*c-h.y*s2,y:h.x*s2+h.y*c}}};
+  const a=th*share,T2=G.P(T.x,T.y);if(T.ho)T2.ho={...T.ho};delete T.ho;delete T2.hi;
+  let idsMoved=[];if(fwd<=bwd){for(let k=0,i=i2;k<=fwd;k++,i=(i+1)%n){rot(pc.pts[i],a);idsMoved.push(pc.pts[i].id)}
+    /* T は回った側（新しいダーツの1本目の足）、T2 は回らない側（2本目の足） */
+    const AP=G.P(A.x,A.y);pc.pts.splice(G.idx(pc,T.id)+1,0,AP,T2);
+    if(share>=.999){const j1=G.idx(pc,D.l1),j2=G.idx(pc,D.l2);/* l2 は l1 に重なる：l1 を残して ap と l2 を消す */const L2p=pc.pts[j2];if(L2p.ho)pc.pts[j1].ho=L2p.ho;pc.pts.splice(G.idx(pc,D.l2),1);pc.pts.splice(G.idx(pc,D.ap),1)}
+    if(backoff>0){const m={x:(T.x+T2.x)/2,y:(T.y+T2.y)/2},dx=m.x-AP.x,dy=m.y-AP.y,l=Math.hypot(dx,dy)||1;AP.x+=dx/l*backoff;AP.y+=dy/l*backoff}
+    return{id:G.uid('s'),a:{p:pc.id,from:T.id,to:AP.id},b:{p:pc.id,from:AP.id,to:T2.id},rev:null,kind:'dart'}}
+  else{const Thi=T.hi?{...T.hi}:null;for(let k=0,i=iT;k<=bwd;k++,i=(i+1)%n){rot(pc.pts[i],-a);idsMoved.push(pc.pts[i].id)}
+    /* 後ろ向き：T（回った側）は2本目の足、手前に回らない T2 を1本目の足として入れる */
+    const AP=G.P(A.x,A.y);const jT=G.idx(pc,T.id);const Tn=G.P(T2.x,T2.y);if(Thi){Tn.hi=Thi;delete T.hi}pc.pts.splice(jT,0,Tn,AP);
+    /* T2 の見た目を回る前の T の位置に（Tn）：Tn は回らない側 */
+    if(share>=.999){const j2=G.idx(pc,D.l2),j1=G.idx(pc,D.l1);const L1p=pc.pts[j1];if(L1p.hi)pc.pts[j2].hi=L1p.hi;pc.pts.splice(G.idx(pc,D.l1),1);pc.pts.splice(G.idx(pc,D.ap),1)}
+    if(backoff>0){const m={x:(T.x+Tn.x)/2,y:(T.y+Tn.y)/2},dx=m.x-AP.x,dy=m.y-AP.y,l=Math.hypot(dx,dy)||1;AP.x+=dx/l*backoff;AP.y+=dy/l*backoff}
+    return{id:G.uid('s'),a:{p:pc.id,from:Tn.id,to:AP.id},b:{p:pc.id,from:AP.id,to:T.id},rev:null,kind:'dart'}}};
+/* ダーツをなくして、ダーツの口をまっすぐつなぐ（ap を消す）。ダーツ分の幅を返す */
+G.dartRemove=(pc,D)=>{const ia=G.idx(pc,D.ap),L1=pc.pts[G.idx(pc,D.l1)],L2=pc.pts[G.idx(pc,D.l2)];if(ia<0||!L1||!L2)return 0;const w=G.dist(L1,L2),A=pc.pts[ia];const depth=G.dist(A,{x:(L1.x+L2.x)/2,y:(L1.y+L2.y)/2});pc.pts.splice(ia,1);return{w,depth}};
+/* ダーツ山の点：倒す側（'a'＝1本目の足の側／'b'＝2本目）の辺の延長を足で折り返し、ダーツの中心線と交わる所 */
+G.dartCapPt=(pc,apId,side)=>{const n=pc.pts.length,ia=G.idx(pc,apId);if(ia<0)return null;const A=pc.pts[ia],L1=pc.pts[(ia-1+n)%n],L2=pc.pts[(ia+1)%n];
+  const leg=side==='b'?L2:L1,nb=side==='b'?pc.pts[(ia+2)%n]:pc.pts[(ia-2+n)%n],h=side==='b'?leg.ho:leg.hi,Q=h&&(h.x||h.y)?{x:leg.x+h.x,y:leg.y+h.y}:nb;
+  const dx=leg.x-A.x,dy=leg.y-A.y,l2=dx*dx+dy*dy||1,t=((Q.x-A.x)*dx+(Q.y-A.y)*dy)/l2,F={x:A.x+dx*t,y:A.y+dy*t},R={x:2*F.x-Q.x,y:2*F.y-Q.y};
+  const M={x:(L1.x+L2.x)/2,y:(L1.y+L2.y)/2},d1={x:R.x-leg.x,y:R.y-leg.y},d2={x:M.x-A.x,y:M.y-A.y},den=d1.x*d2.y-d1.y*d2.x;if(Math.abs(den)<1e-9)return null;const u=((A.x-leg.x)*d2.y-(A.y-leg.y)*d2.x)/den;const X={x:leg.x+d1.x*u,y:leg.y+d1.y*u};
+  if(G.dist(X,A)<G.dist(M,A)*.9||G.dist(X,M)>G.dist(M,A))return null;return X};
 /* 長さが等しくなるように N 本に分ける */
 G.segDivide=(P,i,N)=>{N=Math.round(N);if(!(N>=2&&N<=50))return false;const [a,c]=G.segEnds(P,i),cv=G.curve(a,c),M=400,pts=[],acc=[0];for(let k=0;k<=M;k++){const t=k/M;pts.push(cv?G.bez(cv,t):{x:a.x+(c.x-a.x)*t,y:a.y+(c.y-a.y)*t});if(k)acc.push(acc[k-1]+Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y))}
   const L=acc[M],ts=[];for(let j=1;j<N;j++){const tg=L*j/N;let k=1;while(k<M&&acc[k]<tg)k++;const f=(tg-acc[k-1])/((acc[k]-acc[k-1])||1);ts.push((k-1+f)/M)}
@@ -247,8 +277,8 @@ G.linkSync=(src,dst)=>{const mir=!!src.mir!==!!dst.mir,map=dst.lmap||(dst.lmap={
   for(const k of ['fabric','color','print','sa'])dst[k]=src[k];dst.grain=mir?-(src.grain||0):src.grain||0};
 
 /* 辺ごとに幅が違う縫い代の外形（P.saE[アンカーid] = その辺の縫い代 cm） */
-G.saPoly=pc=>{const base=pc.sa||0,E=pc.saE||{},CC=pc.saC||{};const n=pc.pts.length;if(!Object.keys(E).length&&!Object.keys(CC).length)return base>0?G.offset(G.flat(pc.pts),base):[];
-  const P=[],W=[],CT=[];for(let e=0;e<n;e++){const w=E[pc.pts[e].id]??base;let f=1;for(const q of G.segPts(pc.pts,e)){P.push(q);W.push(w);CT.push(f?CC[pc.pts[e].id]||'':'');f=0}}
+G.saPoly=pc=>{const base=pc.sa||0,E=pc.saE||{},CC=pc.saC||{};const n=pc.pts.length;if(!Object.keys(E).length&&!Object.keys(CC).length&&!Object.keys(pc.dartCap||{}).length)return base>0?G.offset(G.flat(pc.pts),base):[];
+  const DC=pc.dartCap||{},P=[],W=[],CT=[];for(let e=0;e<n;e++){const w=E[pc.pts[e].id]??base;let f=1;for(const q0 of G.segPts(pc.pts,e)){let q=q0;if(f&&DC[pc.pts[e].id]){const X=G.dartCapPt(pc,pc.pts[e].id,DC[pc.pts[e].id]);if(X)q={...q0,x:X.x,y:X.y}}P.push(q);W.push(w);CT.push(f?CC[pc.pts[e].id]||'':'');f=0}}
   const m=P.length,sg=Math.sign(G.area(P))||1,out=[];if(W.every(w=>w<=0))return[];
   const line=i=>{const a=P[i],b=P[(i+1)%m],nn=G.nrm(a,b,sg);return{x:a.x+nn.x*W[i],y:a.y+nn.y*W[i],dx:b.x-a.x,dy:b.y-a.y}};
   for(let i=0;i<m;i++){const L1=line((i-1+m)%m),L2=line(i),den=L1.dx*L2.dy-L1.dy*L2.dx;

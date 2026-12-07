@@ -58,3 +58,15 @@ function zoomBar(){const cv=$('#cv');if(!cv||$('#zbar'))return;const z=document.
   $('#zpct').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=parseFloat(e.target.value);if(v>0){const ed=E();ed.zoom(pct()/v)}e.target.blur();upd()})}
 const init=()=>{build();zoomBar();syncMenus()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,50));else setTimeout(init,50);
 })();
+
+/* ---------- Tab / Shift+Tab で次の入力欄へ（プロパティ・上のバー・ダイアログ共通。入力で画面が描き直されても次の欄に進む） ---------- */
+(()=>{const FOC='input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled])';
+  const vis=el=>el.offsetParent!==null&&!el.closest('[hidden]');
+  const idOf=el=>el.dataset.k?`[data-k="${el.dataset.k}"]`:el.id?`#${CSS.escape(el.id)}`:el.name?`[name="${el.name}"]`:null;
+  document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.metaKey||e.ctrlKey||e.altKey)return;const ae=document.activeElement;if(!ae||!ae.matches||!ae.matches(FOC))return;
+    const box=ae.closest('#panel,#cbar,.cbar,.dlg,.modal,dialog,.panel,.ctx,.uvdlg,.helpP')||document.body;const L=[...box.querySelectorAll(FOC)].filter(vis);const i=L.indexOf(ae);if(i<0)return;
+    e.preventDefault();e.stopPropagation();const nx=L[(i+(e.shiftKey?-1:1)+L.length)%L.length],key=nx&&idOf(nx),ni=L.indexOf(nx),bid=box.id;
+    ae.blur();
+    const go=()=>{let B=bid?document.getElementById(bid):box;if(!B||!B.isConnected)B=box.isConnected?box:document.body;let t=key&&B.querySelector(key);if(!t||!vis(t)){const L2=[...B.querySelectorAll(FOC)].filter(vis);t=L2[ni]}
+      if(t){t.focus();if(t.select&&/^(text|number|search|)$/.test(t.type||''))try{t.select()}catch(_){}}};
+    go();setTimeout(go,0);setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)go()},60)},true)})();

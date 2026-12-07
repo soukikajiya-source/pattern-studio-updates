@@ -1,11 +1,11 @@
 {
- "version": "0.12.65",
+ "version": "0.12.66",
  "minShell": "0.5.0",
- "notes": "セグメント編集の強化",
+ "notes": "明るいグレーの画面と新しいロゴ・Aツールをイラレと同じに・セグメントの操作をまとめた・ダーツ操作・ペンの⌘Zと⌥ドラッグ・新しいパーツは再生で着せる",
  "files": [
   {
    "path": "index.html",
-   "sha256": "4bd8a5784d03e39437f7d98bc225d10352f1e4d92fee14551b302980fdeeb546"
+   "sha256": "e2c758364ca0dc6a29b32924369284a6b0ac4bb24852fb51351ddf6eb5854fac"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "82a1a2712e4c7d6d026d76d5ecee9122489ab4096bb05669c1e0302dc0189889"
+   "sha256": "ca59b3da77ab9dda44e58b61466f42a6f21728a9335c49419ec03a7fa050cee6"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "ca0b50f9f5e53b7589422b2e46e5132139a11c68c5d29472912418d87dfa850a"
+   "sha256": "b8fd358110f9aad38cba844ccea5b1a30bdd86b7cb9620d6c16eaab9490a2932"
   },
   {
    "path": "js/cloth.js",
@@ -33,11 +33,11 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "b724e169a2ef2cbf1d289a940cc85c2a6b2630bf49ca7bee18be269d811e9ad7"
+   "sha256": "db90ca43ad0df1363e9e74c49a03b40b8f685de69bf6eab308ad4fc4caf151ae"
   },
   {
    "path": "js/geom.js",
-   "sha256": "d0a41010084a355e835a2729665e112ce4d05eb096e238aae929c0eb1e6f542a"
+   "sha256": "0f88d876f19fa6b14ce8ce45fa0abe718e8a6bd2df4465728b69b17b1b915002"
   },
   {
    "path": "js/help.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "454926599f1cebc6a8588f6851b66ede94ae7a001f502cdf5087140f4006649a"
+   "sha256": "66e1841f467395194ce24ac7d7664241c9e240278cca3acc8bbb586fc7c95b87"
   },
   {
    "path": "js/library.js",
@@ -53,7 +53,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "1e6d4124310c3f4d97bfc0b40941fe9f7100ccb2a1091b08ce93c9d1c6657941"
+   "sha256": "5d4afcee40371904bdfed0866a2b948b56e389734e5641b7b9bab1ebda7d6fd5"
   },
   {
    "path": "js/mhdata.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "477b319cc67449af1844c0630965b19f3eb009b2c22eefbfef3e5ca728decd84"
+   "sha256": "714c88e339db7af79799ef3fdba58daea8cda07c15fb71f6318e6415ee1a182f"
   },
   {
    "path": "js/pro.js",
@@ -86,6 +86,10 @@
   {
    "path": "js/spec.js",
    "sha256": "54e33d3c73d8492e69a81e4730e2acb71509e3f257be2b60a35bf43900fe85f0"
+  },
+  {
+   "path": "js/theme.js",
+   "sha256": "913ca3f6afdeaa13e753a61c50e2bd1c5e6bb70b84fecf1056c63becb98f82d3"
   },
   {
    "path": "vendor/OrbitControls.js",

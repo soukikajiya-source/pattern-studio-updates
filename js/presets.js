@@ -62,5 +62,6 @@ PS.presets={
   pants:{name:'ストレートパンツ',make:pants},
   empty:{name:'空のプロジェクト',make:()=>({pieces:[],seams:[]})}
 };
-PS.newPiece=piece;
+/* 新しく作ったパーツはすぐ着せずに3Dで平面に置いておき、再生したときに着せる（マーベラスと同じ） */
+PS.newPiece=(...a)=>{const P=piece(...a);const o=a[2]||{};if(P.kind!=='line'&&o.kind!=='line'&&!PS.noFresh3){P.flat3=true;P.fresh3=1}return P};
 })();
