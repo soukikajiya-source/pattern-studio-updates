@@ -64,7 +64,7 @@ function kidItems(P,t,id){if(t==='line'){const L=P.lines||[],o=L.find(x=>x.id===
 /* 同じ辺を2回縫っている縫製の警告（服が落ちたり、ねじれたりする原因） */
 let dupKey='',dupL=[];function dupWarn(st){const app=A();if(!app.dupSeams)return'';const k=JSON.stringify(st.seams)+st.pieces.length;if(k!==dupKey){dupKey=k;try{dupL=app.dupSeams()}catch(e){dupL=[]}}if(!dupL.length)return'';
   const nums=dupL.map(([a,b])=>`${st.seams.indexOf(a)+1}と${st.seams.indexOf(b)+1}`).join('、');return `<div class="lydup">⚠ 同じ辺を2回縫っています（${nums}）。服が落ちたり、ねじれたりする原因になります。<button class="btn sm" data-dupfix="1">古い方を消して直す</button></div>`}
-function layers(){const el=$('#layers'),sT=$('#seamsTab');if(!el||el.dataset.ren||(el.hidden&&(!sT||sT.hidden)))return;const app=A(),st=app.st;if(!st)return;const s=app.sel,sel=s.type==='piece'?[s.p,...(s.multi||[])]:s.p?[s.p]:[];
+function layers(){const el=$('#layers'),sT=$('#seamsTab');if(!el||el.dataset.ren||(el.hidden&&(!sT||sT.hidden)))return;const app=A(),st=app.st;if(!st)return;const s=app.sel,sel=s.type==='piece'?[s.p,...(s.multi||[])]:['point','edge'].includes(s.type)&&s.p?[s.p,...(s.more||[]).map(m=>m.p)]:[],/* 内部線・内部図形を選んでいるときはパーツは選ばない（イラレと同じ）。レイヤーの印だけ付ける */inSel=[...sel,...(s.p&&!sel.includes(s.p)?[s.p]:[]),...(s.xtra||[]).map(m=>m.p)];
   const LYS=ensureLayers(st);const SC=['#ff6b5b','#ffb84d','#5bc0ff','#7ddc7a','#c58bff','#ff7ac8','#4de0c8','#f2e35b'];const nm=id=>{const P=piece(id);return P?P.name:'?'};
   const car=(k,open)=>`<button class="lyc lyar${open?' open':''}" data-tg="${k}" title="${open?'中身をたたむ':'中身をひらく'}（Alt+クリックで全部）"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M3.2 1.8L6.6 5L3.2 8.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   const eye=(h,t)=>`<button class="lyb" data-v="hide" title="${h?'表示する':'隠す'}${t||''}">${h?'':svg('eye')}</button>`,lk=(l,t)=>`<button class="lyb${l?' act':''}" data-v="lock" title="${l?'ロック解除':'ロック'}${t||''}">${l?svg('lock'):''}</button>`;
@@ -74,7 +74,7 @@ function layers(){const el=$('#layers'),sT=$('#seamsTab');if(!el||el.dataset.ren
   let h=`<div class="lyh"><span>レイヤー</span><span class="lyhb"><button class="lyb" data-lm="1" title="パネルメニュー">${svg('menu')}</button></span></div><ul class="lyl lyrs-${X().store.get('lyRow','m')}">`;
   /* サブレイヤー（イラレと同じ入れ子）：L.parent が親レイヤー */
   const kidsOf=id=>LYS.filter(L=>(L.parent||null)===id);
-  const lrow=(L,dep)=>{const ps=st.pieces.filter(P=>P.lyr===L.id).slice().reverse(),open=lyOpen.has(L.id)||lyOpen.has('*'),c=L.color||LC[0],anyS=ps.some(P=>sel.includes(P.id)),subs=kidsOf(L.id);
+  const lrow=(L,dep)=>{const ps=st.pieces.filter(P=>P.lyr===L.id).slice().reverse(),open=lyOpen.has(L.id)||lyOpen.has('*'),c=L.color||LC[0],anyS=ps.some(P=>inSel.includes(P.id)),subs=kidsOf(L.id);
     h+=`<li class="lyr lyL${dep?' lySub d'+dep:''}${lyActive===L.id?' act':''}${L.hidden?' hid':''}${L.template?' tmpl':''}" data-ly="${L.id}" draggable="true" style="--lc:${c}">${eye(L.hidden,'（レイヤー全体）')}${L.template?'<button class="lyb act" data-v="lock" title="テンプレートレイヤー（ロック中）">'+svg('lock')+'</button>':lk(L.locked,'（レイヤー全体）')}${car(L.id,open)}${thumb(ps)}<span class="lyn" title="ダブルクリックでレイヤーオプション（名前・カラー）">${L.template?'▦ ':''}${esc(L.name)}</span>${tgt(anyS,c,'L'+L.id)}</li>`;
     if(!open)return;for(const S2 of subs)lrow(S2,dep+1);const seen=new Set();
     for(const P of ps){if(P.grp){if(seen.has(P.grp))continue;seen.add(P.grp);const G2=ps.filter(Q=>Q.grp===P.grp),go=lyOpen.has(P.grp),gs=G2.some(Q=>sel.includes(Q.id));

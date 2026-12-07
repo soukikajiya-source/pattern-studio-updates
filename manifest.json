@@ -1,7 +1,7 @@
 {
- "version": "0.12.70",
+ "version": "0.12.71",
  "minShell": "0.5.0",
- "notes": "2Dの下の操作説明を消した",
+ "notes": "内部線を選んだときにパーツまで選ばれていたのを直した",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c286d9232ac8334d27ff8323bd5f33c5838fb5bf7437cdbfc4951dd8e2cd74fb"
+   "sha256": "30420f64101d552682c5b3b8842178fbaa05b7c498a2cc04fda6016294257648"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "cf9b502cbea206fea65ec8dfad3dfc32685c5c34cb590a740f6aba2a72bc252d"
+   "sha256": "f9d0fa2aa207a0432c2e0fa61f2fa05f8a33440c80770277c9c15fafff6e58af"
   },
   {
    "path": "js/geom.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "ff0e6be7d10dc021058136f756e5e3f99c2af020354e7f66883c42ba8155721f"
+   "sha256": "40cb8a88f43d34f33f9ac679c73c39ea9cf53271bebb514a1812dc0351f38f53"
   },
   {
    "path": "js/library.js",
