@@ -1,11 +1,11 @@
 {
- "version": "0.12.66",
+ "version": "0.12.67",
  "minShell": "0.5.0",
- "notes": "明るいグレーの画面と新しいロゴ・Aツールをイラレと同じに・セグメントの操作をまとめた・ダーツ操作・ペンの⌘Zと⌥ドラッグ・新しいパーツは再生で着せる",
+ "notes": "縫い代が内側に入り込むのを直した・左上のロゴを決めたデザインに",
  "files": [
   {
    "path": "index.html",
-   "sha256": "e2c758364ca0dc6a29b32924369284a6b0ac4bb24852fb51351ddf6eb5854fac"
+   "sha256": "6165cb0c3dfc5a2c73711270cc8e5c20b5d9e583977bb5d7c4f2b509a414179e"
   },
   {
    "path": "js/ai.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b8fd358110f9aad38cba844ccea5b1a30bdd86b7cb9620d6c16eaab9490a2932"
+   "sha256": "e10fb032a1642f5889d204193f028fb3349952bc0317a25f2b4dae1a2ab3c725"
   },
   {
    "path": "js/cloth.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "0f88d876f19fa6b14ce8ce45fa0abe718e8a6bd2df4465728b69b17b1b915002"
+   "sha256": "df8c1444c144ea96d1af126187909f706f67608135b3c766c97d1874bd059873"
   },
   {
    "path": "js/help.js",

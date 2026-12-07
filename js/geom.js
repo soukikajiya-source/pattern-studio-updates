@@ -277,7 +277,13 @@ G.linkSync=(src,dst)=>{const mir=!!src.mir!==!!dst.mir,map=dst.lmap||(dst.lmap={
   for(const k of ['fabric','color','print','sa'])dst[k]=src[k];dst.grain=mir?-(src.grain||0):src.grain||0};
 
 /* 辺ごとに幅が違う縫い代の外形（P.saE[アンカーid] = その辺の縫い代 cm） */
-G.saPoly=pc=>{const base=pc.sa||0,E=pc.saE||{},CC=pc.saC||{};const n=pc.pts.length;if(!Object.keys(E).length&&!Object.keys(CC).length&&!Object.keys(pc.dartCap||{}).length)return base>0?G.offset(G.flat(pc.pts),base):[];
+/* 縫い代の線が自分と交差してできる小さな輪（短い辺・逆向きのハンドルで出る）を切り取る */
+G.unloop=Q=>{let A=Q.slice();const X=(a,b,c,d)=>{const r={x:b.x-a.x,y:b.y-a.y},q={x:d.x-c.x,y:d.y-c.y},den=r.x*q.y-r.y*q.x;if(Math.abs(den)<1e-12)return null;const t=((c.x-a.x)*q.y-(c.y-a.y)*q.x)/den,u=((c.x-a.x)*r.y-(c.y-a.y)*r.x)/den;return t>1e-9&&t<1-1e-9&&u>1e-9&&u<1-1e-9?{x:a.x+r.x*t,y:a.y+r.y*t}:null};
+  for(let pass=0;pass<40;pass++){let ch=false;const m=A.length;if(m<5)break;const K=Math.min(m-3,Math.max(8,m>>2));
+    outer:for(let i=0;i<A.length;i++){const a=A[i],b=A[(i+1)%A.length];for(let k=2;k<=K;k++){const j=(i+k)%A.length;if((j+1)%A.length===i)break;const P=X(a,b,A[j],A[(j+1)%A.length]);if(P){/* i+1..j を交点1つに置き換える */const L=A.length,rm=new Set();for(let t=1;t<=k;t++)rm.add((i+t)%L);const N=[];for(let t=0;t<L;t++){if(t===(i+1)%L)N.push(P);if(!rm.has(t))N.push(A[t])}A=N;ch=true;break outer}}}
+    if(!ch)break}return A};
+G.saPoly=pc=>{const r=G.saPoly0(pc);return r.length>4?G.unloop(r):r};
+G.saPoly0=pc=>{const base=pc.sa||0,E=pc.saE||{},CC=pc.saC||{};const n=pc.pts.length;if(!Object.keys(E).length&&!Object.keys(CC).length&&!Object.keys(pc.dartCap||{}).length)return base>0?G.offset(G.flat(pc.pts),base):[];
   const DC=pc.dartCap||{},P=[],W=[],CT=[];for(let e=0;e<n;e++){const w=E[pc.pts[e].id]??base;let f=1;for(const q0 of G.segPts(pc.pts,e)){let q=q0;if(f&&DC[pc.pts[e].id]){const X=G.dartCapPt(pc,pc.pts[e].id,DC[pc.pts[e].id]);if(X)q={...q0,x:X.x,y:X.y}}P.push(q);W.push(w);CT.push(f?CC[pc.pts[e].id]||'':'');f=0}}
   const m=P.length,sg=Math.sign(G.area(P))||1,out=[];if(W.every(w=>w<=0))return[];
   const line=i=>{const a=P[i],b=P[(i+1)%m],nn=G.nrm(a,b,sg);return{x:a.x+nn.x*W[i],y:a.y+nn.y*W[i],dx:b.x-a.x,dy:b.y-a.y}};
