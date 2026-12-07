@@ -1,7 +1,7 @@
 {
- "version": "0.12.71",
+ "version": "0.12.72",
  "minShell": "0.5.0",
- "notes": "内部線を選んだときにパーツまで選ばれていたのを直した",
+ "notes": "ガイドをレイヤーパネルに表示",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "6c86160a04a603fabdf601ef80c15c11f39cb0c57701f6ad163cccd7da7df5b1"
+   "sha256": "e66e0dcf5380ef5c18ca53e4eab367bf291b9e2a451a5dcd98f7f51d2193ee07"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "30420f64101d552682c5b3b8842178fbaa05b7c498a2cc04fda6016294257648"
+   "sha256": "78d782deb879cce271f88f9b9133aa3091014cc5998c187896f8f18ca5a3f933"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "f9d0fa2aa207a0432c2e0fa61f2fa05f8a33440c80770277c9c15fafff6e58af"
+   "sha256": "563c69b471fd157304db95b60ab6d6bfbf7dbcb35b9f4bd9ac7d3f903a4b1606"
   },
   {
    "path": "js/geom.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "40cb8a88f43d34f33f9ac679c73c39ea9cf53271bebb514a1812dc0351f38f53"
+   "sha256": "899c2e881641adfee3afcfdeee0217705de99d630e27587412f2b659dd2b4281"
   },
   {
    "path": "js/library.js",

@@ -115,7 +115,8 @@ function render0(){
   if(st.under&&st.under.src&&!st.under.hide)s+=`<image href="${st.under.src}" x="${st.under.x}" y="${st.under.y}" width="${st.under.w}" height="${st.under.h}" opacity="${st.under.op??.5}" preserveAspectRatio="none" pointer-events="none"/>`;
   /* 重ね順（イラレと同じ）：パーツと自由な線（ガイドのパス）は1つの重なりに並べる。パーツは配列の順、パスは z（その順番の間に入る小数） */
   const ZI=[];
-  if(app.opt.guides!==false)for(const g of st.guides||[]){const on=S.type==='guide'&&S.g===g.id,cls='gdl'+(on?' on':''),hw=sw(8);
+  const LYH=new Set();{const LL=st.layers||[];const hid=L=>!!L&&(L.hidden||hid(LL.find(x=>x.id===L.parent)));for(const L of LL)if(hid(L))LYH.add(L.id)}const LYK=new Set((st.layers||[]).filter(L=>L.locked||L.template).map(L=>L.id));
+  if(app.opt.guides!==false)for(const g of st.guides||[]){const gl=PS.gLy?PS.gLy(g):g.lyr;if(g.hidden||LYH.has(gl))continue;const on=S.type==='guide'&&(S.g===g.id||(S.more||[]).includes(g.id)),cls='gdl'+(on?' on':''),hw=g.locked||LYK.has(gl)?0:sw(8);
     if(g.k==='h')s+=`<line class="${cls}" x1="${v.x}" y1="${g.pos}" x2="${v.x+v.w}" y2="${g.pos}" stroke-width="${sw(on?1.6:1)}"/><line class="glh" data-g="${g.id}" x1="${v.x}" y1="${g.pos}" x2="${v.x+v.w}" y2="${g.pos}" stroke-width="${hw}"/>`;
     else if(g.k==='v')s+=`<line class="${cls}" x1="${g.pos}" y1="${v.y}" x2="${g.pos}" y2="${v.y+v.h}" stroke-width="${sw(on?1.6:1)}"/><line class="glh" data-g="${g.id}" x1="${g.pos}" y1="${v.y}" x2="${g.pos}" y2="${v.y+v.h}" stroke-width="${hw}"/>`;
     else{const d=pathD(g.pts,g.closed);ZI.push({z:gZ(g),s:`<path class="${cls}" d="${d}" stroke-width="${sw(on?1.6:1)}"/><path class="glh" data-g="${g.id}" d="${d}" stroke-width="${hw}"/>`})}}
@@ -794,7 +795,7 @@ function up(e){
     /* 縫い合わせ済みの辺（縫い目の線が上にある）でも、近くの辺を探して辺のメニューを出す */
     if(ei==null&&!h.il&&!h.gl){const u=px();let bd=8*u,bP=null,bi=-1;for(const Q of app.st.pieces){if(Q.hidden)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;bP=Q;bi=ne.e}}if(bP){pid=bP.id;ei=bi;ex={t:edgeT(bP,bi,local(bP,q))}}}
     E.onContext(e,pid,h.gl?h.gl.dataset.g:null,ei,ex);return}
-  if(d.k==='newguide'){const g=pre;pre=null;const q=toSvg(e),v=E.view,R=18*px();const inside=g.dir==='h'?q.y>v.y+R:q.x>v.x+R;if(inside)app.apply(()=>{const G2={id:G.uid('gd'),k:g.dir,pos:+g.pos.toFixed(1)};(app.st.guides||(app.st.guides=[])).push(G2);app.select({type:'guide',g:G2.id});return true});render();return}
+  if(d.k==='newguide'){const g=pre;pre=null;const q=toSvg(e),v=E.view,R=18*px();const inside=g.dir==='h'?q.y>v.y+R:q.x>v.x+R;if(inside)app.apply(()=>{const G2={id:G.uid('gd'),k:g.dir,pos:+g.pos.toFixed(1),lyr:PS.lyActive&&PS.lyActive()||undefined};(app.st.guides||(app.st.guides=[])).push(G2);app.select({type:'guide',g:G2.id});return true});render();return}
   if(d.k==='guide'||d.k==='seg'){if(d.moved||d.dup)app.commit(d.snap,true);return}
   if(d.k==='rot'){if(d.moved){app.commit(d.snap,true);app.hint(`${(-d.deg).toFixed(1)}° 回転しました`)}else{E.pivot=toSvg(e);app.hint('回転の中心を決めました。ドラッグで回転（Shiftで45°ずつ）');render()}return}
   if(d.k==='move'&&d.moved&&(e.altKey||d.alt0)){/* 複製：動かした物はコピーとして残し、元は元の位置へ */const movers=[{Q:d.P,x:d.o.x,y:d.o.y},...(d.mt||[])],nw=[],gmap={};

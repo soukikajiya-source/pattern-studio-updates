@@ -237,7 +237,7 @@ function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(app.st));app.s
 function delSel(){const s=app.sel;if(s.type==='text'){app.apply(()=>{app.st.texts=(app.st.texts||[]).filter(t=>t.id!==s.t);return true});app.select({type:null});return}
   if(s.type==='piece'&&(s.multi||[]).length){const ids=new Set([s.p,...s.multi]);app.apply(()=>{app.st.pieces=app.st.pieces.filter(P=>!ids.has(P.id));app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>ids.has(q.p))));app.sel={type:null};return true});return}
   if(s.type==='ishape'){app.apply(()=>{const P=piece(s.p);P.shapes=(P.shapes||[]).filter(x=>x.id!==s.s);app.sel={type:'piece',p:P.id};return true});return}
-  if(s.type==='guide'){app.apply(()=>{app.st.guides=(app.st.guides||[]).filter(g=>g.id!==s.g);app.sel={type:null};return true});return}
+  if(s.type==='guide'){app.apply(()=>{const gi=new Set([s.g,...(s.more||[])]);app.st.guides=(app.st.guides||[]).filter(g=>!gi.has(g.id));app.sel={type:null};return true});return}
   /* イラレと同じ：A で選んだ点・辺・内部線の端・内部図形を消す。点を消すとつながる辺も消えて開いたパスになる（形を保ったまま点だけ消すのはアンカー削除ツール「-」） */
   if(s.type==='edge'||((s.xtra||[]).length&&['point','line','ishape'].includes(s.type))||(s.type==='point'&&app.tool!=='adel'&&(app.opt.aiDelPt||[{p:s.p},...(s.more||[])].every(m=>{const Q=piece(m.p);return Q&&Q.kind==='line'})))){const by={},add=(p,i)=>(by[p]||(by[p]=new Set())).add(i);
     if(s.type==='edge')for(const m of [{p:s.p,i:s.i},...(s.more||[])])add(m.p,m.i);
@@ -630,7 +630,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 
 /* ---------- ガイド：選んだパーツ・内部線・描いている途中の線をガイドにする／戻す ---------- */
 function makeGuide(){const s=app.sel,pen=E.penPath();
-  if(pen){app.apply(()=>{(app.st.guides||(app.st.guides=[])).push({id:G.uid('gd'),k:'path',pts:pen,closed:false});return true});E.cancel();toast('描いていた線をガイドにしました');return}
+  if(pen){app.apply(()=>{(app.st.guides||(app.st.guides=[])).push({id:G.uid('gd'),k:'path',lyr:PS.lyActive&&PS.lyActive()||undefined,pts:pen,closed:false});return true});E.cancel();toast('描いていた線をガイドにしました');return}
   const P=piece(s.p);
   /* 内部線・内部図形だけをガイドに（パーツはそのまま）。Shift で複数選んだものもまとめて */
   if((s.type==='line'||s.type==='ishape')&&P){const items=[];const seen=new Set();const push=(Q,t,id)=>{const k=t+id;if(seen.has(k))return;seen.add(k);items.push({Q,t,id})};
@@ -638,11 +638,11 @@ function makeGuide(){const s=app.sel,pen=E.penPath();
     for(const m of s.xtra||[]){const Q=piece(m.p);if(Q)push(Q,m.l?'l':'s',m.l||m.s)}
     const K=.5523;const shPath=(Sh,Q)=>{const x=Sh.x+Q.ox,y=Sh.y+Q.oy,w=Sh.w,h=Sh.h,cx=x+w/2,cy=y+h/2;if(Sh.k==='ell'){const rx=w/2,ry=h/2;return[{x:cx,y:cy-ry,hi:{x:-rx*K,y:0},ho:{x:rx*K,y:0},smooth:true},{x:cx+rx,y:cy,hi:{x:0,y:-ry*K},ho:{x:0,y:ry*K},smooth:true},{x:cx,y:cy+ry,hi:{x:rx*K,y:0},ho:{x:-rx*K,y:0},smooth:true},{x:cx-rx,y:cy,hi:{x:0,y:ry*K},ho:{x:0,y:-ry*K},smooth:true}]}
       if(Sh.k==='poly'){const n=Sh.n||6,o=[];for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n;o.push({x:cx+w/2*Math.cos(a),y:cy+h/2*Math.sin(a)})}return o}return[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}]};
-    let n=0;app.apply(()=>{const gs=app.st.guides||(app.st.guides=[]);for(const it of items){const Q=it.Q;if(it.t==='l'){const L=(Q.lines||[]).find(l=>l.id===it.id);if(!L)continue;gs.push({id:G.uid('gd'),k:'path',pts:[{x:L.a.x+Q.ox,y:L.a.y+Q.oy},{x:L.b.x+Q.ox,y:L.b.y+Q.oy}],closed:false});Q.lines=Q.lines.filter(l=>l!==L);n++}
-        else{const Sh=(Q.shapes||[]).find(x=>x.id===it.id);if(!Sh)continue;gs.push({id:G.uid('gd'),k:'path',pts:shPath(Sh,Q),closed:true});Q.shapes=Q.shapes.filter(x=>x!==Sh);n++}}app.sel={type:null};return n>0});
+    let n=0;app.apply(()=>{const gs=app.st.guides||(app.st.guides=[]);for(const it of items){const Q=it.Q;if(it.t==='l'){const L=(Q.lines||[]).find(l=>l.id===it.id);if(!L)continue;gs.push({id:G.uid('gd'),k:'path',lyr:Q.lyr,pts:[{x:L.a.x+Q.ox,y:L.a.y+Q.oy},{x:L.b.x+Q.ox,y:L.b.y+Q.oy}],closed:false});Q.lines=Q.lines.filter(l=>l!==L);n++}
+        else{const Sh=(Q.shapes||[]).find(x=>x.id===it.id);if(!Sh)continue;gs.push({id:G.uid('gd'),k:'path',lyr:Q.lyr,pts:shPath(Sh,Q),closed:true});Q.shapes=Q.shapes.filter(x=>x!==Sh);n++}}app.sel={type:null};return n>0});
     toast(`${n}本の内部線・内部図形をガイドにしました（パーツはそのまま）`);return}
-  if(s.type==='line'&&P){const L=(P.lines||[]).find(l=>l.id===s.l);if(!L)return;app.apply(()=>{(app.st.guides||(app.st.guides=[])).push({id:G.uid('gd'),k:'path',pts:[{x:L.a.x+P.ox,y:L.a.y+P.oy},{x:L.b.x+P.ox,y:L.b.y+P.oy}],closed:false});P.lines=P.lines.filter(l=>l!==L);app.sel={type:null};return true});toast('内部線をガイドにしました');return}
-  if(P){app.apply(()=>{(app.st.guides||(app.st.guides=[])).push({id:G.uid('gd'),k:'path',pts:P.pts.map(p=>({...p,x:p.x+P.ox,y:p.y+P.oy})),closed:true});app.st.pieces=app.st.pieces.filter(q=>q!==P);app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>q.p===P.id)));app.sel={type:null};return true});toast('パーツをガイドにしました（Ctrl/⌘+Alt+5 で戻せます）');return}
+  if(s.type==='line'&&P){const L=(P.lines||[]).find(l=>l.id===s.l);if(!L)return;app.apply(()=>{(app.st.guides||(app.st.guides=[])).push({id:G.uid('gd'),k:'path',lyr:P.lyr,pts:[{x:L.a.x+P.ox,y:L.a.y+P.oy},{x:L.b.x+P.ox,y:L.b.y+P.oy}],closed:false});P.lines=P.lines.filter(l=>l!==L);app.sel={type:null};return true});toast('内部線をガイドにしました');return}
+  if(P){app.apply(()=>{(app.st.guides||(app.st.guides=[])).push({id:G.uid('gd'),k:'path',lyr:P.lyr,pts:P.pts.map(p=>({...p,x:p.x+P.ox,y:p.y+P.oy})),closed:true});app.st.pieces=app.st.pieces.filter(q=>q!==P);app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>q.p===P.id)));app.sel={type:null};return true});toast('パーツをガイドにしました（Ctrl/⌘+Alt+5 で戻せます）');return}
   toast('ガイドにしたいパーツか線を選んでください')}
 function releaseGuide(){const gs=app.st.guides||[],sel=app.sel.type==='guide'?gs.filter(g=>g.id===app.sel.g):gs.filter(g=>g.k==='path');if(!sel.length){toast('戻せるガイドがありません');return}
   app.apply(()=>{let n=0;for(const g of sel){if(g.k==='path'&&g.closed&&g.pts.length>=3){const b=G.bbox(G.flat(g.pts)),P=PS.newPiece('パーツ'+(app.st.pieces.length+1),[],{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45});P.pts=g.pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(P);n++}}
