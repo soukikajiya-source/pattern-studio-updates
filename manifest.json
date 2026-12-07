@@ -1,11 +1,11 @@
 {
- "version": "0.12.76",
+ "version": "0.12.77",
  "minShell": "0.5.0",
- "notes": "ファイルのタブ、前面・背面へペースト、文字・透明・線パネル",
+ "notes": "視点ボタンと視点の保存、縫製の候補表示、3Dでプリントを動かす",
  "files": [
   {
    "path": "index.html",
-   "sha256": "26864dcc8e1def437a1ed132697570b61d7538ed3df39d94381e0df606eb648c"
+   "sha256": "070f4246a25808fb64eb9273ab3210857c7f878c54ac5c3240e88dbe6fb7a3cc"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "318547214237f5e893c7d6b85cebe33bff644b55865fbd41730b780a1581984e"
+   "sha256": "0a3e9039cedec005c64ba8a187cedfed04ae9c58aee4d60e6e70cf767033b00f"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "573a0db4217a9cb9be08ef997b857b1410a9cd97c723c70e737c97fbfb75fa51"
+   "sha256": "8add1a5f25ae0cab10630b4e4b1606e21283a32152704bafd16ccd3a2374ea35"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "4fd5b33fc22d81e3faaec5e0f9228d6cecd7e3ff0394258add05690ccb2b60d9"
+   "sha256": "34eecc2b36cb75c6dbbc15ebcac853cb08d85c09784499798e629df80ede7148"
   },
   {
    "path": "js/geom.js",
