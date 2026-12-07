@@ -125,6 +125,33 @@ G.segFlip=(P,i)=>{const [a,c]=G.segEnds(P,i);if(!a.ho&&!c.hi)return false;const 
 /* となりの辺となめらかにつながるようにハンドルを出す */
 G.segSmooth=(P,i)=>{const n=P.pts.length,pr=P.pts[(i-1+n)%n],[a,c]=G.segEnds(P,i),nx=P.pts[(i+2)%n];a.ho={x:(c.x-pr.x)/6,y:(c.y-pr.y)/6};c.hi={x:-(nx.x-a.x)/6,y:-(nx.y-a.y)/6};
   if(a.hi){const l=Math.hypot(a.hi.x,a.hi.y),m=Math.hypot(a.ho.x,a.ho.y)||1;a.hi={x:-a.ho.x/m*l,y:-a.ho.y/m*l};a.smooth=true}if(c.ho){const l=Math.hypot(c.ho.x,c.ho.y),m=Math.hypot(c.hi.x,c.hi.y)||1;c.ho={x:-c.hi.x/m*l,y:-c.hi.y/m*l};c.smooth=true}return true};
+/* 平行移動（となりが直線なら、となりの線の上をすべらせる＝となりの向きを変えない） */
+const lineX=(p1,d1,p2,d2)=>{const den=d1.x*d2.y-d1.y*d2.x;if(Math.abs(den)<1e-9)return null;const t=((p2.x-p1.x)*d2.y-(p2.y-p1.y)*d2.x)/den;return{x:p1.x+d1.x*t,y:p1.y+d1.y*t}};
+G.segOffsetSlide=(P,i,d)=>{const n=P.pts.length,nn=G.segNormal(P,i),[a,c]=G.segEnds(P,i),pr=P.pts[(i-1+n)%n],nx=P.pts[(i+2)%n],dir={x:c.x-a.x,y:c.y-a.y},o={x:a.x+nn.x*d,y:a.y+nn.y*d};
+  const na=(!a.hi&&!pr.ho&&n>2&&pr!==c)?lineX(o,dir,pr,{x:a.x-pr.x,y:a.y-pr.y}):null,nc=(!c.ho&&!nx.hi&&n>2&&nx!==a)?lineX(o,dir,nx,{x:c.x-nx.x,y:c.y-nx.y}):null;
+  const A=na||{x:a.x+nn.x*d,y:a.y+nn.y*d},Cc=nc||{x:c.x+nn.x*d,y:c.y+nn.y*d};a.x=A.x;a.y=A.y;c.x=Cc.x;c.y=Cc.y;return true};
+/* 前の辺（または次の辺）と直角にする：長さはそのまま、基準の端で回す */
+G.segPerp=(P,i,which)=>{const n=P.pts.length,[a,c]=G.segEnds(P,i);let ref,pv;if(which==='next'){const nx=P.pts[(i+2)%n];ref=Math.atan2(-(nx.y-c.y),nx.x-c.x)*180/Math.PI;pv='b'}else{const pr=P.pts[(i-1+n)%n];ref=Math.atan2(-(a.y-pr.y),a.x-pr.x)*180/Math.PI;pv='a'}
+  const cur=G.segAng(P,i),cands=[ref+90,ref-90].map(v=>((v+540)%360)-180),df=v=>Math.abs(((v-cur+540)%360)-180);const t=df(cands[0])<=df(cands[1])?cands[0]:cands[1];return G.segRotate(P,i,t,pv)};
+/* カーブのふくらみを変えても長さはそのまま（終点側を辺の向きにすべらせて合わせる） */
+G.setBulgeKeep=(P,i,h,pv)=>{const L=G.segLen(P,i);G.setBulge(P,i,h);for(let k=0;k<3;k++){G.segScale(P,i,L,pv||'a');G.setBulge(P,i,h)}G.segScale(P,i,L,pv||'a');return true};
+/* 曲線の長さを指定：端点は動かさず、ふくらみで合わせる */
+G.segFitLen=(P,i,L)=>{const [a,c]=G.segEnds(P,i),ch=Math.hypot(c.x-a.x,c.y-a.y);if(L<ch-1e-3)return false;let b0=G.segBulge(P,i),sg=b0<0?-1:1,lo=0,hi=Math.max(ch,1);for(let k=0;k<40;k++){const m=(lo+hi)/2;G.setBulge(P,i,sg*m);if(G.segLen(P,i)<L)lo=m;else hi=m}G.setBulge(P,i,sg*(lo+hi)/2);return true};
+/* 1つの角だけ丸める・面取り（mode：'r' 丸め／'c' 面取り） */
+G.cornerCut=(P,i,r,mode)=>{const pts=P.pts,n=pts.length,p=pts[i],a=pts[(i-1+n)%n],b=pts[(i+1)%n];if(p.hi||p.ho)return false;const v1={x:a.x-p.x,y:a.y-p.y},v2={x:b.x-p.x,y:b.y-p.y},l1=Math.hypot(v1.x,v1.y),l2=Math.hypot(v2.x,v2.y);if(l1<.01||l2<.01)return false;
+  const ang=Math.acos(Math.max(-1,Math.min(1,(v1.x*v2.x+v1.y*v2.y)/(l1*l2))));if(ang>Math.PI*.97)return false;const u1={x:v1.x/l1,y:v1.y/l1},u2={x:v2.x/l2,y:v2.y/l2},t=Math.min(mode==='c'?r:r/Math.tan(ang/2),l1*.48,l2*.48);
+  const A=G.P(p.x+u1.x*t,p.y+u1.y*t),B=G.P(p.x+u2.x*t,p.y+u2.y*t);A.id=p.id;if(mode!=='c'){const rr=t*Math.tan(ang/2),k=4/3*Math.tan((Math.PI-ang)/4)*rr;A.ho={x:-u1.x*k,y:-u1.y*k};B.hi={x:-u2.x*k,y:-u2.y*k}}pts.splice(i,1,A,B);return true};
+/* 内部線と外周・ほかの内部線との交わり（線の向き a→b の位置 t で返す） */
+G.lineHitsAll=(P,L,withLines)=>{const F=G.flat(P.pts),d={x:L.b.x-L.a.x,y:L.b.y-L.a.y},out=[];const seg=(p,q,kind,ref)=>{const e={x:q.x-p.x,y:q.y-p.y},den=d.x*e.y-d.y*e.x;if(Math.abs(den)<1e-9)return;const t=((p.x-L.a.x)*e.y-(p.y-L.a.y)*e.x)/den,u=((p.x-L.a.x)*d.y-(p.y-L.a.y)*d.x)/den;if(u>=-1e-6&&u<=1+1e-6)out.push({t,u,kind,ref,x:L.a.x+d.x*t,y:L.a.y+d.y*t})};
+  for(let k=0;k<F.length;k++){const p=F[k],q=F[(k+1)%F.length];seg(p,q,'edge',{e:p.e,t0:p.t,t1:F[(k+1)%F.length].e===p.e?F[(k+1)%F.length].t:1})}
+  if(withLines)for(const M of P.lines||[]){if(M===L||M.id===L.id)continue;seg(M.a,M.b,'line',M)}return out.sort((x,y)=>x.t-y.t)};
+/* 外周まで伸ばす・はみ出しを切る（線の真ん中から見て一番近い外周の交わりまで） */
+G.lineToEdge=(P,L)=>{const H=G.lineHitsAll(P,L,false);const lo=H.filter(h=>h.t<.5).pop(),hi=H.find(h=>h.t>.5);if(!lo&&!hi)return false;const A={...L.a},B={...L.b},d={x:B.x-A.x,y:B.y-A.y};if(lo){L.a={x:+(A.x+d.x*lo.t).toFixed(3),y:+(A.y+d.y*lo.t).toFixed(3)}}if(hi){L.b={x:+(A.x+d.x*hi.t).toFixed(3),y:+(A.y+d.y*hi.t).toFixed(3)}}return true};
+/* 近くの線（外周・内部線）まで伸ばす：端の先にある一番近い交わりへ */
+G.lineExtend=(P,L)=>{const H=G.lineHitsAll(P,L,true),A={...L.a},d={x:L.b.x-A.x,y:L.b.y-A.y};const hi=H.find(h=>h.t>1+1e-4),lo=H.filter(h=>h.t<-1e-4).pop();let k=0;if(hi){L.b={x:+(A.x+d.x*hi.t).toFixed(3),y:+(A.y+d.y*hi.t).toFixed(3)};k++}if(lo){L.a={x:+(A.x+d.x*lo.t).toFixed(3),y:+(A.y+d.y*lo.t).toFixed(3)};k++}return k>0};
+/* 内部線が外周と交わる所にアンカーを足す */
+G.lineMarkEdge=(P,L)=>{const H=G.lineHitsAll(P,L,false).filter(h=>h.t>-1e-6&&h.t<1+1e-6);let k=0;
+  const sp=H.map(h=>({e:h.ref.e,t:h.ref.t0+(h.ref.t1-h.ref.t0)*h.u})).sort((x,y)=>y.e-x.e||y.t-x.t);let le=-1,lt=1;for(const q of sp){if(q.t<.005||q.t>.995)continue;const tt=q.e===le?q.t/lt:q.t;G.splitAt(P,q.e,tt);le=q.e;lt=q.t;k++}return k};
 /* 長さが等しくなるように N 本に分ける */
 G.segDivide=(P,i,N)=>{N=Math.round(N);if(!(N>=2&&N<=50))return false;const [a,c]=G.segEnds(P,i),cv=G.curve(a,c),M=400,pts=[],acc=[0];for(let k=0;k<=M;k++){const t=k/M;pts.push(cv?G.bez(cv,t):{x:a.x+(c.x-a.x)*t,y:a.y+(c.y-a.y)*t});if(k)acc.push(acc[k-1]+Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y))}
   const L=acc[M],ts=[];for(let j=1;j<N;j++){const tg=L*j/N;let k=1;while(k<M&&acc[k]<tg)k++;const f=(tg-acc[k-1])/((acc[k]-acc[k-1])||1);ts.push((k-1+f)/M)}

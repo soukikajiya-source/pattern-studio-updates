@@ -1,7 +1,7 @@
 {
- "version": "0.12.64",
+ "version": "0.12.65",
  "minShell": "0.5.0",
- "notes": "コメントと共有ファイルでの共同作業",
+ "notes": "セグメント編集の強化",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "7b0881353cca251cca5a5726d6a228cf0a07c75f76e44cdddc90fa9953ab2fd8"
+   "sha256": "82a1a2712e4c7d6d026d76d5ecee9122489ab4096bb05669c1e0302dc0189889"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6349709013797e7dc1d523d1e659067fb7e7c4633532d6138ed54ee50db53d1a"
+   "sha256": "ca0b50f9f5e53b7589422b2e46e5132139a11c68c5d29472912418d87dfa850a"
   },
   {
    "path": "js/cloth.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "13a235ec4e5ad6a416b6f2168a573640c4042442b57da42f8b1edb8cfd927f15"
+   "sha256": "d0a41010084a355e835a2729665e112ce4d05eb096e238aae929c0eb1e6f542a"
   },
   {
    "path": "js/help.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "dd38651e86e51f8f6b21592d5cdb825bd926e10d02667fc3ac55eef62f65af24"
+   "sha256": "6c3d043e68a6b64f44150d093c16111da3ebe0bd6320103f76ab195a9e9c4bc9"
   },
   {
    "path": "js/spec.js",

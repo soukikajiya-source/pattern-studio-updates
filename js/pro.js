@@ -174,5 +174,11 @@ function init(x){X=x;const head=$('#export');if(head&&!$('#expBtn')){const b=doc
     const h=document.createElement('button');h.className='btn';h.id='histBtn';h.textContent='履歴';h.title='編集の履歴（クリックでその時点に戻る）';b.after(h);h.onclick=history}
   const ov=$('#tShot');if(ov&&!$('#tSpin')){const s=document.createElement('button');s.className='btn';s.id='tSpin';s.textContent='回転';s.title='ターンテーブル：服をゆっくり回して見る';ov.before(s);s.onclick=()=>turntable()}
   watchHist();setInterval(()=>{const S=X.S;const o=X.app.opt;if(S&&((S.wind?S.wind.s:0)!==(o.wind||0)||(S.wind&&S.wind.dir!==(o.windDir||0))))applyWind()},500)}
-PS.pro={init,sizeChart,dxf,obj,glb,marker,markerSVG,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,notchCheck,matchNotches,histLabel};
+/* いせ量を指定して縫い目を合わせる（袖山とアームホールなど）：長い側のいちばん長い辺のふくらみで調整 */
+function easeMatch(id,ease){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x.id===id);if(!s)return false;const L=x=>g.parts(x).reduce((t,q)=>{const Q=st.pieces.find(y=>y.id===q.p),sp=Q&&g.sidePts(Q,q);return t+(sp?g.polyLen(sp):0)},0);
+  const la=L(s.a),lb=L(s.b),capSide=la>=lb?s.a:s.b,other=la>=lb?lb:la;let best=null;
+  for(const q of g.parts(capSide)){if(q.line)continue;const P=st.pieces.find(y=>y.id===q.p);if(!P)continue;const i0=g.idx(P,q.from),i1=g.idx(P,q.to),n=P.pts.length;if(i0<0||i1<0)continue;for(let i=i0,k=0;i!==i1&&k<n;i=(i+1)%n,k++){const l=g.segLen(P,i),cv=!!g.curve(...g.segEnds(P,i));const sc=l*(cv?2:1);if(!best||sc>best.sc)best={P,i,l,sc}}}
+  if(!best)return false;let ok=false;app.apply(()=>{const want=other+ease;for(let it=0;it<4;it++){const now=L(capSide),tgt=g.segLen(best.P,best.i)+(want-now);if(Math.abs(want-now)<.02)break;ok=g.segFitLen(best.P,best.i,tgt);if(!ok)break}return ok});
+  return ok?{name:best.P.name,len:L(capSide),other}:false}
+PS.pro={easeMatch,init,sizeChart,dxf,obj,glb,marker,markerSVG,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,notchCheck,matchNotches,histLabel};
 })();
