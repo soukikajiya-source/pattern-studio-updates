@@ -1,11 +1,11 @@
 {
- "version": "0.12.69",
+ "version": "0.12.70",
  "minShell": "0.5.0",
- "notes": "レイヤーの複数選択と四角のドラッグ・内部線だけをガイドに",
+ "notes": "2Dの下の操作説明を消した",
  "files": [
   {
    "path": "index.html",
-   "sha256": "005565180066ac43ac84a00478148a6099910e7b7521cb29e9a51cc999bb128f"
+   "sha256": "a53b0f3a65c359e9108afc25147542b4aaaf181d0918b6ded90ef5151d22a9d0"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "c40d7a20b88c82eab5316f622c55d2b911b43ae42ef9d0b752718734564b8554"
+   "sha256": "6c86160a04a603fabdf601ef80c15c11f39cb0c57701f6ad163cccd7da7df5b1"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a2e554752b07ecbc9ac1d9a3b7ebddb4c55fba8ff023f3d734a9941e83e8a129"
+   "sha256": "c286d9232ac8334d27ff8323bd5f33c5838fb5bf7437cdbfc4951dd8e2cd74fb"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/theme.js",
-   "sha256": "913ca3f6afdeaa13e753a61c50e2bd1c5e6bb70b84fecf1056c63becb98f82d3"
+   "sha256": "cb69aa99b7767edcbba6c58f0a9a76b88836e14adabcb4cba7f60eb2e8829d3d"
   },
   {
    "path": "vendor/OrbitControls.js",
