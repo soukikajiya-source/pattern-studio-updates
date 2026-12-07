@@ -1,7 +1,7 @@
 {
- "version": "0.12.72",
+ "version": "0.12.73",
  "minShell": "0.5.0",
- "notes": "ガイドをレイヤーパネルに表示",
+ "notes": "髪型の作り直し：アフロを中まで髪で埋めて小さく、頭頂のハゲをふさぎ、耳が髪から飛び出さないように",
  "files": [
   {
    "path": "index.html",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "d546add1c758c1dc02e7a87921d37eec0c0964602c8d31109b68bfb22e752ffb"
+   "sha256": "566c2a6a79d163e3f79e0c1a5ab9b5a8880023a054d6a6fcad14ca80ee8a54e6"
   },
   {
    "path": "js/changes.js",
-   "sha256": "78d782deb879cce271f88f9b9133aa3091014cc5998c187896f8f18ca5a3f933"
+   "sha256": "808eafff6234bebebcde79959a4598c43ea2ca94fce450b2112ad6c61d23a4ee"
   },
   {
    "path": "js/cloth.js",
