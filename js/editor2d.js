@@ -121,7 +121,9 @@ function render0(){
     else if(g.k==='v')s+=`<line class="${cls}" x1="${g.pos}" y1="${v.y}" x2="${g.pos}" y2="${v.y+v.h}" stroke-width="${sw(on?1.6:1)}"/><line class="glh" data-g="${g.id}" x1="${g.pos}" y1="${v.y}" x2="${g.pos}" y2="${v.y+v.h}" stroke-width="${hw}"/>`;
     else{const d=pathD(g.pts,g.closed);ZI.push({z:gZ(g),s:`<path class="${cls}" d="${d}" stroke-width="${sw(on?1.6:1)}"/><path class="glh" data-g="${g.id}" d="${d}" stroke-width="${hw}"/>`})}}
   const direct=app.tool==='direct'||app.tool==='pen'||app.tool==='curve';
-  st.pieces.forEach((P,zi)=>{if(P.hidden)return;const s00=s.length;const sel=S.p===P.id&&S.type!=='line'&&S.type!=='ishape',pts=P.pts,F=G.flat(pts),b=G.bbox(F);
+  /* 内部線・内部図形は自分のレイヤーで表示・ロックが決まる（イラレと同じく独立したオブジェクト） */
+  const kL=it=>it.lyr&&(st.layers||[]).find(x=>x.id===it.lyr),kHid=it=>it.hidden||(kL(it)||{}).hidden,kLk=it=>it.locked||(kL(it)||{}).locked;
+  st.pieces.forEach((P,zi)=>{if(P.hidden){/* パーツが隠れていても、ほかの表示中レイヤーへ移した内部線は見せる */const fl=(P.lines||[]).filter(L=>L.lyr&&L.lyr!==P.lyr&&!kHid(L)&&kL(L));if(fl.length){let q=`<g transform="translate(${P.ox} ${P.oy})">`;for(const L of fl){const on=S.type==='line'&&S.l===L.id;q+=`<line class="il${on?' on':''}" x1="${L.a.x}" y1="${L.a.y}" x2="${L.b.x}" y2="${L.b.y}" stroke-width="${lw(on?1.5:1)}"/>`+(kLk(L)?'':`<line class="ilh" data-p="${P.id}" data-l="${L.id}" x1="${L.a.x}" y1="${L.a.y}" x2="${L.b.x}" y2="${L.b.y}" stroke-width="${sw(9)}"/>`)}ZI.push({z:zi,s:q+'</g>'})}return}const s00=s.length;const sel=S.p===P.id&&S.type!=='line'&&S.type!=='ishape',pts=P.pts,F=G.flat(pts),b=G.bbox(F);
     const TPL=((st.layers||[]).find(L=>L.id===P.lyr)||{}).template;s+=`<g transform="translate(${P.ox} ${P.oy})" style="--sel:${selCol(P)}"${E.iso&&E.iso!==P.id?' class="isoff"':TPL?' class="tmplP"':''}>`;
     const OP=P.kind==='line',CL=!P.open;if(OP){const on=sel||(S.type==='piece'&&(S.multi||[]).includes(P.id));s+=`<path class="pl${on?' on':''}" d="${pathD(pts,CL)}" style="stroke:${P.stroke||'#e4e4e4'};stroke-linecap:${P.cap==='butt'?'butt':P.cap==='square'?'square':'round'};stroke-linejoin:${P.join||'round'}" stroke-width="${lw(P.sw||1.2)}"${P.dash?` stroke-dasharray="${lw(P.dashA||6)} ${lw(P.dashG||4)}"`:''}${P.arS?' marker-start="url(#ar)"':''}${P.arE?' marker-end="url(#ar)"':''}/><path class="pc plh" data-p="${P.id}" d="${pathD(pts,CL)}" stroke-width="${sw(10)}"/>`}
     if(!OP&&app.opt.saShow!==false){const SP=F.length>2?G.saPoly(P):[];if(SP.length)s+=`<polygon class="sa" points="${SP.map(p=>`${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')}" stroke-width="${sw(1)}" stroke-dasharray="${sw(5)} ${sw(4)}"/>`}
@@ -155,10 +157,10 @@ function render0(){
       s+=`<path class="gd${act?' on':''}" d="${pathD(Q.pts,true)}" style="stroke:${GRC[k%GRC.length]}" stroke-width="${sw(act?1.8:1)}"/>`});
     if(P.link)s+=`<text class="lk" x="${b.cx}" y="${b.y0+b.h*.92}" font-size="${fs(11)}">${P.lsame?'⇉ 形を連動':'⇋ 対称連動'}</text>`;
     if(P.conn){const cc=connColor(P.conn),hh=16*u,ww=46*u,bx=b.cx-ww/2,by=b.y0-hh-6*u;s+=`<g class="cnb"><rect x="${bx}" y="${by}" width="${ww}" height="${hh}" rx="${hh/2}" style="fill:${cc}"/><text x="${b.cx}" y="${by+hh*.72}" font-size="${fs(11)}" text-anchor="middle" fill="#fff">接続 ${connLabel(P.conn)}</text></g>`}
-    for(const Sh of P.shapes||[]){if(Sh.hidden)continue;const on=S.type==='ishape'&&S.s===Sh.id,st=`stroke-width="${lw(on?1.8:1)}" stroke-dasharray="${sw(6)} ${sw(3)}"`,cx=Sh.x+Sh.w/2,cy=Sh.y+Sh.h/2;let d;
+    for(const Sh of P.shapes||[]){if(kHid(Sh))continue;const on=S.type==='ishape'&&S.s===Sh.id,st=`stroke-width="${lw(on?1.8:1)}" stroke-dasharray="${sw(6)} ${sw(3)}"`,cx=Sh.x+Sh.w/2,cy=Sh.y+Sh.h/2;let d;
       if(Sh.k==='rect')d=`M${Sh.x} ${Sh.y}h${Sh.w}v${Sh.h}h${-Sh.w}z`;else if(Sh.k==='ell'){const rx=Sh.w/2,ry=Sh.h/2;d=`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0z`}else{const n=Sh.n||6;d='';for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n;d+=(k?'L':'M')+(cx+Sh.w/2*Math.cos(a)).toFixed(2)+' '+(cy+Sh.h/2*Math.sin(a)).toFixed(2)}d+='z'}
-      s+=`<path class="il${on?' on':''}" d="${d}" fill="${Sh.cut?'rgba(38,38,38,.85)':'none'}" ${st}/><path class="ish"${Sh.locked?' style="pointer-events:none"':''} data-p="${P.id}" data-s="${Sh.id}" d="${d}" fill="none" stroke-width="${sw(12)}"/>`}
-    const selPath=S.type==='line'&&S.p===P.id&&((P.lines||[]).find(x=>x.id===S.l)||{}).path;for(const L of P.lines||[]){if(L.hidden)continue;const on=S.type==='line'&&(S.l===L.id||(selPath&&L.path===selPath));s+=`<line class="il${on?' on':''}" x1="${L.a.x}" y1="${L.a.y}" x2="${L.b.x}" y2="${L.b.y}" stroke-width="${lw(on?1.5:1)}"/><line class="ilh"${L.locked?' style="pointer-events:none"':''} data-p="${P.id}" data-l="${L.id}" x1="${L.a.x}" y1="${L.a.y}" x2="${L.b.x}" y2="${L.b.y}" stroke-width="${sw(12)}"/>`;
+      s+=`<path class="il${on?' on':''}" d="${d}" fill="${Sh.cut?'rgba(38,38,38,.85)':'none'}" ${st}/><path class="ish"${kLk(Sh)?' style="pointer-events:none"':''} data-p="${P.id}" data-s="${Sh.id}" d="${d}" fill="none" stroke-width="${sw(12)}"/>`}
+    const selPath=S.type==='line'&&S.p===P.id&&((P.lines||[]).find(x=>x.id===S.l)||{}).path;for(const L of P.lines||[]){if(kHid(L))continue;const on=S.type==='line'&&(S.l===L.id||(selPath&&L.path===selPath));s+=`<line class="il${on?' on':''}" x1="${L.a.x}" y1="${L.a.y}" x2="${L.b.x}" y2="${L.b.y}" stroke-width="${lw(on?1.5:1)}"/><line class="ilh"${kLk(L)?' style="pointer-events:none"':''} data-p="${P.id}" data-l="${L.id}" x1="${L.a.x}" y1="${L.a.y}" x2="${L.b.x}" y2="${L.b.y}" stroke-width="${sw(12)}"/>`;
       if(on&&!P.locked&&['select','direct'].includes(app.tool))for(const k of ['a','b']){const sq=6*u;s+=`<rect class="lep" data-p="${P.id}" data-l="${L.id}" data-e="${k}" x="${L[k].x-sq/2}" y="${L[k].y-sq/2}" width="${sq}" height="${sq}" stroke-width="${sw(1)}"/>`}}
     pts.forEach((p,i)=>{if(!CL&&i===pts.length-1)return;const q=pts[(i+1)%pts.length],on=S.type==='edge'&&((S.p===P.id&&S.i===i)||(S.more||[]).some(m=>m.p===P.id&&m.i===i)),d=segD(p,q,0,0);if((P.stopE||{})[p.id])s+=`<path class="stp" d="${d}" stroke-width="${lw(3.2)}" stroke-dasharray="${sw(2)} ${sw(3)}"/>`;s+=`<g class="eg"><path class="eh${on?' on':''}" data-p="${P.id}" data-e="${i}" d="${d}" stroke-width="${sw(10)}"/><path class="ev${on?' on':''}" d="${d}" stroke-width="${lw(on?2:1.6)}"/></g>`;
       if(on&&direct&&!P.locked&&!(S.more||[]).length){const c=G.curve(p,q),m0=c?G.bez(c,.5):{x:(p.x+q.x)/2,y:(p.y+q.y)/2},r=3.4*u;s+=`<path class="cpm" data-p="${P.id}" data-e="${i}" d="M${m0.x} ${m0.y-r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z" stroke-width="${sw(1.1)}"><title>ドラッグで辺をカーブにする</title></path>`}
@@ -174,7 +176,7 @@ function render0(){
   /* イラストレーターと同じく、線はパーツの塗りより優先してつかめるように：線の当たり判定だけ一番上にもう一度置く */
   if(['select','direct','ptrans','curve','aadd','adel','aconv','scissors'].includes(app.tool)){let T='';const hw=sw(9);
     st.pieces.forEach(P=>{if(P.hidden||P.locked||(E.iso&&E.iso!==P.id))return;let q='';
-      for(const L of P.lines||[])if(!L.hidden&&!L.locked)q+=`<line class="ilh" data-p="${P.id}" data-l="${L.id}" x1="${L.a.x}" y1="${L.a.y}" x2="${L.b.x}" y2="${L.b.y}" stroke-width="${hw}"/>`;
+      for(const L of P.lines||[])if(!kHid(L)&&!kLk(L))q+=`<line class="ilh" data-p="${P.id}" data-l="${L.id}" x1="${L.a.x}" y1="${L.a.y}" x2="${L.b.x}" y2="${L.b.y}" stroke-width="${hw}"/>`;
       for(const Sh of P.shapes||[]){if(Sh.hidden||Sh.locked)continue;const d=(s.match(new RegExp('class="ish" data-p="'+P.id+'" data-s="'+Sh.id+'" d="([^"]*)"'))||[])[1];if(d)q+=`<path class="ish" data-p="${P.id}" data-s="${Sh.id}" d="${d}" fill="none" stroke-width="${hw}"/>`}
       if(q)T+=`<g transform="translate(${P.ox} ${P.oy})">${q}</g>`});
     if(app.opt.guides!==false&&!E.iso)for(const g of st.guides||[])if(g.k==='path'&&!g.locked&&!g.hidden)T+=`<path class="glh" data-g="${g.id}" d="${pathD(g.pts,g.closed)}" stroke-width="${hw}"/>`;
@@ -610,7 +612,15 @@ function grabPt(P,q,h){const l={x:q.x-P.ox,y:q.y-P.oy},bb=G.bbox(G.flat(P.pts));
 function shiftLine(h){/* Shift＋クリック：内部線を選択に追加／外す（イラレと同じ） */const P=pc(h.il.dataset.p),L=(P.lines||[]).find(x=>x.id===h.il.dataset.l);if(!L)return;const s0=app.sel;let X2=[...(s0.xtra||[])];if(s0.type==='line'&&!X2.some(m=>m.l===s0.l))for(const k of['a','b'])X2.push({p:s0.p,l:s0.l,e:k});const ext=s0.type==='point'?{more:s0.more}:{};const grp=L.path?P.lines.filter(x=>x.path===L.path):[L];
       if(X2.some(m=>m.l===L.id)){const ids=new Set(grp.map(x=>x.id));X2=X2.filter(m=>!ids.has(m.l))}else for(const M of grp)for(const k of['a','b'])X2.push({p:P.id,l:M.id,e:k});
       if(s0.type==='point')app.select({...s0,xtra:X2});else if(X2.length){const f=X2.find(m=>m.l)||X2[0];app.select(f.l?{type:'line',p:f.p,l:f.l,xtra:X2}:{type:'ishape',p:f.p,s:f.s,xtra:X2})}else app.select({type:null});render()}
-E.selMoveList=()=>selMoveList();function selMoveList(){const s=app.sel,out=[];for(const m of s.type==='point'?[{p:s.p,i:s.i},...(s.more||[])]:[]){const Q=pc(m.p),pp=Q&&Q.pts[m.i];if(pp)out.push({pp,x:pp.x,y:pp.y})}
+E.selMoveList=()=>selMoveList();/* 内部線を別のパーツの上へ動かしたら、そのパーツの内部線になる（独立したオブジェクトとして扱う。レイヤーはそのまま） */
+function rehostLines(P,grp){const st=app.st;if(!grp.length||!(P.lines||[]).includes(grp[0]))return;let mx=0,my=0;for(const L of grp){mx+=(L.a.x+L.b.x)/2;my+=(L.a.y+L.b.y)/2}mx=mx/grp.length+P.ox;my=my/grp.length+P.oy;
+  if(P.kind!=='line'&&G.inside(G.flat(P.pts),mx-P.ox,my-P.oy))return;
+  let Q=null;for(let k=st.pieces.length-1;k>=0;k--){const R=st.pieces[k];if(R===P||R.hidden||R.locked||R.kind==='line'||!R.pts||R.pts.length<3)continue;if(G.inside(G.flat(R.pts),mx-R.ox,my-R.oy)){Q=R;break}}if(!Q)return;
+  const ids=new Set(grp.map(x=>x.id));if((st.seams||[]).some(sm=>JSON.stringify(sm).split('"').some(t=>ids.has(t))))return;
+  const dx=P.ox-Q.ox,dy=P.oy-Q.oy;P.lines=P.lines.filter(x=>!ids.has(x.id));Q.lines=Q.lines||[];
+  for(const L of grp){for(const k of ['a','b']){L[k].x+=dx;L[k].y+=dy}if(!L.lyr&&P.lyr!==Q.lyr)L.lyr=P.lyr;else if(L.lyr===Q.lyr)delete L.lyr;Q.lines.push(L)}
+  app.sel={type:'line',p:Q.id,l:grp[0].id}}
+function selMoveList(){const s=app.sel,out=[];for(const m of s.type==='point'?[{p:s.p,i:s.i},...(s.more||[])]:[]){const Q=pc(m.p),pp=Q&&Q.pts[m.i];if(pp)out.push({pp,x:pp.x,y:pp.y})}
   for(const m of s.xtra||[]){const Q=pc(m.p);if(!Q)continue;if(m.l){const l=(Q.lines||[]).find(x=>x.id===m.l);if(l){const pp=l[m.e];out.push({pp,x:pp.x,y:pp.y});/* つながったパスの同じ点もいっしょに */if(l.path)for(const M of Q.lines)if(M!==l&&M.path===l.path)for(const k of ['a','b'])if(Math.abs(M[k].x-pp.x)<1e-6&&Math.abs(M[k].y-pp.y)<1e-6&&!out.some(o=>o.pp===M[k]))out.push({pp:M[k],x:M[k].x,y:M[k].y})}}else if(m.s){const S=(Q.shapes||[]).find(x=>x.id===m.s);if(S)out.push({pp:S,x:S.x,y:S.y})}}
   return out}
 function hitsRect(P,r){const F=G.fl(P).map(p=>({x:p.x+P.ox,y:p.y+P.oy})),x1=r.x+r.w,y1=r.y+r.h,inR=p=>p.x>=r.x&&p.x<=x1&&p.y>=r.y&&p.y<=y1;
@@ -775,6 +785,7 @@ function move(e){
 function up(e){
   const d=drag;drag=null;E.snapHit=null;if(!d)return;
   if(up2(e,d))return;
+  if(d.k==='lmove'&&(d.moved||d.dup)&&d.P&&d.grp)rehostLines(d.P,d.grp);
   if(d.k==='lmove'||d.k==='lend'){if(d.moved||d.dup)app.commit(d.snap,true);return}
   if(d.k==='lcw'){if(d.moved&&d.t>.05){app.commit(d.snap,true);app.select({type:'point',p:d.P.id,i:d.i})}else{d.P.pts=JSON.parse(d.orig);render()}return}
   if(d.k==='slashamt'){if(d.moved&&pre&&pre.k==='slash'&&pre.amt>0.05)slashApply();return}

@@ -1,7 +1,7 @@
 {
- "version": "0.12.73",
+ "version": "0.12.74",
  "minShell": "0.5.0",
- "notes": "髪型の作り直し：アフロを中まで髪で埋めて小さく、頭頂のハゲをふさぎ、耳が髪から飛び出さないように",
+ "notes": "内部線を独立したオブジェクトに（レイヤー移動・表示・パーツ間の付け替え）",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "808eafff6234bebebcde79959a4598c43ea2ca94fce450b2112ad6c61d23a4ee"
+   "sha256": "31fbada733582f3f6650b3b64d561d9c486fa8bf6c27da921ebb667583bd72a7"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "563c69b471fd157304db95b60ab6d6bfbf7dbcb35b9f4bd9ac7d3f903a4b1606"
+   "sha256": "fa2e20e61730c75d2f4228759c39f91bb63cd791a11baa8b73717fdb69e5c7dd"
   },
   {
    "path": "js/geom.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "899c2e881641adfee3afcfdeee0217705de99d630e27587412f2b659dd2b4281"
+   "sha256": "e145246caf79287a1c69ef3adee18f77a9f746afc53ad795883e693f47a9babf"
   },
   {
    "path": "js/library.js",
