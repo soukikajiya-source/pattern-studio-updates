@@ -632,6 +632,15 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 function makeGuide(){const s=app.sel,pen=E.penPath();
   if(pen){app.apply(()=>{(app.st.guides||(app.st.guides=[])).push({id:G.uid('gd'),k:'path',pts:pen,closed:false});return true});E.cancel();toast('描いていた線をガイドにしました');return}
   const P=piece(s.p);
+  /* 内部線・内部図形だけをガイドに（パーツはそのまま）。Shift で複数選んだものもまとめて */
+  if((s.type==='line'||s.type==='ishape')&&P){const items=[];const seen=new Set();const push=(Q,t,id)=>{const k=t+id;if(seen.has(k))return;seen.add(k);items.push({Q,t,id})};
+    if(s.type==='line'){const L=(P.lines||[]).find(l=>l.id===s.l);if(L){const grp=L.path&&app.tool!=='direct'?P.lines.filter(x=>x.path===L.path):[L];for(const x of grp)push(P,'l',x.id)}}else push(P,'s',s.s);
+    for(const m of s.xtra||[]){const Q=piece(m.p);if(Q)push(Q,m.l?'l':'s',m.l||m.s)}
+    const K=.5523;const shPath=(Sh,Q)=>{const x=Sh.x+Q.ox,y=Sh.y+Q.oy,w=Sh.w,h=Sh.h,cx=x+w/2,cy=y+h/2;if(Sh.k==='ell'){const rx=w/2,ry=h/2;return[{x:cx,y:cy-ry,hi:{x:-rx*K,y:0},ho:{x:rx*K,y:0},smooth:true},{x:cx+rx,y:cy,hi:{x:0,y:-ry*K},ho:{x:0,y:ry*K},smooth:true},{x:cx,y:cy+ry,hi:{x:rx*K,y:0},ho:{x:-rx*K,y:0},smooth:true},{x:cx-rx,y:cy,hi:{x:0,y:ry*K},ho:{x:0,y:-ry*K},smooth:true}]}
+      if(Sh.k==='poly'){const n=Sh.n||6,o=[];for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n;o.push({x:cx+w/2*Math.cos(a),y:cy+h/2*Math.sin(a)})}return o}return[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}]};
+    let n=0;app.apply(()=>{const gs=app.st.guides||(app.st.guides=[]);for(const it of items){const Q=it.Q;if(it.t==='l'){const L=(Q.lines||[]).find(l=>l.id===it.id);if(!L)continue;gs.push({id:G.uid('gd'),k:'path',pts:[{x:L.a.x+Q.ox,y:L.a.y+Q.oy},{x:L.b.x+Q.ox,y:L.b.y+Q.oy}],closed:false});Q.lines=Q.lines.filter(l=>l!==L);n++}
+        else{const Sh=(Q.shapes||[]).find(x=>x.id===it.id);if(!Sh)continue;gs.push({id:G.uid('gd'),k:'path',pts:shPath(Sh,Q),closed:true});Q.shapes=Q.shapes.filter(x=>x!==Sh);n++}}app.sel={type:null};return n>0});
+    toast(`${n}本の内部線・内部図形をガイドにしました（パーツはそのまま）`);return}
   if(s.type==='line'&&P){const L=(P.lines||[]).find(l=>l.id===s.l);if(!L)return;app.apply(()=>{(app.st.guides||(app.st.guides=[])).push({id:G.uid('gd'),k:'path',pts:[{x:L.a.x+P.ox,y:L.a.y+P.oy},{x:L.b.x+P.ox,y:L.b.y+P.oy}],closed:false});P.lines=P.lines.filter(l=>l!==L);app.sel={type:null};return true});toast('内部線をガイドにしました');return}
   if(P){app.apply(()=>{(app.st.guides||(app.st.guides=[])).push({id:G.uid('gd'),k:'path',pts:P.pts.map(p=>({...p,x:p.x+P.ox,y:p.y+P.oy})),closed:true});app.st.pieces=app.st.pieces.filter(q=>q!==P);app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>q.p===P.id)));app.sel={type:null};return true});toast('パーツをガイドにしました（Ctrl/⌘+Alt+5 で戻せます）');return}
   toast('ガイドにしたいパーツか線を選んでください')}
