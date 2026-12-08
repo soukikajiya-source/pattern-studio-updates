@@ -1,11 +1,11 @@
 {
- "version": "0.12.85",
+ "version": "0.12.86",
  "minShell": "0.5.0",
- "notes": "内部線をイラレと同じ動きに（動かしても持ち主は変わらない・レイヤーパネルでパーツへドラッグで移す）",
+ "notes": "名前とサイズの表示を別々に",
  "files": [
   {
    "path": "index.html",
-   "sha256": "3f40b8692c1bd5f67104442d8e76ecd6063946f03b55d23eb333e476b8f5ab8c"
+   "sha256": "a9219c64289aa256219c55da97e4326b35a72a36dbff372d5f9ca1803bee2d39"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "9e9df06a3431783b46493286b9453c6c6ffef11a921677b0d9808b2683140e7f"
+   "sha256": "5b0036726308a17811d0e1127fe2cd84edf41a8d382bf997fca737b8c0bbe9fb"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "77a7f27907f27484b0510bf78923c8fb364a9c5545379c9c840e890b6237a4da"
+   "sha256": "17b92abb47b0dc925adc2c1bf866f0ab09f514efff8fc42a72d482dc66a077e7"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "05402c4c9c759b25508c6c17eaee75084dea5c1515418a7e8d7a154b74f12011"
+   "sha256": "9e8a181e6382e3fb3f9ef8f9ba4dbcd0727788eda6b6841bd54c3cba5b69dd21"
   },
   {
    "path": "js/geom.js",

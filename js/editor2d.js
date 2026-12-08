@@ -145,11 +145,11 @@ function render0(){
     const inM=S.type==='piece'&&(S.multi||[]).includes(P.id);if(!OP){s+=`<path class="pc${sel||inM?' on':''}${mate&&!inM?' mate':''}" data-p="${P.id}" d="${pathD(pts,true)}" style="fill:${P.color}${P.conn?';stroke:'+connColor(P.conn):''}" stroke-width="${lw(sel||mate?1.4:1)}"/>`;if(P.fuse)s+=`<path d="${pathD(pts,true)}" fill="url(#fuseH)" pointer-events="none"/>`;
     const gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cx=b.cx,cy=b.cy+b.h*.12;
     s+=`<line class="gl" x1="${cx-gx}" y1="${cy-gy}" x2="${cx+gx}" y2="${cy+gy}" stroke-width="${sw(1)}" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
-    if(app.opt.names!==false){const ly=b.cy-b.h*.08,span=spanAt(F,ly,cx)*.86,dmT=`${P.locked?'🔒 ':''}${P.frozen?'❄ ':''}${app.fmtN(b.w)} × ${app.fmtN(b.h)} ${app.uLabel()}`;
+    if(app.opt.names!==false||app.opt.sizeShow!==false){const shN=app.opt.names!==false,shD=app.opt.sizeShow!==false,ly=b.cy-b.h*.08,span=spanAt(F,ly,cx)*.86,dmT=`${P.locked?'🔒 ':''}${P.frozen?'❄ ':''}${app.fmtN(b.w)} × ${app.fmtN(b.h)} ${app.uLabel()}`;
       /* 名前とサイズは、その高さでのパーツの幅に収まるよう文字を小さくする（長すぎるときは省略） */
       let f1=Math.min(13*u,span/Math.max(1,txtW(P.name))),nm=P.name;if(f1<6*u){f1=6*u;const mx=Math.max(1,span/f1);let w=0,k=0;for(;k<nm.length;k++){w+=nm.charCodeAt(k)>255?1:.6;if(w>mx-1)break}if(k<nm.length)nm=nm.slice(0,k)+'…'}
       const f2=Math.min(11*u,f1*.85,span/Math.max(1,txtW(dmT)));
-      s+=`<text class="nm" x="${cx}" y="${ly}" font-size="${f1.toFixed(3)}">${esc(nm)}</text>`+(f2>=4.5*u?`<text class="dm" x="${cx}" y="${ly+f1*.6+f2}" font-size="${f2.toFixed(3)}">${dmT}</text>`:'')}}
+      s+=(shN?`<text class="nm" x="${cx}" y="${ly}" font-size="${f1.toFixed(3)}">${esc(nm)}</text>`:'')+(shD&&f2>=4.5*u?`<text class="dm" x="${cx}" y="${ly+f1*.6+f2}" font-size="${f2.toFixed(3)}">${dmT}</text>`:'')}}
     for(const T of P.stitches||[]){const sp=G.stitchPts(P,T);if(!sp)continue;const on=S.type==='stitch'&&S.t===T.id;
       s+=`<polyline class="st${on?' on':''}" points="${sp.map(p=>`${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')}" style="stroke:${on?'':T.color}" stroke-width="${sw(on?2.4:1.4)}" stroke-dasharray="${T.len} ${T.len*.6}"/><polyline class="sth" data-p="${P.id}" data-t="${T.id}" points="${sp.map(p=>`${p.x},${p.y}`).join(' ')}" stroke-width="${sw(10)}"/>`}
     for(const R of P.prints||[]){const on=S.type==='prt'&&S.r===R.id,tr=`translate(${R.x} ${R.y}) rotate(${R.rot||0})`;
