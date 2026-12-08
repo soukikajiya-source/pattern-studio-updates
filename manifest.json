@@ -1,11 +1,11 @@
 {
- "version": "0.12.83",
+ "version": "0.12.84",
  "minShell": "0.5.0",
- "notes": "スマートガイドをイラレに合わせて追加（角度ガイド・斜めガイド・ガイドへの整列）",
+ "notes": "縫製タブをマーベラス式に（ツールボタン・長さの差・ホバーで光る・名前変更・まとめて編集・折りの強さ）",
  "files": [
   {
    "path": "index.html",
-   "sha256": "f8ed1b412d719d9746df0e2ea2b6f005e3459c416fbf5b624c04614eeafe086d"
+   "sha256": "3f40b8692c1bd5f67104442d8e76ecd6063946f03b55d23eb333e476b8f5ab8c"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "e91f5d616dbe121123ea941f3fb7203b6d6e6579c0d456751f495bccdd27833c"
+   "sha256": "9e9df06a3431783b46493286b9453c6c6ffef11a921677b0d9808b2683140e7f"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "df34501f31b93ed8caa568f066426ff68842118ee15e7d97596f361a79c3ff3b"
+   "sha256": "02ede6f41b4b3dd28b5949abf03b72b0a1db770d65d4c5c94929e7b48d398afa"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "7ca51916288dadb2d1258915b35e62f8f64c974822626309e27c9e50cf426a4e"
+   "sha256": "722c15cd29065f1d29d45300cf335d93adf5d6c5dd246ac043605c14ac8c7c0e"
   },
   {
    "path": "js/editor2d.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "0d8781ae72c8c834287512bc0011482eba7fdeaa870bbffec430164fb96fc63c"
+   "sha256": "00b6fd70821f3b638e7b169614efbd11f57e029e71dc85b64c9fb783a74a4cae"
   },
   {
    "path": "js/library.js",

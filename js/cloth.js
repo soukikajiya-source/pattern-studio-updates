@@ -174,7 +174,7 @@ function build(st,F,opt){
     let best=-1;for(const sg of [1,-1]){const gx=PX[i]-ty/tl*d*sg,gy=PY[i]+tx/tl*d*sg;let bi=-1,bd=(h*.75)**2;for(let j=pp.start;j<pp.end;j++){const e=(PX[j]-gx)**2+(PY[j]-gy)**2;if(e<bd){bd=e;bi=j}}if(bi>=0){best=bi;break}}return best};
   const seamAng=(s,pr)=>{const th=Math.max(0,Math.min(360,s.fang))*Math.PI/180,A=pr.map(q=>q[0]),B=pr.map(q=>q[1]);
     for(let k=0;k<pr.length;k++){const ia=inward(A,k),ib=inward(B,k);if(ia<0||ib<0)continue;const da=Math.hypot(PX[ia]-PX[A[k]],PY[ia]-PY[A[k]])/100,db=Math.hypot(PX[ib]-PX[B[k]],PY[ib]-PY[B[k]])/100;
-      FA.push(ia);FB.push(ib);FRS.push(Math.max(.002,Math.sqrt(da*da+db*db-2*da*db*Math.cos(th))));FK.push(th<Math.PI?.5:.35);S.partner.add(ia<ib?ia*1e6+ib:ib*1e6+ia)}};
+      FA.push(ia);FB.push(ib);FRS.push(Math.max(.002,Math.sqrt(da*da+db*db-2*da*db*Math.cos(th))));FK.push((th<Math.PI?.5:.35)*Math.max(.05,Math.min(2,(s.fstr??50)/50)));S.partner.add(ia<ib?ia*1e6+ib:ib*1e6+ia)}};
   const ea=[],e0=[],e1=[],eu=[],tied=new Set(),process_pairs_as_ties=(typeof globalThis!=='undefined'&&globalThis.__PT!==undefined)?globalThis.__PT:true;S.onSeamX=[];
   for(const s of st.seams){if(s.kind==='zipper'&&s.open)continue;
     const N=Math.max(2,Math.ceil(Math.max(sideLen(s.a),sideLen(s.b))/(h*.9))+1),ia=sideIdx(s.a,N),ib=sideIdx(s.b,N);if(!ia||!ib)continue;
