@@ -99,7 +99,7 @@ function snapPt(q,e,skip,skipP){E.snapHit=null;E.alignG=null;if(e&&e.altKey&&app
       for(const L of P.lines||[]){if(L===skip||L.hidden)continue;const pr=G.proj(L.a,L.b,l.x,l.y);if(pr.d<r&&(!best||pr.d<best.d))best={x:L.a.x+(L.b.x-L.a.x)*pr.t+P.ox,y:L.a.y+(L.b.y-L.a.y)*pr.t+P.oy,d:pr.d}}}
     if(best)return hit(best.x,best.y,'パス')}
   if(!app.opt.snap)return{x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10};return{x:Math.round(q.x*2)/2,y:Math.round(q.y*2)/2}}
-E.snapPt=snapPt;
+E.snapPt=snapPt;E.dragK=()=>drag&&drag.k;E.dragHk=()=>drag&&(drag.hk||null);E.isPen=()=>!!(pen&&pen.pts&&pen.pts.length);E.isSpace=()=>space;
 /* Shift の角度（45°・30°・15°） */
 const con45=(a,q)=>{const st=Math.PI/180*(+app.opt.snapAng||45),dx=q.x-a.x,dy=q.y-a.y,ang=Math.round(Math.atan2(dy,dx)/st)*st,L=Math.hypot(dx,dy);return{x:a.x+Math.cos(ang)*L,y:a.y+Math.sin(ang)*L}};
 E.seamColor=i=>SEAMC[i%SEAMC.length];

@@ -1,11 +1,11 @@
 {
- "version": "0.12.90",
+ "version": "0.12.91",
  "minShell": "0.5.0",
- "notes": "ガイドの変換メニューの名前をシンプルに",
+ "notes": "カーソルをイラレ式に作り直し",
  "files": [
   {
    "path": "index.html",
-   "sha256": "61a82bbfc8e54514f434d664374154cfb1baaf59ceed3813f39a6ad5d601daf6"
+   "sha256": "fa8bbdda873fd3cb4ea0d749826ac966906c5629809e07b31e733ccee35aa3b4"
   },
   {
    "path": "js/ai.js",
@@ -25,15 +25,19 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "ce749e30ed7aeb493eeee33bac55dd598178c1cdf7080339047a3d3645441743"
+   "sha256": "03465f0f013c746158ddbf6dd2907c4162d1aa4fb4148bf63cd31e01c1ecd02d"
   },
   {
    "path": "js/cloth.js",
    "sha256": "722c15cd29065f1d29d45300cf335d93adf5d6c5dd246ac043605c14ac8c7c0e"
   },
   {
+   "path": "js/cursor.js",
+   "sha256": "10ad2b1b5ed6101bddf65c74bf94264c49fe3422a4f454c981e39e9a23a93284"
+  },
+  {
    "path": "js/editor2d.js",
-   "sha256": "9e8a181e6382e3fb3f9ef8f9ba4dbcd0727788eda6b6841bd54c3cba5b69dd21"
+   "sha256": "e869a917f780bbd9b362439e3990c661bba05c90e31d6c14e679ef3a38006fe8"
   },
   {
    "path": "js/geom.js",
