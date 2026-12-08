@@ -269,7 +269,7 @@ function hairShell(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;
   const zc=(z0+z1)/2,tied=st==='pony'||st==='bun'||st==='short'||st==='buzz',sh=st==='short'||st==='buzz',bz=st==='buzz',af=st==='afro',lng=st==='long',dr=st==='dread';
   const side={bob:ey-.1,long:ey-.15,pony:ey-.008,bun:ey-.008,short:ey+.005,buzz:ey+.01,afro:ey-.062,perm:ey-.115,mash:ey-.025,cpart:ey-.075,dread:ey-.035}[st],back={bob:ey-.115,long:ey-.42,pony:ey-.085,bun:ey-.085,short:ey-.095,buzz:ey-.08,afro:ey-.11,perm:ey-.16,mash:ey-.08,cpart:ey-.12,dread:ey-.1}[st];
   /* 前髪：少し斜めに流す。結ぶ髪型は前髪なし（生え際まで） */
-  const bangsY=th=>af?ey+.078-.025*ss(.3,.9,Math.abs(th)):st==='mash'?ey+.014+.003*Math.cos(th*6):st==='cpart'?ey+.08-.095*ss(.03,.42,Math.abs(th)):st==='dread'?ey+.072-.03*ss(.3,.9,Math.abs(th)):sh?ey+.062-.018*ss(.3,.9,Math.abs(th))+.008*Math.tanh(th*2):tied?ey+.07-.03*ss(.3,.9,Math.abs(th)):ey+.03+.012*Math.tanh(th*2)+.006*(1-Math.cos(th*3));
+  const bangsY=th=>af?ey+.078-.025*ss(.3,.9,Math.abs(th)):st==='mash'?ey+.014+.003*Math.cos(th*6):st==='cpart'?ey+.08-.095*ss(.03,.42,Math.abs(th)):st==='dread'?ey+.072-.03*ss(.3,.9,Math.abs(th)):sh?ey+.056-.016*ss(.3,.9,Math.abs(th))+.006*Math.tanh(th*2):tied?ey+.06-.022*ss(.3,.9,Math.abs(th)):ey+.03+.012*Math.tanh(th*2)+.006*(1-Math.cos(th*3));
   const bot0=th=>{const a=Math.abs(th);return bangsY(th)+(side-bangsY(th))*ss(.55,1.15,a)+(back-side)*ss(lng?2.35:1.7,lng?2.85:2.6,a)};
   const NT=144,NR=80,yTop=top+.014;
   const rAt=(th,y,off)=>{const dx=Math.sin(th),dz=Math.cos(th);let r=.3;for(;r>0;r-=.003)if(F.sample(dx*r,y,zc+dz*r)<off)break;if(r<=0)return 0;let lo=r,hi=r+.003;for(let q=0;q<5;q++){const m=(lo+hi)/2;if(F.sample(dx*m,y,zc+dz*m)<off)lo=m;else hi=m}return lo};
@@ -283,16 +283,16 @@ function hairShell(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;
   const R=new Float32Array((NT+1)*(NR+1)),Rmin=new Float32Array((NT+1)*(NR+1)),Yv=new Float32Array((NT+1)*(NR+1)),T=new Float32Array(R.length);
   for(let a=0;a<=NT;a++){const th=-Math.PI+a/NT*2*Math.PI,b=bot(th);let rp=0;
     const AFc=ey+.025,AFV=.128,AFH=.122,ph0=0,ph1=Math.acos(Math.max(-1,Math.min(1,(b-AFc)/AFV)));
-    for(let k=0;k<=NR;k++){const t=k/NR,y=af?AFc+AFV*Math.cos(ph0+(ph1-ph0)*t):yTop-(yTop-b)*Math.pow(t,1.1),crown=ss(ey+.02,top,y),off=(bz?.0028:.005)+crown*(bz?.002:sh?.008:tied?.001:.007)+(tied?0:.005*ss(ey+.03,ey-.06,y))+(st==='perm'?.014:st==='mash'?.009:st==='dread'?.008:0);
-      /* 生え際（おでこ・こめかみ）は髪の面を肌に寄せて段にしない */const offE=b>ey-.03?off*(1-.88*ss(.72,1,t)):off;
+    for(let k=0;k<=NR;k++){const t=k/NR,y=af?AFc+AFV*Math.cos(ph0+(ph1-ph0)*t):yTop-(yTop-b)*Math.pow(t,1.1),crown=ss(ey+.02,top,y),off=(bz?.0028:.005)+crown*(bz?.002:sh?.005:tied?.001:.0035)+(tied?0:.003*ss(ey+.03,ey-.06,y))+(st==='perm'?.014:st==='mash'?.009:st==='dread'?.008:0);
+      /* 生え際（おでこ・こめかみ）は髪の面を肌に寄せて段にしない */const offE=b>ey-.03?Math.max(.0028,off*(1-.88*ss(.72,1,t))):off;
       const r0=rAt(th,y,offE);let r=r0;if(af){/* アフロ：頭を包むふっくらした丸（中まで髪・大きすぎない） */const dy=(y-AFc)/AFV,q=1-dy*dy;r=Math.max(r0>0?r0+.012:0,q>0?AFH*Math.sqrt(q)*(1+.05*Math.abs(Math.sin(th))):0)}else if(k>0){r=Math.max(r,rp-(sh?.02:tied?.03:.003));if(!tied&&y<ey)r=Math.max(r,rp*.997)}
       /* ロングは肩から先へ広がらないように（背中に沿う幅に抑える） */
       if(lng&&y<ey-.13){const mx=.085+.01*ss(ey-.13,ey-.4,y),sx=Math.abs(Math.sin(th))*r;if(sx>mx)r=Math.max(r0,mx/Math.max(.2,Math.abs(Math.sin(th))))}
       rp=r;const v=a*(NR+1)+k;R[v]=r;Rmin[v]=r0;Yv[v]=y}}
   /* 耳などの出っぱりで髪がとがらないよう、周りの最大値で広げてからならす */
-  if(!tied&&!af){const D=new Float32Array(R.length);for(let a=0;a<=NT;a++)for(let k=0;k<=NR;k++){let m=0;for(let da=-7;da<=7;da++){const aa=((a+da)%NT+NT)%NT;for(let dk=-3;dk<=3;dk++){const kk=Math.max(0,Math.min(NR,k+dk));m=Math.max(m,R[aa*(NR+1)+kk]*(1-.002*Math.abs(da)-.002*Math.abs(dk)))}}D[a*(NR+1)+k]=m}
+  if(!tied&&!af){const D=new Float32Array(R.length);for(let a=0;a<=NT;a++)for(let k=0;k<=NR;k++){let m=0;for(let da=-4;da<=4;da++){const aa=((a+da)%NT+NT)%NT;for(let dk=-2;dk<=2;dk++){const kk=Math.max(0,Math.min(NR,k+dk));m=Math.max(m,R[aa*(NR+1)+kk]*(1-.002*Math.abs(da)-.002*Math.abs(dk)))}}D[a*(NR+1)+k]=m}
     for(let v=0;v<R.length;v++)R[v]=Math.max(R[v],D[v]);
-    /* 下のふくらみに向かってなだらかに広がるように（段にしない） */if(!tied)for(let a=0;a<=NT;a++)for(let k=NR-1;k>=0;k--){const v=a*(NR+1)+k;R[v]=Math.max(R[v],R[v+1]-.0011)}}
+    /* 下のふくらみに向かってなだらかに広がるように（段にしない） */if(!tied)for(let a=0;a<=NT;a++)for(let k=NR-1;k>=0;k--){const v=a*(NR+1)+k;R[v]=Math.max(R[v],R[v+1]-.0019)}}
   /* なめらかにする（角度方向と縦方向）→ 体にめり込まないよう最小値は守る */
   for(let it=0;it<(sh?6:14);it++){for(let a=0;a<=NT;a++)for(let k=0;k<=NR;k++){const v=a*(NR+1)+k,am=((a-1+NT)%NT)*(NR+1)+k,ap=((a+1)%NT)*(NR+1)+k,km=k?v-1:v,kp=k<NR?v+1:v;T[v]=(R[v]*4+R[am]+R[ap]+R[km]+R[kp])/8}
     for(let v=0;v<R.length;v++)R[v]=Math.max(Rmin[v],T[v])}

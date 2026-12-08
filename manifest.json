@@ -1,7 +1,7 @@
 {
- "version": "0.12.78",
+ "version": "0.12.79",
  "minShell": "0.5.0",
- "notes": "髪をよりリアルに（細い毛束・つむじ・生え際）",
+ "notes": "髪の生え際を下げて頭皮に沿わせ、変なふくらみを抑えた",
  "files": [
   {
    "path": "index.html",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "27d8f1f7a31e98367193eb982bae84480eb0eb64f5bfec6d4fbb30ba3da4ec57"
+   "sha256": "82f20f47a9517a9088f8d78ba5374fffec5a9008dcbe71de739ded7cbe3ab51d"
   },
   {
    "path": "js/changes.js",
-   "sha256": "4db63ddfe64a4827f6931ef024d6f48e87d149979cf8c41cdc1a1add8f9ec97c"
+   "sha256": "b104cd84ea3d7d7d649283efa4ee9a44dab5147ef327ad429106225ff9225faf"
   },
   {
    "path": "js/cloth.js",
