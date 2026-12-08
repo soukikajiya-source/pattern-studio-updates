@@ -1,7 +1,7 @@
 {
- "version": "0.12.89",
+ "version": "0.12.90",
  "minShell": "0.5.0",
- "notes": "レイヤーの選択表示の修正",
+ "notes": "ガイドの変換メニューの名前をシンプルに",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "164c0ee28275a7fda5c24242e880b5b7e6ff490cca0fc995bf6f2758fb66ca60"
+   "sha256": "8571d22db81d6a329dcef36e448e8dfb909e01c5ae6025babd986c834d65370f"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "28ae00b741228d41fbe7b165e1e17e2ae0cba877808aa013dc41c2f64f7fa398"
+   "sha256": "ce749e30ed7aeb493eeee33bac55dd598178c1cdf7080339047a3d3645441743"
   },
   {
    "path": "js/cloth.js",
