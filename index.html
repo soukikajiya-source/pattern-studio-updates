@@ -379,6 +379,11 @@ html.light #svg .memo text{stroke:rgba(255,255,255,.8)}
 html.light #svg .gl{stroke:#888}
 
 /* レイヤーの中身（パーツ・内部線・ガイド）は左に寄せて名前を見やすく（レイヤーのサムネールと矢印のぶん） */#layers .lyr:not(.lyL) span.lyc{width:0!important}#layers .lyr.d1:not(.lyL) span.lyc{margin-left:2px!important}#layers .lyr.d2:not(.lyL) span.lyc{margin-left:12px!important}#layers .lyr.d3:not(.lyL) span.lyc{margin-left:22px!important}#layers .lyr.d4:not(.lyL) span.lyc{margin-left:32px!important}#layers .lyG.d1 .lyc{margin-left:0!important}#layers .lyG.d2 .lyc{margin-left:10px!important}#layers .lyr:not(.lyL) .lyth{margin:0 4px 0 0}
+
+/* 2Dの表示（マーベラスの2D表示メニューと同じ考え方） */#svg.pcfab .pc:not(.plh){fill-opacity:.9}#svg.pcnone .pc:not(.plh){fill-opacity:0!important}#svg.pcnone .pc:not(.plh){fill:#000!important}#svg.noil .il,#svg.noil .ish{display:none}#svg.nogr .gl{display:none}#svg.nosm .sm,#svg.nosm .smar{display:none}#svg.nont .nt,#svg.nont .nth{display:none}
+.dispm{position:fixed;z-index:60;background:#363636;color:#e6e6e6;border:1px solid #4a4a4a;border-radius:8px;padding:8px 10px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:12.5px;min-width:200px}.dispm h4{margin:6px 0 4px;font-size:11px;opacity:.7;font-weight:600}html.light .dispm{background:var(--t1);border-color:var(--t5);color:#222;box-shadow:0 10px 30px rgba(0,0,0,.18)}.dispm label{display:flex;align-items:center;gap:6px;padding:3px 0;cursor:pointer}
+
+#svg .salb{fill:#8a5cff;font-weight:600;pointer-events:none;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:.25em}#svg .salb.own{fill:#e0457b}#svg .sac{fill:#fff;stroke:#8a5cff;cursor:pointer}#svg .sac.on{fill:#8a5cff}#svg .sac:hover{fill:#d9c9ff}
 </style>
 <script src="js/theme.js"></script>
 </head>
@@ -399,7 +404,7 @@ html.light #svg .gl{stroke:#888}
   <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="3Dと2Dの境目（ドラッグで広さを変える・ダブルクリックで半分ずつ）" tabindex="0"></div>
   <section class="v2" aria-label="2D型紙">
     <div class="pal" id="tools" role="toolbar" aria-label="2Dツール" aria-orientation="vertical"></div>
-    <div class="cv" id="cv"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="ov tl">2D 型紙（<span id="u2d">cm</span>）<select id="sizeSel" class="szs" aria-label="表示サイズ" hidden></select></div><button class="btn dockbtn" id="dockT" title="プロパティを表示／隠す">プロパティ</button><div class="vbtns" style="right:auto;left:8px;bottom:auto;top:66px"><button class="btn" id="snapB" title="スナップ（吸い付き）の切り替え">⌖ スナップ</button><button class="btn" id="nmTog" title="パーツ名とサイズの表示／非表示">名前</button> <button class="btn" id="max2" title="2Dだけを大きく表示（Ctrl+2）／もう一度で元に戻す">2Dだけ</button></div><div class="ov bl" id="hint"></div></div>
+    <div class="cv" id="cv"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="ov tl">2D 型紙（<span id="u2d">cm</span>）<select id="sizeSel" class="szs" aria-label="表示サイズ" hidden></select></div><button class="btn dockbtn" id="dockT" title="プロパティを表示／隠す">プロパティ</button><div class="vbtns" style="right:auto;left:8px;bottom:auto;top:66px"><button class="btn" id="snapB" title="スナップ（吸い付き）の切り替え">⌖ スナップ</button><button class="btn" id="nmTog" title="パーツ名とサイズの表示／非表示">名前</button><button class="btn" id="dispB" title="2Dの表示（パーツの塗り・縫い代・内部線などの表示／非表示）">表示 ▾</button> <button class="btn" id="max2" title="2Dだけを大きく表示（Ctrl+2）／もう一度で元に戻す">2Dだけ</button></div><div class="ov bl" id="hint"></div></div>
     <div class="dock" id="dock"><div class="dgrip" id="dgrip" title="ドラッグでプロパティ欄の幅を変える"></div><aside class="panel" id="panel" aria-label="プロパティ"></aside></div>
     <form class="cmd" id="cmdf" autocomplete="off"><label for="cmd">&gt;</label><input id="cmd" placeholder="コマンド（例：rect 40 60 ／ help で一覧）  / キーで入力" spellcheck="false"><output id="cmdo"></output></form>
   </section>

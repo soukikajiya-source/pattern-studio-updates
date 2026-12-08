@@ -1,11 +1,11 @@
 {
- "version": "0.12.81",
+ "version": "0.12.82",
  "minShell": "0.5.0",
- "notes": "レイヤーの行ハイライト・その場で名前変更とプレビュー、数値ダイアログのプレビュー、右クリックのプレビュー、ガイドの右クリック、混ざった選択のバウンディングボックス",
+ "notes": "E（縫い代編集）をくわしく、2D表示メニュー、レイヤーのガイド順、ダイアログのOKが効かないことがある問題を修正",
  "files": [
   {
    "path": "index.html",
-   "sha256": "4c57743412aeaa4bef6e91df176debb7d9d8e9ac1f896799d438ef2a1a7e81a8"
+   "sha256": "f8ed1b412d719d9746df0e2ea2b6f005e3459c416fbf5b624c04614eeafe086d"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "37911d3fb19f619db33def65744ed0cb65de8b554ca3441fa445f014e11f4d6c"
+   "sha256": "e91f5d616dbe121123ea941f3fb7203b6d6e6579c0d456751f495bccdd27833c"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "dda6be97d281a898e50d5a5786d3bb1697d2c2ebcca5fbfaa320d7eb414971ce"
+   "sha256": "647e56114d98118a51cf5f99df10be2f39fafbcbc1fb62c11c888e72e546e060"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "a2183c9bc1c64de566961df985329d671a7fbd7d60bf753dc75451c141397839"
+   "sha256": "0ba63eb32aef0e02777cf406182f9013bd97591318ddb92e2cc4275280f003d5"
   },
   {
    "path": "js/geom.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "c08ce2d5cf309e80b310a8516869514384233e1fa109995b8cac52f9d977b44d"
+   "sha256": "0d8781ae72c8c834287512bc0011482eba7fdeaa870bbffec430164fb96fc63c"
   },
   {
    "path": "js/library.js",
