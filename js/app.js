@@ -3,14 +3,14 @@
 const G=PS.G,C=PS.cloth,E=PS.editor,$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('ps2.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ps2.'+k,JSON.stringify(v))}catch(e){}}};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)};
+const toast=m=>{if(window.__noToast)return;const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)};
 const COLORS=['#2f4a7a','#1f2a44','#7a2f3c','#c9473d','#3f6b5a','#8a7b5a','#d8cbb0','#f2f0ea','#2b2b2e','#c9a3d4','#e3a72f','#6f8fb0'];
 const STYPE={plain:'地縫い（割る）',felled:'折り伏せ縫い',french:'袋縫い',overlock:'ロック始末（片倒し）',bind:'パイピング始末',flat:'フラットシーマ'};
 const PRINTS={plain:'無地',stripe:'ストライプ',check:'チェック',gingham:'ギンガム',dot:'ドット',twill:'綾織り'};
 const TOOLS=[['select','選択','V'],['direct','ダイレクト選択','A'],0,['pen','ペン','P'],['rect','長方形','M'],['ellipse','楕円','L'],['text','文字（メモ）','T'],0,['sew','縫製','N'],['msew','複数縫製','⇧N'],['esew','縫い合わせ編集','B'],['zip','ファスナー','⇧X'],['dart','ダーツ','D'],['tuck','タック','⇧T'],['pleat','プリーツ','⇧P'],['knife','展開','K'],0,['iline','内部線','G'],['notch','合印','U'],['button','ボタン','⇧O'],['stitch','ステッチ','J'],['print','プリント','Y'],['rotate','回転','R'],['satool','縫い代','E'],0,['measure','計測','I'],['hand','手のひら','H'],['zoom','ズーム','Z']];
 /* 長押しで出てくる仲間のツール（イラストレーターのツールグループと同じ） */
 const GROUPS={select:['select','ptrans'],rect:['rect','rrect','poly','star'],measure:['measure','eyedrop'],sew:['sew','fsew'],knife:['knife','scissors','knifef','eraser'],iline:['iline','irect','iell','ipoly','trace'],direct:['direct','seg','lasso'],pen:['pen','curve','aadd','adel','aconv','pencil','smooth','peras','joinT'],rotate:['rotate','reflect','scale']};
-const TOOLX=[['fsew','自由縫製（範囲を点で指定）','⇧M'],['ptrans','型紙の変形（まとめて拡大・回転）','⇧A'],['poly','多角形','⇧H'],['trace','トレース（内部線からパーツを作る）','⇧I'],['irect','内部の長方形','⇧G'],['iell','内部の楕円','⇧L'],['ipoly','内部の多角形',''],['seg','セグメント','\\'],['aadd','アンカーポイントの追加（線の分割）','X'],['adel','アンカーポイントの削除','-'],['aconv','アンカーポイントの切り替え','⇧C'],['curve','曲線ペン（クリックでなめらかな曲線）','~'],['lasso','なげなわ（自由な形で点を囲んで選ぶ）','Q'],['pencil','鉛筆（ドラッグで自由な線）',''],['smooth','スムーズ（なぞって線をなめらかに）',''],['peras','パス消しゴム（なぞった所の線を消す）',''],['joinT','連結ツール（線の端どうしをなぞってつなぐ）',''],['eraser','消しゴム（線を部分的に消す）','⇧E'],['rrect','角丸長方形',''],['star','スター',''],['eyedrop','スポイト（見た目を写す）',''],['knifef','ナイフ（ドラッグでパーツを切り分ける）',''],['reflect','リフレクト（反転）','O'],['scale','拡大・縮小','S'],['scissors','はさみ（パーツを2枚に切る）','C']];
+const TOOLX=[['fsew','自由縫製（範囲を点で指定）','⇧M'],['ptrans','型紙の変形（まとめて拡大・回転）','⇧A'],['poly','多角形','⇧H'],['trace','トレース（内部線からパーツを作る）','⇧I'],['irect','内部の長方形','⇧G'],['iell','内部の楕円','⇧L'],['ipoly','内部の多角形',''],['seg','セグメント','\\'],['aadd','アンカーポイントの追加（線の分割）','+'],['adel','アンカーポイントの削除','-'],['aconv','アンカーポイントの切り替え','⇧C'],['curve','曲線ペン（クリックでなめらかな曲線）','~'],['lasso','なげなわ（自由な形で点を囲んで選ぶ）','Q'],['pencil','鉛筆（ドラッグで自由な線）',''],['smooth','スムーズ（なぞって線をなめらかに）',''],['peras','パス消しゴム（なぞった所の線を消す）',''],['joinT','連結ツール（線の端どうしをなぞってつなぐ）',''],['eraser','消しゴム（線を部分的に消す）','⇧E'],['rrect','角丸長方形',''],['star','スター',''],['eyedrop','スポイト（見た目を写す）',''],['knifef','ナイフ（ドラッグでパーツを切り分ける）',''],['reflect','リフレクト（反転）','O'],['scale','拡大・縮小','S'],['scissors','はさみ（パーツを2枚に切る）','C']];
 const TL=[...TOOLS.filter(Boolean),...TOOLX];
 const DEFK={};
 const TOOLS3=[['grab','選択・移動','Q'],['move3','ギズモ（移動・回転）','W'],['arr','配置点','A'],['pin','ピン','⇧W'],0,['sew','縫製','N'],['msew','複数縫製','⇧N'],0,['dart','ダーツ','D'],['tuck','タック','T'],['tack','タック止め','K'],['iron','アイロン','I'],['pen3','3Dペン（布に線を描く）','P'],['gfx3','プリントを動かす（3D）','⇧G'],['meas3','服の寸法を測る','M']];
@@ -78,11 +78,19 @@ const MEAS=[['height','身長',100,200],['inseam','股下',45,100],['shoulder','
 app.hint=m=>{$('#hint').textContent=m||HINTS[app.tool]};
 app.select=s=>{if(app._pickEdge&&s&&s.type==='edge'){const f=app._pickEdge;app._pickEdge=null;f(s);app.hint&&app.hint();return}if(app._pickEdge&&s&&s.type!=='edge'&&s.type!=='piece'&&s.type!==null)app._pickEdge=null;app.sel=s;E.render();app.panel();if(app.onSel)app.onSel()};
 app.clonePiece=(P,dx,dy)=>{const Q=JSON.parse(JSON.stringify(P));Q.id=G.uid('pc');Q.pts.forEach(p=>p.id=G.uid('p'));(Q.lines||[]).forEach(l=>l.id=G.uid('l'));Q.ox+=dx;Q.oy+=dy;return Q};
-app.dialog=(title,fields,cb)=>{const d=document.createElement('div');d.className='dlg';
-  d.innerHTML=`<form><h3>${esc(title)}</h3>${fields.map(([k,l,v,opt])=>opt?`<div class="row"><label for="dl-${k}">${esc(l)}</label><select id="dl-${k}" name="${k}">${Object.entries(opt).map(([ov,on])=>`<option value="${ov}"${ov===v?' selected':''}>${esc(on)}</option>`).join('')}</select></div>`:`<div class="row"><label for="dl-${k}">${esc(l)}</label><input type="number" step="0.1" id="dl-${k}" name="${k}" value="${v}"></div>`).join('')}<div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">OK</button></div></form>`;
-  document.body.appendChild(d);unitize(d);const f=d.querySelector('form'),close=()=>d.remove();f.querySelector('input').select();
+/* イラレと同じ：数値ダイアログの「プレビュー」。入力中から結果を見せて、キャンセルなら元に戻す */
+app.pvHook=(d,f,run)=>{const row=document.createElement('div');row.className='row pvrow';row.innerHTML='<label class="pvl"><input type="checkbox" class="pvck"'+(store.get('dlgPv',true)?' checked':'')+'> プレビュー</label>';const btns=f.querySelector('.btns');btns.before(row);const ck=row.querySelector('input');let snap=null,su=0,ssel=null;
+  const restore=()=>{if(snap==null)return;app.st=JSON.parse(snap);app.sel=ssel;undo.length=su;snap=null;E.render();app.panel()};
+  const pv=()=>{restore();if(!ck.checked)return;snap=JSON.stringify(app.st);su=undo.length;ssel=app.sel;const oc=app.commit;app.commit=()=>{};window.__noToast=1;try{run()}catch(e){}finally{app.commit=oc;window.__noToast=0}E.render()};
+  f.addEventListener('input',e=>{if(e.target!==ck)pv()});ck.addEventListener('change',()=>{store.set('dlgPv',ck.checked);pv()});
+  const mo=new MutationObserver(()=>{if(!d.isConnected){mo.disconnect()}});mo.observe(document.body,{childList:true});setTimeout(pv,0);return{restore,pv}};
+app.dialog=(title,fields,cb,opt0)=>{opt0=opt0||{};const d=document.createElement('div');d.className='dlg';
+  d.innerHTML=`<form><h3>${esc(title)}</h3>${fields.map(([k,l,v,opt])=>opt?`<div class="row"><label for="dl-${k}">${esc(l)}</label><select id="dl-${k}" name="${k}">${Object.entries(opt).map(([ov,on])=>`<option value="${ov}"${ov===v?' selected':''}>${esc(on)}</option>`).join('')}</select></div>`:`<div class="row"><label for="dl-${k}">${esc(l)}</label><input type="number" step="0.1" id="dl-${k}" name="${k}" value="${v}"></div>`).join('')}<div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button>${opt0.copy?'<button type="button" class="btn" data-cp>コピー</button>':''}<button class="btn primary">OK</button></div></form>`;
+  document.body.appendChild(d);unitize(d);const f=d.querySelector('form'),close0=()=>d.remove();f.querySelector('input').select();
+  const vals=()=>{const v={};for(const [k,,,opt] of fields){const el=f.elements[k];if(opt){v[k]=el.value;continue}v[k]=el.dataset.u?app.parseL(el.value):+el.value;if(v[k]==null||isNaN(v[k]))v[k]=0}return v},ok=v=>opt0.any||fields.every(([k,,,opt])=>opt||v[k]>0);
+  const PV=app.pvHook(d,f,()=>{const v=vals();if(ok(v))cb(v)}),close=()=>{PV.restore();close0()};
   d.querySelector('[data-x]').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  f.onsubmit=e=>{e.preventDefault();const v={};for(const [k,,,opt] of fields){const el=f.elements[k];if(opt){v[k]=el.value;continue}v[k]=el.dataset.u?app.parseL(el.value):+el.value;if(v[k]==null||isNaN(v[k]))v[k]=0}close();if(fields.every(([k,,,opt])=>opt||v[k]>0))cb(v)}};
+  if(opt0.copy)d.querySelector('[data-cp]').onclick=()=>{const v=vals();close();if(ok(v))cb(v,true)};f.onsubmit=e=>{e.preventDefault();const v=vals();close();if(ok(v))cb(v)}};
 app.commit=(snap,rebuild)=>{syncLinks();setTimeout(()=>vis3&&vis3(),0);if(app.queueRecent)app.queueRecent();undo.push(snap);while(undo.length>(+app.opt.undoMax||80))undo.shift();redo.length=0;store.set('st',app.st);E.render();app.panel();if(rebuild!==false)scheduleRebuild()};
 app.apply=fn=>{const snap=JSON.stringify(app.st);const ok=fn();if(ok===false)return;app.commit(snap,true)};
 app.addSeam=(a,b,kind)=>{if(a.p===b.p&&a.from===b.from&&a.to===b.to&&!a.line){app.hint('同じ辺どうしは縫えません');return}
@@ -190,12 +198,17 @@ app.splitGrid=()=>{const P=piece(app.sel.p);if(!P||app.sel.type!=='piece'){toast
     app.apply(()=>{for(let i=0;i<R;i++)for(let j=0;j<Cn;j++){const x=P.ox+b.x+j*(w+gp),y=P.oy+b.y+i*(h+gp),Q=PS.newPiece(P.name+'-'+(i*Cn+j+1),[],{ox:x,oy:y,color:P.color,kind:P.kind,fabric:P.fabric,lyr:P.lyr});Q.pts=[G.P(0,0),G.P(w,0),G.P(w,h),G.P(0,h)];if(P.kind==='line'){delete Q.lines}app.st.pieces.push(Q);nw.push(Q.id)}
       app.st.pieces=app.st.pieces.filter(q=>q!==P);app.select({type:'piece',p:nw[0],multi:nw.slice(1)});return true});toast(`${R}×${Cn} に分割しました`)})};
 /* 変形の数値ダイアログ（イラレの オブジェクト＞変形：移動・回転・リフレクト・拡大縮小・シアー・個別に変形）。「コピー」で複製して変形 */
-app.tfDlg=kind=>{const ids=selIds().filter(id=>{const P=piece(id);return P&&!P.locked});if(!ids.length){toast('先にパーツやパスを選んでください');return}
+app.tfDlg=kind=>{/* ガイド・内部線が入った選択：まとめて変形（プレビュー・コピー付き） */if(E.mixGet){const M=E.mixGet(app.sel);if((M.D.length||M.K.length)&&['move','rotate','scale','reflect'].includes(kind)){const cp=(fn,copy)=>{if(copy){E.xMove(0,0,true)}fn()};
+      if(kind==='move')app.dialog('移動',[['dx','水平方向 (cm)',0],['dy','垂直方向 (cm)',0]],(v,c)=>E.xMove(v.dx,v.dy,c),{copy:1,any:1});
+      if(kind==='rotate')app.dialog('回転',[['a','角度 (°)',90]],(v,c)=>cp(()=>E.xRot(-v.a),c),{copy:1,any:1});
+      if(kind==='scale')app.dialog('拡大・縮小',[['sx','水平方向 (%)',100],['sy','垂直方向 (%)',100]],(v,c)=>cp(()=>E.xScale(v.sx/100,v.sy/100),c),{copy:1,any:1});
+      if(kind==='reflect')app.dialog('リフレクト',[['ax','軸',"0",{'0':'垂直軸（左右反転）','90':'水平軸（上下反転）'}]],(v,c)=>cp(()=>E.xRefl(v.ax==='90'),c),{copy:1,any:1});return}}
+  const ids=selIds().filter(id=>{const P=piece(id);return P&&!P.locked});if(!ids.length){toast('先にパーツやパスを選んでください');return}
   const F={move:[['dx','水平方向 (cm)',0],['dy','垂直方向 (cm)',0]],rotate:[['a','角度 (°)',90]],reflect:[['ax','軸（0＝垂直軸で左右反転、90＝水平軸で上下反転）',0]],scale:[['sx','水平方向 (%)',100],['sy','垂直方向 (%)',100]],shear:[['a','シアーの角度 (°)',15],['ax','方向の角度（0＝水平、90＝垂直）',0]],indiv:[['sx','拡大縮小：水平 (%)',100],['sy','拡大縮小：垂直 (%)',100],['dx','移動：水平 (cm)',0],['dy','移動：垂直 (cm)',0],['a','回転 (°)',0]]}[kind];
   const T={move:'移動',rotate:'回転',reflect:'リフレクト',scale:'拡大・縮小',shear:'シアー',indiv:'個別に変形'}[kind];if(!F)return;
   const d=document.createElement('div');d.className='dlg';d.innerHTML=`<form><h3>${T}</h3>${F.map(([k,l,v])=>`<div class="row"><label for="tf-${k}">${esc(l)}</label><input type="number" step="any" id="tf-${k}" name="${k}" value="${(app.lastTfDlg||{})[kind+k]??v}"></div>`).join('')}<div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button type="button" class="btn" data-cp>コピー</button><button class="btn primary">OK</button></div></form>`;document.body.appendChild(d);
-  const f=d.querySelector('form');f.querySelector('input').select();const close=()=>d.remove();d.querySelector('[data-x]').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  const go=copy=>{const v={};for(const [k] of F){v[k]=+f.elements[k].value||0;(app.lastTfDlg=app.lastTfDlg||{})[kind+k]=v[k]}close();
+  const f=d.querySelector('form');f.querySelector('input').select();let PV=null;const close=()=>{PV&&PV.restore();d.remove()};d.querySelector('[data-x]').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  const go=(copy,prev)=>{const v={};for(const [k] of F){v[k]=+f.elements[k].value||0;if(!prev)(app.lastTfDlg=app.lastTfDlg||{})[kind+k]=v[k]}if(!prev)close();
     const mat=()=>{const r=x=>x*Math.PI/180;if(kind==='rotate'){const c=Math.cos(r(v.a)),s=Math.sin(r(v.a));return[c,-s,s,c]}if(kind==='reflect'){const t=r(v.ax)*2+Math.PI;const c=Math.cos(t),s=Math.sin(t);return[c,s,s,-c]}
       if(kind==='scale')return[v.sx/100,0,0,v.sy/100];if(kind==='shear'){const k=Math.tan(r(v.a)),t=r(v.ax),c=Math.cos(t),s=Math.sin(t);/* 方向 t に沿ったシアー */return[1-k*c*s,k*c*c,-k*s*s,1+k*c*s]}
       if(kind==='indiv'){const c=Math.cos(r(v.a)),s=Math.sin(r(v.a)),a=v.sx/100,b=v.sy/100;return[c*a,-s*b,s*a,c*b]}return[1,0,0,1]};
@@ -208,7 +221,7 @@ app.tfDlg=kind=>{const ids=selIds().filter(id=>{const P=piece(id);return P&&!P.l
         if(kind==='reflect'||(M[0]*M[3]-M[1]*M[2])<0){P.pts.reverse();for(const p of P.pts){const h=p.hi;p.hi=p.ho;p.ho=h;if(!p.hi)delete p.hi;if(!p.ho)delete p.ho}}
         if(kind==='indiv'){P.ox+=v.dx;P.oy+=v.dy}}
       if(copy)app.select({type:'piece',p:L[0].id,multi:L.slice(1).map(P=>P.id)});if(kind==='move')app.lastTf={dx:v.dx,dy:v.dy,dup:copy};return true});toast(T+(copy?'（コピー）':'')+'しました')};
-  d.querySelector('[data-cp]').onclick=()=>go(true);f.onsubmit=e=>{e.preventDefault();go(false)}};
+  PV=app.pvHook(d,f,()=>go(false,true));d.querySelector('[data-cp]').onclick=()=>go(true);f.onsubmit=e=>{e.preventDefault();go(false)}};
 /* 選択＞共通・再選択（⌘6）・選択範囲を反転 */
 app.selSame=k=>{const P=piece(app.sel.p);if(!P){toast('先に基準になるものを1つ選んでください');return}const f={fill:Q=>(Q.color||'')===(P.color||''),kind:Q=>(Q.kind||'piece')===(P.kind||'piece'),fabric:Q=>(Q.fabric||'')===(P.fabric||''),layer:Q=>(Q.lyr||'')===(P.lyr||'')}[k];if(!f)return;
   const L=app.st.pieces.filter(Q=>!Q.hidden&&!Q.locked&&f(Q)).map(Q=>Q.id);app.lastSame=k;app.select({type:'piece',p:L[0],multi:L.slice(1)});toast(`${L.length}個を選びました`)};
@@ -240,7 +253,7 @@ function delSel(){const s=app.sel;/* イラレと同じ：パーツ・内部線�
   if(s.type==='ishape'){app.apply(()=>{const P=piece(s.p);P.shapes=(P.shapes||[]).filter(x=>x.id!==s.s);app.sel={type:'piece',p:P.id};return true});return}
   if(s.type==='guide'){app.apply(()=>{const gi=new Set([s.g,...(s.more||[])]);app.st.guides=(app.st.guides||[]).filter(g=>!gi.has(g.id));app.sel={type:null};return true});return}
   /* イラレと同じ：A で選んだ点・辺・内部線の端・内部図形を消す。点を消すとつながる辺も消えて開いたパスになる（形を保ったまま点だけ消すのはアンカー削除ツール「-」） */
-  if(s.type==='edge'||((s.xtra||[]).length&&['point','line','ishape'].includes(s.type))||(s.type==='point'&&app.tool!=='adel'&&(app.opt.aiDelPt||[{p:s.p},...(s.more||[])].every(m=>{const Q=piece(m.p);return Q&&Q.kind==='line'})))){const by={},add=(p,i)=>(by[p]||(by[p]=new Set())).add(i);
+  if(s.type==='edge'||((s.xtra||[]).length&&['point','line','ishape'].includes(s.type))||(s.type==='point'&&app.tool!=='adel'&&(app.opt.aiDelPt!==false||[{p:s.p},...(s.more||[])].every(m=>{const Q=piece(m.p);return Q&&Q.kind==='line'})))){const by={},add=(p,i)=>(by[p]||(by[p]=new Set())).add(i);
     if(s.type==='edge')for(const m of [{p:s.p,i:s.i},...(s.more||[])])add(m.p,m.i);
     if(s.type==='point')for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const P=piece(m.p);if(!P)continue;const n=P.pts.length;if(P.open){if(m.i>0)add(m.p,m.i-1);if(m.i<n-1)add(m.p,m.i)}else{add(m.p,(m.i-1+n)%n);add(m.p,m.i)}}
     let made=0,lost=0,gone=0;
@@ -735,12 +748,18 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
       +grp('重ね順・表示',it('front','前面へ（重ね順）')+it('back','背面へ（重ね順）')+it('lock',P.locked?'ロックを解除':'ロック（動かないように）')+it('hide','隠す（2D・3D）','⌘3')+it('hide3',P.hide3?'3Dに表示する':'3Dだけ隠す')+it('hideOth','ほかのパーツを隠す')+(app.st.pieces.some(q=>q.hidden||q.hide3)?it('showAll','隠したパーツをすべて表示','⌘⌥3'):''))
       +grp('生地',fabs)+hr
       +(G.isLine(P)?it('o3d',P.no3d?'3Dに反映する（折り・形に影響）':'3Dに反映しない（2Dだけの線）'):'')+it('sa',(P.sa||0)>0?'縫い代を外す':'縫い代 1cm を付ける')+it('guide','ガイドに変換','⌘5')+it('del','削除','Del')}
-  else if(gid){app.select({type:'guide',g:gid});h+=`<div class="ch">ガイド</div>`+it('gdel','このガイドを削除','Del')+it('grel','ガイドを解除（元の線に戻す）','⌘⌥5')+it('grelL','内部線にする（下のパーツの中に）')+it('grelP','パーツ・線のパスにする')+it('glock',app.opt.glock?'ガイドのロックを解除':'ガイドをロック','⌘⌥;')+it('ghide','ガイドを隠す','⌘;')+it('gclear','ガイドをすべて削除')}
+  else if(gid){if(!(E.mixGet&&E.mixGet(app.sel).D.includes(gid)))app.select({type:'guide',g:gid});/* パーツの右クリックと同じ並び：変形・編集・変換・ガイド */h+=`<div class="ch">ガイド</div>`+grp('変形',it('gmir','左右反転')+it('gflv','上下反転')+it('gr90','90°回す')+it('gr-90','-90°回す')+it('gr180','180°回す')+it('rotT','回転ツールで回す','R')+it('sclT','拡大・縮小ツール','S')+it('refT','リフレクトツール','O')+hr+it('gmove','移動…','Enter')+it('grot','回転…')+it('gscl','拡大・縮小…'))+grp('編集',it('gdup','複製（少しずらして）')+it('gdel','削除','Del'))+grp('変換',it('grel','ガイドを解除（元の線に戻す）','⌘⌥5')+it('grelL','内部線にする（下のパーツの中に）')+it('grelP','パーツにする（開いた線は線のパス）'))+grp('ガイド',it('glock',app.opt.glock?'ガイドのロックを解除':'ガイドをロック','⌘⌥;')+it('ghide','ガイドを隠す','⌘;')+it('gclear','ガイドをすべて削除'))}
   else if(in3)h+=`<div class="ch sub">平面（2Dのように広げる）</div>`+flatAllIt()+hr+it('autoArr','服を再配置（名前から体に置き直して着せる）')+it('resim','着せ直す','R')+(app.st.pieces.some(q=>q.hidden||q.hide3)?it('showAll','隠したパーツをすべて表示','⌘⌥3'):'');
   else h+=it('undo','取り消し','⌘Z')+it('redo','やり直し','⌘⇧Z')+(clip?it('paste','貼り付け','⌘V'):'')+hr+it('zin','ズームイン','⌘+')+it('zout','ズームアウト','⌘−')+it('fit','全体を表示','F')+hr+it('selAll','すべてを選択','⌘A')+it('gridT',app.opt.grid===false?'グリッドを表示':'グリッドを隠す',"⌘'")+(app.st.pieces.some(q=>q.hidden)?it('showAll','隠したパーツをすべて表示'):'')+it('rul',app.opt.rulers?'定規を隠す':'定規を表示','⌘R')+it('ghide',app.opt.guides===false?'ガイドを表示':'ガイドを隠す','⌘;')+it('resim','着せ直す','R');
   m.innerHTML=h;document.body.appendChild(m);const place=()=>{m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,x))+'px';m.style.top=Math.max(6,Math.min(innerHeight-m.offsetHeight-6,y))+'px'};place();m.addEventListener('toggle',place,true);
   const off=e=>{if(!m.contains(e.target)){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
-  m.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;m.remove();document.removeEventListener('pointerdown',off,true);const c=b.dataset.c;const ap=fn=>app.apply(()=>{fn();return true});
+  /* メニューの上にカーソルを置くと、押す前に結果をプレビュー（離れたら元に戻る。押したら決定） */
+  const PVK=new Set(['mirror','flipv','r90','r-90','r180','gmir','gflv','gr90','gr-90','gr180','gdup','grel','grelL','grelP','dup','dupm','del','gdel','lDel','lDup','lRev','eFlip','eStraight','eSmooth','eMid','eDiv','lMid','lDiv','join','front','back','zF','zFF','zB','zBB','hide','hideOth','showAll','lock','pf-union','pf-minus','pf-intersect','pf-exclude','flatOne','flatAll','flatOff','gclear']);let pv=null;
+  const pvEnd=()=>{if(!pv)return;app.st=JSON.parse(pv.st);app.sel=pv.sel;undo.length=pv.u;pv=null;E.render();app.panel()};
+  const pvRun=b=>{const c=b&&b.dataset.c;if(pv&&pv.c===c)return;pvEnd();if(!c||!PVK.has(c)||ex._probe)return;pv={c,st:JSON.stringify(app.st),sel:app.sel,u:undo.length};const rm=m.remove,oc=app.commit,tt=window.__noToast;m.remove=()=>{};app.commit=()=>{E.render()};window.__noToast=1;try{m.__run({target:b})}catch(er){}finally{m.remove=rm;app.commit=oc;window.__noToast=tt;document.addEventListener('pointerdown',off,true)}};
+  m.addEventListener('mouseover',e=>pvRun(e.target.closest('[data-c]')));m.addEventListener('mouseleave',()=>pvEnd());document.addEventListener('pointerdown',e=>{if(!m.contains(e.target))pvEnd()},{capture:true,once:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')pvEnd()},{once:true});
+  m.onclick=e=>{pvEnd();m.__run(e)};
+  m.__run=e=>{const b=e.target.closest('[data-c]');if(!b)return;m.remove();document.removeEventListener('pointerdown',off,true);const c=b.dataset.c;const ap=fn=>app.apply(()=>{fn();return true});
     try{if(['dup','dupm','link','unlink'].includes(c))panelAct(c);
     {const TFK={tfMove:'move',tfRot:'rotate',tfRef:'reflect',tfScale:'scale',tfShear:'shear',tfIndiv:'indiv'};if(TFK[c])app.tfDlg(TFK[c]);
       if(c==='sameFill')app.selSame('fill');if(c==='sameKind')app.selSame('kind');if(c==='sameFab')app.selSame('fabric');if(c==='selInv')app.selInverse();if(c==='selAbove')app.selStack(1);if(c==='selBelow')app.selStack(-1);
@@ -817,6 +836,8 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(c==='saE')E.saEdge(P,eidx);
     if(c==='stopE'){const id=P.pts[eidx].id;ap(()=>{P.stopE=P.stopE||{};if(P.stopE[id])delete P.stopE[id];else P.stopE[id]=1;if(!Object.keys(P.stopE).length)delete P.stopE});toast((P.stopE||{})[id]?'ストップ位置にしました。この辺は体に触れた高さより下にずり落ちません':'ストップ位置を外しました')}
     if(c==='guide')makeGuide();if(c==='del')delSel();
+    if(c==='gmir')E.xRefl(false);if(c==='gflv')E.xRefl(true);if(c==='gr90')E.xRot(-90);if(c==='gr-90')E.xRot(90);if(c==='gr180')E.xRot(180);if(c==='sclT')setTool('scale');if(c==='refT')setTool('reflect');if(c==='gdup')E.xMove(2,2,true);
+    if(c==='gmove')app.dialog('移動',[['dx','水平方向 (cm)',0],['dy','垂直方向 (cm)',0]],v=>E.xMove(+v.dx||0,+v.dy||0),{any:1});if(c==='grot')app.dialog('回転',[['a','角度 (°)',90]],v=>E.xRot(-(+v.a||0)),{any:1});if(c==='gscl')app.dialog('拡大・縮小',[['sx','横 (%)',100],['sy','縦 (%)',100]],v=>E.xScale((+v.sx||100)/100,(+v.sy||100)/100),{any:1});
     if(c==='gdel')delSel();if(c==='grel')releaseGuide();if(c==='grelL')releaseGuide('line');if(c==='grelP')releaseGuide('piece');if(c==='glock'){app.opt.glock=!app.opt.glock;store.set('opt',app.opt)}if(c==='ghide'){app.opt.guides=app.opt.guides===false;store.set('opt',app.opt);E.render()}
     if(c==='gclear')ap(()=>{app.st.guides=[];app.sel={type:null}});
     if(c==='fit'){E.fit();E.render()}if(c==='rul'){app.opt.rulers=!app.opt.rulers;store.set('opt',app.opt);E.render()}
@@ -939,7 +960,7 @@ addEventListener('keydown',e=>{
   if(e.key==='/'){e.preventDefault();$('#cmd').focus();return}
   if(k==='f'){E.fit();E.render();return}
   if(over==='3d'){const K3=e.key.toUpperCase(),c3=e.shiftKey&&K3.length===1?'⇧'+K3:K3;const t3=TL3.find(t=>t[2]===c3)||(!e.shiftKey&&TL3.find(t=>t[2]===K3));if(t3)setTool3(t3[0]);return}
-  if(e.key==='+'||e.key==='='){setTool('aadd');return}
+  if(e.key==='+'||e.key==='='||e.key===';'&&e.shiftKey){setTool('aadd');return}if(e.key==='-'){setTool('adel');return}
   {const K=e.key.toUpperCase(),combo=e.shiftKey&&K.length===1?'⇧'+K:K;const t=TL.find(t=>t[2]===combo)||((!e.shiftKey||!/^[A-Z]$/.test(K))&&TL.find(t=>t[2]===K));if(t)setTool(t[0])}});
 addEventListener('keyup',e=>{if(e.code==='Space'){/* 2Dの上でも Space を押してすぐ離せば再生／停止（押したままドラッグは画面の移動） */const tap=E.spaceT&&performance.now()-E.spaceT<600&&!E.spaceUsed;E.spaceT=0;E.setSpace(false);if(tap&&!e.target.matches('input,select,textarea'))spacePlay()}});
 addEventListener('blur',()=>E.setSpace(false));
