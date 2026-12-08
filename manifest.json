@@ -1,7 +1,7 @@
 {
- "version": "0.12.88",
+ "version": "0.12.89",
  "minShell": "0.5.0",
- "notes": "パネルをイラレ式に（上下2段・たたむ・パネル追加）、縫い目の長さチェックを目立つ表示に",
+ "notes": "レイヤーの選択表示の修正",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f850bb976aa165f86c8bffe6019381ffea6a3a6ebc2a5c94349375a77f980b27"
+   "sha256": "28ae00b741228d41fbe7b165e1e17e2ae0cba877808aa013dc41c2f64f7fa398"
   },
   {
    "path": "js/cloth.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "b15af85e7dbed630c585e949fd834db8dfe5842e115b1a9dffc9ab5ddf522df4"
+   "sha256": "6efa4b4f9dcceca8a21fc87cc610d0b1ad7b49d0d918291e291e4dc507fd4b61"
   },
   {
    "path": "js/library.js",
