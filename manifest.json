@@ -1,7 +1,7 @@
 {
- "version": "0.12.84",
+ "version": "0.12.85",
  "minShell": "0.5.0",
- "notes": "縫製タブをマーベラス式に（ツールボタン・長さの差・ホバーで光る・名前変更・まとめて編集・折りの強さ）",
+ "notes": "内部線をイラレと同じ動きに（動かしても持ち主は変わらない・レイヤーパネルでパーツへドラッグで移す）",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "02ede6f41b4b3dd28b5949abf03b72b0a1db770d65d4c5c94929e7b48d398afa"
+   "sha256": "77a7f27907f27484b0510bf78923c8fb364a9c5545379c9c840e890b6237a4da"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "239a09a805aef371cdb2482d9efc6fd1b8724cf090d3399c6e867178b8d2fea4"
+   "sha256": "05402c4c9c759b25508c6c17eaee75084dea5c1515418a7e8d7a154b74f12011"
   },
   {
    "path": "js/geom.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "00b6fd70821f3b638e7b169614efbd11f57e029e71dc85b64c9fb783a74a4cae"
+   "sha256": "44bae97b785fae7996a55f09285be983960ff5b2b591ec343362de20d4dd6949"
   },
   {
    "path": "js/library.js",

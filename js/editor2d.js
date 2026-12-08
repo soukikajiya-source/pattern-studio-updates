@@ -847,7 +847,7 @@ function move(e){
 function up(e){
   const d=drag;drag=null;E.snapHit=null;if(!d)return;
   if(up2(e,d))return;
-  if(d.k==='lmove'&&(d.moved||d.dup)&&d.P&&d.grp)rehostLines(d.P,d.grp);
+  /* イラレと同じ：動かしただけでは持ち主（パーツ）は変わらない。変えたい時はレイヤーパネルで行をパーツへドラッグ */if(app.opt.lineRehost&&d.k==='lmove'&&(d.moved||d.dup)&&d.P&&d.grp)rehostLines(d.P,d.grp);
   if(d.k==='lmove'||d.k==='lend'){if(d.moved||d.dup)app.commit(d.snap,true);return}
   if(d.k==='lcw'){if(d.moved&&d.t>.05){app.commit(d.snap,true);app.select({type:'point',p:d.P.id,i:d.i})}else{d.P.pts=JSON.parse(d.orig);render()}return}
   if(d.k==='slashamt'){if(d.moved&&pre&&pre.k==='slash'&&pre.amt>0.05)slashApply();return}
