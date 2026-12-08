@@ -1,11 +1,11 @@
 {
- "version": "0.12.79",
+ "version": "0.12.80",
  "minShell": "0.5.0",
- "notes": "髪の生え際を下げて頭皮に沿わせ、変なふくらみを抑えた",
+ "notes": "レイヤーのShift範囲選択・四角ドラッグで全部移動、範囲選択でパーツ・内部線・ガイドを一緒に、Shift45°・Alt複製、ガイドの変形と中心表示、ガイド→内部線、線の太さ設定、2Dのパーツを白に",
  "files": [
   {
    "path": "index.html",
-   "sha256": "070f4246a25808fb64eb9273ab3210857c7f878c54ac5c3240e88dbe6fb7a3cc"
+   "sha256": "d2f8f9d49f7ce0d505bda6db10db9cc6f9728c30e9e4fe7e1fb5936c97ccca6b"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "fdca610f142f4c18012c997baaa5d2d1a599f390c35860da13c1984864338556"
+   "sha256": "49fff7177e53ead8353292a80ef9150cbce657a8c7011b01c2a8a90561d868c2"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "82f20f47a9517a9088f8d78ba5374fffec5a9008dcbe71de739ded7cbe3ab51d"
+   "sha256": "5215f57ce128e4812da2ca1242fdeb610fc44286b3e27cd97dd92a3ef1f030af"
   },
   {
    "path": "js/changes.js",
-   "sha256": "b104cd84ea3d7d7d649283efa4ee9a44dab5147ef327ad429106225ff9225faf"
+   "sha256": "9aa7f91de654006fc4503e5aa9784a555679bd22a47f3476cd2f547b7e368dcb"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "34eecc2b36cb75c6dbbc15ebcac853cb08d85c09784499798e629df80ede7148"
+   "sha256": "bfce7c15c0e0d2dfee437c8e26be541315f1f0d9691fc98ec12d3b5c317efe15"
   },
   {
    "path": "js/geom.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "e145246caf79287a1c69ef3adee18f77a9f746afc53ad795883e693f47a9babf"
+   "sha256": "0c5764aafb9a703dbd147cc3dea6598b61ae9cf9656de2ca1f69eaa8714b9ecf"
   },
   {
    "path": "js/library.js",
