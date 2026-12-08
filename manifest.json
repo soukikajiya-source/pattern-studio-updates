@@ -1,11 +1,11 @@
 {
- "version": "0.12.87",
+ "version": "0.12.88",
  "minShell": "0.5.0",
- "notes": "レイヤーの中身は閉じた状態が標準に",
+ "notes": "パネルをイラレ式に（上下2段・たたむ・パネル追加）、縫い目の長さチェックを目立つ表示に",
  "files": [
   {
    "path": "index.html",
-   "sha256": "a9219c64289aa256219c55da97e4326b35a72a36dbff372d5f9ca1803bee2d39"
+   "sha256": "61a82bbfc8e54514f434d664374154cfb1baaf59ceed3813f39a6ad5d601daf6"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "5b0036726308a17811d0e1127fe2cd84edf41a8d382bf997fca737b8c0bbe9fb"
+   "sha256": "164c0ee28275a7fda5c24242e880b5b7e6ff490cca0fc995bf6f2758fb66ca60"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "4ef849b5af7b19a5524eee4df7911025658b2180f3c83113504d1b61b533d26f"
+   "sha256": "f850bb976aa165f86c8bffe6019381ffea6a3a6ebc2a5c94349375a77f980b27"
   },
   {
    "path": "js/cloth.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "6cca537df474f3f3c5c256b19ebbb151d275951c0eafc24dd5f7392f274a004e"
+   "sha256": "b15af85e7dbed630c585e949fd834db8dfe5842e115b1a9dffc9ab5ddf522df4"
   },
   {
    "path": "js/library.js",
@@ -53,7 +53,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "e108a374d0d7522fbfd9750078613ca5deb2444ae063d943e20c086a2d1efe2d"
+   "sha256": "7feee0e29ed372058e03f9add0b1717c1e4778dc91e6c7c040f321559ee021a0"
   },
   {
    "path": "js/mhdata.js",
