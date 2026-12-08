@@ -1,7 +1,7 @@
 {
- "version": "0.12.86",
+ "version": "0.12.87",
  "minShell": "0.5.0",
- "notes": "名前とサイズの表示を別々に",
+ "notes": "レイヤーの中身は閉じた状態が標準に",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "17b92abb47b0dc925adc2c1bf866f0ab09f514efff8fc42a72d482dc66a077e7"
+   "sha256": "4ef849b5af7b19a5524eee4df7911025658b2180f3c83113504d1b61b533d26f"
   },
   {
    "path": "js/cloth.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "44bae97b785fae7996a55f09285be983960ff5b2b591ec343362de20d4dd6949"
+   "sha256": "6cca537df474f3f3c5c256b19ebbb151d275951c0eafc24dd5f7392f274a004e"
   },
   {
    "path": "js/library.js",
