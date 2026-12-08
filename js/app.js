@@ -1081,9 +1081,9 @@ function hairlineTex(hm){const T=faceU.uFT.value;if(!T||!faceU.uFOn.value)return
   const hl=new Float32Array(NB);for(let b=0;b<NB;b++){let s0=0,w=0;for(let d=-4;d<=4;d++){const q=b+d;if(q>=0&&q<NB&&lo[q]<9){s0+=lo[q];w++}}hl[b]=w?s0/w:9}
   const c=T.image,g=c.getContext('2d'),W=c.width,H=c.height,X=x=>(x+.08)/.16*W,Y=y=>(.08-y)/.22*H,S=v=>v/.16*W;let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
   const hx=parseInt((app.body.hairColor||'#3a2a20').slice(1),16),r=hx>>16&255,gg=hx>>8&255,bb=hx&255;
-  /* うすいぼかし */for(let b=0;b<NB;b++){if(hl[b]>=9)continue;const x=-.08+(b+.5)/NB*.16,y=hl[b],gr=g.createLinearGradient(0,Y(y+.002),0,Y(y-.007));gr.addColorStop(0,`rgba(${r},${gg},${bb},.55)`);gr.addColorStop(1,`rgba(${r},${gg},${bb},0)`);g.fillStyle=gr;g.fillRect(X(x)-S(.16/NB)*.6,Y(y+.002),S(.16/NB)*1.2,Y(y-.007)-Y(y+.002))}
-  /* 細い毛 */g.lineCap='round';for(let k=0;k<2600;k++){const b=Math.floor(rnd()*NB);if(hl[b]>=9)continue;const x=-.08+(b+rnd())/NB*.16,y=hl[b]+.0015,L=.002+rnd()*rnd()*.009,dx=(rnd()-.5)*.0016+(x>0?1:-1)*.0006;
-    g.strokeStyle=`rgba(${r*.6|0},${gg*.6|0},${bb*.6|0},${.6+rnd()*.4})`;g.lineWidth=S(.00022+rnd()*.00022);g.beginPath();g.moveTo(X(x),Y(y));g.quadraticCurveTo(X(x+dx*.5),Y(y-L*.6),X(x+dx),Y(y-L));g.stroke()}
+  /* うすいぼかし */if(0)for(let b=0;b<NB;b++){if(hl[b]>=9)continue;const x=-.08+(b+.5)/NB*.16,y=hl[b],gr=g.createLinearGradient(0,Y(y+.002),0,Y(y-.007));gr.addColorStop(0,`rgba(${r},${gg},${bb},.55)`);gr.addColorStop(1,`rgba(${r},${gg},${bb},0)`);g.fillStyle=gr;g.fillRect(X(x)-S(.16/NB)*.6,Y(y+.002),S(.16/NB)*1.2,Y(y-.007)-Y(y+.002))}
+  /* 細い毛 */g.lineCap='round';for(let k=0;k<4200;k++){const b=Math.floor(rnd()*NB);if(hl[b]>=9)continue;/* 生え際の産毛：根元は肌の上（下ほどまばら）、毛先は上・後ろへ向かって髪の中に入る */const x=-.08+(b+rnd())/NB*.16,y=hl[b]-.0065*Math.pow(rnd(),2.2),L=-(.003+rnd()*.008),dx=(rnd()-.5)*.0014+(x>0?1:-1)*.0007;
+    g.strokeStyle=`rgba(${r*.3|0},${gg*.3|0},${bb*.3|0},${.75+rnd()*.25})`;g.lineWidth=S(.0003+rnd()*.0003);g.beginPath();g.moveTo(X(x),Y(y));g.quadraticCurveTo(X(x+dx*.5),Y(y-L*.6),X(x+dx),Y(y-L));g.stroke()}
   T.needsUpdate=true}
 function skinMat(){const o=SKIN[app.body.skin]||SKIN.skin;bodyMat.color.setHex(o.color).convertSRGBToLinear();bodyMat.roughness=o.roughness;bodyMat.sheen=o.sheen;bodyMat.needsUpdate=true}skinMat();
 let bodyMesh=null,hairMeshObj=null,eyeObjs=[];
@@ -1091,10 +1091,9 @@ const hairTex=(()=>{const c=document.createElement('canvas');c.width=256;c.heigh
   for(let y=0;y<64;y++)for(let x=0;x<256;x++){const k=col[x]*(.94+.06*Math.sin(y*.2+x))*255,i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=k;im.data[i+3]=255}g.putImageData(im,0,0);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})();
 const hairMat=new THREE.MeshPhysicalMaterial({color:0x070402,map:hairTex,roughness:.85,sheen:.15,sheenRoughness:.6,sheenColor:new THREE.Color(0x2a1c12),side:THREE.DoubleSide});
-const cardTex=(()=>{const W=128,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.clearRect(0,0,W,H);g.lineCap='round';
-  for(let i=0;i<160;i++){const x0=6+Math.random()*(W-12),edge=Math.min(x0,W-x0)/(W/2),end=H*(.55+.45*Math.random()),b=185+Math.random()*70,a=(.35+.65*Math.random())*(.35+.65*Math.min(1,edge*1.6));
-    g.strokeStyle=`rgba(${b|0},${b|0},${b|0},${a.toFixed(3)})`;g.lineWidth=.6+Math.random()*1.5;g.beginPath();const wv=Math.random()*4,f=Math.random()*.02;g.moveTo(x0,0);
-    for(let y=0;y<=end;y+=8)g.lineTo(x0+Math.sin(y*f)*wv+(y/H)*(x0-W/2)*-.25,y);g.stroke()}
+const cardTex=(()=>{/* 毛束の絵：細い毛を多く、毛先は細く薄く（1本ずつの毛が見えるように） */const W=256,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.clearRect(0,0,W,H);g.lineCap='round';
+  for(let i=0;i<620;i++){const x0=8+Math.random()*(W-16),edge=Math.min(x0,W-x0)/(W/2),end=H*(.6+.4*Math.random()),b=150+Math.random()*105,a0=(.75+.25*Math.random())*(.45+.55*Math.min(1,edge*1.8)),lw=1+Math.random()*1.8,wv=Math.random()*5,f=.004+Math.random()*.012,ph=Math.random()*6.3,cv=(x0-W/2)*-.22;
+    let px=x0,py=0;for(let y=12;y<=end;y+=12){const t=y/end,x=x0+Math.sin(y*f+ph)*wv*t+t*t*cv;g.strokeStyle=`rgba(${b|0},${b|0},${b|0},${(a0*(1-Math.pow(t,6))).toFixed(3)})`;g.lineWidth=lw*(1-.5*Math.pow(t,2));g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke();px=x;py=y}}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
 const cardMat=new THREE.MeshStandardMaterial({color:0x2f2012,map:cardTex,alphaTest:.3,alphaToCoverage:true,vertexColors:true,roughness:.62,metalness:0,side:THREE.DoubleSide});
 /* 髪のツヤ：毛の流れに直角な帯（天使の輪）。白い主ツヤと髪色の副ツヤの2本 */
@@ -1108,7 +1107,7 @@ cardMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,cardMat.userData.hk);
       outgoingLight+=(vec3(1.,.97,.92)*kk(T1,Hh,80.)*.16+uHC*kk(T2,Hh,22.)*.5)*nl*smoothstep(.2,.9,m);}
 #include <output_fragment>`)};
 
-function hairColorSet(){const c=new THREE.Color(app.body.hairColor||'#2f2012').convertSRGBToLinear();hairMat.color.copy(c.clone().multiplyScalar(.5));cardMat.color.copy(c.clone().multiplyScalar(.72));cardMat.userData.hk.uHC.value.copy(c.clone().multiplyScalar(2.6).lerp(new THREE.Color(.5,.4,.3),.06));cardMat.needsUpdate=true;hairMat.sheenColor.copy(c.clone().multiplyScalar(.8));(()=>0)(c.clone().lerp(new THREE.Color(1,.95,.9),.25));hairMat.needsUpdate=true}hairColorSet();
+function hairColorSet(){const c=new THREE.Color(app.body.hairColor||'#2f2012').convertSRGBToLinear();hairMat.color.copy(c.clone().multiplyScalar(.34));cardMat.color.copy(c.clone().multiplyScalar(.72));cardMat.userData.hk.uHC.value.copy(c.clone().multiplyScalar(2.6).lerp(new THREE.Color(.5,.4,.3),.06));cardMat.needsUpdate=true;hairMat.sheenColor.copy(c.clone().multiplyScalar(.8));(()=>0)(c.clone().lerp(new THREE.Color(1,.95,.9),.25));hairMat.needsUpdate=true}hairColorSet();
 const eyeSoftTex=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle='#e9e1d8';g.fillRect(0,0,512,256);
   const gr=g.createRadialGradient(256,128,3,256,128,23);gr.addColorStop(0,'#2a1c13');gr.addColorStop(.55,'#4e3626');gr.addColorStop(1,'#3a281b');g.fillStyle=gr;g.beginPath();g.arc(256,128,23,0,7);g.fill();g.fillStyle='#1d140e';g.beginPath();g.arc(256,128,8,0,7);g.fill();
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();

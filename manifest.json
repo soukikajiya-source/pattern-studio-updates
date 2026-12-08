@@ -1,7 +1,7 @@
 {
- "version": "0.12.77",
+ "version": "0.12.78",
  "minShell": "0.5.0",
- "notes": "視点ボタンと視点の保存、縫製の候補表示、3Dでプリントを動かす",
+ "notes": "髪をよりリアルに（細い毛束・つむじ・生え際）",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "0a3e9039cedec005c64ba8a187cedfed04ae9c58aee4d60e6e70cf767033b00f"
+   "sha256": "fdca610f142f4c18012c997baaa5d2d1a599f390c35860da13c1984864338556"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "566c2a6a79d163e3f79e0c1a5ab9b5a8880023a054d6a6fcad14ca80ee8a54e6"
+   "sha256": "27d8f1f7a31e98367193eb982bae84480eb0eb64f5bfec6d4fbb30ba3da4ec57"
   },
   {
    "path": "js/changes.js",
-   "sha256": "8add1a5f25ae0cab10630b4e4b1606e21283a32152704bafd16ccd3a2374ea35"
+   "sha256": "4db63ddfe64a4827f6931ef024d6f48e87d149979cf8c41cdc1a1add8f9ec97c"
   },
   {
    "path": "js/cloth.js",
