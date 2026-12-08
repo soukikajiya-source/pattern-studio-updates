@@ -1,7 +1,7 @@
 {
- "version": "0.12.82",
+ "version": "0.12.83",
  "minShell": "0.5.0",
- "notes": "E（縫い代編集）をくわしく、2D表示メニュー、レイヤーのガイド順、ダイアログのOKが効かないことがある問題を修正",
+ "notes": "スマートガイドをイラレに合わせて追加（角度ガイド・斜めガイド・ガイドへの整列）",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "647e56114d98118a51cf5f99df10be2f39fafbcbc1fb62c11c888e72e546e060"
+   "sha256": "df34501f31b93ed8caa568f066426ff68842118ee15e7d97596f361a79c3ff3b"
   },
   {
    "path": "js/cloth.js",
@@ -33,7 +33,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "0ba63eb32aef0e02777cf406182f9013bd97591318ddb92e2cc4275280f003d5"
+   "sha256": "239a09a805aef371cdb2482d9efc6fd1b8724cf090d3399c6e867178b8d2fea4"
   },
   {
    "path": "js/geom.js",
