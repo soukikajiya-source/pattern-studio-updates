@@ -1,11 +1,11 @@
 {
- "version": "0.12.92",
+ "version": "0.12.93",
  "minShell": "0.5.0",
- "notes": "ガイドのプロパティとガイドツール、どの向きにも変換、ガイドの吸い付き、3Dをテキパキ",
+ "notes": "縫い目の合わせるを修正（方法を選べてプレビュー付き）・全ダイアログにプレビュー・作図ツール一式",
  "files": [
   {
    "path": "index.html",
-   "sha256": "b6b5a47f75461ffd52b7634160ece1fe3cc792e70a06ccf210d8a067906e485b"
+   "sha256": "16726db76f49b408aa732939bf60aaad79edfacf35007c0d71d8b01ee48f2875"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "3bfedb40c5cfc6802ea8e94210020c41eeeb2faa313dd33543c4da81721ab378"
+   "sha256": "383c7b6167305a9c52076a2183d56257bd5647acf3858a2817659f5fb65ff918"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "024e01f8746d985de86452b4c742a2ffca71b5813779c8a9c79a647634ba2fae"
+   "sha256": "e22e1318258c5e459f6be08b3c1f8a510d08783716c583b8c22f19d518dffb15"
   },
   {
    "path": "js/cloth.js",
@@ -33,11 +33,15 @@
   },
   {
    "path": "js/cursor.js",
-   "sha256": "78b7a18ea052781d7364d7022987801cb6d951866cd6f492ebee7340f902cd42"
+   "sha256": "ad10b5de33903d53386584e8fc051074ea8db4bd71e1e20ee3f8185c90e68068"
+  },
+  {
+   "path": "js/drafting.js",
+   "sha256": "daa9487403fa990397b7416c795b84f3d08ef89a4b44793f4ad240f4e769ec4b"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "6ce146a3c97ee0aa19e2725b92fc07e3d7aaeb99c96db02f4952c82191fc02dd"
+   "sha256": "2060cd0f63989f0e7afffd79bc3f7b1a0131350605774644d0e0fb1b00527747"
   },
   {
    "path": "js/geom.js",
@@ -85,7 +89,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "6c3d043e68a6b64f44150d093c16111da3ebe0bd6320103f76ab195a9e9c4bc9"
+   "sha256": "33df4c9f36d3bae7eafeb5893002f2d8d5aa3d5137a287efa1d7b576b453c49b"
   },
   {
    "path": "js/spec.js",
