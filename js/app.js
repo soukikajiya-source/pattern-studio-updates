@@ -536,7 +536,7 @@ app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変�
     <div class="hcol">${Object.entries(HAIRC).map(([c,n])=>`<button class="sw${(app.body.hairColor||'#2f2012')===c?' on':''}" data-hc="${c}" style="background:${c}" title="${n}" aria-label="髪の色：${n}"></button>`).join('')}</div>
     <p class="note">マネキンの肌を選んでいるときは、髪は出ません。</p><h3>寸法（cm）</h3>`;
   h+=MEAS.map(([k,l,mn,mx])=>`<div class="row"><label for="f-b${k}">${l}</label><div class="nu"><input type="number" id="f-b${k}" data-k="b.${k}" min="${mn}" max="${mx}" step="0.5" value="${app.body[k]}"><span>${['armAngle','elbow','armFwd','legSpread'].includes(k)?'°':'cm'}</span></div></div>`).join('');
-  h+=`<h3>体つき</h3>`+rng('b.muscle','筋肉の付き方（−100 やわらか〜＋100 筋肉質）',-100,100,5,app.body.muscle??40,'%')+rng('b.flesh','肉付き（−100 細身〜＋100 ふくよか）',-100,100,5,app.body.flesh??0,'%')+`<p class="note">寸法（バスト・ウエスト・ヒップ）はそのままで、鎖骨・肩・胸・お腹・お尻・太もも・ふくらはぎなどの起伏が変わります。</p>`;
+  h+=`<h3>体つき</h3>`+rng('b.age','年齢感（20〜80歳）',20,80,1,app.body.age??28,' 歳')+rng('b.muscle','筋肉の付き方（−100 やわらか〜＋100 筋肉質）',-100,100,5,app.body.muscle??40,'%')+rng('b.flesh','肉付き（−100 細身〜＋100 ふくよか）',-100,100,5,app.body.flesh??0,'%')+`<p class="note">寸法（バスト・ウエスト・ヒップ）はそのままで、鎖骨・肩・胸・お腹・お尻・太もも・ふくらはぎなどの起伏が変わります。</p>`;
   h+=sel('b.model','体のモデル',{real:'リアルな人体',simple:'シンプル（軽い・旧モデル）'},app.body.model||'real')+sel('b.skin','肌の色・見た目',{light:'明るい肌',skin:'標準の肌',tan:'小麦色',deep:'濃い肌',mannequin:'マネキン（髪なし）',dark:'ダークマネキン（髪なし）'},app.body.skin);
   h+=`<div class="btns" style="margin-top:16px"><a class="btn primary" href="#work" style="display:inline-flex;align-items:center;text-decoration:none">服の編集に戻る</a></div>`;
   h+=`<h3>周囲を測る（メジャー）</h3><p class="note">床からの高さを決めると、その高さで体のまわりにメジャーを巻いて長さを出します（脚の高さでは片脚）。</p><div class="row"><label for="f-girth">高さ</label><input type="range" id="f-girth" min="10" max="${Math.round(app.body.height||165)-5}" step="0.5" value="${app.opt.girthH||Math.round((app.body.height||165)*.72)}"><output id="o-girth">${app.opt.girthH||Math.round((app.body.height||165)*.72)} cm</output></div><div class="kv"><span>周囲</span><b id="girthV">—</b></div><div class="btns"><button class="btn" id="girthB">測る</button><button class="btn" id="girthX">メジャーを消す</button></div>`;
@@ -2351,7 +2351,7 @@ let acc=0;(function loop(){requestAnimationFrame(loop);const now=performance.now
   gizUpdate();controls.update();renderer.render(scene,camera)})();
 /* 3D画面の上の「女性｜男性」ボタン */
 $('#ov3').addEventListener('click',e=>{const b=e.target.closest('[data-gender]');if(b)app.setGender(b.dataset.gender)});syncGender();
-window.__ps={load:st=>load(st),faceU,app,camera,controls,giz,renderer,scene,undo,redo,doUndo,doRedo,store,toast,get bodyMesh(){return bodyMesh},get playing(){return playing},togglePlay:()=>togglePlay(),buildSim:k=>buildSim(k),updateMeshes:()=>updateMeshes(),get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
+window.__ps={rebuildBody:()=>buildBody(),load:st=>load(st),faceU,app,camera,controls,giz,renderer,scene,undo,redo,doUndo,doRedo,store,toast,get bodyMesh(){return bodyMesh},get playing(){return playing},togglePlay:()=>togglePlay(),buildSim:k=>buildSim(k),updateMeshes:()=>updateMeshes(),get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
 if(PS.pro)PS.pro.init(window.__ps);
 /* 3D右上のボタンをアイコンに（名前と説明はマウスを乗せると出る） */
 (function(){const I={

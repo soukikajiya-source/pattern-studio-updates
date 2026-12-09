@@ -4,6 +4,7 @@
 const D=PS.mhdata;if(!D)return;
 const b64=(s,T)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer)};
 const N=D.n,NB=D.nb,PF=b64(D.pf,Int16Array),DM=b64(D.dm,Int16Array),IB=b64(D.ib,Uint16Array),IH=b64(D.ih,Uint16Array);
+const AG=PS.mhage?{m:{i:b64(PS.mhage.mold.i,Uint16Array),d:b64(PS.mhage.mold.d,Int16Array)},f:{i:b64(PS.mhage.fold.i,Uint16Array),d:b64(PS.mhage.fold.d,Int16Array)}}:null;
 const MU=PS.mhmus?Object.fromEntries(Object.entries(PS.mhmus).map(([k,v])=>[k,{i:b64(v.i,Uint16Array),d:b64(v.d,Int16Array)}])):null;
 const WG={};for(const k in D.w){const u=b64(D.w[k],Uint8Array),f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=u[i]/255;WG[k]=f}
 const old={bake:PS.body.bake,mesh:PS.body.mesh};
@@ -43,6 +44,9 @@ function shape(o,M){
     const add=(T,k)=>{if(!T||!k)return;const I=T.i,Dd=T.d;for(let q=0;q<I.length;q++){const b=I[q]*3;X[b]+=Dd[q*3]*k*1e-4;X[b+1]+=Dd[q*3+1]*k*1e-4;X[b+2]+=Dd[q*3+2]*k*1e-4}};
     if(mus>0){add(MU.fmax,mus*(1-g));add(MU.mmax,mus*g)}else if(mus<0){add(MU.fmin,-mus*(1-g));add(MU.mmin,-mus*g)}
     if(fl>0){add(MU.fwmax,fl*(1-g));add(MU.mwmax,fl*g)}else if(fl<0){add(MU.fwmin,-fl*(1-g));add(MU.mwmin,-fl*g)}}
+  /* 年齢感（MakeHuman の年配ターゲット）：25歳が基準、上がるほど肌のたるみ・姿勢・顔つきが年配に */
+  if(AG){const w=Math.max(0,Math.min(1,((o.age??28)-25)/55));if(w>0){/* 頭（目・髪・まつげは別の部品なので、ずれないように頭は動かさない）：首から上はだんだん弱く */let ym=-1e9,yn=1e9;for(let i=0;i<NB;i++){ym=Math.max(ym,X[i*3+1]);yn=Math.min(yn,X[i*3+1])}const Hh=ym-yn,y1=ym-Hh*.155,y0=y1-Hh*.035;
+      const add=(T,k)=>{if(!T||!k)return;const I=T.i,Dd=T.d;for(let q=0;q<I.length;q++){const b=I[q]*3;if(b>=N*3)continue;const y=X[b+1],f=y<=y0?1:y>=y1?0:(y1-y)/(y1-y0);if(!f)continue;const kk=k*f*1e-4;X[b]+=Dd[q*3]*kk;X[b+1]+=Dd[q*3+1]*kk;X[b+2]+=Dd[q*3+2]*kk}};add(AG.m,w*g);add(AG.f,w*(1-g))}}
   addFace(X,o);
   const J={};for(const k in D.j.f)J[k]=lerp3(D.j.f[k],D.j.m[k],g);
   const aw=i=>Math.max(WG.aL[i],WG.aR[i]),lw=i=>Math.max(WG.lL[i],WG.lR[i]);
