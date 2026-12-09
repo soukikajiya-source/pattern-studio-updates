@@ -352,7 +352,7 @@ function hairShell(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;
    2) つむじから流れる向き（分け目・結ぶ髪型は別の流れ）に毛を伸ばす
    3) 毛は頭の形に沿って寝て、重力で落ち、頭や耳にめり込まない。髪型ごとの長さで切りそろえる
    4) 上の方から生えた毛ほど外側に重なる → 自然なボリューム */
-const STRAND={short:1,mash:1,cpart:1,bob:1,long:1,perm:1,pony:1,bun:1};
+const STRAND={twoblock:1,short:1,mash:1,cpart:1,bob:1,long:1,perm:1,pony:1,bun:1};
 function hairStrands(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;
   const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
   let top=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<NB;i++){const y=X[i*3+1];if(y<ey-.02||Math.abs(X[i*3])>.12)continue;top=Math.max(top,y);z0=Math.min(z0,X[i*3+2]);z1=Math.max(z1,X[i*3+2])}
@@ -369,11 +369,12 @@ function hairStrands(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2
   const earAt=th=>ear[Math.max(0,Math.min(NA,Math.round((th+Math.PI)/(2*Math.PI)*NA)))];
   /* 生え際（角度ごとの高さ）：おでこ → こめかみ → もみあげ → 耳の上・後ろ → うなじ */
   const HL=th=>{const at=Math.abs(th);let b=ey+.07-.012*ss(.2,.55,at);b=mix(b,ey-.03,ss(.62,1.06,at));b=mix(b,ey-.092,ss(2.15,2.75,at));const e=earAt(th);return e>-9?Math.max(b,e):b};
-  const tied=st==='pony'||st==='bun',sh=st==='short';
-  const P={short:{n:5600,len:[.03,.055],vol:.004,grav:.05,w:.0042},mash:{n:6200,len:[.12,.2],vol:.008,grav:.45,w:.0045},cpart:{n:6200,len:[.2,.26],vol:.008,grav:.6,w:.0045},bob:{n:6500,len:[.2,.28],vol:.008,grav:.6,w:.0046},
+  const tied=st==='pony'||st==='bun',sh=st==='short',tb=st==='twoblock';
+  /* ツーブロック：横と後ろの下は刈り上げ、上は長めに残して横へ流す（分け目は左寄り） */const blockY=th=>{const at=Math.abs(th);return mix(ey+.05,ey+.032,ss(1.2,2.7,at))},PART=.028;
+  const P={twoblock:{n:7400,len:[.055,.085],vol:.007,grav:.1,w:.0042},short:{n:5600,len:[.03,.055],vol:.004,grav:.05,w:.0042},mash:{n:6200,len:[.12,.2],vol:.008,grav:.45,w:.0045},cpart:{n:6200,len:[.2,.26],vol:.008,grav:.6,w:.0045},bob:{n:6500,len:[.2,.28],vol:.008,grav:.6,w:.0046},
     long:{n:7200,len:[.5,.62],vol:.008,grav:.85,w:.0048},perm:{n:5600,len:[.2,.3],vol:.016,grav:.5,w:.005,curl:.007},pony:{n:5600,len:[.25,.3],vol:.0025,grav:.2,w:.0042},bun:{n:5200,len:[.25,.3],vol:.0025,grav:.2,w:.0042}}[st];
   /* 切りそろえる高さ（前髪・横・後ろ） */
-  const cut={short:null,mash:[ey+.012,ey-.03,ey-.075],cpart:[ey-.085,ey-.095,ey-.125],bob:[ey+.02,ey-.105,ey-.115],long:[ey+.02,ey-.42,ey-.45],perm:[ey+.0,ey-.16,ey-.17],pony:null,bun:null}[st];
+  const cut={twoblock:null,short:null,mash:[ey+.012,ey-.03,ey-.075],cpart:[ey-.085,ey-.095,ey-.125],bob:[ey+.02,ey-.105,ey-.115],long:[ey+.02,ey-.42,ey-.45],perm:[ey+.0,ey-.16,ey-.17],pony:null,bun:null}[st];
   const cutY=th=>{if(!cut)return -9;const at=Math.abs(th);return mix(mix(cut[0],cut[1],ss(.5,1.05,at)),cut[2],ss(1.7,2.6,at))};
   const dirOf=(az,ph)=>[Math.sin(ph)*Math.sin(az),Math.cos(ph),Math.sin(ph)*Math.cos(az)];
   const Wd=dirOf(Math.PI*.98,.45),W=add(C,Wd,ray(Wd));/* つむじ（頭頂のやや後ろ） */
@@ -385,11 +386,12 @@ function hairStrands(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2
   for(const R of roots){const n0=grad(R.p);let flow;
     if(tied)flow=nrm(add(TP,R.p,-1));
     else if(st==='cpart'&&Math.abs(R.th)<1.3){const sx=R.p[0]>=0?1:-1;flow=nrm([sx*(1-ss(.0,.012,Math.abs(R.p[0]))*.0+1)*.8,-.6,R.th>-1.6&&R.th<1.6?.15:-.4])}
+    else if(tb){const inB=Math.abs(R.th)>.85&&R.p[1]<blockY(R.th);R.blk=inB;if(inB)flow=nrm(add(R.p,W,-1));else{const sx=R.p[0]>PART?1:-1,fr=ss(.9,.2,Math.abs(R.th));/* 分け目から外へ、前は斜めに上げて横へ */flow=nrm([sx*(.85+.4*fr),.15+.35*fr,-.55+.75*fr])}}
     else if(sh&&Math.abs(R.th)<1.0){/* ショートの前：生え際から上・後ろへ流す（おでこから生えているのが見える） */const bk=nrm(add(W,R.p,-1)),fw=nrm(add(R.p,W,-1)),k=ss(1.0,.55,Math.abs(R.th));flow=nrm(add(fw,add(bk,fw,-1),k*.85))}
     else flow=nrm(add(R.p,W,-1));
     /* 頭皮の接平面へ */let d=nrm(add(flow,n0,-dot(flow,n0)));if(!(Math.abs(d[0])+Math.abs(d[1])+Math.abs(d[2])>1e-6))d=[0,-1,0];
-    const lift=(tied?.05:sh?.35:.22)*(.6+.8*rnd());d=nrm(add(d,n0,lift));
-    const L=P.len[0]+(P.len[1]-P.len[0])*rnd(),seg=sh?.004:.006,offT=.0045+P.vol*R.dep*(.75+.5*rnd()),cj=(rnd()-.5)*.008,ph=rnd()*6.3;
+    const lift=(tied?.05:sh?.35:tb?(R.blk?.6:.42):.22)*(.6+.8*rnd());d=nrm(add(d,n0,lift));
+    const L=tb&&R.blk?.006+.004*rnd():(P.len[0]+(P.len[1]-P.len[0])*rnd())*(tb?mix(1,.45,ss(1.5,2.6,Math.abs(R.th))):1),seg=sh||tb?.004:.006,offT=.0045+P.vol*R.dep*(.75+.5*rnd()),cj=(rnd()-.5)*.008,ph=rnd()*6.3;
     let p=add(R.p,n0,.0012),s=0,tied2=false,far=false;const pts=[p];
     while(s<L&&pts.length<160){const gk=P.grav*ss(0,.05,s)*.35;d=nrm(add(d,down,gk));if(tied)d=nrm(add(d,nrm(add(TP,p,-1)),.35));
       if(st==='cpart'&&Math.abs(R.th)<1.3&&p[1]>ey-.06)d=nrm(add(d,[R.p[0]>=0?1:-1,0,-.15],.6));
@@ -416,6 +418,6 @@ function hairStrands(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2
   if(st==='bun'){const g=[],gi=[],gu=[],Rb=.034,c=[TP[0],TP[1]+.012,TP[2]-.01],NA2=28,NB2=18;for(let i=0;i<=NB2;i++){const ph=i/NB2*Math.PI;for(let j=0;j<=NA2;j++){const an=j/NA2*2*Math.PI,w=1+.04*Math.sin(an*5+ph*3);g.push(c[0]+Math.sin(ph)*Math.cos(an)*Rb*w,c[1]+Math.cos(ph)*Rb*.82,c[2]+Math.sin(ph)*Math.sin(an)*Rb*.88*w);gu.push(j/NA2*8+i*.3,i/NB2*3)}}
     for(let i=0;i<NB2;i++)for(let j=0;j<NA2;j++){const v=i*(NA2+1)+j,w=v+NA2+1;gi.push(v,w,v+1,v+1,w,w+1)}const nv=pos.length/3,P2=new Float32Array(pos.length+g.length);P2.set(pos);P2.set(g,pos.length);const I2=new Uint32Array(idx.length+gi.length);I2.set(idx);for(let k=0;k<gi.length;k++)I2[idx.length+k]=gi[k]+nv;const U2=new Float32Array(uv.length+gu.length);U2.set(uv);U2.set(gu,uv.length);pos=P2;idx=I2;uv=U2}
   return{pos,nrm:normals(pos,idx,pos.length/3),idx,uv,shell:true,cards}}
-function hairMesh(F){if(!F.mh)return null;const st=F.M.o.hair||'short';if(st==='none')return null;if(STRAND[st]&&!PS.oldHair){try{return hairStrands(F,st)}catch(e){console.error(e)}}return hairShell(F,st)}
+function hairMesh(F){if(!F.mh)return null;const st=F.M.o.hair||(F.M.o.form==='m'?'twoblock':'bob');if(st==='none')return null;if(STRAND[st]&&!PS.oldHair){try{return hairStrands(F,st)}catch(e){console.error(e)}}return hairShell(F,st)}
 Object.assign(PS.body,{bake,mesh,hairMesh,real:true,preview:o=>{o=Object.assign({},PS.body.DEF,o);if(o.model==='simple')return null;const R=build(o);return{mh:R,M:R.M}}});
 })();

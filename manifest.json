@@ -1,7 +1,7 @@
 {
- "version": "0.13.0",
+ "version": "0.13.1",
  "minShell": "0.5.0",
- "notes": "アバターに年齢感（20〜80歳）を追加",
+ "notes": "ツーブロックの髪型、メンズ＝ツーブロック・レディース＝ボブを初期値に",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "cd15e7a9871d51d19d197688fe556cffe2a32644c7597c242d0eb5b086819191"
+   "sha256": "8ae9965bb978ba3fafd55a21d3dd130404a34c79afcad3e488db6c5a69e92ff0"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "926fdadc9edc82ae122a381f161b9a25e2f2f4a20f5452ff9f62bd59221df9aa"
+   "sha256": "a065fdead371cb912224a1d19cb29e216d6a32c3825e2483ad7fa38a389499bd"
   },
   {
    "path": "js/changes.js",
-   "sha256": "19a9bfdf74012e21e99f04b6daff9bfaaef12b76e3e58e940242195eadf14093"
+   "sha256": "5d1314614a9ee1f218c0b132b90c3f2f873a2b6e7c22896ecebb0b98caafe435"
   },
   {
    "path": "js/cloth.js",
