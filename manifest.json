@@ -1,7 +1,7 @@
 {
- "version": "0.12.92",
+ "version": "0.12.93",
  "minShell": "0.5.0",
- "notes": "ガイドのプロパティとガイドツール、どの向きにも変換、ガイドの吸い付き、3Dをテキパキ",
+ "notes": "仕様書をプロ仕様に（3Dからハンガーイラスト・寸法・縫製指示図）",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "024e01f8746d985de86452b4c742a2ffca71b5813779c8a9c79a647634ba2fae"
+   "sha256": "beaa4b855ed802ec5327ce43177effbeabfcbf2539a3afc809f2cc9c5820fb8d"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "54e33d3c73d8492e69a81e4730e2acb71509e3f257be2b60a35bf43900fe85f0"
+   "sha256": "2a65ec23fdbb6e270991e2c3327b1f3a331beab2f3b3d0cd378fc27af2d94689"
   },
   {
    "path": "js/theme.js",

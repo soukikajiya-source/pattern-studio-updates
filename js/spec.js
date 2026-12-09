@@ -97,6 +97,123 @@ function hangerSVG(view){const st=A().st,Gm=G(),L=fabs().filter(P=>viewOf(P).inc
   const w=Math.round((bb.w+pad*2)*sc),h=Math.round((bb.h+pad*2)*sc);
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="background:#fff">${out}</svg>`)}
 
+/* ---------- 3Dから読み取る ----------
+   プロの仕様書（テックパック）の寸法表は「着丈（HPS〜裾）」「身幅（袖ぐり下2.5cm）」「肩幅」「袖丈」「股上」などの決まった測り位置（POM）で書く。
+   着せた3Dを水平・垂直の面で切って、切り口を型紙の上の長さ（布の実寸）に戻して測る。だから平置きで測った寸法と同じになる。 */
+const SKIP3=/見返し|裏地|ポケット|芯|pocket|facing|lining|ベルト通し/i;
+const isSlv=P=>/袖|sleeve|カフ/i.test(P.name||'')||P.slot==='armL'||P.slot==='armR';
+const origOf=pp=>A().st.pieces.find(p=>p.id===pp.pc.id)||pp.pc;
+/* 面で切る：axis 0=x 1=y 2=z、値 v。keep(三角形の重心)で残す側を選ぶ。切り口の線分は 3Dの両端と型紙上の差（cm）を持つ */
+function cut3(S,ks,axis,v,keep){const P=[S.x,S.y,S.z],out=[];
+  for(const k of ks){const pp=S.pieces[k],T=pp.tris,o=pp.start;
+    for(let t=0;t<T.length;t+=3){const id=[o+T[t],o+T[t+1],o+T[t+2]],d=id.map(i=>P[axis][i]-v),sg=d.map(x=>x>0);if(sg[0]===sg[1]&&sg[1]===sg[2])continue;
+      const h=[];for(let e=0;e<3;e++){const f=(e+1)%3;if(sg[e]===sg[f])continue;const a=id[e],b=id[f],u=d[e]/(d[e]-d[f]);
+        h.push({w:[S.x[a]+(S.x[b]-S.x[a])*u,S.y[a]+(S.y[b]-S.y[a])*u,S.z[a]+(S.z[b]-S.z[a])*u],p:[S.PX[a]+(S.PX[b]-S.PX[a])*u,S.PY[a]+(S.PY[b]-S.PY[a])*u]})}
+      if(h.length!==2)continue;const c=[0,1,2].map(q=>(P[q][id[0]]+P[q][id[1]]+P[q][id[2]])/3);if(keep&&!keep(c))continue;
+      out.push({k,a:h[0].w,b:h[1].w,dx:h[1].p[0]-h[0].p[0],dy:h[1].p[1]-h[0].p[1]})}}
+  return out}
+/* サイズ違い：3Dは今着せているサイズ。ほかのサイズはパーツごとの縦横の伸び（グレーディング後の外形の比）で換算する */
+function sizeFac(S){const sz=sizesOf(),cache=new Map();return (k,si)=>{const key=k+'|'+si;if(cache.has(key))return cache.get(key);const pp=S.pieces[k],z=sz[si];let r=[1,1];
+  if(z){const P=origOf(pp),bt=G().bbox(G().flat(G().graded(P,z).pts)),ba=G().bbox(G().flat(pp.pc.pts));if(ba.w>0&&ba.h>0)r=[bt.w/ba.w,bt.h/ba.h]}cache.set(key,r);return r}}
+const segLen=(segs,fac,si)=>segs.reduce((t,s)=>{const f=fac(s.k,si);return t+Math.hypot(s.dx*f[0],s.dy*f[1])},0);
+const ext=(segs,ax)=>{let lo=1e9,hi=-1e9;for(const s of segs)for(const p of [s.a,s.b]){lo=Math.min(lo,p[ax]);hi=Math.max(hi,p[ax])}return [lo,hi]};
+function spanAt(pts,y){const xs=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];if((a.y>y)!==(b.y>y))xs.push(a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y))}return xs.length>1?Math.max(...xs)-Math.min(...xs):0}
+function read3D(){const S=X()&&X().S,F=X()&&X().F;if(!S||!S.pieces||!S.pieces.length||!S.PX)return null;const sz=sizesOf(),fac=sizeFac(S),st=A().st;
+  const body=[],slv=[],all=[];S.pieces.forEach((pp,k)=>{const P=origOf(pp);if(P.hidden||P.hide3||G().isLine(P))return;all.push(k);if((P.layer||0)>0||SKIP3.test(P.name||''))return;(isSlv(P)?slv:body).push(k)});if(!body.length)return null;
+  const inB=new Uint8Array(S.n),inS=new Uint8Array(S.n);for(const k of body)inB.fill(1,S.pieces[k].start,S.pieces[k].end);for(const k of slv)inS.fill(1,S.pieces[k].start,S.pieces[k].end);
+  let yMin=1e9,yMax=-1e9,zs=0,n=0;for(let i=0;i<S.n;i++)if(inB[i]){yMin=Math.min(yMin,S.y[i]);yMax=Math.max(yMax,S.y[i]);zs+=S.z[i];n++}const zc=zs/n,M=F&&F.M,map=v=>M&&M.map?M.map(v):v;
+  const front=c=>c[2]>zc,back=c=>c[2]<zc,cm=v=>v*100,rows=[];let ci=0;
+  const add=(name,how,tol,val,seg,view)=>{const v=sz.map((z,i)=>{const x=val(i);return isFinite(x)&&x>0?n1(x):''});if(!v.some(Boolean))return;rows.push({code:code(ci++),name,how,tol,v,auto:1,k3:1,seg,view:view||'F'})};
+  /* 幅：水平に切った一周の布の長さの半分（平置きの幅） */
+  const width=(name,how,tol,y,ks,keep,half=2)=>{const sg=cut3(S,ks,1,y,keep);if(!sg.length)return;const f=sg.filter(s=>front([(s.a[0]+s.b[0])/2,y,(s.a[2]+s.b[2])/2])),[x0,x1]=ext(f.length?f:sg,0),zf=Math.max(...(f.length?f:sg).map(s=>s.a[2]));
+    add(name,how,tol,i=>segLen(sg,fac,i)/half,{a:[x0,y,zf],b:[x1,y,zf]})};
+  /* 丈：垂直の面（x=一定）で切った布の長さ */
+  const length=(name,how,tol,x,keep,view)=>{const sg=cut3(S,body,0,x,keep);if(!sg.length)return null;const [y0,y1]=ext(sg,1),zf=sg[0].a[2];add(name,how,tol,i=>segLen(sg,fac,i),{a:[x,y1,zf],b:[x,y0,zf]},view);return [y0,y1]};
+  const scaleV=(v,k,ax)=>i=>v*fac(k,i)[ax];
+  /* 裾の高さ：服のまわりを24の向きに分け、それぞれの一番低い所のうち一番高い所（裾がカーブしていても一周切れる高さ） */
+  const hemY=(sel,cx)=>{const lo=new Array(24).fill(1e9);for(let i=0;i<S.n;i++){if(!inB[i]||(sel&&!sel(S.x[i])))continue;const a=Math.floor((Math.atan2(S.z[i]-zc,S.x[i]-cx)+Math.PI)/(2*Math.PI)*24)%24;lo[a]=Math.min(lo[a],S.y[i])}const v=lo.filter(x=>x<1e8);return v.length?Math.max(...v)+.02:yMin+.025};
+  const topY=()=>{const hi=new Array(24).fill(-1e9);for(let i=0;i<S.n;i++){if(!inB[i])continue;const a=Math.floor((Math.atan2(S.z[i]-zc,S.x[i])+Math.PI)/(2*Math.PI)*24)%24;hi[a]=Math.max(hi[a],S.y[i])}const v=hi.filter(x=>x>-1e8);return v.length?Math.min(...v)-.02:yMax-.02};
+  const isTop=yMax>map(1.30);let kind='top';
+  /* パンツか：股（中心の一番低い所）より下で、左右の脚が分かれている */
+  let crotch=-1;if(!isTop){let c=1e9;for(let i=0;i<S.n;i++)if(inB[i]&&Math.abs(S.x[i])<.012)c=Math.min(c,S.y[i]);const mid=(c+yMin)/2;if(c>yMin+.15&&!cut3(S,body,1,mid).some(s=>s.a[0]*s.b[0]<=0)){crotch=c;kind='pants'}else kind='skirt'}
+  else if(yMin<((A().body&&A().body.inseam)||75)/100+.02)kind='dress';/* 股より下まである上着＝ワンピース */
+  if(isTop){
+    /* 肩先（SP）と脇下：袖と身頃の縫い目から。袖がない時は人体の位置 */
+    let sp=null,yU=1e9;for(let c=0;c<S.sa.length;c++){const a=S.sa[c],b=S.sb[c],bi=inB[a]&&inS[b]?a:inB[b]&&inS[a]?b:-1;if(bi<0)continue;yU=Math.min(yU,S.y[bi]);if(S.x[bi]>0&&(!sp||S.y[bi]>sp[1]))sp=[S.x[bi],S.y[bi],S.z[bi]]}
+    if(yU>1e8)yU=map(1.33);if(!sp){let bx=-1;for(let i=0;i<S.n;i++)if(inB[i]&&S.y[i]>map(1.35)&&S.x[i]>bx){bx=S.x[i];sp=[S.x[i],S.y[i],S.z[i]]}}
+    /* HPS（首の付け根の肩）：身頃のいちばん高い点 */
+    let hps=null;for(let i=0;i<S.n;i++)if(inB[i]&&S.x[i]>.015&&(!hps||S.y[i]>hps[1]))hps=[S.x[i],S.y[i],S.z[i]];let hpsR=null;for(let i=0;i<S.n;i++)if(inB[i]&&S.x[i]<-.015&&(!hpsR||S.y[i]>hpsR[1]))hpsR=[S.x[i],S.y[i],S.z[i]];
+    const kF=body.find(k=>/前|front/i.test(origOf(S.pieces[k]).name||'')||origOf(S.pieces[k]).slot==='front')??body[0],kB=body.find(k=>/後|back/i.test(origOf(S.pieces[k]).name||'')||origOf(S.pieces[k]).slot==='back')??body[0];
+    if(hps)length('着丈（HPS〜裾）','HPS（首の付け根の肩の点）から裾まで まっすぐ下へ','1.0',hps[0],c=>front(c)&&c[1]<=hps[1]+.005);
+    const cb=length('後ろ丈（後ろ中心）','後ろ衿ぐりの中心から裾まで 後ろ中心で','1.0',.0005,back,'B');
+    width('身幅（袖ぐり下2.5cm）','脇の下から2.5cm下を 脇から脇へ水平に（平置き・半分）','1.0',yU-.025,body);
+    if(hps&&hpsR)add('衿ぐり幅（HPS〜HPS）','左右のHPSの間を まっすぐ','0.5',scaleV(cm(hps[0]-hpsR[0]),kF,0),{a:[hpsR[0],hps[1],hps[2]],b:[hps[0],hps[1],hps[2]]});
+    if(hps){let cf=-1e9,cbk=-1e9;for(let i=0;i<S.n;i++)if(inB[i]&&Math.abs(S.x[i])<.012){if(S.z[i]>zc)cf=Math.max(cf,S.y[i]);else cbk=Math.max(cbk,S.y[i])}
+      if(cf>-1e8)add('前衿ぐりの深さ','HPSを結ぶ線から 前中心の衿ぐりまで 垂直に','0.5',scaleV(cm(hps[1]-cf),kF,1),{a:[0,hps[1],hps[2]],b:[0,cf,hps[2]]});
+      if(cbk>-1e8)add('後ろ衿ぐりの深さ','HPSを結ぶ線から 後ろ中心の衿ぐりまで 垂直に','0.3',scaleV(cm(hps[1]-cbk),kB,1),{a:[0,hps[1],hps[2]],b:[0,cbk,hps[2]]},'B')}
+    if(sp)add('肩幅（肩先〜肩先）','左右の肩先（袖付けの縫い目の上）の間を まっすぐ','1.0',scaleV(cm(sp[0]*2),kB,0),{a:[-sp[0],sp[1],sp[2]],b:[sp[0],sp[1],sp[2]]},'B');
+    if(hps&&sp)add('肩下がり','HPSから肩先まで 垂直に','0.3',scaleV(cm(hps[1]-sp[1]),kF,1),null);
+    if(slv.length){/* 袖：型紙で測る（袖山の頂点〜袖口・袖幅・袖口幅） */const kS=slv.find(k=>{const pp=S.pieces[k];let sx=0;for(let i=pp.start;i<pp.end;i++)sx+=S.x[i];return sx>0})??slv[0],pp=S.pieces[kS],PS0=origOf(pp);
+      const sh=z=>G().flat((z?G().graded(PS0,z):pp.pc).pts),bb=pts=>G().bbox(pts);let cuff=null,bd=-1;if(sp)for(let i=pp.start;i<pp.end;i++){const d=Math.hypot(S.x[i]-sp[0],S.y[i]-sp[1],S.z[i]-sp[2]);if(d>bd){bd=d;cuff=[S.x[i],S.y[i],S.z[i]]}}
+      add('袖丈（肩先〜袖口）','袖山の頂点（肩先）から袖口まで 袖の中心で','1.0',i=>bb(sh(sz[i])).h,sp&&cuff?{a:sp,b:cuff}:null);
+      add('袖幅（袖ぐり下）','袖の脇の下の位置で 袖を平らにして横に（半分）','0.5',i=>bb(sh(sz[i])).w/2,null);
+      add('袖口幅','袖口の端を 平らにして横に（半分）','0.5',i=>{const p=sh(sz[i]),b=bb(p);return spanAt(p,b.y0+b.h-.4)/2},null);
+      const am=st.seams.find(m=>!m.kind&&[m.a,m.b].some(x=>G().parts(x).some(q=>q.p===PS0.id)));if(am){const side=[am.a,am.b].find(x=>!G().parts(x).some(q=>q.p===PS0.id));
+        if(side)add('袖ぐり（カーブに沿って）','肩先から脇の下まで 縫い目に沿って','0.5',i=>{let t=0;for(const q of G().parts(side)){let P=st.pieces.find(p=>p.id===q.p);if(!P)continue;if(sz[i])P=G().graded(P,sz[i]);const s2=G().sidePts(P,q);if(s2)t+=G().polyLen(s2)}return t},null)}}
+    if(kind==='dress'||yMin<map(1.04)-.04)width('ウエスト幅','ウエストの位置で 脇から脇へ水平に（半分）','1.0',map(1.04),body);
+    if(kind==='dress'||yMin<map(.90)-.03)width('ヒップ幅','ヒップのいちばん広い所で 水平に（半分）','1.0',map(.90),body);
+    width('裾幅','裾の端に沿って 脇から脇へ（半分）','1.0',hemY(),body)}
+  else{width('ウエスト幅','ウエストの上端を 端から端へ（半分）','1.0',topY(),body);
+    const yH=crotch>0?Math.max(crotch+.04,Math.min(map(.90),yMax-.18)):Math.min(map(.90),yMax-.18);width('ヒップ幅','ウエストから18cm下 いちばん広い所で（半分）','1.0',yH,body);
+    if(kind==='pants'){const leg=c=>c[0]>0;length('前股上','ウエストの上端から股の縫い目まで 前中心の縫い目に沿って','0.5',.0005,c=>front(c)&&c[1]>=crotch-.005);
+      length('後ろ股上','ウエストの上端から股の縫い目まで 後ろ中心の縫い目に沿って','0.5',.0005,c=>back(c)&&c[1]>=crotch-.005,'B');
+      width('わたり幅（股下2.5cm）','股の縫い目から2.5cm下で 脚に直角に（半分）','0.5',crotch-.025,body,leg);
+      width('ひざ幅','股下の中間から5cm上で（半分）','0.5',(crotch+yMin)/2+.05,body,leg);{let sx=0,c=0;for(let i=0;i<S.n;i++)if(inB[i]&&S.x[i]>0){sx+=S.x[i];c++}width('裾幅','裾の端を 平らにして横に（半分）','0.5',hemY(x=>x>0,c?sx/c:.1),body,leg)}
+      const kL=body[0];add('股下','股の縫い目から裾まで 内股の縫い目に沿って','1.0',scaleV(cm(crotch-yMin),kL,1),{a:[.01,crotch,zc+.08],b:[.01,yMin,zc+.08]});
+      add('脇丈','ウエストの上端から裾まで 脇で','1.0',scaleV(cm(yMax-yMin),kL,1),null)}
+    else{length('前丈（前中心）','ウエストの上端から裾まで 前中心で','1.0',.0005,front);length('後ろ丈（後ろ中心）','ウエストの上端から裾まで 後ろ中心で','1.0',.0005,back,'B');width('裾幅（スイープ）','裾の端に沿って 脇から脇へ（半分）','1.0',hemY(),body)}}
+  return {rows,kind,all,body,zc}}
+
+/* ---------- ハンガーイラスト（線画）を3Dから描く ----------
+   プロのハンガーイラストの決まり：前と後ろを同じ縮尺で並べる／左右対称／外形は太い線、縫い目・切り替えは細い線、ステッチは点線／陰や色は付けない／ボタン・ダーツ・ポケット位置も描く。
+   3Dの服を真正面（真後ろ）から影なしで描き、パーツの境目と輪郭だけを線にする。人体は描かないので、後ろの衿ぐりも見える */
+function lineArt(view,S,sym){const T=window.THREE,R=X().renderer;if(!T||!R)return null;const ks=[];S.pieces.forEach((pp,k)=>{const P=origOf(pp);if(pp.mesh&&!P.hidden&&!P.hide3)ks.push(k)});if(!ks.length)return null;
+  let xm=0,y0=1e9,y1=-1e9;for(const k of ks){const pp=S.pieces[k];for(let i=pp.start;i<pp.end;i++){xm=Math.max(xm,Math.abs(S.x[i]));y0=Math.min(y0,S.y[i]);y1=Math.max(y1,S.y[i])}}
+  xm+=.03;y0-=.03;y1+=.03;const H=2400,ppm=H/(y1-y0),W=Math.round(2*xm*ppm),NEAR=.01,FAR=10,CZ=5;
+  const cam=new T.OrthographicCamera(-xm,xm,y1,y0,NEAR,FAR);cam.position.set(0,0,view==='B'?-CZ:CZ);cam.up.set(0,1,0);cam.lookAt(0,0,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+  const sc=new T.Scene(),mats=[];const mk=id=>{const m=new T.ShaderMaterial({uniforms:{id:{value:id}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform float id;void main(){float d=gl_FragCoord.z*255.0;gl_FragColor=vec4(id/255.0,floor(d)/255.0,fract(d),1.0);}',side:T.DoubleSide});mats.push(m);return m};
+  for(const k of ks){const pp=S.pieces[k],m=new T.Mesh(pp.mesh.geometry,mk(k%240+1));m.matrixAutoUpdate=false;m.matrix.copy(pp.mesh.matrixWorld);m.frustumCulled=false;sc.add(m)}
+  const bm=mk(250);X().scene.traverse(o=>{if(o.userData&&o.userData.B&&o.visible!==false){o.updateMatrixWorld(true);const c=o.clone(true);c.traverse(q=>{if(q.isMesh)q.material=bm});c.matrixAutoUpdate=false;c.matrix.copy(o.matrixWorld);sc.add(c)}});
+  const rt=new T.WebGLRenderTarget(W,H),cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha(),buf=new Uint8Array(W*H*4);
+  R.setRenderTarget(rt);R.setClearColor(0x000000,0);R.clear(true,true,true);R.render(sc,cam);R.readRenderTargetPixels(rt,0,0,W,H,buf);R.setRenderTarget(null);R.setClearColor(cc,ca);rt.dispose();mats.forEach(m=>m.dispose());
+  const id=new Uint8Array(W*H),dp=new Float32Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const s=((H-1-j)*W+i)*4,o=j*W+i;id[o]=buf[s+3]?buf[s]:0;dp[o]=(buf[s+1]+buf[s+2]/255)/255}
+  const toPx=p=>{const u=(view==='B'?xm-p[0]:p[0]+xm)*ppm,v=(y1-p[1])*ppm,d=((view==='B'?CZ+p[2]:CZ-p[2])-NEAR)/(FAR-NEAR);return [u,v,d]};
+  const TH=.012/(FAR-NEAR),vis=p=>{const [u,v,d]=toPx(p),i=Math.round(u),j=Math.round(v);if(i<0||j<0||i>=W||j>=H)return false;const o=j*W+i;return id[o]>0&&dp[o]>=d-TH};
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#161616';
+  /* 線の太さ：外形 太・縫い目 細（プロの描き分け） */
+  const LO=3.4,LS=1.9;for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const o=j*W+i,a=id[o];for(const q of [o+1,o+W]){const b=id[q];if(a===b){if(!a||Math.abs(dp[o]-dp[q])<TH*2.5)continue;const f=dp[o]<dp[q]?o:q;g.fillRect(f%W-LO/2,(f/W|0)-LO/2,LO,LO);continue}
+    if(!a||!b){const f=a?o:q;g.fillRect(f%W-LO/2,(f/W|0)-LO/2,LO,LO)}else{const s=a===250||b===250?LS:LS;g.fillRect(i-s/2,j-s/2,s,s)}}}
+  /* ステッチ（点線）と内部線（ダーツ・ポケット位置など） */
+  const C=PS.cloth,w3=(k,x,y)=>{const b=C.bary(S,k,x,y);if(!b)return null;const [a,b2,c,u,v,w]=b;return [S.x[a]*u+S.x[b2]*v+S.x[c]*w,S.y[a]*u+S.y[b2]*v+S.y[c]*w,S.z[a]*u+S.z[b2]*v+S.z[c]*w]};
+  const stroke=(k,pts2,dash,lw)=>{g.setLineDash(dash);g.lineWidth=lw;g.strokeStyle='#161616';let on=false;g.beginPath();for(const p of pts2){const w=w3(k,p.x,p.y);if(w&&vis(w)){const [u,v]=toPx(w);on?g.lineTo(u,v):g.moveTo(u,v);on=true}else on=false}g.stroke();g.setLineDash([])};
+  for(const k of ks){const pc=S.pieces[k].pc;for(const T2 of pc.stitches||[])for(let r=0;r<(T2.rows||1);r++){const sp=G().stitchPts&&G().stitchPts(pc,{...T2,off:(T2.off||0)+r*.6});if(sp)stroke(k,G().sample(sp,Math.max(8,Math.round(G().polyLen(sp)/.5))),[9,6],1.6)}
+    for(const L of pc.lines||[]){if(!L.a||!L.b)continue;const q=[];for(let t=0;t<=24;t++)q.push({x:L.a.x+(L.b.x-L.a.x)*t/24,y:L.a.y+(L.b.y-L.a.y)*t/24});stroke(k,q,L.fold?[]:[10,6],1.6)}}
+  /* ダーツ・タック：同じパーツの中の縫い目なので境目が出ない。縫い目の点を結んで細線で描く */
+  for(const m of A().st.seams){if(m.kind!=='dart'&&m.kind!=='tuck')continue;const q=[];for(let c=0;c<S.sa.length;c++)if(S.seamOf[c]===m.id)q.push(S.sa[c]);if(q.length<2)continue;q.sort((a,b)=>S.y[b]-S.y[a]);
+    g.setLineDash([]);g.lineWidth=LS;g.beginPath();let on=false;for(const i of q){const p=[S.x[i],S.y[i],S.z[i]];if(vis(p)){const [u,v]=toPx(p);on?g.lineTo(u,v):g.moveTo(u,v);on=true}else on=false}g.stroke()}
+  /* 左右対称：見る人の右半分を左へ写す */
+  let out=cv;if(sym){out=document.createElement('canvas');out.width=W;out.height=H;const o2=out.getContext('2d');o2.drawImage(cv,W/2,0,W/2,H,W/2,0,W/2,H);o2.translate(W,0);o2.scale(-1,1);o2.drawImage(cv,W/2,0,W/2,H,W/2,0,W/2,H)}
+  const sm=document.createElement('canvas');sm.width=Math.round(W/2);sm.height=H/2;const s2=sm.getContext('2d');s2.imageSmoothingQuality='high';s2.drawImage(out,0,0,sm.width,sm.height);
+  return {url:sm.toDataURL('image/png'),w:sm.width,h:sm.height,uv:p=>{const [u,v]=toPx(p);return [u/W,v/H]},vis,keepSide:p=>view==='B'?p[0]<=.004:p[0]>=-.004}}
+
+/* 縫製指示図：縫い目ごとに、見える位置に番号（縫製仕様の No. と同じ）を置く */
+function callouts(S,arts,sewRows){const st=A().st,out=[],used=new Set();
+  st.seams.forEach((m,k)=>{const no=String(k+1),row=sewRows.find(r=>r.no===no);if(!row)return;const cs=[];for(let c=0;c<S.sa.length;c++)if(S.seamOf[c]===m.id)cs.push(S.sa[c]);if(!cs.length)return;
+    for(const vw of ['F','B']){const L=arts[vw];if(!L)continue;const ok=cs.filter(i=>{const p=[S.x[i],S.y[i],S.z[i]];return L.keepSide(p)&&L.vis(p)});if(ok.length<2)continue;const i=ok[Math.floor(ok.length/2)],[u,v]=L.uv([S.x[i],S.y[i],S.z[i]]);out.push({no,view:vw,u,v});used.add(no);break}
+    if(!used.has(no)&&arts.F){/* 輪郭の上にある縫い目（脇など）：見える判定に入らなくても前に置く */const ok=cs.filter(i=>arts.F.keepSide([S.x[i],S.y[i],S.z[i]]));if(ok.length){const mx=Math.max(...ok.map(q=>Math.abs(S.x[q]))),o2=ok.filter(q=>Math.abs(S.x[q])>mx*.9).sort((p2,q)=>S.y[p2]-S.y[q]),i=o2[Math.floor(o2.length/2)],[u,v]=arts.F.uv([S.x[i],S.y[i],S.z[i]]);out.push({no,view:'F',u,v});used.add(no)}}});
+  const hem=sewRows.find(r=>/裾/.test(r.part||''));if(hem&&arts.F&&!used.has(hem.no)){let lo=null;const ks=S.pieces.map((pp,k)=>k);for(const k of ks){const pp=S.pieces[k];for(let i=pp.start;i<pp.end;i++){const p=[S.x[i],S.y[i],S.z[i]];if(p[0]>.02&&arts.F.vis(p)&&(!lo||p[1]<lo[1]))lo=p}}if(lo){const [u,v]=arts.F.uv([lo[0],lo[1]+.01,lo[2]]);out.push({no:hem.no,view:'F',u,v})}}
+  return out}
+
 /* ---------- 寸法指示図：パーツごとに幅・丈の矢印とコード（寸法表のコードと同じ） ---------- */
 function flatSVG(){const s=spec(),L=fabs();if(!L.length)return '<p class="spmut">型紙がまだありません</p>';
   const lab=(P,d)=>{const r=s.pom.find(x=>x.pc===P.id&&x.dim===d);return r?r.code:''};
@@ -119,6 +236,29 @@ function flatSVG(){const s=spec(),L=fabs();if(!L.length)return '<p class="spmut"
     y+=rh+40}
   return `<svg class="spflat" viewBox="0 0 ${W} ${Math.max(y,200)}" xmlns="http://www.w3.org/2000/svg"><defs>${ar}</defs>${out}</svg>`}
 
+/* 3Dの線画の上に、寸法の矢印と記号（寸法表と同じ記号）を重ねる＝「測り方の図（How to measure）」 */
+function howSVG(vw){const s=spec(),f=s.flat3&&s.flat3[vw],u=s.imgs[vw==='B'?'flatB':'flatF'];if(!f||!u)return '';const W=f.w,H=f.h,M=80;
+  const ar=`<marker id="sph${vw}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>`;let o='';
+  for(const r of s.pom){const g=(s.flat3.pom||[]).find(q=>q.code0===r.code0&&q.view===vw);if(!g)continue;const x1=g.a[0]*W,y1=g.a[1]*H,x2=g.b[0]*W,y2=g.b[1]*H,mx=(x1+x2)/2,my=(y1+y2)/2;
+    o+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#c0392b" stroke-width="${W*.0025}" marker-start="url(#sph${vw})" marker-end="url(#sph${vw})"/><circle cx="${mx}" cy="${my}" r="${W*.02}" fill="#fff" stroke="#c0392b" stroke-width="2.4"/><text x="${mx}" y="${my+W*.009}" font-size="${W*.024}" font-weight="700" fill="#c0392b" text-anchor="middle" font-family="sans-serif">${esc(r.code)}</text>`}
+  return `<svg viewBox="${-M} 0 ${W+M*2} ${H}" xmlns="http://www.w3.org/2000/svg" class="sphow"><defs>${ar}</defs><image href="${u}" x="0" y="0" width="${W}" height="${H}"/>${o}<text x="${W/2}" y="${H-8}" font-size="${W*.024}" text-anchor="middle" fill="#555" font-family="sans-serif">${vw==='B'?'後ろ':'前'}</text></svg>`}
+/* 縫製指示図：線画に番号の丸と引き出し線、横に縫い方の文字 */
+function callSVG(){const s=spec(),f3=s.flat3,uF=s.imgs.flatF,uB=s.imgs.flatB;if(!f3||!f3.F||!uF)return '';const WF=f3.F.w,WB=f3.B&&uB?f3.B.w:0,H=f3.F.h,fs=H*.026,M=Math.round(fs*19),GAP=fs*2,xB=WF+GAP;let o='';
+  /* 前の番号は左へ、後ろの番号は右へ引き出す（左右対称なので、近い側に写した位置に置く） */
+  for(const [vw,x0,W,side] of [['F',0,WF,0],['B',xB,WB,1]]){if(!W)continue;const L=(f3.call||[]).filter(c=>c.view===vw).map(c=>({...c,u:side?Math.max(c.u,1-c.u):Math.min(c.u,1-c.u)})).sort((a,b)=>a.v-b.v);
+    const gap=Math.max(fs*3.2,Math.min(fs*6,H/(L.length+1)));let y=Math.max(fs*2,(H-gap*(L.length-1))/2);
+    for(const c of L){const row=s.sew.find(r=>r.no===c.no);if(!row){y+=gap;continue}const px=x0+c.u*W,py=c.v*H,lx=side?xB+WB+fs*.6:-fs*.6,ta=side?'start':'end';
+      const t1=`${row.part||''}`.replace(/（縫い目\d+）/,''),t2=[row.stitch,row.sa&&row.sa!=='—'?`縫い代${row.sa}`:''].filter(Boolean).join('・');
+      o+=`<polyline points="${px},${py} ${side?xB+WB:0},${y} ${lx},${y}" fill="none" stroke="#2f6fd6" stroke-width="${fs*.09}"/><circle cx="${px}" cy="${py}" r="${fs*.8}" fill="#2f6fd6"/><text x="${px}" y="${py+fs*.36}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">${esc(c.no)}</text>`;
+      o+=`<text x="${lx}" y="${y-fs*.3}" font-size="${fs}" font-weight="700" fill="#1a1a1a" text-anchor="${ta}" font-family="sans-serif">${esc(c.no)}. ${esc(t1.slice(0,17))}</text><text x="${lx}" y="${y+fs*1.05}" font-size="${fs*.85}" fill="#333" text-anchor="${ta}" font-family="sans-serif">${esc(t2.slice(0,21))}</text>`;y+=gap}}
+  const lab=(x,t)=>`<text x="${x}" y="${H-fs*.4}" font-size="${fs}" text-anchor="middle" fill="#555" font-family="sans-serif">${t}</text>`;
+  return `<svg viewBox="${-M} 0 ${WF+(WB?GAP+WB:0)+M*2} ${H}" xmlns="http://www.w3.org/2000/svg" class="sphow"><image href="${uF}" x="0" y="0" width="${WF}" height="${H}"/>${WB?`<image href="${uB}" x="${xB}" y="0" width="${WB}" height="${H}"/>`:''}${o}${lab(WF/2,'前')}${WB?lab(xB+WB/2,'後ろ'):''}</svg>`}
+/* サンプル検品：仕様の寸法と、届いたサンプルの実寸・差・判定（許容差の中か） */
+function fitTable(){const s=spec(),bi=baseIdx(),sz=sizesOf();if(!s.pom.length)return '<p class="spmut">先に「型紙・3Dから全部取り込む」で寸法表を作ってください。</p>';
+  const cell=(r,k)=>{const v=((s.fit||{})[r.code]||{})[k]??'';return `<td><input data-fit="${esc(r.code)}:${k}" value="${esc(v)}"></td>`};
+  const jd=(r,k)=>{const a=parseFloat(((s.fit||{})[r.code]||{})[k]),sp=parseFloat((r.v||[])[bi]),t=parseFloat(r.tol)||0;if(!isFinite(a)||!isFinite(sp))return '<td></td><td></td>';const d=a-sp,ok=Math.abs(d)<=t+1e-9;return `<td class="spg">${d>=0?'+':''}${n1(d)}</td><td class="spg" style="color:${ok?'#1b7f3b':'#c0392b'};font-weight:700">${ok?'OK':'NG'}</td>`};
+  return `<table class="sptb"><thead><tr><th style="width:40px">記号</th><th style="width:22%">測る所</th><th style="width:58px">仕様 ${esc(sz[bi]||'')}</th><th style="width:44px">±</th><th>1st 実寸</th><th style="width:44px">差</th><th style="width:40px">判定</th><th>2nd 実寸</th><th style="width:44px">差</th><th style="width:40px">判定</th><th style="width:24%">修正指示</th></tr></thead><tbody>${s.pom.map(r=>`<tr><td class="spcd">${esc(r.code)}</td><td>${esc(r.name)}</td><td class="spg">${esc((r.v||[])[bi]??'')}</td><td class="spg">${esc(r.tol)}</td>${cell(r,'a1')}${jd(r,'a1')}${cell(r,'a2')}${jd(r,'a2')}${cell(r,'note')}</tr>`).join('')}</tbody></table>`}
+
 /* ---------- 画面 ---------- */
 const img=(k,label,big)=>{const u=spec().imgs[k];return `<figure class="spimg${big?' big':''}" data-img="${k}">${u?`<img src="${u}" alt="${esc(label)}">`:`<div class="spph">${esc(label)}<small>上の「取り込む」か、ここに画像をドロップ</small></div>`}<figcaption>${esc(label)}${u?`<button class="spx" data-rm="${k}" title="外す">×</button>`:''}</figcaption></figure>`};
 const optsOf=k=>k==='status'?STAT:OPTS[k];
@@ -129,7 +269,7 @@ function tbl(key,cols0,rows,o={}){const s=spec(),H=s.colh[key]||{},X=s.colx[key]
   return `<table class="sptb" data-tb="${key}"><thead><tr>${cols.map((c,i)=>`<th${c[2]?` style="width:${c[2]}"`:''}${c[3]?' class="'+c[3]+'"':''}>${/^v\d+$/.test(c[0])||c[0]==='_grade'?esc(c[1]):`<input class="spth" data-colh="${key}:${c[0]}" value="${esc(c[1])}" title="列の名前（書き換えられます）">${i?`<button class="spx spxh" data-coldel="${key}:${c[0]}" title="この列を消す">×</button>`:''}`}</th>`).join('')}<th class="spop"><button class="spx spcadd" data-coladd="${key}" title="列を足す">＋</button></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(([k,,,cl])=>{if(k==='_grade'){const v=(r.v||[]).map(parseFloat);const d=v.length>1&&v.every(isFinite)?v.slice(1).map((x,j)=>x-v[j]):[];const avg=d.length?d.reduce((a,b)=>a+b,0)/d.length:null;return `<td class="spg">${avg==null?'':(avg>=0?'+':'')+n1(avg)}</td>`}
       const v=/^v\d+$/.test(k)&&Array.isArray(r.v)?r.v[+k.slice(1)]:r[k];const dl=OPTS[key+'.'+k]?` list="spdl-${key}-${k}"`:'';return `<td${cl?' class="'+cl+'"':''}><input data-r="${i}" data-c="${k}" value="${esc(v)}"${dl}></td>`}).join('')}<td class="spop"><button class="spx" data-del="${key}:${i}" title="行を削除">×</button></td></tr>`).join('')}</tbody></table><button class="btn spadd" data-add="${key}">＋ 行を追加</button>`}
 const area=(k,cls)=>`<textarea class="spnote ${cls||''}" data-txt="${k}">${esc(spec()[k])}</textarea>`;
-const PAGES=['表紙・デザイン','寸法指示図','寸法表・グレーディング','資材（BOM）','縫製仕様','ラベル・付属位置','洗濯表示・たたみ・改訂履歴','型紙（サイズ展開）','マーキング（用尺）'];
+const PAGES=['表紙・デザイン','寸法指示図（測り方）','寸法表・グレーディング','資材（BOM）','縫製仕様','縫製指示図','ラベル・付属位置','洗濯表示・たたみ・改訂履歴','型紙（サイズ展開）','マーキング（用尺）','サンプル検品・修正指示'];
 /* 型紙のサイズ展開：パーツごとに全サイズの外形を重ねて描く（基準サイズは太線） */
 const SZC=['#2f6fd6','#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#a6761d','#e6ab02'];
 function sizePatSVG(){const g=G(),st=A().st,sz=sizesOf(),bi=baseIdx(),ps=(st.pieces||[]).filter(P=>!P.hidden);if(!ps.length)return'<p class="spmut">パーツがありません</p>';
@@ -153,29 +293,37 @@ function draw(){const el=$('#spec');if(!el||!A()||!A().st)return;const s=spec(),
       <div class="spimgs">${img('flatF','前（フラット図）')}${img('flatB','後ろ（フラット図）')}${img('sketch','デザイン画・参考')}</div></div>
     <div class="spcw"><b>カラー</b>${cws.length?cws.map(c=>`<span>${[...new Set(Object.values(c.map).map(v=>v.color))].slice(0,4).map(col=>`<i style="background:${col}"></i>`).join('')}${esc(c.name)}</span>`).join(''):`<span>${[...new Set(fabs().map(P=>P.color))].slice(0,6).map(col=>`<i style="background:${col}"></i>`).join('')}現在の色</span>`}</div>
     <table class="spappr"><tr>${['デザイナー','パタンナー','生産管理','工場','品質（QC）'].map(k=>`<td><div class="spak">${k}</div><input data-appr="${k}" value="${esc(s.appr[k]||'')}" placeholder="署名・日付"></td>`).join('')}</tr></table>`;
-  const p2=`<div class="spflatw">${flatSVG()}</div><p class="spmut">赤い矢印の記号（A・B…）は「寸法表」の記号と同じです。灰色の両矢印は地の目。点線は内部線（ダーツ・ポケット位置など）。</p>`;
+  const has3=s.flat3&&s.flat3.F&&s.imgs.flatF&&/^data:image\/png/.test(s.imgs.flatF);
+  const p2=has3?`<div class="sp2h">${howSVG('F')}${howSVG('B')}</div><p class="spmut">3Dで着せた服から描いたハンガーイラストに、寸法表の記号（A・B…）の矢印を重ねています。幅は平置きで測った半分の寸法（身幅・裾幅など）。HPS＝首の付け根の肩の点、肩先＝袖付けの縫い目の上。</p>`:`<div class="spflatw">${flatSVG()}</div><p class="spmut">赤い矢印の記号（A・B…）は「寸法表」の記号と同じです。灰色の両矢印は地の目。点線は内部線（ダーツ・ポケット位置など）。3Dで着せてから「型紙・3Dから全部取り込む」を押すと、ハンガーイラストの上に測り方の矢印が出ます。</p>`;
   const p3=`${tbl('pom',[['code','記号','46px','spcd'],['name','測る所','22%'],['how','測り方','20%'],['tol','許容差 ±','58px'],...sz.map((z,i)=>['v'+i,z||'寸法',null,i===bi&&sz.length>1?'spbase':'']),['_grade','ピッチ','52px']],s.pom)}<p class="spmut">${sz.length>1?`色の付いた列が基準サイズ（${esc(sz[bi])}）。ピッチはサイズ間の平均の差です。`:'グレーディングを設定すると、サイズごとの列が自動で出ます。'}</p>`;
   const p4=tbl('bom',[['place','使う所','16%'],['item','資材','11%'],['material','品名・素材','15%'],['comp','組成','9%'],['supplier','仕入れ先','10%'],['art','品番','8%'],['color','色','9%'],['size','巾・サイズ','8%'],['qty','用尺・数量','7%'],['unit','単位','7%']],s.bom)+'<p class="spmut">生地の用尺は有効巾 145cm・ロス 18% で計算した目安です。マーキング後に確定してください。</p>';
   const p5=tbl('sew',[['no','No.','38px'],['part','縫う所','26%'],['stitch','ステッチ（ISO 4915）','24%'],['spi','針目','11%'],['sa','縫い代','58px'],['thread','糸','50px'],['note','注意点','']],s.sew)+`<h4>全体の注意点</h4>${area('notes','sm')}`;
   const p6=`<div class="sp2"><div>${tbl('labels',[['item','ラベル・付属','18%'],['place','付ける位置','34%'],['size','大きさ','12%'],['attach','付け方','20%'],['note','メモ','']],s.labels)}</div>${img('label','ラベル・付属の位置（画像）',1)}</div>`;
   const p7=`<div class="sp3"><div><h4>洗濯表示・取り扱い</h4>${area('care')}<h4>たたみ方・包装</h4>${area('pack')}</div><div><h4>改訂履歴</h4>${tbl('rev',[['r','版','46px'],['date','日付','90px'],['what','変更内容',''],['by','担当','70px']],s.rev)}${img('pattern','型紙（全パーツ）',1)}</div></div>`;
   const p8=sizePatSVG(),p9=markPage();
+  const pC=has3?`<div class="spflatw">${callSVG()}</div><p class="spmut">青い番号は「縫製仕様」の No. と同じです。線の決まり：外形＝太線、縫い目・切り替え＝細線、ステッチ＝点線。</p>`:'<p class="spmut">3Dで着せてから「型紙・3Dから全部取り込む」を押すと、ハンガーイラストに縫い方の番号と引き出し線が付きます。</p>';
+  const pF=`${fitTable()}<p class="spmut">届いたサンプルを平置きで測って「実寸」に入れると、仕様との差と、許容差（±）の中かどうか（OK／NG）が出ます。</p><h4>フィット・修正のコメント</h4>${area('fitNote','sm')}`;
   el.innerHTML=`<div class="spbar"><b>仕様書（テックパック）</b><span class="spsp"></span>
-    <button class="btn" data-act="pat">型紙から全部取り込む</button>
+    <label class="btn" style="cursor:pointer" title="ハンガーイラストを左右対称に描く"><input type="checkbox" data-sym${s.flatSym!==false?' checked':''}> 左右対称</label><button class="btn" data-act="pat" title="3Dで着せた服から、ハンガーイラスト・測り方の図・寸法表・縫製指示図を作ります">型紙・3Dから全部取り込む</button>
     <label class="btn" style="cursor:pointer">デザイン画を追加<input type="file" accept="image/*" data-file="sketch" hidden></label>
     <button class="btn" data-act="print">印刷</button><button class="btn primary" data-act="pdf">PDFで保存</button></div>
-  <div class="sppages">${[p1,p2,p3,p4,p5,p6,p7,p8,p9].map((b,i)=>page(i,b)).join('')}</div>${dls()}`}
+  <div class="sppages">${[p1,p2,p3,p4,p5,pC,p6,p7,p8,p9,pF].map((b,i)=>page(i,b)).join('')}</div>${dls()}`}
 
 /* 3Dの画像のまわりの白い余白を切り落として、服を大きく見せる */
 function trim(url){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
   for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2){const i=(y*c.width+x)*4;if(d[i]<240||d[i+1]<240||d[i+2]<240){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
   if(x1<=x0||y1<=y0)return res(url);const m=Math.round(Math.max(x1-x0,y1-y0)*.04);x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(c.width,x1+m);y1=Math.min(c.height,y1+m);const o=document.createElement('canvas');o.width=x1-x0;o.height=y1-y0;const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,o.width,o.height);og.drawImage(c,-x0,-y0);res(o.toDataURL('image/jpeg',.9))};im.onerror=()=>res(url);im.src=url})}
 async function capture(){const app=A();if(!app.shot3D){X().toast('3Dが準備できていません');return}const u={};for(const k of ['front','back','side'])u[k]=await trim(app.shot3D(k));commit(s=>Object.assign(s.imgs,u));draw();X().toast('3Dの正面・背面・横を取り込みました')}
-function fromPattern(){const u=patternURL();const keep=(arr,auto)=>[...auto,...arr.filter(r=>!r.auto)];
-  const fF=hangerSVG('F'),fB=hangerSVG('B');commit(s=>{if(u)s.imgs.pattern=u;if(fF)s.imgs.flatF=fF;if(fB)s.imgs.flatB=fB;s.pom=keep(s.pom,autoPOM());s.bom=keep(s.bom,autoBOM());s.sew=keep(s.sew,autoSEW());if(!s.labels.some(r=>!r.auto))s.labels=autoLabels();
+function fromPattern(){const u=patternURL();const keep=(arr,auto)=>[...auto,...arr.filter(r=>!r.auto)];const S=X()&&X().S;
+  let R=null,arts={};try{R=read3D();if(R&&S){const sym=spec().flatSym!==false;arts={F:lineArt('F',S,sym),B:lineArt('B',S,sym)}}}catch(e){console.warn('3D読み取り',e);R=null;arts={}}
+  const sew=autoSEW(),f3=arts.F?{F:{w:arts.F.w,h:arts.F.h},B:arts.B?{w:arts.B.w,h:arts.B.h}:null,pom:[],call:[]}:null;
+  let pom=R&&R.rows.length>2?R.rows:autoPOM();if(f3&&R){for(const r of R.rows){r.code0=r.code;const L=arts[r.view]||arts.F;if(r.seg&&L)f3.pom.push({code0:r.code,view:arts[r.view]?r.view:'F',a:L.uv(r.seg.a),b:L.uv(r.seg.b)})}try{f3.call=callouts(S,arts,sew)}catch(e){console.warn(e)}}
+  pom=pom.map(r=>{const o={...r};delete o.seg;delete o.view;return o});
+  const fF=arts.F?arts.F.url:hangerSVG('F'),fB=arts.B?arts.B.url:hangerSVG('B');commit(s=>{if(u)s.imgs.pattern=u;if(fF)s.imgs.flatF=fF;if(fB)s.imgs.flatB=fB;s.flat3=f3;s.pom=keep(s.pom,pom);s.bom=keep(s.bom,autoBOM());s.sew=keep(s.sew,sew);if(!s.labels.some(r=>!r.auto))s.labels=autoLabels();
     if(!s.rev.length)s.rev.push({r:s.info.rev||'1',date:today(),what:'初版',by:s.info.designer||''});
-    const gr=A().st.grading;if(gr&&gr.sizes&&!s.info.sizes){s.info.sizes=gr.sizes.join('・');s.info.base=gr.base||''}if(!s.info.fabric){const f=s.bom.find(r=>r.item==='表地');if(f)s.info.fabric=f.material}});
-  draw();X().toast('型紙からフラット図（前・後ろ）・寸法指示図・寸法表・資材・縫製・ラベルを取り込みました（自分で書いた行はそのまま）')}
+    const gr=A().st.grading;if(gr&&gr.sizes&&!s.info.sizes){s.info.sizes=gr.sizes.join('・');s.info.base=gr.base||''}if(!s.info.fabric){const f=s.bom.find(r=>r.item==='表地');if(f)s.info.fabric=f.material}
+    if(!s.info.category&&R)s.info.category={pants:'パンツ',skirt:'スカート',dress:'ワンピース'}[R.kind]||''});
+  draw();X().toast(f3?'3Dからハンガーイラスト（前・後ろ）・測り方の図・寸法表（HPS・身幅・肩幅など）・縫製指示図を作りました（自分で書いた行はそのまま）':'型紙からフラット図・寸法表・資材・縫製・ラベルを取り込みました。3Dで着せてから押すと、3Dから測ります')}
 function readImg(file,k){if(!file||!/^image\//.test(file.type))return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,1600/Math.max(im.width,im.height));c.width=im.width*sc;c.height=im.height*sc;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.88);commit(s=>{s.imgs[k]=u});draw()};im.src=fr.result};fr.readAsDataURL(file)}
 /* PDF：入力欄を文字に置き換えた、きれいなページだけのHTMLを作る */
 function cleanHTML(){const src=$('#spec .sppages');if(!src)return '';const c=src.cloneNode(true);
@@ -199,13 +347,15 @@ function bind(){const el=$('#spec');if(!el||el.__b)return;el.__b=1;
     if(t.dataset.info){const k=t.dataset.info,v=t.value;commit(s=>{s.info[k]=v});draw();return}
     if(t.dataset.flab){const k=t.dataset.flab,v=t.value;commit(s=>{const f=s.flist.find(f=>f.k===k);if(f)f.label=v});return}
     if(t.dataset.colh){const [tb,k]=t.dataset.colh.split(':'),v=t.value;commit(s=>{(s.colh[tb]=s.colh[tb]||{})[k]=v});return}
+    if(t.dataset.fit){const [c,k]=t.dataset.fit.split(':'),v=t.value;commit(s=>{s.fit=s.fit||{};(s.fit[c]=s.fit[c]||{})[k]=v});draw();return}
+    if(t.hasAttribute('data-sym')){const v=t.checked;commit(s=>{s.flatSym=v});return}
     if(t.dataset.appr){const k=t.dataset.appr,v=t.value;commit(s=>{s.appr[k]=v});return}
     if(t.dataset.txt){const k=t.dataset.txt,v=t.value;commit(s=>{s[k]=v});return}
     if(t.dataset.r!=null){const tb=t.closest('[data-tb]').dataset.tb,i=+t.dataset.r,c=t.dataset.c,v=t.value;commit(s=>{const r=s[tb][i];if(!r)return;delete r.auto;if(/^v\d+$/.test(c)){r.v=r.v||[];r.v[+c.slice(1)]=v}else r[c]=v});if(tb==='pom')draw()}});
   el.addEventListener('dragover',e=>{if(e.target.closest('[data-img]'))e.preventDefault()});
   el.addEventListener('drop',e=>{const f=e.target.closest('[data-img]');if(!f)return;e.preventDefault();readImg(e.dataTransfer.files[0],f.dataset.img)})}
 
-const CSS2='.spleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin:0 0 4px}.spleg i{display:inline-block;width:14px;height:3px;margin-right:4px;vertical-align:middle}.spmk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.spmk svg{max-height:110mm!important}';
+const CSS2='.sp2h{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}.sphow{width:100%;height:100%;max-height:610px;border:1px solid #ddd;background:#fff}.spflatw .sphow{border:0}.spleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin:0 0 4px}.spleg i{display:inline-block;width:14px;height:3px;margin-right:4px;vertical-align:middle}.spmk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.spmk svg{max-height:110mm!important}';
 const CSS=CSS2+`.sppage{width:1123px;height:794px;box-sizing:border-box;background:#fff;color:#1a1a1a;padding:22px 28px 16px;box-shadow:0 4px 18px rgba(0,0,0,.45);font:11px/1.4 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;flex-direction:column;overflow:hidden}
 .sphd{display:grid;grid-template-columns:200px 1fr 400px;align-items:stretch;border:1.5px solid #1a1a1a;margin-bottom:10px}
 .spbr{font-size:17px;font-weight:800;letter-spacing:.06em;padding:6px 10px;border-right:1.5px solid #1a1a1a;display:flex;flex-direction:column;justify-content:center}.spbr small{font-size:10px;font-weight:500;color:#666;letter-spacing:0}
@@ -235,5 +385,5 @@ const CSS=CSS2+`.sppage{width:1123px;height:794px;box-sizing:border-box;backgrou
 .sppage .spnote{width:100%;box-sizing:border-box;min-height:120px;border:1px solid #ccc;border-radius:0;padding:6px;font:inherit;color:#111;background:#fff;resize:vertical}.sppage .spnote.sm{min-height:70px}.sptxt{border:1px solid #ccc;padding:6px;min-height:60px}
 .sp2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;flex:1;min-height:0}.sp3{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}.sp3>div{display:flex;flex-direction:column;min-height:0}`;
 function css(){if(document.getElementById('spec-css'))return;const s=document.createElement('style');s.id='spec-css';s.textContent=CSS;document.head.appendChild(s)}
-PS.spec={open(){css();bind();draw()},draw,flatSVG,cleanHTML,CSS};
+PS.spec={open(){css();bind();draw()},draw,flatSVG,cleanHTML,CSS,read3D,cut3};
 })();
