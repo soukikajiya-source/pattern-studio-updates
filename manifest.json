@@ -1,7 +1,7 @@
 {
- "version": "0.12.98",
+ "version": "0.12.99",
  "minShell": "0.5.0",
- "notes": "パーツの役割（襟・見返し・カフスなど）を右クリックで設定・衿ぐりから襟を自動作成・仕様書の縫い代対応",
+ "notes": "A（ダイレクト選択）でどのパスのアンカーもつかめる・Shiftで追加、襟が3Dで折り返すように",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "8fb1016f251780dd1a2cff28baf90fda1602147b6ac1e3bf2e39f461f7eedea1"
+   "sha256": "ec299d9dee1651653f4c1938d4f5e729e9d2387e4250539b8880f6aca6d46f48"
   },
   {
    "path": "js/cloth.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "ba1802f1792ec7888ab6e93138a54cc2cee51e90de4107df2199a0350644a126"
+   "sha256": "ef9a0402c7af256d71c950824c2cd99b152cd2f29ae6bfaec26bd7a8a0f585d6"
   },
   {
    "path": "js/geom.js",
@@ -97,7 +97,7 @@
   },
   {
    "path": "js/roles.js",
-   "sha256": "753216a294dc7da244c5a93bfceb772748ca9999b0da8f058373baf85debc596"
+   "sha256": "3895046ab6bdb81490189474da6ac90b18ed2af8b1d21d58b9ae156a10c3b165"
   },
   {
    "path": "js/seamfin.js",

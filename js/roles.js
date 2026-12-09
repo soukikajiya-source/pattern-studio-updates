@@ -15,8 +15,8 @@ function lineAcross(P,t){const b=bb(P),hz=b.w>=b.h;if(hz){const y=b.y0+b.h*t;ret
 function clip(P,L){try{const F=G.flat(P.pts),n=F.length,dx=L.b.x-L.a.x,dy=L.b.y-L.a.y,ts=[];for(let i=0;i<n;i++){const p=F[i],q=F[(i+1)%n],ex=q.x-p.x,ey=q.y-p.y,den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)continue;const t=((p.x-L.a.x)*ey-(p.y-L.a.y)*ex)/den,u=((p.x-L.a.x)*dy-(p.y-L.a.y)*dx)/den;if(u>=0&&u<=1)ts.push(t)}
   if(ts.length<2)return L;const t0=Math.min(...ts),t1=Math.max(...ts),a={x:+(L.a.x+dx*t0).toFixed(2),y:+(L.a.y+dy*t0).toFixed(2)},b={x:+(L.a.x+dx*t1).toFixed(2),y:+(L.a.y+dy*t1).toFixed(2)};return{...L,a,b}}catch(_){return L}}
 function dropRoleLines(P){if(P.lines)P.lines=P.lines.filter(l=>!l.role)}
-function setRole(P,r){dropRoleLines(P);delete P.role;if(r==='none'){delete P.layer;return'役割を外しました'}
-  P.role=r;const add=(t,fold,why)=>{const L=clip(P,lineAcross(P,t));L.fold=fold;L.role=r;(P.lines||(P.lines=[])).push(L);return L};
+function setRole(P,r){dropRoleLines(P);if(P.role&&['collar','stand','cuff','waist','placket'].includes(P.role))delete P.fuse;delete P.role;if(r==='none'){delete P.layer;return'役割を外しました'}
+  P.role=r;/* 襟・台衿・カフス・ベルト・前立ては接着芯を貼る（形が立つ） */if(['collar','stand','cuff','waist','placket'].includes(r))P.fuse=true;const add=(t,fold,why)=>{const L=clip(P,lineAcross(P,t));L.fold=fold;L.role=r;(P.lines||(P.lines=[])).push(L);return L};
   switch(r){
     case'collar':{/* 衿ぐり側（長い辺の下）から 4割の所で返る：返り線を 180° の折り目に */add(.6,180);P.layer=2;P.slot='around';return'襟にしました：返り線（折り目 180°）を入れて、身頃の上に重ねます。折り目は内部線なので位置を動かせます'}
     case'stand':P.layer=1;P.slot='around';return'台衿・スタンドカラーにしました：身頃の上に重ねて立たせます'
@@ -40,10 +40,10 @@ function band(L,h,lift,tip){const m=L/2,k=L*.18;const P0=pt(0,-lift,{ho:{x:k,y:l
 function makeCollar(v,sides,P0){const A=app(),st=A.st,Ltot=sides.reduce((t,s)=>t+sideLen(s),0)*(v.len==='x2'?2:1);if(Ltot<5){toast('衿ぐりの辺が短すぎます');return null}
   const by=Math.max(...st.pieces.filter(q=>!q.hidden).map(q=>{const b=bb(q);return b.y0+b.h+q.oy}));const ox=(P0?P0.ox+bb(P0).x0:0);let oy;
   const lift0=Math.min(2.5,Ltot*.04),wv=+v.w||7,hv=+v.hb||3,need=v.type==='shirt'?(hv+lift0)+4+(wv+lift0):v.type==='convert'?hv+wv+lift0:v.type==='stand'?hv+lift0:0;const oy2=by+8+need;
-  const fab=P0?P0.fabric:'cotton',col=P0?P0.color:'#2f4a7a';const made=[];oy=oy2;const mk=(name,pts,o)=>{const Q=PS.newPiece(name,[],Object.assign({ox,oy,fabric:fab,color:col,slot:'around',top:1.5,sa:P0?P0.sa??1:1},o));Q.pts=pts;delete Q.flat3;delete Q.fresh3;st.pieces.push(Q);made.push(Q);return Q};
+  const fab=P0?P0.fabric:'cotton',col=P0?P0.color:'#2f4a7a';const made=[];oy=oy2;const mk=(name,pts,o)=>{const Q=PS.newPiece(name,[],Object.assign({ox,oy,fabric:fab,color:col,slot:'around',top:1.5,fuse:true,sa:P0?P0.sa??1:1},o));Q.pts=pts;delete Q.flat3;delete Q.fresh3;st.pieces.push(Q);made.push(Q);return Q};
   const lift=Math.min(2.5,Ltot*.04),w=+v.w||7,hb=+v.hb||3,tip=v.tip==='point'?1.5:0;let neckP;
   if(v.type==='stand'){neckP=mk('スタンドカラー',band(Ltot,hb,lift,0),{role:'stand',layer:1})}
-  else if(v.type==='shirt'){neckP=mk('台衿',band(Ltot,hb,lift,0),{role:'stand',layer:1});const C=mk('上衿',band(Ltot,w,lift*.6,tip),{role:'collar',layer:2});C.oy=by+8+w+lift*.6;
+  else if(v.type==='shirt'){neckP=mk('台衿',band(Ltot,hb,lift,0),{role:'stand',layer:1});const C=mk('上衿',band(Ltot,w,lift*.6,tip),{role:'collar',layer:2});C.oy=by+8+w+lift*.6;/* 上衿は付け根の少し上で外へ返る（返り線） */{const L=clip(C,lineAcross(C,.8));L.fold=180;L.role='collar';C.lines.push(L)}
     /* 台衿の上辺 ↔ 上衿の下辺 */const n=neckP.pts,c=C.pts;st.seams.push({id:G.uid('s'),a:{p:neckP.id,from:n[3].id,to:n[5].id},b:{p:C.id,from:c[0].id,to:c[2].id},rev:true})}
   else if(v.type==='convert'){neckP=mk('一枚衿',band(Ltot,hb+w,lift,tip),{role:'collar',layer:2});const b=bb(neckP),y=-lift-hb;const L={id:G.uid('l'),a:{x:b.x0-1,y},b:{x:b.x0+b.w+1,y},kind:'internal',fold:180,role:'collar'};neckP.lines.push(clip(neckP,L))}
   else{/* フラットカラー：内側の弧が衿ぐりの長さになる半円の帯 */const r=Ltot/Math.PI,R=r+w,N=8,pts=[];for(let k=0;k<=N;k++){const a=Math.PI-Math.PI*k/N;pts.push(pt(r*Math.cos(a)+R,-r*Math.sin(a)+R))}for(let k=N;k>=0;k--){const a=Math.PI-Math.PI*k/N;pts.push(pt(R*Math.cos(a)+R,-R*Math.sin(a)+R))}neckP=mk('フラットカラー',pts,{role:'collar',layer:1});neckP.flatNeck=N}

@@ -398,7 +398,7 @@ function down(e){
   /* ペンで ⌘（Ctrl）を押している間は一時的にダイレクト選択（イラレと同じ）。描いている途中で何もない所を ⌘クリックしたら、そこで線を終える */
   if(tool==='pen'&&(e.metaKey||e.ctrlKey)&&!e.altKey&&e.button===0){if(pen&&pen.pts.length&&!(h.pt||h.hd||h.eh||h.il||h.pc)){closePen(true);return}tool='direct'}
   /* アンカーを優先：点の近く（9px 以内）をクリックしたら、辺や縫い目より先にその点を選ぶ */
-  if(['direct','aconv','adel','curve','pen'].includes(tool)&&!h.hd&&e.button===0){const na=nearAnchor(q,8);if(na){const el=svg.querySelector(`.pt[data-p="${na.P.id}"][data-i="${na.i}"]`);if(el){h.pt=el;h.eh=null;h.sm=null}}}svg.setPointerCapture(e.pointerId);
+  if(['direct','aconv','adel','curve','pen'].includes(tool)&&!h.hd&&e.button===0){const na=nearAnchor(q,8);if(na&&!na.P.locked&&!na.P.hidden){/* イラレと同じ：選んでいないパスのアンカーも A でそのままつかめる（点が描かれていなくても） */const el=svg.querySelector(`.pt[data-p="${na.P.id}"][data-i="${na.i}"]`)||{dataset:{p:na.P.id,i:String(na.i)},classList:{contains:k=>k==='pt'},closest:()=>null,getAttribute:()=>null};h.pt=el;h.eh=null;h.sm=null;h.pc=null}}svg.setPointerCapture(e.pointerId);
   if(space)E.spaceUsed=true;
   if(pre&&pre.k==='dartp'&&e.button===0&&!space){dartApply();return}
   if(pre&&pre.k==='pleatp'&&e.button===0&&!space){if(pre.stage===1){pre.stage=2;pleatHint();render()}else pleatApply();return}
@@ -434,8 +434,8 @@ function down(e){
   /* 選んでいないパーツには触れない：別のパーツをクリックしたら、まず選ぶだけ（編集はしない） */
   if(['rotate','dart','tuck','pleat','notch','button','print','satool','seg','direct','stitch','pen','iline','irect','iell','ipoly','aadd','adel','aconv','curve','reflect','scale'].includes(tool)&&!(pre&&pre.click)&&!cdraft){
     const el=h.pt||h.hd||h.eh||h.il||h.bt||h.pr||h.nt||h.st||h.ish||h.pc;let T=el?pc(el.dataset.p):pieceAt(q);if(tool==='pen'&&(pen||!h.eh))T=null;
-    if(T&&!canEdit(T)&&['direct','curve','aconv','aadd','adel'].includes(tool)&&!T.locked){/* 点・線の道具は、別のパーツでもそのまま編集できる（イラストレーターと同じ） */app.select({type:'piece',p:T.id})}
-    else if(T&&!canEdit(T)){E.pivot=null;app.select({type:'piece',p:T.id});app.hint(`「${T.name}」を選びました（このツールで編集できるのは選んでいるパーツだけです）。もう一度クリックで編集します`);render();return}}
+    if(T&&!canEdit(T)&&['direct','curve','aconv','aadd','adel'].includes(tool)&&!T.locked&&!(e.shiftKey&&['point','edge'].includes(app.sel.type))){/* 点・線の道具は、別のパーツでもそのまま編集できる（イラストレーターと同じ） */app.select({type:'piece',p:T.id})}
+    else if(T&&!canEdit(T)&&!(e.shiftKey&&['direct','curve','aconv','aadd','adel'].includes(tool)&&['point','edge'].includes(app.sel.type))){E.pivot=null;app.select({type:'piece',p:T.id});app.hint(`「${T.name}」を選びました（このツールで編集できるのは選んでいるパーツだけです）。もう一度クリックで編集します`);render();return}}
   /* 回転ツール：クリックで回転の中心、ドラッグで回転（Shiftで45°ずつ） */
   if(['rotate','scale','reflect'].includes(tool)&&(mixMany()||mixGet().D.length)){/* 選んでいる物（パーツ・内部線・ガイド）をまとめて変形。クリックだけなら基準点を置く（リフレクトはクリックで反転、Shift で上下） */const b=mixBox();if(b){const c=E.pivot||{x:b.cx,y:b.cy};
       if(tool==='reflect'){if(e.altKey){E.pivot=q;render();app.hint('リフレクトの基準点を決めました');return}xRefl(e.shiftKey,E.pivot);app.hint(e.shiftKey?'上下に反転しました（Shiftなしで左右）':'左右に反転しました（Shift＋クリックで上下）');return}
