@@ -1,7 +1,7 @@
 {
- "version": "0.12.94",
+ "version": "0.12.95",
  "minShell": "0.5.0",
- "notes": "仕様書をプロ仕様に（3Dからハンガーイラスト・寸法・縫製指示図）",
+ "notes": "3Dの選択を黄色に・グリッド分割数の修正（仕様書の更新も含む）",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "383c7b6167305a9c52076a2183d56257bd5647acf3858a2817659f5fb65ff918"
+   "sha256": "85968a72aa0dfa051594751c8161ba1ee511c18b44ff14522a493cb6f135e826"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "68b930c2b4fbe9d3371588cd0eeb212636b01eff3afb83a2947ebc7087cd6358"
+   "sha256": "5a7f99b38bc48373bdd967b10a0818a4de93f34e320bf2491b4a463eac3e2688"
   },
   {
    "path": "js/cloth.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "2060cd0f63989f0e7afffd79bc3f7b1a0131350605774644d0e0fb1b00527747"
+   "sha256": "74c379a39f13d32de4063e0a46d004e5a439be10dc692905c1506068ffc96003"
   },
   {
    "path": "js/geom.js",
