@@ -1,11 +1,11 @@
 {
- "version": "0.12.97",
+ "version": "0.12.98",
  "minShell": "0.5.0",
- "notes": "縫い代の始末（おすすめ付き）・突き合わせツール・線の太さ・スマートガイド平行/垂直・アンカー削除修正ほか",
+ "notes": "パーツの役割（襟・見返し・カフスなど）を右クリックで設定・衿ぐりから襟を自動作成・仕様書の縫い代対応",
  "files": [
   {
    "path": "index.html",
-   "sha256": "a591ab1c303ba1443d221df63352b671f39da00e758c9bcfd63c945236451da4"
+   "sha256": "4bf47f3109975256abb9e0b915ce22145a0bb261c8ef87a96d569be36c755dc6"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "eeb7ea035c077edd31f3767c862bf90632d44251110e48ef9c2986ba936891b0"
+   "sha256": "32ee9aacded4aeb0f7a8ac7611f000cc763f3eb07ac693ced5419bb7901d91cf"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "53c195d0c3d01857ff3a7804d755a60cbb6f2073947f5a403945f71a1430688f"
+   "sha256": "8fb1016f251780dd1a2cff28baf90fda1602147b6ac1e3bf2e39f461f7eedea1"
   },
   {
    "path": "js/cloth.js",
@@ -96,12 +96,16 @@
    "sha256": "c3f6bde59607af863dc06e7599745070e1e5517e85512a1e34af2e35245b2a1a"
   },
   {
+   "path": "js/roles.js",
+   "sha256": "753216a294dc7da244c5a93bfceb772748ca9999b0da8f058373baf85debc596"
+  },
+  {
    "path": "js/seamfin.js",
    "sha256": "55afd7154515bd30c3382fd4973d857764bb81436624bf4e61d5a81b069d43b2"
   },
   {
    "path": "js/spec.js",
-   "sha256": "66e03174a60bac6e36e860380a1c6bc2787c00ee0074d138d516e027c24c70c8"
+   "sha256": "74ebf8892eb9da0a339b0f5384a2d431752eee0a9aed6360ebe2cdd3e030a565"
   },
   {
    "path": "js/theme.js",
