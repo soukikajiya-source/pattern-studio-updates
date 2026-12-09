@@ -55,16 +55,27 @@ const ISO={plain:['301 本縫い ＋ 504 ロック（割り）','1.0'],felled:['
 /* 縫い代の始末（倒す向き）と、縫わない端の始末。名前はアプリの一覧（app.STYPE・SDIR・EFIN）があればそれを使う */
 const STY0={plain:'割る',felled:'折り伏せ縫い',french:'袋縫い',overlock:'片倒し',bind:'パイピング始末',flat:'フラットシーマ',mfell:'三つ巻き縫い（巻き伏せ）'};
 const EFIN0={hem3:'三つ折り＋まつり縫い',hem3s:'三つ折り＋ステッチ',hem2:'ロック＋折り返し＋まつり縫い',hem2s:'ロック＋折り返し＋ステッチ',roll:'三つ巻き',lock:'ロック始末',bind:'パイピング（バインダー）',raw:'裁ち切り（始末なし）'};
-const EISO={hem3:['301 本縫い（三つ折り）＋ 103 すくい縫い','2.5'],hem3s:['301 本縫い（三つ折り端ミシン）','2.5'],hem2:['504 ロック ＋ 103 すくい縫い（折り返し）','3.0'],hem2s:['504 ロック ＋ 301 本縫い（折り返しステッチ）','2.5'],roll:['301 本縫い（三つ巻き）','0.6'],lock:['504 3本ロック（端始末）','0.5'],bind:['301 本縫い（バインダー）','0.7'],raw:['始末なし','—']};
+const EISO={hem3:['301 本縫い（三つ折り）＋ 103 すくい縫い','2.5'],hem3m:['301 本縫い（三つ折り）＋ 103 すくい縫い','2.5'],hem3s:['301 本縫い（三つ折り端ミシン）','2.5'],hem2:['504 ロック ＋ 103 すくい縫い（二つ折り）','3.0'],hem2m:['504 ロック ＋ 103 すくい縫い（二つ折り）','3.0'],hem2s:['504 ロック ＋ 301 本縫い（二つ折りステッチ）','2.5'],
+  okum:['504 ロック ＋ 103 奥まつり','3.0'],blind:['103 すくい縫い（ブラインドミシン）','3.0'],hand:['手まつり（千鳥がけ）','3.0'],roll:['301 本縫い（三つ巻き）','0.6'],rlock:['504 巻きロック','0.3'],facing:['301 本縫い（見返し付け ＋ コバ押さえ）','1.0'],bias:['301 本縫い（バイアス始末）','0.7'],bindE:['301 本縫い（パイピング）','0.7'],bind:['301 本縫い（パイピング）','0.7'],
+  cover:['406 カバーステッチ','2.0'],binder:['406 カバーステッチ（バインダー）','—'],rib:['514 4本ロック（リブ付け）','1.0'],lock:['504 3本ロック（端始末）','0.5'],heat:['ヒートカット（ミシンなし）','—'],raw:['始末なし（切りっぱなし）','—']};
+/* 縫製ごとの始末（PS.seamfin の m.fin）から ISO の縫い目 */
+const FISO={lock2:['301 本縫い ＋ 504 ロック（2枚合わせ）','1.0'],lock:['301 本縫い ＋ 504 ロック（割り）','1.0'],ilock:['516 安全縫い（インターロック）','0.7'],flatlock:['607 フラットシーマ','0.6'],french:['301 本縫い（袋縫い）','1.0'],felled:['401 二重環縫い（折り伏せ）','1.0'],mfell:['401 二重環縫い（巻き伏せ・2本ステッチ）','1.0'],
+  warifuse:['301 本縫い（割り伏せ）','1.0'],double:['301 本縫い（二重縫い）','1.0'],hashi:['301 本縫い（縫い代の端ミシン）','1.5'],bind:['301 本縫い（パイピング）','1.0'],hong:['301 本縫い（ハンブルグ始末）','1.5'],binder:['406 カバーステッチ（バインダー）','0.7'],zig:['301 本縫い ＋ 304 ジグザグ','1.0'],pinking:['301 本縫い（ピンキング）','1.0'],heat:['301 本縫い（ヒートカット）','1.0'],flat:['607 フラットシーマ','0.6'],raw:['301 本縫い（切りっぱなし）','1.0']};
+const SISO={press:'301 押さえステッチ',koba:'301 コバステッチ',ditch:'301 落としミシン',wari:'301 割りステッチ（両側）',dn2:'401 二本針ステッチ',dn3:'401 三本針ステッチ',cover:'406 カバーステッチ',zz:'304 千鳥',hoshi:'星止め',hand:'手まつり'};
+const SF=()=>PS.seamfin||{};
 const lab=(o,k,d)=>{const t=o&&o[k];return typeof t==='string'?t:(t&&(t.name||t.label))||d[k]||k};
-function finOf(m,nm){const app=A(),st=m.stype||'plain',name=lab(app.STYPE&&{...app.STYPE,plain:'割る',overlock:'片倒し'},st,STY0).replace(/^地縫い（割る）$/,'割る').replace(/^ロック始末（片倒し）$/,'片倒し');
+function finOf(m,nm){const F=SF();
+  if(m.press||m.fin){const pr=m.press&&m.press!=='none'?(m.press==='a'?`片倒し・${nm(m.a)}側へ`:m.press==='b'?`片倒し・${nm(m.b)}側へ`:lab(F.PRESS,m.press,{})):'',fn=m.fin&&m.fin!=='none'?lab(F.FIN,m.fin,{}):'';return [pr,fn].filter(Boolean).join('・')||'—'}
+  const app=A(),st=m.stype||'plain',name=lab(app.STYPE&&{...app.STYPE,plain:'割る',overlock:'片倒し'},st,STY0).replace(/^地縫い（割る）$/,'割る').replace(/^ロック始末（片倒し）$/,'片倒し');
   const d=m.sdir,dir=d==='fhigh'?'前高（縫い代は後ろへ）':d==='bhigh'?'後ろ高（縫い代は前へ）':d==='a'?`${nm(m.a)}側へ倒す`:d==='b'?`${nm(m.b)}側へ倒す`:'';
   if(st==='plain'&&!dir)return '割る（縫い代を左右に開く）';return dir?`${name}・${dir}`:name}
+/* ステッチと補強（メモ欄へ） */
+const extraOf=m=>{const F=SF(),o=[];if(m.stitch&&m.stitch!=='none')o.push(lab(F.STITCH,m.stitch,{}));if(m.reinf&&m.reinf!=='none')o.push(lab(F.REINF,m.reinf,{}));return o.join('・')};
 function autoSEW(){const st=A().st,rows=[];let no=1;const sa=P=>P&&P.sa>0?n1(P.sa):'1.0';
   st.seams.forEach((m,k)=>{const ps=G().parts(m.a).concat(G().parts(m.b)).map(q=>st.pieces.find(p=>p.id===q.p)).filter(Boolean),nm=x=>[...new Set(G().parts(x).map(q=>(st.pieces.find(p=>p.id===q.p)||{}).name).filter(Boolean))].join('・');
-    const I=(m.stype||'plain')==='plain'&&m.sdir?['301 本縫い ＋ 504 ロック（2枚一緒に・片倒し）','1.0']:ISO[m.stype||'plain']||ISO.plain,kind=m.kind==='dart'?['301 本縫い（ダーツ）','—']:m.kind==='tuck'?['301 本縫い（タック）','—']:m.kind==='pleat'?['301 本縫い（プリーツ押さえ）','—']:m.kind==='zipper'?['301 本縫い（ファスナー付け・片押さえ）','1.0']:I;
-    rows.push({no:String(no++),part:`${nm(m.a)} × ${nm(m.b)}（縫い目${k+1}）`,stitch:kind[0],fin:m.kind?(m.kind==='zipper'?'片倒し':'—'):finOf(m,nm),spi:'13〜14針／3cm',sa:kind[1]==='—'?'—':sa(ps[0]),thread:'#60',note:m.pucker?`いせ ${m.pucker}%`:'',auto:1})});
-  /* 縫わない端（裾・袖口・衿ぐりなど）の始末 */let anyFin=false;for(const P of st.pieces){if(P.hidden)continue;for(const [aid,f] of Object.entries(P.finE||{})){if(!f)continue;anyFin=true;const I=EISO[f]||['',''];rows.push({no:String(no++),part:`${P.name}（端の始末）`,stitch:I[0],fin:lab(A().EFIN,f,EFIN0),spi:f==='raw'?'—':'12針／3cm',sa:I[1],thread:f==='lock'?'ウーリー #90':'#60',note:'',fe:P.id+':'+aid,auto:1})}}
+    const I=m.fin&&FISO[m.fin]?[FISO[m.fin][0]+(m.stitch&&SISO[m.stitch]&&!(m.fin==='mfell'&&m.stitch==='dn2')?` ＋ ${SISO[m.stitch]}`:''),FISO[m.fin][1]]:m.stitch&&SISO[m.stitch]?[`301 本縫い ＋ ${SISO[m.stitch]}`,'1.0']:(m.stype||'plain')==='plain'&&m.sdir?['301 本縫い ＋ 504 ロック（2枚一緒に・片倒し）','1.0']:ISO[m.stype||'plain']||ISO.plain,kind=m.kind==='dart'?['301 本縫い（ダーツ）','—']:m.kind==='tuck'?['301 本縫い（タック）','—']:m.kind==='pleat'?['301 本縫い（プリーツ押さえ）','—']:m.kind==='zipper'?['301 本縫い（ファスナー付け・片押さえ）','1.0']:I;
+    rows.push({no:String(no++),part:`${nm(m.a)} × ${nm(m.b)}（縫い目${k+1}）`,stitch:kind[0],fin:m.kind?(m.kind==='zipper'?'片倒し':'—'):finOf(m,nm),spi:'13〜14針／3cm',sa:kind[1]==='—'?'—':sa(ps[0]),thread:'#60',note:[m.kind?'':extraOf(m),m.pucker?`いせ ${m.pucker}%`:''].filter(Boolean).join('・'),auto:1})});
+  /* 縫わない端（裾・袖口・衿ぐりなど）の始末 */let anyFin=false;for(const P of st.pieces){if(P.hidden)continue;for(const [aid,f] of Object.entries(P.finE||{})){if(!f||f==='none')continue;anyFin=true;const I=EISO[f]||['',''];rows.push({no:String(no++),part:`${P.name}（端の始末）`,stitch:I[0],fin:lab(SF().EDGE||A().EFIN,f,EFIN0),spi:f==='raw'?'—':'12針／3cm',sa:I[1],thread:f==='lock'?'ウーリー #90':'#60',note:'',fe:P.id+':'+aid,auto:1})}}
   for(const P of st.pieces)for(const S of P.stitches||[])rows.push({no:String(no++),part:P.name,stitch:'301 本縫い（端ミシン・押さえ）',spi:S.len?`${Math.round(3/S.len)}針／3cm`:'12針／3cm',sa:'—',thread:'#30',note:`端から ${S.off??''}cm`,auto:1});
   if(fabs().length&&!anyFin)rows.push({no:String(no++),part:'裾・袖口',stitch:'406 カバーステッチ（三つ折り）',fin:'三つ折り',spi:'12針／3cm',sa:'2.5',thread:'#60',note:'',auto:1});
   return rows}

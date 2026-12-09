@@ -1,7 +1,7 @@
 {
- "version": "0.12.97",
+ "version": "0.12.98",
  "minShell": "0.5.0",
- "notes": "縫い代の始末（おすすめ付き）・突き合わせツール・線の太さ・スマートガイド平行/垂直・アンカー削除修正ほか",
+ "notes": "仕様書が新しい縫い代の設定（倒し方・始末・ステッチ・補強・辺の始末）に対応",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "53c195d0c3d01857ff3a7804d755a60cbb6f2073947f5a403945f71a1430688f"
+   "sha256": "aefb22f45af23f514c9bcca7b2be1fc51682ffa4dbd597c1f39e9875bd93d227"
   },
   {
    "path": "js/cloth.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "66e03174a60bac6e36e860380a1c6bc2787c00ee0074d138d516e027c24c70c8"
+   "sha256": "74ebf8892eb9da0a339b0f5384a2d431752eee0a9aed6360ebe2cdd3e030a565"
   },
   {
    "path": "js/theme.js",
