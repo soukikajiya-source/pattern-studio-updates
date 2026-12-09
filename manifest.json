@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "beaa4b855ed802ec5327ce43177effbeabfcbf2539a3afc809f2cc9c5820fb8d"
+   "sha256": "3d8591721309edb455a3217bc0780dc7a57febaf85286378c4c7f8d31a05e1f2"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "2a65ec23fdbb6e270991e2c3327b1f3a331beab2f3b3d0cd378fc27af2d94689"
+   "sha256": "761c38b679a70a7aae9f7b8e6d3dc3f542d1878d0c70db102cb286b59c9a9862"
   },
   {
    "path": "js/theme.js",

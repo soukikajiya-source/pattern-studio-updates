@@ -190,17 +190,31 @@ function lineArt(view,S,sym){const T=window.THREE,R=X().renderer;if(!T||!R)retur
   const toPx=p=>{const u=(view==='B'?xm-p[0]:p[0]+xm)*ppm,v=(y1-p[1])*ppm,d=((view==='B'?CZ+p[2]:CZ-p[2])-NEAR)/(FAR-NEAR);return [u,v,d]};
   const TH=.012/(FAR-NEAR),vis=p=>{const [u,v,d]=toPx(p),i=Math.round(u),j=Math.round(v);if(i<0||j<0||i>=W||j>=H)return false;const o=j*W+i;return id[o]>0&&dp[o]>=d-TH};
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#161616';
-  /* 線の太さ：外形 太・縫い目 細（プロの描き分け） */
-  const LO=3.4,LS=1.9;for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const o=j*W+i,a=id[o];for(const q of [o+1,o+W]){const b=id[q];if(a===b){if(!a||Math.abs(dp[o]-dp[q])<TH*2.5)continue;const f=dp[o]<dp[q]?o:q;g.fillRect(f%W-LO/2,(f/W|0)-LO/2,LO,LO);continue}
-    if(!a||!b){const f=a?o:q;g.fillRect(f%W-LO/2,(f/W|0)-LO/2,LO,LO)}else{const s=a===250||b===250?LS:LS;g.fillRect(i-s/2,j-s/2,s,s)}}}
+  /* 線の太さ：外形 太・縫い目 細（プロの描き分け）。境目の点をつないで線にし、しわの細かい波を間引いてまっすぐな線で描く */
+  const LO=3.4,LS=1.9,E=new Uint8Array(W*H);for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const o=j*W+i,a=id[o];for(const q of [o+1,o+W]){const b=id[q];if(a===b){if(!a||Math.abs(dp[o]-dp[q])<TH*2.5)continue;const f=dp[o]<dp[q]?o:q;E[f]=Math.max(E[f],1);continue}
+    if(!a||!b){const f=a?o:q;E[f]=2}else E[o]=Math.max(E[o],1)}}
+  const DP=(P,eps)=>{if(P.length<3)return P;const keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;const st2=[[0,P.length-1]];while(st2.length){const [a,b]=st2.pop();const ax=P[a][0],ay=P[a][1],dx=P[b][0]-ax,dy=P[b][1]-ay,L=Math.hypot(dx,dy)||1;let mi=-1,md=eps;
+      for(let k=a+1;k<b;k++){const d=Math.abs((P[k][0]-ax)*dy-(P[k][1]-ay)*dx)/L;if(d>md){md=d;mi=k}}if(mi>0){keep[mi]=1;st2.push([a,mi],[mi,b])}}return P.filter((_,k)=>keep[k])};
+  const NB=[1,-1,W,-W,W+1,W-1,-W+1,-W-1],seen=new Uint8Array(W*H),walk=(p0,path)=>{let p=p0;for(;;){let nx=-1;for(const d of NB){const q=p+d;if(q>=0&&q<W*H&&E[q]&&!seen[q]){nx=q;break}}
+      if(nx<0){for(const d of NB){const q=p+d;if(q>=0&&q<W*H&&E[q]&&seen[q]&&q!==path[path.length-2]){path.push(q);break}}return}seen[nx]=1;path.push(nx);p=nx}};
+  g.lineJoin='round';g.lineCap='round';g.strokeStyle='#161616';
+  for(let o=0;o<W*H;o++){if(!E[o]||seen[o])continue;seen[o]=1;const f=[o];walk(o,f);const b=[o];walk(o,b);const path=b.reverse().concat(f.slice(1));if(path.length<2)continue;
+    let n2=0,nb=0;for(const q of path){if(E[q]===2)n2++;if(id[q]===250||id[q+1]===250||id[q+W]===250)nb++}const outer=n2*2>=path.length;
+    /* 3cmより短い内側の切れ端（小さいしわ）は描かない。ボタンは残す */if(!outer&&!nb&&path.length<ppm*.03)continue;
+    /* 8mmより小さい波は間引いてまっすぐに。それより大きいしわ（わざと入れたギャザーや大きなドレープ）は残る */const P=DP(path.map(q=>[q%W,q/W|0]),nb?1.5:ppm*(outer?.008:.006));
+    g.lineWidth=outer?LO:LS;g.beginPath();g.moveTo(P[0][0],P[0][1]);
+    /* ゆるい曲がり（35°未満）はなめらかに、角（裾の角・股など）はとがったまま */
+    for(let k=1;k<P.length-1;k++){const a2=P[k-1],b2=P[k],c2=P[k+1],t=Math.abs(Math.atan2((b2[0]-a2[0])*(c2[1]-b2[1])-(b2[1]-a2[1])*(c2[0]-b2[0]),(b2[0]-a2[0])*(c2[0]-b2[0])+(b2[1]-a2[1])*(c2[1]-b2[1])));
+      if(t<.6)g.quadraticCurveTo(b2[0],b2[1],(b2[0]+c2[0])/2,(b2[1]+c2[1])/2);else g.lineTo(b2[0],b2[1])}g.lineTo(P[P.length-1][0],P[P.length-1][1]);g.stroke()}
   /* ステッチ（点線）と内部線（ダーツ・ポケット位置など） */
   const C=PS.cloth,w3=(k,x,y)=>{const b=C.bary(S,k,x,y);if(!b)return null;const [a,b2,c,u,v,w]=b;return [S.x[a]*u+S.x[b2]*v+S.x[c]*w,S.y[a]*u+S.y[b2]*v+S.y[c]*w,S.z[a]*u+S.z[b2]*v+S.z[c]*w]};
-  const stroke=(k,pts2,dash,lw)=>{g.setLineDash(dash);g.lineWidth=lw;g.strokeStyle='#161616';let on=false;g.beginPath();for(const p of pts2){const w=w3(k,p.x,p.y);if(w&&vis(w)){const [u,v]=toPx(w);on?g.lineTo(u,v):g.moveTo(u,v);on=true}else on=false}g.stroke();g.setLineDash([])};
+  const runs=(ws,dash,lw)=>{g.setLineDash(dash);g.lineWidth=lw;g.strokeStyle='#161616';let R2=[];const fl=()=>{if(R2.length>1){const P=DP(R2,ppm*.004);g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let k=1;k<P.length;k++)g.lineTo(P[k][0],P[k][1]);g.stroke()}R2=[]};for(const w of ws){if(w&&vis(w))R2.push(toPx(w));else fl()}fl();g.setLineDash([])};
+  const stroke=(k,pts2,dash,lw)=>runs(pts2.map(p=>w3(k,p.x,p.y)),dash,lw);
   for(const k of ks){const pc=S.pieces[k].pc;for(const T2 of pc.stitches||[])for(let r=0;r<(T2.rows||1);r++){const sp=G().stitchPts&&G().stitchPts(pc,{...T2,off:(T2.off||0)+r*.6});if(sp)stroke(k,G().sample(sp,Math.max(8,Math.round(G().polyLen(sp)/.5))),[9,6],1.6)}
     for(const L of pc.lines||[]){if(!L.a||!L.b)continue;const q=[];for(let t=0;t<=24;t++)q.push({x:L.a.x+(L.b.x-L.a.x)*t/24,y:L.a.y+(L.b.y-L.a.y)*t/24});stroke(k,q,L.fold?[]:[10,6],1.6)}}
-  /* ダーツ・タック：同じパーツの中の縫い目なので境目が出ない。縫い目の点を結んで細線で描く */
-  for(const m of A().st.seams){if(m.kind!=='dart'&&m.kind!=='tuck')continue;const q=[];for(let c=0;c<S.sa.length;c++)if(S.seamOf[c]===m.id)q.push(S.sa[c]);if(q.length<2)continue;q.sort((a,b)=>S.y[b]-S.y[a]);
-    g.setLineDash([]);g.lineWidth=LS;g.beginPath();let on=false;for(const i of q){const p=[S.x[i],S.y[i],S.z[i]];if(vis(p)){const [u,v]=toPx(p);on?g.lineTo(u,v):g.moveTo(u,v);on=true}else on=false}g.stroke()}
+  /* ダーツ・タック・プリーツ（わざと入れたひだ）：同じパーツの中の縫い目なので境目が出ない。縫い目の点を結んで細線で描く */
+  for(const m of A().st.seams){if(m.kind!=='dart'&&m.kind!=='tuck'&&m.kind!=='pleat')continue;const q=[];for(let c=0;c<S.sa.length;c++)if(S.seamOf[c]===m.id)q.push(S.sa[c]);if(q.length<2)continue;q.sort((a,b)=>S.y[b]-S.y[a]);
+    runs(q.map(i=>[S.x[i],S.y[i],S.z[i]]),[],LS)}
   /* 左右対称：見る人の右半分を左へ写す */
   let out=cv;if(sym){out=document.createElement('canvas');out.width=W;out.height=H;const o2=out.getContext('2d');o2.drawImage(cv,W/2,0,W/2,H,W/2,0,W/2,H);o2.translate(W,0);o2.scale(-1,1);o2.drawImage(cv,W/2,0,W/2,H,W/2,0,W/2,H)}
   const sm=document.createElement('canvas');sm.width=Math.round(W/2);sm.height=H/2;const s2=sm.getContext('2d');s2.imageSmoothingQuality='high';s2.drawImage(out,0,0,sm.width,sm.height);
