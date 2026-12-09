@@ -1,11 +1,11 @@
 {
- "version": "0.12.96",
+ "version": "0.12.97",
  "minShell": "0.5.0",
- "notes": "止めたら自動で高画質（解像度・影・しわの影）、グラボを自動判定",
+ "notes": "縫い代の始末（おすすめ付き）・突き合わせツール・線の太さ・スマートガイド平行/垂直・アンカー削除修正ほか",
  "files": [
   {
    "path": "index.html",
-   "sha256": "16726db76f49b408aa732939bf60aaad79edfacf35007c0d71d8b01ee48f2875"
+   "sha256": "a591ab1c303ba1443d221df63352b671f39da00e758c9bcfd63c945236451da4"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "f8c2e43aa661255d82decc5bfee9da7566efaf07de80375ac3b210dd99b8a1a4"
+   "sha256": "eeb7ea035c077edd31f3767c862bf90632d44251110e48ef9c2986ba936891b0"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a7e7c4eff140bc14661d442c60a7a6cc780118c8fd1858be387283fb5bc9be80"
+   "sha256": "53c195d0c3d01857ff3a7804d755a60cbb6f2073947f5a403945f71a1430688f"
   },
   {
    "path": "js/cloth.js",
@@ -37,11 +37,11 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "daa9487403fa990397b7416c795b84f3d08ef89a4b44793f4ad240f4e769ec4b"
+   "sha256": "921f2ff30c40104f7a04f03516c883925cd542a1523bdb838ca3e571e5165b5d"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "74c379a39f13d32de4063e0a46d004e5a439be10dc692905c1506068ffc96003"
+   "sha256": "ba1802f1792ec7888ab6e93138a54cc2cee51e90de4107df2199a0350644a126"
   },
   {
    "path": "js/geom.js",
@@ -53,7 +53,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "6efa4b4f9dcceca8a21fc87cc610d0b1ad7b49d0d918291e291e4dc507fd4b61"
+   "sha256": "c44c4891a4730b1c261ab2b370cb0c176a6b44dcfcfa02106bfd8d511657fce7"
   },
   {
    "path": "js/library.js",
@@ -61,7 +61,11 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "7feee0e29ed372058e03f9add0b1717c1e4778dc91e6c7c040f321559ee021a0"
+   "sha256": "7422ffbc098daaf2a45c60775b49151d0ca4aa4b24f589e4cb0d1b3e178fadc0"
+  },
+  {
+   "path": "js/mhage.js",
+   "sha256": "42dcd4188ea524bec886b21728b2e314c19657bd2759a1a7349b2a6444f99b3e"
   },
   {
    "path": "js/mhdata.js",
@@ -89,11 +93,15 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "33df4c9f36d3bae7eafeb5893002f2d8d5aa3d5137a287efa1d7b576b453c49b"
+   "sha256": "c3f6bde59607af863dc06e7599745070e1e5517e85512a1e34af2e35245b2a1a"
+  },
+  {
+   "path": "js/seamfin.js",
+   "sha256": "55afd7154515bd30c3382fd4973d857764bb81436624bf4e61d5a81b069d43b2"
   },
   {
    "path": "js/spec.js",
-   "sha256": "761c38b679a70a7aae9f7b8e6d3dc3f542d1878d0c70db102cb286b59c9a9862"
+   "sha256": "66e03174a60bac6e36e860380a1c6bc2787c00ee0074d138d516e027c24c70c8"
   },
   {
    "path": "js/theme.js",

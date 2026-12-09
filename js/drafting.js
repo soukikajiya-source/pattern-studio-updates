@@ -4,7 +4,7 @@
 const G=PS.G,E=PS.editor;
 const app=()=>window.__ps&&window.__ps.app;
 const I=()=>E._;
-const TOOLS=new Set(['lentool','notchN','hline','slant','cmt','pnum','lenlab','arealab','dim','notch']);
+const TOOLS=new Set(['pjoin','lentool','notchN','hline','slant','cmt','pnum','lenlab','arealab','dim','notch']);
 let D=null,hov=null,pnumN=1,lastTool=null;
 const st=()=>app().st;
 const px=()=>I().px();
@@ -77,7 +77,7 @@ const snapW=(q,e)=>{const na=I().nearAnchor(q,9);if(na){const P=na.P,p=P.pts[na.
   /* 内部線の端 */const r=9*px();for(const P of st().pieces){if(!vis(P))continue;for(const L of P.lines||[])for(const k of ['a','b']){const w=W(P,L[k]);if(Math.hypot(w.x-q.x,w.y-q.y)<r)return{x:w.x,y:w.y,ref:{p:P.id,l:L.id,e:k,x:w.x,y:w.y}}}}
   const s=I().snapPt?I().snapPt(q,e||{}):q;return{x:s.x,y:s.y,ref:{x:+s.x.toFixed(3),y:+s.y.toFixed(3)}}};
 /* ===== ヒント ===== */
-const HINT={lentool:'レングス：辺か内部線をクリックで長さを表示・数字で変更（形はそのまま伸び縮み・Altで終点側を固定）',
+const HINT={pjoin:'パターン修正（突き合わせ）：1本目の辺をクリック → くっつけたい相手の辺をクリック。2本目のパーツが回って辺どうしがくっつきます',lentool:'レングス：辺か内部線をクリックで長さを表示・数字で変更（形はそのまま伸び縮み・Altで終点側を固定）',
   notchN:'数値で合印：辺をクリック → 始点／終点／真ん中からの距離と本数を入力',
   notch:'合印：辺の上でクリック（端・真ん中に吸い付く・Shiftで1cm刻み）・プロパティで形（T・V など）を変更',
   hline:'ハンドルライン：ハンドルのあるアンカーをクリックでハンドルの向きに内部線を引く（Altで反対向きにも）',
@@ -90,7 +90,7 @@ const HINT={lentool:'レングス：辺か内部線をクリックで長さを�
 /* ===== マウス ===== */
 function hitLabel(q){const r=8*px();let best=null;for(const Lb of st().labels||[]){const g=labGeo(Lb);if(!g)continue;const d=Math.hypot(g.x-q.x,g.y-q.y);if(d<r*2.2&&(!best||d<best.d))best={Lb,d}}return best&&best.Lb}
 function hitDim(q){const r=8*px();let best=null;for(const Dm of st().dims||[]){const g=dimGeo(Dm);if(!g)continue;const h=segD(q,g.A2,g.B2);if(h.d<r&&(!best||h.d<best.d))best={Dm,d:h.d}}return best&&best.Dm}
-function down(e,q,h,tool){if(!TOOLS.has(tool))return false;const A=app();
+function down(e,q,h,tool){if(!TOOLS.has(tool))return false;const A=app();if(tool==='pjoin')return pjDown(e,q);
   if(tool==='notch'){if(h.nt)return false;const n=notchAt(q,e);if(!n)return false;ap(()=>{const N=addNotch(n.P,n.a,n.d);A.select({type:'notch',p:n.P.id,n:N.id});return true});A.hint(`合印を入れました（辺の始まりから ${fmt(n.d)}）`);return true}
   if(tool==='notchN'){const n=notchAt(q,e);if(!n){A.hint(HINT.notchN);return true}const P0=n.P,i=n.i,L=n.L;
     A.dialog(`数値で合印（辺の長さ ${fmt(L)}）`,[['from','基準',A.opt.ntFrom||'s',{s:'始点から',e:'終点から',m:'真ん中から'}],['d','距離 (cm)',A.opt.ntD??1],['n','本数',A.opt.ntN||1],['g','間隔 (cm)',A.opt.ntG??.5]],v=>{const P=I().pc(P0.id);if(!P)return;
@@ -132,9 +132,9 @@ function move(e,q){const A=app(),tool=A.tool;if(lastTool!==tool){lastTool=tool;i
   return false}
 function up(e,q){if(!D||D.k!=='cmt')return false;const A=app(),d=D;D=null;const tip=d.tip,at=d.cur||q,far=Math.hypot(at.x-tip.x,at.y-tip.y)>6*px();
   const NT={id:G.uid('tx'),x:+at.x.toFixed(2),y:+at.y.toFixed(2),t:'',s:A.opt.memoS||2,c:A.opt.memoC||'#ffd84d'};if(far)NT.ar={x:+tip.x.toFixed(3),y:+tip.y.toFixed(3)};const L=st().layers&&st().layers[0];if(L)NT.lyr=L.id;I().memoEdit(NT,true);return true}
-function key(e){if(e.key==='Escape'&&D){D=null;I().render();app().hint('やめました');return true}return false}
+function key(e){if(pjKey(e))return true;if(e.key==='Escape'&&D){D=null;I().render();app().hint('やめました');return true}return false}
 /* ===== 描画 ===== */
-function svg(c){const A=app(),S=st(),u=c.u,sw=c.sw,fs=c.fs;let s='';const tool=A.tool;
+function svg(c){const A=app(),S=st(),u=c.u,sw=c.sw,fs=c.fs;let s=pjSvg(c);const tool=A.tool;
   /* 部品番号（丸囲み） */for(const P of S.pieces){if(!P.no||P.hidden||P.kind==='line')continue;const b=G.bbox(G.flat(P.pts)),r=Math.max(1.1,Math.min(3,b.w*.06)),x=b.x0+P.ox+r*1.6,y=b.y0+P.oy+r*1.6;
     s+=`<g class="pno" pointer-events="none"><circle cx="${x}" cy="${y}" r="${r}" fill="#1b1b1b" stroke="#ffd84d" stroke-width="${sw(1.2)}"/><text x="${x}" y="${y+r*.38}" font-size="${(r*1.05).toFixed(3)}" text-anchor="middle" fill="#ffd84d" font-weight="700">${P.no}</text></g>`}
   /* 長さ・面積ラベル */for(const Lb of S.labels||[]){const g=labGeo(Lb);if(!g)continue;const f=fs(10.5),rt=g.rot!=null?((g.rot>90||g.rot<-90)?g.rot+180:g.rot):0;
@@ -155,5 +155,31 @@ function svg(c){const A=app(),S=st(),u=c.u,sw=c.sw,fs=c.fs;let s='';const tool=A
   if(hov&&hov.k==='anc'){const P=hov.P,p=P.pts[hov.i];if(p){const x=p.x+P.ox,y=p.y+P.oy;s+=`<circle cx="${x}" cy="${y}" r="${4*u}" class="dhov"/>`;if(tool==='hline')for(const hk of ['hi','ho'])if(p[hk])s+=`<line class="dhl" x1="${x}" y1="${y}" x2="${x+p[hk].x}" y2="${y+p[hk].y}" stroke-width="${sw(2)}"/>`}}
   if(hov&&hov.k==='pc'){const P=hov.P;s+=`<path class="dhl" d="${polyD([...G.flat(P.pts),G.flat(P.pts)[0]].map(p=>W(P,p)))}" fill="none" stroke-width="${sw(2)}"/>`;if(tool==='arealab')s+=`<text class="sgT" x="${E.lastQ.x+8*u}" y="${E.lastQ.y-8*u}" font-size="${fs(11)}" font-weight="700">${Math.abs(G.area(G.flat(P.pts))).toFixed(1)} cm²</text>`;else s+=`<text class="sgT" x="${E.lastQ.x+8*u}" y="${E.lastQ.y-8*u}" font-size="${fs(11)}" font-weight="700">${P.no?P.no+' 番 → ':''}${pnumN} 番</text>`}
   return s}
+
+/* ===== パターン修正（突き合わせ）：1本目の辺→2本目の辺をクリックすると、2本目のパーツが回って1本目の辺にくっつく。
+   くっついたまま縫い目をまたぐ線を直して、Enter で元の位置へ戻す（直した形はそのまま）・Esc でこのまま置く ===== */
+let PJ=null,PJdone=null;
+const pjEnds=s=>{const P=s.P,n=P.pts.length,a=P.pts[s.i],b=P.pts[(s.i+1)%n];return[W(P,a),W(P,b)]};
+const pjCen=P=>{const b=G.bbox(G.flat(P.pts));return{x:b.cx+P.ox,y:b.cy+P.oy}};
+function pjDown(e,q){const A=app(),s=findSeg(q,{noLine:true});
+  if(!s){A.hint(PJ?'2本目：くっつけたい相手の辺をクリック（Escでやめる）':HINT.pjoin);return true}
+  if(!PJ){PJdone=null;PJ={P:s.P,i:s.i};A.hint(`1本目「${s.P.name}」の辺を選びました。次にくっつけたい相手の辺をクリック`);I().render();return true}
+  if(s.P===PJ.P){A.hint('別のパーツの辺をクリックしてください');return true}
+  const [A0,A1]=pjEnds(PJ),[B0,B1]=pjEnds(s),PB=s.P,ca=pjCen(PJ.P);
+  /* クリックに近い方の端を、相手の辺の同じ側の端に合わせる。向きは、2枚が辺をはさんで反対側に来る方 */
+  const side=(p)=>Math.sign((A1.x-A0.x)*(p.y-A0.y)-(A1.y-A0.y)*(p.x-A0.x));
+  const near=Math.hypot(q.x-B0.x,q.y-B0.y)<=Math.hypot(q.x-B1.x,q.y-B1.y)?0:1;
+  let best=null;for(const rev of [false,true]){const T0=rev?A1:A0,T1=rev?A0:A1;const ang=Math.atan2(T1.y-T0.y,T1.x-T0.x)-Math.atan2(B1.y-B0.y,B1.x-B0.x);const deg=ang*180/Math.PI;
+    const piv=near?B1:B0,tgt=near?T1:T0;const c=pjCen(PB),co=Math.cos(ang),si=Math.sin(ang);const rc={x:piv.x+(c.x-piv.x)*co-(c.y-piv.y)*si+tgt.x-piv.x,y:piv.y+(c.x-piv.x)*si+(c.y-piv.y)*co+tgt.y-piv.y};
+    const ok=side(rc)!==side(ca);if(!best||(ok&&!best.ok))best={deg,piv,tgt,ok}}
+  const orig=JSON.parse(JSON.stringify(PB));ap(()=>{I().rotPiece?I().rotPiece(PB,orig,best.piv,best.deg):E.rotPiece(PB,orig,best.piv,best.deg);PB.ox+=best.tgt.x-best.piv.x;PB.oy+=best.tgt.y-best.piv.y;A.select({type:'piece',p:PB.id});return true});
+  PJdone={id:PB.id,deg:best.deg,piv:best.piv,tgt:best.tgt,a:{p:PJ.P.id,i:PJ.i}};PJ=null;
+  A.hint(`「${PB.name}」をくっつけました。縫い目をまたぐ線をそのまま直せます。Enter で元の位置に戻す（直した形はそのまま）・Esc でこのまま置く`);I().render();return true}
+function pjBack(){const A=app(),d=PJdone;if(!d)return false;const P=I().pc(d.id);PJdone=null;if(!P)return true;const orig=JSON.parse(JSON.stringify(P));
+  ap(()=>{E.rotPiece(P,orig,d.tgt,-d.deg);P.ox-=d.tgt.x-d.piv.x;P.oy-=d.tgt.y-d.piv.y;return true});A.hint('元の位置に戻しました');return true}
+function pjKey(e){if(app().tool!=='pjoin')return false;if(e.key==='Escape'){if(PJ){PJ=null;I().render();app().hint('やめました');return true}if(PJdone){PJdone=null;app().hint('このまま置きました');return true}}
+  if(e.key==='Enter'&&PJdone&&!e.target.matches('input,textarea,select')){e.preventDefault();return pjBack()}return false}
+function pjSvg(c){if(app().tool!=='pjoin')return'';let s='';const mk=(P,i,col)=>{const [a,b]=pjEnds({P,i});return`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-opacity=".3" stroke-width="${c.sw(9)}" stroke-linecap="round" pointer-events="none"/><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="${c.sw(3)}" stroke-linecap="round" pointer-events="none"/>`};
+  if(PJ){const P=I().pc(PJ.P.id);if(P)s+=mk(P,PJ.i,'#ffb84d')}if(PJdone){const P=I().pc(PJdone.a.p);if(P&&PJdone.a.i<P.pts.length)s+=mk(P,PJdone.a.i,'#5bc0ff')}return s}
 PS.draft={TOOLS,down,move,up,key,svg,notchSvg,NK,fillet,filletDlg,renumber,HINT,labGeo,dimGeo,reset:()=>{D=null;hov=null;pnumN=1}};
 })();

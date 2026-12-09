@@ -15,7 +15,7 @@ const OPTS={season:['2026SS','2026AW','2027SS','2027AW','通年'],category:['T�
   'bom.item':['表地','裏地','別布','接着芯','ボタン','ファスナー','スナップ','ホック','ゴムテープ','綾テープ','縫い糸（本縫い）','縫い糸（ロック）','ネームラベル','サイズラベル','洗濯表示・品質表示','下げ札','OPP袋'],'bom.unit':['m／枚','cm／枚','個','本','枚','式'],
   'bom.comp':['綿100%','ポリエステル100%','綿60% ポリエステル40%','麻100%','ウール100%','レーヨン100%','ナイロン100%','綿95% ポリウレタン5%'],'bom.size':['巾110cm','巾140cm','巾150cm','11.5mm','15mm','20mm','#3','#5'],'bom.place':['全体','身頃','衿','カフス','前立て','ポケット','見返し','後ろ中心','左脇'],
   'sew.stitch':['301 本縫い','301 本縫い ＋ 504 ロック（割り）','504 3本ロック','514 4本ロック','516 5本ロック（安全縫い）','401 二重環縫い','401 二重環縫い（折り伏せ）','406 カバーステッチ','602 偏平縫い','607 フラットシーマ','301 本縫い（袋縫い）','301 本縫い（パイピング）','301 本縫い（端ミシン・押さえ）','304 ジグザグ'],
-  'sew.spi':['10針／3cm','12針／3cm','13〜14針／3cm','15針／3cm','16針／3cm'],'sew.sa':['—','0.5','0.7','1.0','1.5','2.0','2.5','3.0','4.0'],'sew.thread':['#30','#50','#60','#80','#90'],
+  'sew.spi':['10針／3cm','12針／3cm','13〜14針／3cm','15針／3cm','16針／3cm'],'sew.sa':['—','0.5','0.7','1.0','1.5','2.0','2.5','3.0','4.0'],'sew.fin':['割る（縫い代を左右に開く）','片倒し・前高（縫い代は後ろへ）','片倒し・後ろ高（縫い代は前へ）','折り伏せ縫い','袋縫い','三つ巻き縫い（巻き伏せ）','三つ折り＋まつり縫い','三つ折り＋ステッチ','ロック＋折り返し＋まつり縫い','ロック＋折り返し＋ステッチ','三つ巻き','ロック始末','パイピング（バインダー）','裁ち切り（始末なし）'],'sew.thread':['#30','#50','#60','#80','#90'],
   'labels.item':['ネームラベル','サイズラベル','洗濯表示・品質表示','下げ札','ブランドタグ','原産国ラベル'],'labels.attach':['両端を本縫いで縫い付け','4辺を縫い付け','ネームと一緒に縫い込み','脇の縫い目に挟み込み','ループ（ピン）','接着（熱圧着）'],
   'labels.place':['後ろ中心（衿ぐり／ウエスト）から 下 1.5cm','ネームラベルの下 中央','左脇 縫い目（着た時の左）裾から 10cm','右脇 縫い目 裾から 10cm','洗濯表示ラベルに通す']};
 const CARE='洗濯：手洗い 液温30℃まで（ネット使用）\n漂白：塩素系・酸素系漂白剤 使用不可\n乾燥：タンブル乾燥不可・陰干し（平干し）\nアイロン：底面温度150℃まで（当て布）\nクリーニング：ドライ（石油系）可・ウェット不可';
@@ -51,13 +51,22 @@ function autoBOM(){const st=A().st,C=PS.cloth,g=new Map();for(const P of fabs())
   rows.push({place:'左脇',item:'洗濯表示・品質表示',material:'プリントラベル',comp:'',supplier:'',art:'',color:'',size:'',qty:'1',unit:'枚',auto:1});
   rows.push({place:'',item:'下げ札・OPP袋',material:'',comp:'',supplier:'',art:'',color:'',size:'',qty:'1',unit:'式',auto:1});return rows}
 /* ISO 4915 のステッチ番号で縫い方を書く（301 本縫い・504 3本ロック・514 4本ロック・401 二重環縫い・406 カバーステッチ・607 フラットシーマ） */
-const ISO={plain:['301 本縫い ＋ 504 ロック（割り）','1.0'],felled:['401 二重環縫い（折り伏せ）','1.0'],french:['301 本縫い（袋縫い）','1.0'],overlock:['514 4本ロック（片倒し）','1.0'],bind:['301 本縫い（パイピング）','0.7'],flat:['607 フラットシーマ','0.6']};
+const ISO={plain:['301 本縫い ＋ 504 ロック（割り）','1.0'],felled:['401 二重環縫い（折り伏せ）','1.0'],french:['301 本縫い（袋縫い）','1.0'],overlock:['514 4本ロック（片倒し）','1.0'],bind:['301 本縫い（パイピング）','0.7'],flat:['607 フラットシーマ','0.6'],mfell:['401 二重環縫い（巻き伏せ・2本ステッチ）','1.0']};
+/* 縫い代の始末（倒す向き）と、縫わない端の始末。名前はアプリの一覧（app.STYPE・SDIR・EFIN）があればそれを使う */
+const STY0={plain:'割る',felled:'折り伏せ縫い',french:'袋縫い',overlock:'片倒し',bind:'パイピング始末',flat:'フラットシーマ',mfell:'三つ巻き縫い（巻き伏せ）'};
+const EFIN0={hem3:'三つ折り＋まつり縫い',hem3s:'三つ折り＋ステッチ',hem2:'ロック＋折り返し＋まつり縫い',hem2s:'ロック＋折り返し＋ステッチ',roll:'三つ巻き',lock:'ロック始末',bind:'パイピング（バインダー）',raw:'裁ち切り（始末なし）'};
+const EISO={hem3:['301 本縫い（三つ折り）＋ 103 すくい縫い','2.5'],hem3s:['301 本縫い（三つ折り端ミシン）','2.5'],hem2:['504 ロック ＋ 103 すくい縫い（折り返し）','3.0'],hem2s:['504 ロック ＋ 301 本縫い（折り返しステッチ）','2.5'],roll:['301 本縫い（三つ巻き）','0.6'],lock:['504 3本ロック（端始末）','0.5'],bind:['301 本縫い（バインダー）','0.7'],raw:['始末なし','—']};
+const lab=(o,k,d)=>{const t=o&&o[k];return typeof t==='string'?t:(t&&(t.name||t.label))||d[k]||k};
+function finOf(m,nm){const app=A(),st=m.stype||'plain',name=lab(app.STYPE&&{...app.STYPE,plain:'割る',overlock:'片倒し'},st,STY0).replace(/^地縫い（割る）$/,'割る').replace(/^ロック始末（片倒し）$/,'片倒し');
+  const d=m.sdir,dir=d==='fhigh'?'前高（縫い代は後ろへ）':d==='bhigh'?'後ろ高（縫い代は前へ）':d==='a'?`${nm(m.a)}側へ倒す`:d==='b'?`${nm(m.b)}側へ倒す`:'';
+  if(st==='plain'&&!dir)return '割る（縫い代を左右に開く）';return dir?`${name}・${dir}`:name}
 function autoSEW(){const st=A().st,rows=[];let no=1;const sa=P=>P&&P.sa>0?n1(P.sa):'1.0';
   st.seams.forEach((m,k)=>{const ps=G().parts(m.a).concat(G().parts(m.b)).map(q=>st.pieces.find(p=>p.id===q.p)).filter(Boolean),nm=x=>[...new Set(G().parts(x).map(q=>(st.pieces.find(p=>p.id===q.p)||{}).name).filter(Boolean))].join('・');
-    const I=ISO[m.stype||'plain']||ISO.plain,kind=m.kind==='dart'?['301 本縫い（ダーツ）','—']:m.kind==='tuck'?['301 本縫い（タック）','—']:m.kind==='pleat'?['301 本縫い（プリーツ押さえ）','—']:m.kind==='zipper'?['301 本縫い（ファスナー付け・片押さえ）','1.0']:I;
-    rows.push({no:String(no++),part:`${nm(m.a)} × ${nm(m.b)}（縫い目${k+1}）`,stitch:kind[0],spi:'13〜14針／3cm',sa:kind[1]==='—'?'—':sa(ps[0]),thread:'#60',note:m.pucker?`いせ ${m.pucker}%`:'',auto:1})});
+    const I=(m.stype||'plain')==='plain'&&m.sdir?['301 本縫い ＋ 504 ロック（2枚一緒に・片倒し）','1.0']:ISO[m.stype||'plain']||ISO.plain,kind=m.kind==='dart'?['301 本縫い（ダーツ）','—']:m.kind==='tuck'?['301 本縫い（タック）','—']:m.kind==='pleat'?['301 本縫い（プリーツ押さえ）','—']:m.kind==='zipper'?['301 本縫い（ファスナー付け・片押さえ）','1.0']:I;
+    rows.push({no:String(no++),part:`${nm(m.a)} × ${nm(m.b)}（縫い目${k+1}）`,stitch:kind[0],fin:m.kind?(m.kind==='zipper'?'片倒し':'—'):finOf(m,nm),spi:'13〜14針／3cm',sa:kind[1]==='—'?'—':sa(ps[0]),thread:'#60',note:m.pucker?`いせ ${m.pucker}%`:'',auto:1})});
+  /* 縫わない端（裾・袖口・衿ぐりなど）の始末 */let anyFin=false;for(const P of st.pieces){if(P.hidden)continue;for(const [aid,f] of Object.entries(P.finE||{})){if(!f)continue;anyFin=true;const I=EISO[f]||['',''];rows.push({no:String(no++),part:`${P.name}（端の始末）`,stitch:I[0],fin:lab(A().EFIN,f,EFIN0),spi:f==='raw'?'—':'12針／3cm',sa:I[1],thread:f==='lock'?'ウーリー #90':'#60',note:'',fe:P.id+':'+aid,auto:1})}}
   for(const P of st.pieces)for(const S of P.stitches||[])rows.push({no:String(no++),part:P.name,stitch:'301 本縫い（端ミシン・押さえ）',spi:S.len?`${Math.round(3/S.len)}針／3cm`:'12針／3cm',sa:'—',thread:'#30',note:`端から ${S.off??''}cm`,auto:1});
-  if(fabs().length)rows.push({no:String(no++),part:'裾・袖口',stitch:'406 カバーステッチ（三つ折り）',spi:'12針／3cm',sa:'2.5',thread:'#60',note:'',auto:1});
+  if(fabs().length&&!anyFin)rows.push({no:String(no++),part:'裾・袖口',stitch:'406 カバーステッチ（三つ折り）',fin:'三つ折り',spi:'12針／3cm',sa:'2.5',thread:'#60',note:'',auto:1});
   return rows}
 function autoLabels(){return [
   {item:'ネームラベル',place:'後ろ中心（衿ぐり／ウエスト）から 下 1.5cm',size:'5 × 2cm',attach:'両端を本縫いで縫い付け',note:'',auto:1},
@@ -225,7 +234,10 @@ function callouts(S,arts,sewRows){const st=A().st,out=[],used=new Set();
   st.seams.forEach((m,k)=>{const no=String(k+1),row=sewRows.find(r=>r.no===no);if(!row)return;const cs=[];for(let c=0;c<S.sa.length;c++)if(S.seamOf[c]===m.id)cs.push(S.sa[c]);if(!cs.length)return;
     for(const vw of ['F','B']){const L=arts[vw];if(!L)continue;const ok=cs.filter(i=>{const p=[S.x[i],S.y[i],S.z[i]];return L.keepSide(p)&&L.vis(p)});if(ok.length<2)continue;const i=ok[Math.floor(ok.length/2)],[u,v]=L.uv([S.x[i],S.y[i],S.z[i]]);out.push({no,view:vw,u,v});used.add(no);break}
     if(!used.has(no)&&arts.F){/* 輪郭の上にある縫い目（脇など）：見える判定に入らなくても前に置く */const ok=cs.filter(i=>arts.F.keepSide([S.x[i],S.y[i],S.z[i]]));if(ok.length){const mx=Math.max(...ok.map(q=>Math.abs(S.x[q]))),o2=ok.filter(q=>Math.abs(S.x[q])>mx*.9).sort((p2,q)=>S.y[p2]-S.y[q]),i=o2[Math.floor(o2.length/2)],[u,v]=arts.F.uv([S.x[i],S.y[i],S.z[i]]);out.push({no,view:'F',u,v});used.add(no)}}});
-  const hem=sewRows.find(r=>/裾/.test(r.part||''));if(hem&&arts.F&&!used.has(hem.no)){let lo=null;const ks=S.pieces.map((pp,k)=>k);for(const k of ks){const pp=S.pieces[k];for(let i=pp.start;i<pp.end;i++){const p=[S.x[i],S.y[i],S.z[i]];if(p[0]>.02&&arts.F.vis(p)&&(!lo||p[1]<lo[1]))lo=p}}if(lo){const [u,v]=arts.F.uv([lo[0],lo[1]+.01,lo[2]]);out.push({no:hem.no,view:'F',u,v})}}
+  for(const r of sewRows){if(!r.fe||used.has(r.no))continue;const [pid,aid]=r.fe.split(':'),k=S.pieces.findIndex(pp=>pp.pc.id===pid);if(k<0)continue;const Q=S.pieces[k].pc,e=Q.pts.findIndex(p=>p.id===aid);if(e<0)continue;
+    const sp=G().sidePts(Q,{from:aid,to:Q.pts[(e+1)%Q.pts.length].id});if(!sp)continue;const smp=G().sample(sp,11),ws=smp.map(p=>{const b=PS.cloth.bary(S,k,p.x,p.y);if(!b)return null;const [a,b2,c,u,v,w]=b;return [S.x[a]*u+S.x[b2]*v+S.x[c]*w,S.y[a]*u+S.y[b2]*v+S.y[c]*w,S.z[a]*u+S.z[b2]*v+S.z[c]*w]}).filter(Boolean);
+    for(const vw of ['F','B']){const L=arts[vw];if(!L)continue;const ok=ws.filter(p=>L.keepSide(p)&&L.vis(p));if(!ok.length)continue;const [u,v]=L.uv(ok[Math.floor(ok.length/2)]);out.push({no:r.no,view:vw,u,v});used.add(r.no);break}}
+  const hem=sewRows.find(r=>/裾/.test(r.part||'')&&!r.fe);if(hem&&arts.F&&!used.has(hem.no)){let lo=null;const ks=S.pieces.map((pp,k)=>k);for(const k of ks){const pp=S.pieces[k];for(let i=pp.start;i<pp.end;i++){const p=[S.x[i],S.y[i],S.z[i]];if(p[0]>.02&&arts.F.vis(p)&&(!lo||p[1]<lo[1]))lo=p}}if(lo){const [u,v]=arts.F.uv([lo[0],lo[1]+.01,lo[2]]);out.push({no:hem.no,view:'F',u,v})}}
   return out}
 
 /* ---------- 寸法指示図：パーツごとに幅・丈の矢印とコード（寸法表のコードと同じ） ---------- */
@@ -262,9 +274,9 @@ function callSVG(){const s=spec(),f3=s.flat3,uF=s.imgs.flatF,uB=s.imgs.flatB;if(
   for(const [vw,x0,W,side] of [['F',0,WF,0],['B',xB,WB,1]]){if(!W)continue;const L=(f3.call||[]).filter(c=>c.view===vw).map(c=>({...c,u:side?Math.max(c.u,1-c.u):Math.min(c.u,1-c.u)})).sort((a,b)=>a.v-b.v);
     const gap=Math.max(fs*3.2,Math.min(fs*6,H/(L.length+1)));let y=Math.max(fs*2,(H-gap*(L.length-1))/2);
     for(const c of L){const row=s.sew.find(r=>r.no===c.no);if(!row){y+=gap;continue}const px=x0+c.u*W,py=c.v*H,lx=side?xB+WB+fs*.6:-fs*.6,ta=side?'start':'end';
-      const t1=`${row.part||''}`.replace(/（縫い目\d+）/,''),t2=[row.stitch,row.sa&&row.sa!=='—'?`縫い代${row.sa}`:''].filter(Boolean).join('・');
+      const t1=`${row.part||''}`.replace(/（縫い目\d+）/,''),t2=[row.fin&&row.fin!=='—'?row.fin:row.stitch,row.sa&&row.sa!=='—'?`縫い代${row.sa}`:''].filter(Boolean).join('・');
       o+=`<polyline points="${px},${py} ${side?xB+WB:0},${y} ${lx},${y}" fill="none" stroke="#2f6fd6" stroke-width="${fs*.09}"/><circle cx="${px}" cy="${py}" r="${fs*.8}" fill="#2f6fd6"/><text x="${px}" y="${py+fs*.36}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">${esc(c.no)}</text>`;
-      o+=`<text x="${lx}" y="${y-fs*.3}" font-size="${fs}" font-weight="700" fill="#1a1a1a" text-anchor="${ta}" font-family="sans-serif">${esc(c.no)}. ${esc(t1.slice(0,17))}</text><text x="${lx}" y="${y+fs*1.05}" font-size="${fs*.85}" fill="#333" text-anchor="${ta}" font-family="sans-serif">${esc(t2.slice(0,21))}</text>`;y+=gap}}
+      o+=`<text x="${lx}" y="${y-fs*.3}" font-size="${fs}" font-weight="700" fill="#1a1a1a" text-anchor="${ta}" font-family="sans-serif">${esc(c.no)}. ${esc(t1.slice(0,17))}</text><text x="${lx}" y="${y+fs*1.05}" font-size="${fs*.85}" fill="#333" text-anchor="${ta}" font-family="sans-serif">${esc(t2.slice(0,24))}</text>`;y+=gap}}
   const lab=(x,t)=>`<text x="${x}" y="${H-fs*.4}" font-size="${fs}" text-anchor="middle" fill="#555" font-family="sans-serif">${t}</text>`;
   return `<svg viewBox="${-M} 0 ${WF+(WB?GAP+WB:0)+M*2} ${H}" xmlns="http://www.w3.org/2000/svg" class="sphow"><image href="${uF}" x="0" y="0" width="${WF}" height="${H}"/>${WB?`<image href="${uB}" x="${xB}" y="0" width="${WB}" height="${H}"/>`:''}${o}${lab(WF/2,'前')}${WB?lab(xB+WB/2,'後ろ'):''}</svg>`}
 /* サンプル検品：仕様の寸法と、届いたサンプルの実寸・差・判定（許容差の中か） */
@@ -311,7 +323,7 @@ function draw(){const el=$('#spec');if(!el||!A()||!A().st)return;const s=spec(),
   const p2=has3?`<div class="sp2h">${howSVG('F')}${howSVG('B')}</div><p class="spmut">3Dで着せた服から描いたハンガーイラストに、寸法表の記号（A・B…）の矢印を重ねています。幅は平置きで測った半分の寸法（身幅・裾幅など）。HPS＝首の付け根の肩の点、肩先＝袖付けの縫い目の上。</p>`:`<div class="spflatw">${flatSVG()}</div><p class="spmut">赤い矢印の記号（A・B…）は「寸法表」の記号と同じです。灰色の両矢印は地の目。点線は内部線（ダーツ・ポケット位置など）。3Dで着せてから「型紙・3Dから全部取り込む」を押すと、ハンガーイラストの上に測り方の矢印が出ます。</p>`;
   const p3=`${tbl('pom',[['code','記号','46px','spcd'],['name','測る所','22%'],['how','測り方','20%'],['tol','許容差 ±','58px'],...sz.map((z,i)=>['v'+i,z||'寸法',null,i===bi&&sz.length>1?'spbase':'']),['_grade','ピッチ','52px']],s.pom)}<p class="spmut">${sz.length>1?`色の付いた列が基準サイズ（${esc(sz[bi])}）。ピッチはサイズ間の平均の差です。`:'グレーディングを設定すると、サイズごとの列が自動で出ます。'}</p>`;
   const p4=tbl('bom',[['place','使う所','16%'],['item','資材','11%'],['material','品名・素材','15%'],['comp','組成','9%'],['supplier','仕入れ先','10%'],['art','品番','8%'],['color','色','9%'],['size','巾・サイズ','8%'],['qty','用尺・数量','7%'],['unit','単位','7%']],s.bom)+'<p class="spmut">生地の用尺は有効巾 145cm・ロス 18% で計算した目安です。マーキング後に確定してください。</p>';
-  const p5=tbl('sew',[['no','No.','38px'],['part','縫う所','26%'],['stitch','ステッチ（ISO 4915）','24%'],['spi','針目','11%'],['sa','縫い代','58px'],['thread','糸','50px'],['note','注意点','']],s.sew)+`<h4>全体の注意点</h4>${area('notes','sm')}`;
+  const p5=tbl('sew',[['no','No.','38px'],['part','縫う所','20%'],['stitch','ステッチ（ISO 4915）','22%'],['fin','縫い代の始末','17%'],['spi','針目','11%'],['sa','縫い代','58px'],['thread','糸','50px'],['note','注意点','']],s.sew)+`<h4>全体の注意点</h4>${area('notes','sm')}`;
   const p6=`<div class="sp2"><div>${tbl('labels',[['item','ラベル・付属','18%'],['place','付ける位置','34%'],['size','大きさ','12%'],['attach','付け方','20%'],['note','メモ','']],s.labels)}</div>${img('label','ラベル・付属の位置（画像）',1)}</div>`;
   const p7=`<div class="sp3"><div><h4>洗濯表示・取り扱い</h4>${area('care')}<h4>たたみ方・包装</h4>${area('pack')}</div><div><h4>改訂履歴</h4>${tbl('rev',[['r','版','46px'],['date','日付','90px'],['what','変更内容',''],['by','担当','70px']],s.rev)}${img('pattern','型紙（全パーツ）',1)}</div></div>`;
   const p8=sizePatSVG(),p9=markPage();
