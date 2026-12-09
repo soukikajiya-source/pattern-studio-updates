@@ -132,7 +132,7 @@ function applyWind(){const o=X.app.opt,S=X.S;if(!S)return;const a=(o.windDir||0)
 
 /* ---------- 縫い目の長さチェック（オブジェクト一覧の下に出す） ---------- */
 function seamCheck(){const st=X.app.st,g=G();const L=x=>g.parts(x).reduce((t,q)=>{const P=st.pieces.find(y=>y.id===q.p),sp=P&&g.sidePts(P,q);return t+(sp?g.polyLen(sp):0)},0);
-  return st.seams.map((s,i)=>({s,i,a:L(s.a),b:L(s.b)})).filter(r=>!r.s.kind&&!(r.s.pucker>0)&&Math.abs(r.a-r.b)>(X.app.opt.seamTol??.3))}
+  return st.seams.map((s,i)=>({s,i,a:L(s.a),b:L(s.b)})).filter(r=>!r.s.kind&&!(r.s.pucker>0)&&Math.abs(Math.abs(r.a-r.b)-Math.abs(r.s.ease||0))>(X.app.opt.seamTol??.3))}
 /* 合印（ノッチ）合わせ：縫い合わせる両側の合印が、同じ位置（長さの比率）に来ているか */
 function sideNotches(x){const st=X.app.st,g=G();let off=0;const out=[];for(const q of g.parts(x)){if(q.line)continue;const P=st.pieces.find(y=>y.id===q.p),sp=P&&g.sidePts(P,q);if(!sp)continue;const cum=[0];for(let i=1;i<sp.length;i++)cum.push(cum[i-1]+Math.hypot(sp[i].x-sp[i-1].x,sp[i].y-sp[i-1].y));
     for(const n of P.notches||[]){const c=g.atDist(P,n.a,n.d);if(!c)continue;let bd=1e9,bt=0;for(let i=0;i<sp.length-1;i++){const r=g.proj(sp[i],sp[i+1],c.x,c.y);if(r.d<bd){bd=r.d;bt=cum[i]+r.t*(cum[i+1]-cum[i])}}if(bd<.15&&bt>.2&&bt<cum[cum.length-1]-.2)out.push({P,n,d:off+bt})}off+=cum[cum.length-1]}
@@ -152,6 +152,35 @@ function matchSeam(id){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x.id==
       const k=diff/l;b.x=+(b.x+(b.x-a.x)*k).toFixed(3);b.y=+(b.y+(b.y-a.y)*k).toFixed(3)}return true});toast('縫い目の長さを合わせました');return true}
 
 
+/* 縫い目の長さを合わせる（方法・基準を選べる）：o.side 変える側（a/b/long/short）・o.how（curve/end/start/mid）・o.edge（auto/first/last/longest）・o.ease 変える側をもう一方より何 cm 長くするか */
+function fitSeam(id,o){if(o.how==='auto'){const snap=JSON.stringify(X.app.st.pieces);const r=fitSeam(id,{...o,how:'curve'});if(r.ok){r.used='curve';return r}
+    const back=()=>X.app.st.pieces.splice(0,X.app.st.pieces.length,...JSON.parse(snap));let best=null;
+    for(const h of ['end','start']){back();const r2=fitSeam0(id,{...o,how:h});if(r2.ok&&(!best||r2.hit<best.hit))best={h,hit:r2.hit}}back();if(!best)return{ok:false,msg:'合わせられませんでした'};const r3=fitSeam0(id,{...o,how:best.h});r3.used=best.h;return r3}
+  return fitSeam0(id,o)}
+function fitSeam0(id,o){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x.id===id);if(!s)return{ok:false,msg:'縫い目が見つかりません'};if(+o.ease)s.ease=+(+o.ease).toFixed(2);else delete s.ease;
+  const L=x=>g.parts(x).reduce((t,q)=>{const Q=st.pieces.find(y=>y.id===q.p),sp=Q&&g.sidePts(Q,q);return t+(sp?g.polyLen(sp):0)},0);
+  const la=L(s.a),lb=L(s.b);let sd=o.side||'b';if(sd==='long')sd=la>=lb?'a':'b';if(sd==='short')sd=la<lb?'a':'b';const side=s[sd],other=sd==='a'?lb:la,want=other+(+o.ease||0);
+  /* 変える側の辺（縫う順） */const E=[];for(const q of g.parts(side)){if(q.line)continue;const P=st.pieces.find(y=>y.id===q.p);if(!P)continue;const i0=g.idx(P,q.from),i1=g.idx(P,q.to),n=P.pts.length;if(i0<0||i1<0)continue;const one=[];for(let i=i0,k=0;i!==i1&&k<n;i=(i+1)%n,k++)one.push({P,i,flip:!!q.flip});E.push(...(q.flip?one.reverse():one))}
+  if(!E.length)return{ok:false,msg:'この縫い目は内部線なので合わせられません'};const how=o.how||'curve';let ed=o.edge||'auto';
+  const len=e=>g.segLen(e.P,e.i),cv=e=>!!g.curve(...g.segEnds(e.P,e.i));
+  if(ed==='auto')ed=how==='curve'?'longest':how==='start'?'first':'last';
+  let e=ed==='first'?E[0]:ed==='last'?E[E.length-1]:E.reduce((b,x)=>{const sc=len(x)*(how==='curve'&&cv(x)?2:1);return !b||sc>b.sc?{...x,sc}:b},null);
+  const before=st.seams.map(m=>m===s?0:L(m.a)-L(m.b));let ok=true;
+  /* カーブで合わせる：間のアンカーがあれば、両端を止めたまま間の点をふくらませる／へこませる（ほかの縫い目に影響しない） */
+  if(how==='curve'){const parts=g.parts(side).filter(q=>!q.line);let best=null;for(const q of parts){const P=st.pieces.find(y=>y.id===q.p);if(!P)continue;const i0=g.idx(P,q.from),i1=g.idx(P,q.to),n=P.pts.length,ids=[];for(let i=(i0+1)%n,k=0;i!==i1&&k<n;i=(i+1)%n,k++)ids.push(i);const sp=g.sidePts(P,q),l=sp?g.polyLen(sp):0;if(ids.length&&(!best||l>best.l))best={P,i0,i1,ids,l}}
+    if(best){const {P,i0,i1,ids}=best,A=P.pts[i0],B=P.pts[i1],cx=B.x-A.x,cy=B.y-A.y,cl=Math.hypot(cx,cy)||1,nx=-cy/cl,ny=cx/cl,O=ids.map(i=>({x:P.pts[i].x,y:P.pts[i].y}));
+      const cum=[0];let pr=A;for(const i of ids){const p=P.pts[i];cum.push(cum[cum.length-1]+Math.hypot(p.x-pr.x,p.y-pr.y));pr=p}const tot=cum[cum.length-1]+Math.hypot(B.x-pr.x,B.y-pr.y)||1;
+      const set=k=>ids.forEach((i,j)=>{const w=Math.sin(Math.PI*cum[j+1]/tot);P.pts[i].x=O[j].x+nx*k*w;P.pts[i].y=O[j].y+ny*k*w});
+      const f=k=>{set(k);return L(side)-want};const f0=f(0);if(Math.abs(f0)<.01){set(0);return{ok:true,side:sd,P,len:L(side),other,hit:0}}
+      const e0=.01,dir=(f(e0)-f(-e0))*(f0<0?1:-1)>0?1:-1;let lo=0,hi=dir*.5,fh=f(hi),guard=0;while(Math.sign(fh)===Math.sign(f0)&&guard++<14){lo=hi;hi*=2;fh=f(hi)}
+      if(Math.sign(fh)===Math.sign(f0)){set(0);return{ok:false,msg:'カーブでは合わせきれません。「端の点を動かす」を試してください'}}
+      for(let it=0;it<50;it++){const m=(lo+hi)/2,fm=f(m);if(Math.sign(fm)===Math.sign(f0))lo=m;else hi=m}set((lo+hi)/2);ids.forEach(i=>{P.pts[i].x=+P.pts[i].x.toFixed(3);P.pts[i].y=+P.pts[i].y.toFixed(3)});
+      const hit=st.seams.filter((m,k)=>m!==s&&!m.kind&&Math.abs((L(m.a)-L(m.b))-before[k])>.02).length;return{ok:Math.abs(L(side)-want)<.05,side:sd,P,len:L(side),other,hit,msg:''}}}
+  for(let it=0;it<12;it++){const now=L(side),tgt=len(e)+(want-now);if(Math.abs(want-now)<.01)break;if(!(tgt>0)){ok=false;break}
+    if(how==='curve'){ok=g.segFitLen(e.P,e.i,tgt);if(!ok)break}else{/* 向き：縫う順の始まり側を固定＝end。flip の時はパーツの向きと逆 */const pv=how==='mid'?'m':((how==='end')!==e.flip?'a':'b');ok=g.segScale(e.P,e.i,tgt,pv);if(!ok)break}}
+  const now=L(side);if(Math.abs(want-now)>.05)ok=false;
+  const hit=st.seams.filter((m,k)=>m!==s&&!m.kind&&Math.abs((L(m.a)-L(m.b))-before[k])>.02).length;
+  return{ok,side:sd,P:e.P,i:e.i,len:now,other,hit,msg:ok?'':(how==='curve'?'カーブでは短くしきれません（直線の辺はカーブで縮められません）。「端の点を動かす」を試してください':'合わせられませんでした')}}
 /* ---------- サイズ表（サイズごとの寸法） ---------- */
 function sizeChart(){const app=X.app,st=app.st,g=G(),GR=st.grading,sizes=GR?GR.sizes:['いま'];if(!st.pieces.length){toast('パーツがありません');return}
   const pc=(P,z)=>GR?g.graded(P,z):P,rows=[];
@@ -180,5 +209,5 @@ function easeMatch(id,ease){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x
   for(const q of g.parts(capSide)){if(q.line)continue;const P=st.pieces.find(y=>y.id===q.p);if(!P)continue;const i0=g.idx(P,q.from),i1=g.idx(P,q.to),n=P.pts.length;if(i0<0||i1<0)continue;for(let i=i0,k=0;i!==i1&&k<n;i=(i+1)%n,k++){const l=g.segLen(P,i),cv=!!g.curve(...g.segEnds(P,i));const sc=l*(cv?2:1);if(!best||sc>best.sc)best={P,i,l,sc}}}
   if(!best)return false;let ok=false;app.apply(()=>{const want=other+ease;for(let it=0;it<4;it++){const now=L(capSide),tgt=g.segLen(best.P,best.i)+(want-now);if(Math.abs(want-now)<.02)break;ok=g.segFitLen(best.P,best.i,tgt);if(!ok)break}return ok});
   return ok?{name:best.P.name,len:L(capSide),other}:false}
-PS.pro={easeMatch,init,sizeChart,dxf,obj,glb,marker,markerSVG,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,notchCheck,matchNotches,histLabel};
+PS.pro={fitSeam,easeMatch,init,sizeChart,dxf,obj,glb,marker,markerSVG,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,notchCheck,matchNotches,histLabel};
 })();
