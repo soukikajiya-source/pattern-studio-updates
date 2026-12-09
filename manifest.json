@@ -1,7 +1,7 @@
 {
- "version": "0.12.93",
+ "version": "0.12.94",
  "minShell": "0.5.0",
- "notes": "縫い目の合わせるを修正（方法を選べてプレビュー付き）・全ダイアログにプレビュー・作図ツール一式",
+ "notes": "仕様書をプロ仕様に（3Dからハンガーイラスト・寸法・縫製指示図）",
  "files": [
   {
    "path": "index.html",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "e22e1318258c5e459f6be08b3c1f8a510d08783716c583b8c22f19d518dffb15"
+   "sha256": "68b930c2b4fbe9d3371588cd0eeb212636b01eff3afb83a2947ebc7087cd6358"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "54e33d3c73d8492e69a81e4730e2acb71509e3f257be2b60a35bf43900fe85f0"
+   "sha256": "761c38b679a70a7aae9f7b8e6d3dc3f542d1878d0c70db102cb286b59c9a9862"
   },
   {
    "path": "js/theme.js",
