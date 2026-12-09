@@ -1,7 +1,7 @@
 {
- "version": "0.12.95",
+ "version": "0.12.96",
  "minShell": "0.5.0",
- "notes": "3Dの選択を黄色に・グリッド分割数の修正（仕様書の更新も含む）",
+ "notes": "止めたら自動で高画質（解像度・影・しわの影）、グラボを自動判定",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "85968a72aa0dfa051594751c8161ba1ee511c18b44ff14522a493cb6f135e826"
+   "sha256": "f8c2e43aa661255d82decc5bfee9da7566efaf07de80375ac3b210dd99b8a1a4"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "5a7f99b38bc48373bdd967b10a0818a4de93f34e320bf2491b4a463eac3e2688"
+   "sha256": "a7e7c4eff140bc14661d442c60a7a6cc780118c8fd1858be387283fb5bc9be80"
   },
   {
    "path": "js/cloth.js",

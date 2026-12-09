@@ -1323,7 +1323,7 @@ function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(24,4
   draw();return t}
 const simPiece=P=>{const gr=app.st.grading;return gr?G.graded(P,gr.active):P};
 const RELIEF={quilt:.009,cable:.005,waffle:.0028,wcord:.003};
-function matFor(P){const fab=P.fabric;let m=mats.get(P.id);if(!m){m=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,roughness:.9,sheenRoughness:.7,sheenColor:new THREE.Color(0xffffff)});mats.set(P.id,m)}
+function matFor(P){const fab=P.fabric;let m=mats.get(P.id);if(!m){m=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,roughness:.9,sheenRoughness:.7,sheenColor:new THREE.Color(0xffffff),vertexColors:true});mats.set(P.id,m)}
   const bb=G.bbox(G.flat(simPiece(P).pts)),key=JSON.stringify([P.color,P.print,P.grain,P.prints||[],bb,P.texImg?P.texImg.length:0,P.texCm,fab,P.nrmImg?P.nrmImg.length:0,P.nrmCm,P.nrmK]);
   const f=C.FAB[fab]||C.FAB.cotton,vs=f.vis||{};
   if(m.userData.key!==key){if(m.map)m.map.dispose();m.map=texFor(P);m.userData.key=key;
@@ -1454,7 +1454,7 @@ function buildSim(keep){if(!F)buildBody();const old=S;
       const N2=nv+E.length/2,u2=new Float32Array(N2*2);u2.set(uv);for(let k=0;k<E.length;k+=2){const v=nv+k/2,a=E[k],b=E[k+1];u2[v*2]=(uv[a*2]+uv[b*2])/2;u2[v*2+1]=(uv[a*2+1]+uv[b*2+1])/2}
       p.subs.push({E:Int32Array.from(E),n:nv,T:Int32Array.from(T),cn:new Float32Array(nv*3)});T=T2;nv=N2;uv=u2}
     p.sub=p.subs[0];
-    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(nv*3),3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(T);
+    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(nv*3),3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(nv*3).fill(1),3));g.setIndex(T);
     p.mesh=new THREE.Mesh(g,matFor(piece(p.pc.id)));p.mesh.castShadow=p.mesh.receiveShadow=true;p.mesh.frustumCulled=false;p.mesh.userData.p=p;clothGroup.add(p.mesh);
     /* 布の厚み：外周の切り口に厚みの帯を付ける（デニムやレザーは厚く、シフォンはほぼ見えない） */
     {const cnt=new Map(),T0=p.tris;for(let t=0;t<T0.length;t+=3)for(const [a,b] of [[T0[t],T0[t+1]],[T0[t+1],T0[t+2]],[T0[t+2],T0[t]]]){const k=a<b?a*262144+b:b*262144+a;cnt.set(k,(cnt.get(k)||0)+1)}
@@ -1490,11 +1490,11 @@ function pressReport(){const R={};for(let i=0;i<S.n;i++){const v=pressBuf[i];if(
   const L=Object.entries(R).filter(([,a])=>a.length>=4).map(([r,a])=>{a.sort((u,v)=>u-v);return[r,a[Math.floor(a.length*.9)]/1000]}).sort((a,b)=>b[1]-a[1]);
   const lv=k=>k>=3?['きつい','#e5483b']:k>=1.5?['きつめ','#f0b429']:k>=.4?['ちょうど','#34a853']:['ゆったり','#5b8def'];
   $('#pressList').innerHTML=L.length?L.slice(0,5).map(([r,k])=>{const [t,c]=lv(k);return`<div class="prow"><span>${r}</span><b>${k.toFixed(1)} kPa</b><i style="background:${c}">${t}</i></div>`}).join(''):'<div class="prow">体に触れている所がありません</div>'}
-function updateMeshes(){renderer.shadowMap.needsUpdate=true;if(!S)return;const pressOn=app.sim.press,strainOn=(app.sim.strain||app.sim.fit)&&!pressOn,fitOn=app.sim.fit&&!app.sim.strain&&!pressOn;if(strainOn){if(!strainBuf||strainBuf.length!==S.n)strainBuf=new Float32Array(S.n);C.strain(S,strainBuf)}
+function updateMeshes(){renderer.shadowMap.needsUpdate=true;aoDirty=true;if(!S)return;const pressOn=app.sim.press,strainOn=(app.sim.strain||app.sim.fit)&&!pressOn,fitOn=app.sim.fit&&!app.sim.strain&&!pressOn;if(strainOn){if(!strainBuf||strainBuf.length!==S.n)strainBuf=new Float32Array(S.n);C.strain(S,strainBuf)}
   if(pressOn){computePress();const t=performance.now();if(t-pressT>400){pressT=t;pressReport()}}
   for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}if(p.subs)subPos(p,arr);a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();if(p.rim){const B=p.rimB,na=g.attributes.normal.array,ra=p.rim.geometry.attributes.position.array,t=p.rimT;for(let e=0,o=0;e<B.length;e+=2,o+=12){const A=B[e]*3,Bb=B[e+1]*3;ra[o]=arr[A];ra[o+1]=arr[A+1];ra[o+2]=arr[A+2];ra[o+3]=arr[Bb];ra[o+4]=arr[Bb+1];ra[o+5]=arr[Bb+2];ra[o+6]=arr[Bb]-na[Bb]*t;ra[o+7]=arr[Bb+1]-na[Bb+1]*t;ra[o+8]=arr[Bb+2]-na[Bb+2]*t;ra[o+9]=arr[A]-na[A]*t;ra[o+10]=arr[A+1]-na[A+1]*t;ra[o+11]=arr[A+2]-na[A+2]*t}p.rim.geometry.attributes.position.needsUpdate=true;p.rim.geometry.computeVertexNormals()}
     if(strainOn||pressOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array,thr=fitThr(piece(p.pc.id));for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(pressOn?pc3(pressBuf[i]):fitOn?fitC(strainBuf[i],thr):sc(strainBuf[i]),k);if(p.subs)for(const L of p.subs){const E=L.E,n=L.n;for(let k=0;k<E.length;k+=2){const v=(n+k/2)*3,x=E[k]*3,y=E[k+1]*3;ca[v]=(ca[x]+ca[y])/2;ca[v+1]=(ca[x+1]+ca[y+1])/2;ca[v+2]=(ca[x+2]+ca[y+2])/2}}g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
-    else if(p.mesh.material===strainMat)p.mesh.material=matFor(piece(p.pc.id));
+    else if(p.mesh.material===strainMat){p.mesh.material=matFor(piece(p.pc.id));aoPiece(p,!hqOn)}
     /* 表と裏の色：布の外側を向く面を一度だけ調べて、表／裏の材質を振り分ける（裏返すと逆） */
     if(p.back){p.back.visible=!(strainOn||pressOn);if(p.outer==null&&S.t>.3){const na=g.attributes.normal.array;let sum=0;for(let i=p.start,k=0;i<p.end;i++,k+=3)sum+=na[k]*S.x[i]+na[k+2]*S.z[i];p.outer=sum>=0?THREE.FrontSide:THREE.BackSide}
       const P=piece(p.pc.id),o=p.outer??THREE.FrontSide,inv=o===THREE.FrontSide?THREE.BackSide:THREE.FrontSide,front=P&&P.inside?inv:o;if(!(strainOn||pressOn)&&p.mesh.material.side!==front){p.mesh.material.side=front;p.mesh.material.needsUpdate=true}const bs=front===THREE.FrontSide?THREE.BackSide:THREE.FrontSide;if(p.back.material.side!==bs){p.back.material.side=bs;p.back.material.needsUpdate=true}}
@@ -2317,11 +2317,27 @@ if(app.opt.homeStart!==false&&!location.hash)location.hash='#home';
 route();
 /* なめらかさ優先：影は形が動いたときだけ計算し直す。重いときは3Dの解像度を自動で少し下げる（60fps を保つ） */
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;app.shadowDirty=()=>{renderer.shadowMap.needsUpdate=true};
+/* しわの影（へこんだ所を少し暗く）：止まっている時だけ計算。動かしている間は軽いまま */
+let aoDirty=true,hqOn=false,lastCam=0;controls.addEventListener('change',()=>{lastCam=performance.now()});
+function aoPiece(p,flat){const g=p.mesh&&p.mesh.geometry;if(!g||!g.attributes.color||p.mesh.material===strainMat)return;const ca=g.attributes.color.array;if(flat){ca.fill(1);g.attributes.color.needsUpdate=true;return}
+  const P=g.attributes.position.array,N=g.attributes.normal&&g.attributes.normal.array,I=g.index&&g.index.array;if(!N||!I)return;const nv=P.length/3,sx=new Float32Array(nv*3),cn=new Float32Array(nv),el=new Float32Array(nv);
+  for(let t=0;t<I.length;t+=3)for(let e=0;e<3;e++){const a=I[t+e],b=I[t+(e+1)%3];for(const [u,v] of [[a,b],[b,a]]){sx[u*3]+=P[v*3];sx[u*3+1]+=P[v*3+1];sx[u*3+2]+=P[v*3+2];cn[u]++;el[u]+=Math.hypot(P[v*3]-P[u*3],P[v*3+1]-P[u*3+1],P[v*3+2]-P[u*3+2])}}
+  const sg=p.outer===THREE.BackSide?-1:1,ao=new Float32Array(nv);for(let i=0;i<nv;i++){if(!cn[i]){ao[i]=1;continue}const k=i*3,dx=sx[k]/cn[i]-P[k],dy=sx[k+1]/cn[i]-P[k+1],dz=sx[k+2]/cn[i]-P[k+2],L=el[i]/cn[i]||1,c=sg*(dx*N[k]+dy*N[k+1]+dz*N[k+2])/L;ao[i]=c}
+  /* なめらかに2回ならしてから、へこみ具合を明るさに */for(let it=0;it<2;it++){const a2=new Float32Array(nv),c2=new Float32Array(nv);for(let t=0;t<I.length;t+=3)for(let e=0;e<3;e++){const a=I[t+e],b=I[t+(e+1)%3];a2[a]+=ao[b];c2[a]++;a2[b]+=ao[a];c2[b]++}for(let i=0;i<nv;i++)ao[i]=(ao[i]+a2[i])/(1+c2[i])}
+  const K=app.opt.aoK??2.2;for(let i=0;i<nv;i++){const v=Math.max(.55,Math.min(1.04,1-K*ao[i]));ca[i*3]=ca[i*3+1]=ca[i*3+2]=v}g.attributes.color.needsUpdate=true}
+function aoAll(flat){if(!S)return;for(const p of S.pieces)aoPiece(p,flat)}
+/* PCの性能を自動で調べて画質を決める（グラボの名前から）：high＝止まったら1.5倍の解像度・影4096、mid＝1.25倍・影3072、low＝そのまま・影2048 */
+const GPU=(()=>{try{const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info'),n=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
+  const tier=/Apple M[1-9]|RTX|Radeon Pro|RX [5-9]\d{3}|Arc A/i.test(n)?'high':/Intel.*(Iris|Xe)|Apple GPU|Radeon/i.test(n)?'mid':/SwiftShader|llvmpipe|Software|Intel/i.test(n)?'low':'mid';return{name:n,tier}}catch(e){return{name:'?',tier:'mid'}}})();app.gpu=GPU;
+function setHQ(on){hqOn=on;const T=GPU.tier,f=T==='high'?1.5:T==='mid'?1.25:1,pr=on?Math.min((devicePixelRatio||1)*f,3):dprCur;renderer.setPixelRatio(pr);const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false);
+  const ms=on?(GPU.tier==='high'?4096:GPU.tier==='mid'?3072:2048):2048;if(key.shadow.mapSize.x!==ms){key.shadow.mapSize.set(ms,ms);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}}renderer.shadowMap.needsUpdate=true}
+app.hq=()=>hqOn;
 const DPRMAX=Math.min(devicePixelRatio||1,2);let fEMA=16,fLast=performance.now(),fN=0,dprCur=DPRMAX,dprT=0;
 let acc=0;(function loop(){requestAnimationFrame(loop);const now=performance.now(),fdt=Math.min(100,now-fLast);fLast=now;fEMA=fEMA*.92+fdt*.08;
   if(ironing){iron();renderer.shadowMap.needsUpdate=true}if(page==='work'&&S&&playing&&!S.settled){C.step(S,simF());updateMeshes();status();renderer.shadowMap.needsUpdate=true}if(page==='work')foldUpdate();else if(page==='work'&&S&&acc++%30===0)status();
   if(++fN%45===0)renderer.shadowMap.needsUpdate=true;
-  if(now-dprT>1500&&!app.opt.fixDpr){dprT=now;let nd=dprCur;if(fEMA>21&&dprCur>1)nd=Math.max(1,+(dprCur-.25).toFixed(2));else if(fEMA<13&&dprCur<DPRMAX)nd=Math.min(DPRMAX,+(dprCur+.25).toFixed(2));if(nd!==dprCur){dprCur=nd;renderer.setPixelRatio(nd);const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)}}
+  /* 止まったら高画質（解像度を上げる・影をくっきり細かく・しわの影）、動かしたらすぐ軽い表示に戻す */{const busy=(playing&&S&&!S.settled)||ironing||now-lastCam<220||(app.dragging3d&&app.dragging3d());if(app.opt.hq!==false&&!busy&&!hqOn){setHQ(true);aoAll(false);aoDirty=false}else if(busy&&hqOn){setHQ(false);if(playing&&S&&!S.settled)aoAll(true)}else if(hqOn&&aoDirty){aoAll(false);aoDirty=false}}
+  if(!hqOn&&now-dprT>1500&&!app.opt.fixDpr){dprT=now;let nd=dprCur;if(fEMA>21&&dprCur>1)nd=Math.max(1,+(dprCur-.25).toFixed(2));else if(fEMA<13&&dprCur<DPRMAX)nd=Math.min(DPRMAX,+(dprCur+.25).toFixed(2));if(nd!==dprCur){dprCur=nd;renderer.setPixelRatio(nd);const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)}}
   gizUpdate();controls.update();renderer.render(scene,camera)})();
 /* 3D画面の上の「女性｜男性」ボタン */
 $('#ov3').addEventListener('click',e=>{const b=e.target.closest('[data-gender]');if(b)app.setGender(b.dataset.gender)});syncGender();
