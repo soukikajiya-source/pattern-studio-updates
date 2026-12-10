@@ -1590,7 +1590,7 @@ app.renderDlg=()=>{document.querySelector('.rdlg')?.remove();const R=app.render,
   const upd=e=>{const t=e.target,k=t.dataset.r;if(!k)return;R[k]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;store.set('render',R);applyLight();stage.style.background=R.bg==='clear'?'':R.bg==='custom'?R.col:'';};
   d.addEventListener('input',upd);d.addEventListener('change',upd);d.querySelector('[data-x]').onclick=()=>d.remove();d.querySelector('[data-go]').onclick=()=>renderImage()};
 /* ---------- ルックブック（プレゼン用の1枚）：3D をいくつかの向きから撮って、型紙・生地・品番と一緒に並べる ---------- */
-function shot3(pos,tgt,w,h){const p0=camera.position.clone(),t0=controls.target.clone(),asp=camera.aspect,fv=floor.visible,hide=[seamLines,pinPts,...hiObj].filter(Boolean),vis=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);
+function shot3(pos,tgt,w,h){const p0=camera.position.clone(),t0=controls.target.clone(),asp=camera.aspect,fv=floor.visible,hide=[seamLines,pinPts,...hiObj].filter(Boolean),vis=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);floor.visible=false;
   camera.position.set(...pos);controls.target.set(...tgt);camera.lookAt(controls.target);camera.updateProjectionMatrix();renderer.render(scene,camera);
   const W=canvas.width,H=canvas.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),k=Math.min(W/w,H/h),sw=w*k,sh=h*k;g.drawImage(canvas,(W-sw)/2,(H-sh)/2,sw,sh,0,0,w,h);
   camera.position.copy(p0);controls.target.copy(t0);camera.lookAt(t0);hide.forEach((o,i)=>o.visible=vis[i]);floor.visible=fv;renderer.render(scene,camera);return c}
@@ -1603,7 +1603,7 @@ async function lookSheet(o,scale){const st=app.st,W=Math.round(1754*scale),H=Mat
   /* 生地の見本（色と名前） */const fy=H-M-90*scale;const seen=new Map();for(const P of st.pieces){if(P.hidden||G.isLine(P))continue;const key=P.fabric+'|'+P.color;if(!seen.has(key))seen.set(key,P)}let fx=M;g.font=`${16*scale}px system-ui,sans-serif`;
   for(const P of [...seen.values()].slice(0,8)){g.fillStyle=P.color||'#888';g.fillRect(fx,fy,56*scale,56*scale);g.strokeStyle=dark?'#333':'#ddd';g.strokeRect(fx,fy,56*scale,56*scale);g.fillStyle=ink;const nm=(C.FAB[P.fabric]||{}).name||P.fabric||'';g.fillText(nm.length>12?nm.slice(0,12)+'…':nm,fx,fy+80*scale);fx+=Math.max(170*scale,g.measureText(nm).width+30*scale)}
   if(o.note){g.fillStyle=mute;g.font=`${18*scale}px system-ui,sans-serif`;g.textAlign='right';g.fillText(o.note,W-M,fy+30*scale);g.textAlign='left'}return c}
-app.lookbook=()=>{document.querySelector('.lbdlg')?.remove();const o=Object.assign({title:app.docName||'',sub:'',views:'fqsb',pat:true,theme:'light',note:''},app.opt.lookbook||{});const d=document.createElement('div');d.className='dlg lbdlg';
+app._lookSheet=lookSheet;app.lookbook=()=>{document.querySelector('.lbdlg')?.remove();const o=Object.assign({title:app.docName||'',sub:'',views:'fqsb',pat:true,theme:'light',note:''},app.opt.lookbook||{});const d=document.createElement('div');d.className='dlg lbdlg';
   d.innerHTML=`<form style="width:760px;max-width:96vw"><h3>ルックブック（プレゼン用の1枚）</h3><div class="lbg"><div><div class="row"><label for="lb-t">タイトル</label><input id="lb-t" data-o="title" value="${esc(o.title)}"></div><div class="row"><label for="lb-s">サブタイトル</label><input id="lb-s" data-o="sub" value="${esc(o.sub)}" placeholder="例 2027 SS"></div>
     <div class="row"><label>向き</label><span class="lbv">${[['f','正面'],['q','ななめ'],['s','横'],['b','後ろ']].map(([k,l])=>`<label><input type="checkbox" data-v="${k}"${o.views.includes(k)?' checked':''}> ${l}</label>`).join(' ')}</span></div>
     <div class="row"><label for="lb-p">型紙も載せる</label><input type="checkbox" id="lb-p" data-o="pat"${o.pat?' checked':''}></div><div class="row"><label for="lb-th">背景</label><select id="lb-th" data-o="theme"><option value="light">白</option><option value="warm">生成り</option><option value="dark">黒</option></select></div>
@@ -1614,8 +1614,8 @@ app.lookbook=()=>{document.querySelector('.lbdlg')?.remove();const o=Object.assi
   const pv=async()=>{read();const c=await lookSheet(o,.4);img.src=c.toDataURL('image/jpeg',.85)};pv();
   d.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(pv,250)});d.addEventListener('change',()=>{clearTimeout(tm);tm=setTimeout(pv,100)});
   d.querySelector('[data-x]').onclick=()=>d.remove();d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();d.remove()}});
-  const save=async pdf=>{read();const c=await lookSheet(o,1.5);const nm=fileSafe(o.title||app.docName||'lookbook')+'_ルックブック';
-    if(!pdf){c.toBlob(b=>{dl(nm+'.png',b,'image/png');toast('ルックブックを PNG で保存しました')},'image/png');return}
+  const save=async pdf=>{read();toast('ルックブックを作っています…');await new Promise(r=>setTimeout(r,30));const c=await lookSheet(o,1.5);const nm=fileSafe(o.title||app.docName||'lookbook')+'_ルックブック';
+    if(!pdf){const u=c.toDataURL('image/png');if(window.desktop&&window.desktop.exportPNG){const r=await window.desktop.exportPNG(u);if(r)toast('ルックブックを保存しました：'+r);return}dl(nm+'.png',u);toast('ルックブックを PNG で保存しました');return}
     /* 画像1枚の PDF（A4 横） */const jpg=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),bytes=new Uint8Array(jpg.length);for(let i=0;i<jpg.length;i++)bytes[i]=jpg.charCodeAt(i);const PW=842,PH=595,enc=new TextEncoder(),parts=[],off=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
     const obj=(n,body,stream)=>{off[n]=len;push(`${n} 0 obj\n`);push(body);if(stream){push('\nstream\n');push(stream);push('\nendstream')}push('\nendobj\n')};const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
     push('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
@@ -1673,7 +1673,7 @@ function matFor(P){const fab=P.fabric;let m=mats.get(P.id);if(!m){m=new THREE.Me
     /* 大きい凹凸（キルト・ケーブル編み・ワッフル・太畝コーデュロイ）は、表示用の細かい網目を本当に凸凹させる（光だけでなく形と輪郭も変わる） */
     if(m.displacementMap){m.displacementMap.dispose();m.displacementMap=null}{const dz=RELIEF[vs.w];if(dz&&W.h){m.displacementMap=bakeTile(W.h,W.cm,bb,P.grain);m.displacementScale=dz;m.displacementBias=-dz*.5}else{m.displacementScale=1;m.displacementBias=0}}
     if(m.alphaMap){m.alphaMap.dispose();m.alphaMap=null}if(vs.alpha){const A=weaveTex(vs.alpha);m.alphaMap=bakeTile(A.a.image,A.cm,bb,P.grain);m.alphaTest=.45}else m.alphaTest=0;m.needsUpdate=true}
-  m.envMapIntensity=.75;{/* 光沢（シーン）の色は生地の色を明るくしたもの：白っぽく浮かず、布らしい柔らかい照りになる */const bc=new THREE.Color(P.color||'#888').convertSRGBToLinear(),hsl={};bc.getHSL(hsl);m.sheenColor.setHSL(hsl.h,Math.min(1,hsl.s*.8),Math.min(.95,.55+hsl.l*.6))}m.roughness=vs.r??.88;m.sheen=vs.sh??.35;/* パーツごとの光沢（0〜100）：上げるほど照りが強く、表面がなめらかに */if(P.gloss!=null){const g=P.gloss/100;m.sheen=.15+g*.85;m.roughness=Math.max(.25,.95-g*.65);m.sheenRoughness=Math.max(.2,.8-g*.55)}m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=.35;
+  m.envMapIntensity=.75;{/* 光沢（シーン）の色は生地の色を明るくしたもの：白っぽく浮かず、布らしい柔らかい照りになる */const bc=new THREE.Color(P.color||'#888').convertSRGBToLinear(),hsl={};bc.getHSL(hsl);m.sheenColor.setHSL(hsl.h,Math.min(1,hsl.s*.8),Math.min(.95,.55+hsl.l*.6))}m.roughness=vs.r??.88;m.sheen=vs.sh??.35;/* パーツごとの光沢（0〜100）：上げるほど照りが強く、表面がなめらかに */if(P.gloss!=null){const g=P.gloss/100;m.sheen=.15+g*.85;m.roughness=Math.max(.25,.95-g*.65);m.sheenRoughness=Math.max(.2,.8-g*.55)}m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=vs.ccr??.35;m.metalness=vs.metal||0;
   const op=P.op3!=null?P.op3/100:(vs.op??1);if((op<1)!==m.transparent){m.transparent=op<1;m.needsUpdate=true}m.opacity=op;m.depthWrite=op>=1;return m}
 /* 織りの模様をパーツの大きさの画像に敷き詰める（three.js r147 は地図ごとの繰り返し設定が効かないため） */
 /* 刺繍・ワッペン：プリントの形を高さにして、斜めのサテン目の糸の凹凸を付け、法線マップに書き込む */
@@ -1691,7 +1691,7 @@ function bakeTile(img,cm,bb,grain){const ppc=Math.min(20,3072/Math.max(bb.w,bb.h
   pat.setTransform(new DOMMatrix().rotate(-(grain||0)).scale(tp/img.width));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
 /* 織り・編みの凹凸（法線マップ）と透かし（チュール・レース）。1枚が何cmかも返す */
 const WEAVE={};
-function weaveTex(w){if(WEAVE[w])return WEAVE[w];const N=128,h=new Float32Array(N*N),rnd=(sd=>()=>(sd=(sd*16807)%2147483647)/2147483647)(w.length*97+11),cmOf={plain:.6,basket:.8,gauze:1,slub:1.2,fine:.3,crepe:.8,satin:.6,net:.8,lace:6,wool:1.5,twill:1.4,tweed:2,cord:1.2,pile:1,fleece:1.5,suede:1,knit:.8,rib:1,leather:2.5,quilt:16,cable:8,waffle:2.4,wcord:3.2}[w]||1;
+function weaveTex(w){if(WEAVE[w])return WEAVE[w];const N=128,h=new Float32Array(N*N),rnd=(sd=>()=>(sd=(sd*16807)%2147483647)/2147483647)(w.length*97+11),cmOf={plain:.6,basket:.8,gauze:1,slub:1.2,fine:.3,crepe:.8,satin:.6,net:.8,lace:6,wool:1.5,twill:1.4,tweed:2,cord:1.2,pile:1,fleece:1.5,suede:1,knit:.8,rib:1,leather:2.5,quilt:16,cable:8,waffle:2.4,wcord:3.2,sequin:1.2,fur:2,neo:1}[w]||1;
   const H=(fn)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)h[y*N+x]=fn(x/N,y/N)};const s2=t=>Math.sin(t*Math.PI*2);
   const noise=(()=>{const g=new Float32Array(16*16).map(()=>rnd());return(u,v)=>{const X=u*16,Y=v*16,x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0,G2=(i,j)=>g[((j+16)%16)*16+((i+16)%16)];const a=G2(x0,y0),b=G2(x0+1,y0),c=G2(x0,y0+1),d=G2(x0+1,y0+1),sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}})();
   let k=.6,alpha=null;
@@ -1708,6 +1708,9 @@ function weaveTex(w){if(WEAVE[w])return WEAVE[w];const N=128,h=new Float32Array(
   else if(w==='waffle'){const f=t=>Math.abs(((t*2)%1)-.5);H((u,v)=>{const m=Math.max(f(u),f(v));return .2+.8*Math.min(1,Math.max(0,(m-.3)/.12))});k=1.4}
   else if(w==='wcord'){H((u,v)=>Math.pow(Math.abs(s2(u*4)),.45));k=1.1}
   else if(w==='quilt'){H((u,v)=>{const a=(u+v)%1,b=(u-v+1)%1;return Math.pow(Math.max(0,Math.sin(Math.PI*a)*Math.sin(Math.PI*b)),.45)});k=2.2}
+  /* スパンコール：うろこ状に重なった小さな円盤（1枚ずつ傾きが違うので、光がキラキラ散る） */else if(w==='sequin'){H((u,v)=>{let m=0;for(const [ox,oy] of [[0,0],[.5,.5],[1,0],[0,1],[1,1]]){const cx=(Math.floor(u*4-ox+.5)+ox)/4,cy=(Math.floor(v*4-oy+.5)+oy)/4,d=Math.hypot(u-cx,v-cy)*4;if(d<.48){const t=noise(cx%1,cy%1);m=Math.max(m,.5+(u-cx)*4*(t-.5)*1.6+(v-cy)*4*(.5-t)*1.6)}}return m});k=2.2}
+  /* ファー：長い毛の流れ（縦方向の筋＋ゆらぎ） */else if(w==='fur'){H((u,v)=>Math.abs(s2(u*24+noise(u,v)*3))*.5+noise(u*2%1,v)*.6);k=.9}
+  else if(w==='neo'){H((u,v)=>noise(u*4%1,v*4%1)*.3);k=.12}
   else if(w==='net'){H((u,v)=>{const a=Math.min(Math.abs(s2(u*4+v*2)),Math.abs(s2(u*4-v*2)));return a});alpha=(u,v)=>{const a=Math.abs(s2(u*4+v*2)),b=Math.abs(s2(u*4-v*2));return Math.min(a,b)<.35?1:0};k=.5}
   else if(w==='lace'){const fl=(u,v)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);return r<.12+.07*Math.cos(a*6)?1:0};H((u,v)=>fl(u,v)*.6+Math.abs(s2(u*12+v*12))*.2);
     alpha=(u,v)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx),petal=r<.16+.09*Math.cos(a*6),ring=Math.abs(r-.36)<.035,net=Math.min(Math.abs(s2(u*10+v*5)),Math.abs(s2(u*10-v*5)))<.3,corner=Math.hypot(Math.min(u,1-u),Math.min(v,1-v))<.1;return petal||ring||net||corner?1:0};k=.6}

@@ -1,7 +1,7 @@
 {
- "version": "0.13.43",
+ "version": "0.13.44",
  "minShell": "0.5.0",
- "notes": "AAMA DXF・BOM・PLM XML・パーツごとPDF",
+ "notes": "ルックブック",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "0549d7590fad8075678c4e01bfc5fe28b5815a4c4133b95a6740375c67f66bd7"
+   "sha256": "a3e0bcba300f34149e58a2521287df8034fde4b6c3c179b7042e1e04a0cdb4a8"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "0c34c05b58cf5d8610c2941d26a0c1b2190fdb00da10e3b2ad55099dd58a9581"
+   "sha256": "ddc7d1ad6ee24f751d10243bd7663a6c9ea611579d3c415aff3086a478d20c7f"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "40ccb40188881b57fbe3d4f0600ee8fa33e93d93093cabd2daacc55aba4a0ffb"
+   "sha256": "ce0a8fa96295cf58fa6e357dfc1dbab871515a295faee9462293499d4bf20b8f"
   },
   {
    "path": "js/cursor.js",

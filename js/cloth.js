@@ -52,6 +52,11 @@ const FAB={
   scuba:{name:'ダンボールニット（スクーバ）',cat:'伸びる',weight:330,bend:.25,shear:.4,stretch:.55,stretchX:0.5,stretchY:0.7,damp:.983,limit:false,thick:2.5,rmin:2.2,vis:{w:'knit',r:.6,sh:.5}},
   terry:{name:'タオル（パイル）',cat:'起毛・ふわふわ',weight:400,bend:.2,shear:.5,stretch:.85,damp:.983,limit:true,thick:3,rmin:2,vis:{w:'pile',r:.98,sh:.1}},
   mesh:{name:'メッシュ',cat:'透ける・ネット',weight:110,bend:.05,shear:.4,stretch:.6,stretchX:0.55,stretchY:0.7,damp:.988,limit:false,thick:.6,rmin:0.8,vis:{w:'net',r:.7,sh:.4,op:.6}},
+  sequin:{name:'スパンコール',cat:'革・特殊',weight:380,bend:.35,shear:.7,stretch:.9,damp:.982,limit:true,thick:1,friction:.5,rmin:1.8,vis:{w:'sequin',r:.22,sh:.3,metal:.75,coat:.6,ccr:.15}},
+  lame:{name:'ラメ（メタリック）',cat:'革・特殊',weight:140,bend:.05,shear:.55,stretch:1,damp:.988,limit:true,thick:.3,rmin:.7,vis:{w:'fine',r:.3,sh:.4,metal:.6,coat:.3}},
+  pvc:{name:'ビニール（PVC・透明）',cat:'革・特殊',weight:420,bend:.9,shear:1,stretch:1,damp:.975,limit:true,thick:.5,friction:1.4,rmin:2.5,vis:{w:'neo',r:.08,sh:0,coat:1,ccr:.05,op:.45}},
+  fur:{name:'フェイクファー',cat:'起毛・ふわふわ',weight:450,bend:.5,shear:.7,stretch:.95,damp:.978,limit:true,thick:12,friction:1.6,rmin:3,vis:{w:'fur',r:1,sh:1,shr:.9}},
+  neoprene:{name:'ネオプレン（ウェットスーツ）',cat:'伸びる',weight:520,bend:.8,shear:.5,stretch:.6,stretchX:.55,stretchY:.65,damp:.98,limit:false,thick:3,friction:1.2,rmin:3,vis:{w:'neo',r:.6,sh:.2}},
   ripstop:{name:'リップストップ',cat:'革・特殊',weight:80,bend:.07,shear:.75,stretch:1,damp:.989,limit:true,thick:.2,friction:.6,rmin:1.3,vis:{w:'basket',r:.5,sh:.6}},
 };
 const SLOTS={front:'体の前',back:'体の後ろ',around:'体のまわり（前後つながり）',armL:'左腕',armR:'右腕'};
