@@ -1,7 +1,7 @@
 {
- "version": "0.13.20",
+ "version": "0.13.21",
  "minShell": "0.5.0",
- "notes": "テンプレート（サイズ選択・マイテンプレート・.pstemplate）とパーツライブラリ",
+ "notes": "ドキュメント情報・コスト計算と見積書・ライブラリのタグと版・ZIP 書き出し",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "61569653846b5011a834053320378cbe8e35e82689dbf64310bafa1ed474a7bd"
+   "sha256": "39a45d0fda3e4a9368a4988c4b62e34db7cf7d542dcddea4127688917c9a7553"
   },
   {
    "path": "js/ai.js",
@@ -30,6 +30,10 @@
   {
    "path": "js/app.js",
    "sha256": "a93584fa373ddcd931ed33e9c9353299e7ebee4d65cb901d15897bf557712eb5"
+  },
+  {
+   "path": "js/biz.js",
+   "sha256": "db4f0643030b391b6b22df6ecdd88ef442774c3fe8afc5bf0b73a21bf3107c03"
   },
   {
    "path": "js/body.js",
@@ -41,7 +45,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b83c668ad09880eeefb5e2390e2ffe28362ba02138c5a872f3ab2836a33ad186"
+   "sha256": "c099d44020a61ca773d771f0c071be45a2ba1a893f3de141019dda1df63bd183"
   },
   {
    "path": "js/cloth.js",
@@ -73,11 +77,11 @@
   },
   {
    "path": "js/library.js",
-   "sha256": "e3cef8f688d1a40b248ac5a1e5400b01a49a8c11a1fc98cfbc2b217f8b9dc29e"
+   "sha256": "42fea720afb9b836636769999d1ce469e17dbf0fce220034319d3a670612aa0f"
   },
   {
    "path": "js/menu.js",
-   "sha256": "44d2f66b97d977cf41445bba0ee807cdcfe0e9fe0cc81ae5aab73f83a5406242"
+   "sha256": "889c0eba2fbd653a042cccd9429266fec7bfab33aa132a86842c196484310fb5"
   },
   {
    "path": "js/mhage.js",
