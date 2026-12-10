@@ -1,7 +1,7 @@
 {
- "version": "0.13.16",
+ "version": "0.13.17",
  "minShell": "0.5.0",
- "notes": "自動スナップショット、走るアニメ",
+ "notes": "縫い目の自動提案（左右対の反対側・長い辺のまとめ・まちがった組を除外）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "35c5a34454532ed87a8da524464cac5a179f719a4e17d1df4cb0187d26693b7b"
+   "sha256": "eeae450262f64b67d213081f4b59e4c52ea1e59f001d92daf691086f023ca89a"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "520ce571817e00b6edc07f43525ba6a9911918c2832255f61345ba772881baf1"
+   "sha256": "2e04b186b576d26823be8e0a1599f0dc3e79a44c585ef347fbefd35dc8531bb0"
   },
   {
    "path": "js/cloth.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "205bc04ce81c9a8ea9366a401456dfd8e98acc11c06613a03f825e23b21ebb43"
+   "sha256": "26d3aad0416e880f5f45a7919b6e6dd7dbe7aff7b94562db21071fa2f4262c2d"
   },
   {
    "path": "js/mhage.js",

@@ -243,6 +243,40 @@ app.tfDlg=(kind,opt)=>{opt=opt||{};/* ガイド・内部線が入った選択：
     fromXY();X.addEventListener('input',()=>{if(!lock)fromXY()});Y.addEventListener('input',()=>{if(!lock)fromXY()});D.addEventListener('input',fromDA);Ag.addEventListener('input',fromDA)}
   /* ⌘D（変形の繰り返し）：ダイアログを出さずに同じ数値でもう一度 */if(opt.run){d.style.display='none';go(!!opt.run.dup,false,opt.run.v);return}
   PV=app.pvHook(d,f,()=>go(false,true));d.querySelector('[data-cp]').onclick=()=>go(true);f.onsubmit=e=>{e.preventDefault();go(false)}};
+/* 縫い目の自動提案：まだ縫っていない辺どうしで、長さがほぼ同じ（差 3% 以内・3cm 以上）で、お互いにいちばん合う組を候補に出す。チェックした物だけ縫う（プレビュー付き） */
+app.suggestSeams=()=>{const st=app.st,used=new Set();for(const m of st.seams)for(const x of [m.a,m.b])for(const q of G.parts(x)){if(q.line)continue;const P=piece(q.p);if(!P)continue;const i0=G.idx(P,q.from),i1=G.idx(P,q.to),n=P.pts.length;if(i0<0||i1<0)continue;let g=0;for(let i=i0;i!==i1&&g++<n;i=(i+1)%n)used.add(P.id+'|'+P.pts[i].id)}
+  const E2=[];for(const P of st.pieces){if(P.hidden||G.isLine(P))continue;const n=P.pts.length;for(let i=0;i<n;i++){const a=P.pts[i];if(used.has(P.id+'|'+a.id)||(P.foldE||{})[a.id])continue;const L=G.segLen(P,i);if(L>=3)E2.push({P,i,L})}}
+  /* 左右対：連動しているか、同じ場所（前・後ろ）で辺の長さが反転した並びでそろう物。map は P の辺 i → Q の辺 */
+  const TW=new Map(),tmap=(P,Q)=>{const k0=P.id+'/'+Q.id;if(TW.has(k0))return TW.get(k0);let r=null;const n=P.pts.length;if(P!==Q&&n===Q.pts.length&&(P.link&&P.link===Q.link||(P.slot||'')===(Q.slot||''))){const a=P.pts.map((_,i)=>G.segLen(P,i)),b=Q.pts.map((_,i)=>G.segLen(Q,i));for(let k=0;k<n&&!r;k++){let ok=true;for(let i=0;i<n&&ok;i++)ok=Math.abs(a[i]-b[((k-i)%n+n)%n])<=Math.max(.15,a[i]*.01);if(ok)r=i=>((k-i)%n+n)%n}}TW.set(k0,r);return r};
+  const twin=(P,Q)=>!!tmap(P,Q),twinOf=P=>st.pieces.find(Q=>Q!==P&&!Q.hidden&&!G.isLine(Q)&&tmap(P,Q));const free=q=>{const P=piece(q.p);if(!P||q.line)return null;const i=G.idx(P,q.from);if(i<0||G.idx(P,q.to)!==(i+1)%P.pts.length||used.has(P.id+'|'+P.pts[i].id))return null;return E2.find(e=>e.P===P&&e.i===i)};
+  /* 1) 左右対のパーツですでに縫ってある縫い目を、反対側にも（いちばん確かな候補） */const C=[],seen=new Set(),key=(a,b)=>[a.P.id+a.i,b.P.id+b.i].sort().join('/'),taken=new Set();
+  /* 辺の範囲（from→to、点の並び順）を左右対の相手へ写す。反転するので向きも逆になる */
+  const mapSide=(q,Q)=>{const P=piece(q.p);if(!P||q.line||q.list)return null;const m=tmap(P,Q);if(!m)return null;const n=P.pts.length,f=G.idx(P,q.from),t=G.idx(P,q.to);if(f<0||t<0)return null;const pm=i=>(m(i)+1)%n;
+    const a=pm(t),b=pm(f),edges=[];let L=0;for(let i=a,g=0;i!==b&&g++<n;i=(i+1)%n){if(used.has(Q.id+'|'+Q.pts[i].id)||taken.has(Q.id+i))return null;edges.push(i);L+=G.segLen(Q,i)}if(!edges.length)return null;
+    return{P:Q,i:edges[0],i2:edges[edges.length-1],L,edges,side:{p:Q.id,from:Q.pts[a].id,to:Q.pts[b].id}}};
+  for(const m of st.seams){if(m.kind||m.a.list||m.b.list||m.a.line||m.b.line)continue;const P1=piece(m.a.p),P2=piece(m.b.p);if(!P1||!P2)continue;const A2=twinOf(P1),B2=twinOf(P2);if(!A2||!B2)continue;
+    /* 左右対どうしの中心線（前右⇔前左）は反対側も同じ縫い目なので飛ばす */if(A2===P2&&B2===P1)continue;
+    const ea=mapSide(m.a,A2),eb=mapSide(m.b,B2);if(!ea||!eb||ea.P===eb.P)continue;if(st.seams.some(o=>!o.kind&&overlaps(o,{a:ea.side,b:eb.side})))continue;
+    const k=key(ea,eb);if(seen.has(k))continue;seen.add(k);for(const e of [ea,eb])for(const x of e.edges)taken.add(e.P.id+x);C.push({a:ea,b:eb,d:Math.abs(ea.L-eb.L)/Math.max(ea.L,eb.L),why:'反対側と同じ',on:1})}
+  /* 2) 長さがそろう辺（左右対どうしは同じ形なので全部の辺がそろってしまう。中心線だけ縫う物なので、別枠にしてチェックを外しておく） */
+  /* すでに縫ってあるパーツどうしを優先。相手の左右対と縫ってあるなら（右前と左後ろのような）たすき掛けの組は出さない */
+  const conn=new Set();for(const m of st.seams){if(m.kind)continue;for(const x of G.parts(m.a))for(const y of G.parts(m.b)){conn.add(x.p+'/'+y.p);conn.add(y.p+'/'+x.p)}}
+  const cross=(P,Q)=>{if(conn.has(P.id+'/'+Q.id))return false;const P2=twinOf(P),Q2=twinOf(Q);return!!(Q2&&Q2!==P&&conn.has(P.id+'/'+Q2.id)||P2&&P2!==Q&&conn.has(P2.id+'/'+Q.id))};
+  const best=(e,tw)=>{let b=null;for(const f of E2){if(f.P===e.P||twin(e.P,f.P)!==tw||taken.has(f.P.id+f.i)||cross(e.P,f.P))continue;const d=Math.abs(f.L-e.L)/Math.max(e.L,f.L);if(d>.03)continue;if(!b||d<b.d)b={f,d}}return b};
+  for(const tw of [false,true])for(const e of E2){if(taken.has(e.P.id+e.i))continue;const b=best(e,tw);if(!b)continue;const r=best(b.f,tw);if(!r||r.f!==e)continue;const k=key(e,b.f);if(seen.has(k))continue;seen.add(k);C.push({a:e,b:b.f,d:b.d,why:tw?'左右対（中心線なら）':'長さが同じ',on:tw?0:1})}
+  /* となり合う辺が同じ相手のとなり合う辺と組になっていれば、1本の縫い目にまとめる（股下・脇のように点で分かれた長い辺）。まとまらない1本だけの組は、長さの差が 1% 以内のときだけチェックを入れる */
+  {const L2=C.filter(c=>c.why==='長さが同じ');const used2=new Set();const mod=(P,i)=>((i%P.pts.length)+P.pts.length)%P.pts.length;
+    for(const c of L2){if(used2.has(c))continue;let A=[c.a.i],B=[c.b.i],dir=0;for(let go=true;go;){go=false;for(const o of L2){if(o===c||used2.has(o)||o.a.P!==c.a.P||o.b.P!==c.b.P)continue;const na=mod(c.a.P,A[A.length-1]+1),pa=mod(c.a.P,A[0]-1);
+        for(const dd of dir?[dir]:[-1,1]){if(o.a.i===na&&o.b.i===mod(c.b.P,B[B.length-1]+dd)){A.push(o.a.i);B.push(o.b.i);dir=dd;used2.add(o);go=true;break}if(o.a.i===pa&&o.b.i===mod(c.b.P,B[0]-dd)){A.unshift(o.a.i);B.unshift(o.b.i);dir=dd;used2.add(o);go=true;break}}if(go)break}}
+      if(A.length>1){const sd=(P,I)=>{const lo=I[0],hi=I[I.length-1];return{P,i:lo,i2:hi,L:I.reduce((t,i)=>t+G.segLen(P,i),0),side:{p:P.id,from:P.pts[lo].id,to:P.pts[mod(P,hi+1)].id}}};const Bs=dir<0?[...B].reverse():B;Object.assign(c,{a:sd(c.a.P,A),b:sd(c.b.P,Bs)});c.d=Math.abs(c.a.L-c.b.L)/Math.max(c.a.L,c.b.L);c.chain=1}else c.on=c.d<=.01?1:0}
+    for(const o of used2)C.splice(C.indexOf(o),1)}
+  /* 左右対の候補は同じ組から1本ずつ全部出ると多すぎるので、組ごとに最大2本 */{const cnt={};for(let i=0;i<C.length;i++){const c=C[i];if(c.why[0]!=='左')continue;const g=c.a.P.link;if((cnt[g]=(cnt[g]||0)+1)>2){C.splice(i,1);i--}}}
+  if(!C.length){toast('縫えそうな辺の組は見つかりませんでした（長さが 3% 以内でそろう、まだ縫っていない辺を探しています）');return}
+  const d=document.createElement('div');d.className='dlg';d.innerHTML=`<form style="width:460px;max-width:94vw"><h3>縫い目の自動提案（${C.length}組）</h3><p class="note">まだ縫っていない辺の組です。「反対側と同じ」は左右対のパーツの縫い目から、「長さが同じ」は長さがそろう辺から探しています。左右対どうしの組は中心線だけ縫うことが多いので、チェックを外してあります。</p><div style="max-height:46vh;overflow:auto">${C.map((c,i)=>`<label style="display:flex;gap:6px;align-items:center;padding:2px 0"><input type="checkbox" data-sg="${i}"${c.on?' checked':''}><span style="flex:1">${esc(c.a.P.name)} の辺${c.a.i+1}${c.a.i2!=null&&c.a.i2!==c.a.i?'〜'+(c.a.i2+1):''}（${c.a.L.toFixed(1)}）⇔ ${esc(c.b.P.name)} の辺${c.b.i+1}${c.b.i2!=null&&c.b.i2!==c.b.i?'〜'+(c.b.i2+1):''}（${c.b.L.toFixed(1)}）</span><small style="white-space:nowrap">${c.why}・差 ${(Math.abs(c.a.L-c.b.L)).toFixed(1)}cm</small></label>`).join('')}</div><div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">縫う</button></div></form>`;document.body.appendChild(d);
+  const f=d.querySelector('form'),pick=()=>[...f.querySelectorAll('[data-sg]')].filter(c=>c.checked).map(c=>C[+c.dataset.sg]);
+  /* 向き：A の辺の始点側と、B の辺の終点側を合わせる（中表で向かい合う形） */const add=L=>{for(const c of L)app.st.seams.push({id:G.uid('s'),a:c.a.side||G.edgeSide(c.a.P,c.a.i),b:c.b.side||G.edgeSide(c.b.P,c.b.i)})};
+  const PV=app.pvHook(d,f,()=>{add(pick());return true});const close=()=>{PV.restore();d.remove()};f.addEventListener('change',()=>f.dispatchEvent(new Event('input')));
+  d.querySelector('[data-x]').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});f.onsubmit=e=>{e.preventDefault();PV.restore();const L=pick();d.remove();if(!L.length)return;app.autoSnap('縫い目の自動提案');app.apply(()=>{add(L);return true});toast(`${L.length}組を縫い合わせました`)}};
 /* 大きな操作の前に自動でスナップショット（履歴パネルの上に残る。最大 8 件） */
 app.autoSnap=lbl=>{try{const L=app.snaps||(app.snaps=[]);const j=JSON.stringify(app.st);if(L.length&&L[L.length-1].st===j)return;const t=new Date();L.push({name:'自動：'+lbl+'の前',at:`${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}`,st:j,auto:1});const a=L.filter(q=>q.auto);if(a.length>8)L.splice(L.indexOf(a[0]),1)}catch(e){}};
 /* 地の目のチェック：0°・90°・45°以外、左右対称のパーツどうしで向きが違う、地の目と長い辺が大きくずれている物を探して選ぶ */
