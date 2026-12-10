@@ -1,7 +1,7 @@
 {
- "version": "0.13.15",
+ "version": "0.13.16",
  "minShell": "0.5.0",
- "notes": "裁断枚数・品番ラベル、自動バックアップ、地の目チェック",
+ "notes": "自動スナップショット、走るアニメ",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "b2e2ec098c72718f4fc507a8c576d37b6b7f6f47f71e1a9921e047f416835126"
+   "sha256": "35c5a34454532ed87a8da524464cac5a179f719a4e17d1df4cb0187d26693b7b"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "367ed7090b4d6706b4af1ee68269a0ae7a600302cf055e976b70e577a3c467fa"
+   "sha256": "520ce571817e00b6edc07f43525ba6a9911918c2832255f61345ba772881baf1"
   },
   {
    "path": "js/cloth.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "d1c59247deefb233bdb5cdcd05eeca40195257e65d2e33c4c7d6967bc7a33023"
+   "sha256": "205bc04ce81c9a8ea9366a401456dfd8e98acc11c06613a03f825e23b21ebb43"
   },
   {
    "path": "js/mhage.js",

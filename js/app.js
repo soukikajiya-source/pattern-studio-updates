@@ -243,6 +243,8 @@ app.tfDlg=(kind,opt)=>{opt=opt||{};/* ガイド・内部線が入った選択：
     fromXY();X.addEventListener('input',()=>{if(!lock)fromXY()});Y.addEventListener('input',()=>{if(!lock)fromXY()});D.addEventListener('input',fromDA);Ag.addEventListener('input',fromDA)}
   /* ⌘D（変形の繰り返し）：ダイアログを出さずに同じ数値でもう一度 */if(opt.run){d.style.display='none';go(!!opt.run.dup,false,opt.run.v);return}
   PV=app.pvHook(d,f,()=>go(false,true));d.querySelector('[data-cp]').onclick=()=>go(true);f.onsubmit=e=>{e.preventDefault();go(false)}};
+/* 大きな操作の前に自動でスナップショット（履歴パネルの上に残る。最大 8 件） */
+app.autoSnap=lbl=>{try{const L=app.snaps||(app.snaps=[]);const j=JSON.stringify(app.st);if(L.length&&L[L.length-1].st===j)return;const t=new Date();L.push({name:'自動：'+lbl+'の前',at:`${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}`,st:j,auto:1});const a=L.filter(q=>q.auto);if(a.length>8)L.splice(L.indexOf(a[0]),1)}catch(e){}};
 /* 地の目のチェック：0°・90°・45°以外、左右対称のパーツどうしで向きが違う、地の目と長い辺が大きくずれている物を探して選ぶ */
 app.grainCheck=()=>{const bad=[],why=[];for(const P of app.st.pieces){if(P.hidden||G.isLine(P))continue;const g=((P.grain||0)%180+180)%180;const off=Math.min(...[0,45,90,135,180].map(a=>Math.abs(g-a)));if(off>1){bad.push(P.id);why.push(`${P.name}：${(P.grain||0).toFixed(0)}°`);continue}
     if(P.link){const Q=piece(P.link);if(Q&&Math.abs(((Q.grain||0)+(P.grain||0)))>1&&Math.abs((Q.grain||0)-(P.grain||0))>1){bad.push(P.id);why.push(`${P.name}：対のパーツと向きが違う`)}}}
@@ -258,13 +260,13 @@ app.grainCheck=()=>{const bad=[],why=[];for(const P of app.st.pieces){if(P.hidde
 app.autoGen=kind0=>{const bd=app.body||{},PK=Object.fromEntries(Object.entries(PS.presets).filter(([k])=>k!=='empty').map(([k,v])=>[k,v.name]));
   const F=[...(kind0?[]:[['kind','作るもの','block',PK]]),['height','身長 (cm)',bd.height||160],['B','バスト (cm)',bd.B||84],['W','ウエスト (cm)',bd.W||66],['H','ヒップ (cm)',bd.H||92],['ease','ゆとり（バスト・cm）',8]];
   app.dialog(kind0==='block'?'体型から原型を作る':'寸法からパターンを作る',F,v=>{const k=kind0||v.kind,keep=app.body,tmp={...keep,height:v.height,B:v.B,W:v.W,H:v.H,bust:v.B,waist:v.W,hip:v.H,ease:v.ease};let out;try{app.body=tmp;out=PS.presets[k].make()}finally{app.body=keep}
-    app.apply(()=>{let x1=-1e9;for(const P of app.st.pieces){const b=G.bbox(G.flat(P.pts));x1=Math.max(x1,b.x0+b.w+P.ox)}const b0=out.pieces.reduce((m,P)=>{const b=G.bbox(G.flat(P.pts));return Math.min(m,b.x0+P.ox)},1e9),dx=app.st.pieces.length?x1+15-b0:0;
+    if(!window.__noToast)app.autoSnap('パターンの自動生成');app.apply(()=>{let x1=-1e9;for(const P of app.st.pieces){const b=G.bbox(G.flat(P.pts));x1=Math.max(x1,b.x0+b.w+P.ox)}const b0=out.pieces.reduce((m,P)=>{const b=G.bbox(G.flat(P.pts));return Math.min(m,b.x0+P.ox)},1e9),dx=app.st.pieces.length?x1+15-b0:0;
       for(const P of out.pieces)P.ox+=dx;app.st.pieces.push(...out.pieces);app.st.seams.push(...(out.seams||[]));app.sel={type:'piece',p:out.pieces[0].id,multi:out.pieces.slice(1).map(P=>P.id)};return true})},{any:true})};
 /* 縫い目の長さが合わないものを全部、いちばんなめらかなカーブで合わせる */
-app.autoFitAll=()=>{const L=app.st.seams.filter(m=>!m.kind);let n=0,bad=0;const snap=JSON.stringify(app.st);const W=window.__noToast;window.__noToast=1;try{for(const m of L){const len=x=>G.parts(x).reduce((t,q)=>{const P=piece(q.p),sp=P&&G.sidePts(P,q);return t+(sp?G.polyLen(sp):0)},0);if(Math.abs(len(m.a)-len(m.b))<.2||m.ease)continue;const r=PS.pro&&PS.pro.fitSeam(m.id,{how:'best'});if(r&&r.ok)n++;else bad++}}finally{window.__noToast=W}
+app.autoFitAll=()=>{app.autoSnap('縫い目の長さを全部合わせる');const L=app.st.seams.filter(m=>!m.kind);let n=0,bad=0;const snap=JSON.stringify(app.st);const W=window.__noToast;window.__noToast=1;try{for(const m of L){const len=x=>G.parts(x).reduce((t,q)=>{const P=piece(q.p),sp=P&&G.sidePts(P,q);return t+(sp?G.polyLen(sp):0)},0);if(Math.abs(len(m.a)-len(m.b))<.2||m.ease)continue;const r=PS.pro&&PS.pro.fitSeam(m.id,{how:'best'});if(r&&r.ok)n++;else bad++}}finally{window.__noToast=W}
   if(n)app.commit(snap,true);E.render();toast(n||bad?`${n}本の縫い目の長さをカーブで合わせました${bad?`（${bad}本は合わせられませんでした）`:''}`:'長さが合っていない縫い目はありません（いせ量を付けた縫い目はそのまま）')};
 /* 縫い代を一括で（選んでいればそのパーツだけ、なければ全部） */
-app.autoSA=()=>{const ids=selIds(),L=(ids.length?ids.map(piece):app.st.pieces).filter(P=>P&&!G.isLine(P));app.dialog(`縫い代を一括で付ける（${L.length}枚）`,[['w','縫い代の幅 (cm)',1],['keep','辺ごとに決めた幅','reset',{reset:'全部この幅にそろえる',keep:'辺ごとの幅は残す'}]],v=>app.apply(()=>{for(const P of L){P.sa=v.w;if(v.keep==='reset')delete P.saE}return true}),{any:true})};
+app.autoSA=()=>{const ids=selIds(),L=(ids.length?ids.map(piece):app.st.pieces).filter(P=>P&&!G.isLine(P));app.dialog(`縫い代を一括で付ける（${L.length}枚）`,[['w','縫い代の幅 (cm)',1],['keep','辺ごとに決めた幅','reset',{reset:'全部この幅にそろえる',keep:'辺ごとの幅は残す'}]],v=>app.apply(()=>{if(!window.__noToast)app.autoSnap('縫い代の一括');for(const P of L){P.sa=v.w;if(v.keep==='reset')delete P.saE}return true}),{any:true})};
 /* 衿ぐり・袖ぐり：選んだ辺をカーブのまま指定の長さに */
 app.autoCurveLen=()=>{const s=app.sel;if(s.type!=='edge'){toast('先にダイレクト選択（A）で衿ぐり・袖ぐりの辺をクリックしてください');return}app.ctxRun('eLen',s.p,s.i)};
 /* 選択＞共通・再選択（⌘6）・選択範囲を反転 */
@@ -683,7 +685,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='phReset'&&P)app.apply(()=>{delete P.phys;return true});
   if(a==='primgx'){app.printImg=null;app.panel()}
   if(a==='lookReset'&&P){app.apply(()=>{for(const Q of selIds().map(piece).filter(Boolean))for(const k of ['gloss','op3','prS','prA'])delete Q[k];return true});refreshMats()}
-  if(a==='mkLining'&&P){/* 裏地：同じ形（縫い代も同じ）を内側の重ね順で、生地はポリエステル（キュプラのような薄く滑る生地）。同じ辺どうしを縫い合わせる */app.apply(()=>{const out=[];for(const Q0 of selIds().map(piece).filter(Q=>Q&&!G.isLine(Q))){const Q=app.clonePiece(Q0,0,0);Q.name=Q0.name+'（裏地）';Q.fabric='poly';Q.color='#e8e2d8';Q.layer=Math.max(0,(Q0.layer||0)-1);Q0.layer=Math.max(Q0.layer||0,1);Q.lining=Q0.id;delete Q.print;delete Q.texImg;delete Q.prints;delete Q.link;app.st.pieces.splice(app.st.pieces.indexOf(Q0)+1,0,Q);const n=Q0.pts.length;for(let i=0;i<n;i++)app.st.seams.push({id:G.uid('s'),a:G.edgeSide(Q0,i),b:G.edgeSide(Q,i)});out.push(Q.id)}if(!out.length)return false;app.select({type:'piece',p:out[0],multi:out.slice(1)});return true});toast('裏地を作りました（表地の内側で、外周を縫い合わせています）')}
+  if(a==='mkLining'&&P){app.autoSnap('裏地を作る');/* 裏地：同じ形（縫い代も同じ）を内側の重ね順で、生地はポリエステル（キュプラのような薄く滑る生地）。同じ辺どうしを縫い合わせる */app.apply(()=>{const out=[];for(const Q0 of selIds().map(piece).filter(Q=>Q&&!G.isLine(Q))){const Q=app.clonePiece(Q0,0,0);Q.name=Q0.name+'（裏地）';Q.fabric='poly';Q.color='#e8e2d8';Q.layer=Math.max(0,(Q0.layer||0)-1);Q0.layer=Math.max(Q0.layer||0,1);Q.lining=Q0.id;delete Q.print;delete Q.texImg;delete Q.prints;delete Q.link;app.st.pieces.splice(app.st.pieces.indexOf(Q0)+1,0,Q);const n=Q0.pts.length;for(let i=0;i<n;i++)app.st.seams.push({id:G.uid('s'),a:G.edgeSide(Q0,i),b:G.edgeSide(Q,i)});out.push(Q.id)}if(!out.length)return false;app.select({type:'piece',p:out[0],multi:out.slice(1)});return true});toast('裏地を作りました（表地の内側で、外周を縫い合わせています）')}
   if(a==='texx'&&P){app.apply(()=>{delete P.texImg;delete P.texCm;return true});refreshMats()}
   if(a==='grOn')app.apply(()=>{app.st.grading={sizes:['S','M','L','XL'],base:'M',active:'M'};return true});
   if(a==='grOff')app.apply(()=>{delete app.st.grading;for(const Q of app.st.pieces)for(const p of Q.pts)delete p.g;return true});
@@ -2050,6 +2052,7 @@ async function walkAnim(on,spec,period,label){if(on===undefined)on=!walking;if(!
     const nf=u<.5?A:B;F=nf.F;if(S){S.F=F;S.settled=false;S.wake=S.t}if(nf.ey){eyeObjs.forEach((o,i)=>{o.position.y=A.ey[i]+(B.ey[i]-A.ey[i])*u});if(hairMeshObj&&base)hairMeshObj.position.y=A.ey[0]+(B.ey[0]-A.ey[0])*u-base[1]}
     requestAnimationFrame(lp)})()}
 app.walkAnim=walkAnim;
+/* 走るアニメ：腕を曲げて大きく振り、脚を大きく前後に・膝を深く（歩くより速い周期） */app.runAnim=()=>{if(walking){walking.stop=true;return}const K=12,spec=[];for(let k=0;k<K;k++){const ph=k/K*2*Math.PI,s2=Math.sin(ph),c=Math.cos(ph);spec.push({armAngle:14,elbow:0,elbowL:85,elbowR:85,swingL:-32*s2,swingR:32*s2,legFwdL:28*s2,legFwdR:-28*s2,kneeL:10+42*Math.max(0,c),kneeR:12+48*Math.max(0,-c)})}walkAnim(true,spec,720,'走るアニメ')};
 /* ---------- モーション読み込み（BVH）：骨の動きから、腕・ひじ・脚・ひざの角度を取り出して動かす ---------- */
 function parseBVH(txt){const T=txt.split(/\s+/).filter(Boolean);let i=0;const joints=[],stack=[];let cur=null;
   while(i<T.length&&T[i]!=='MOTION'){const t=T[i++];if(t==='ROOT'||t==='JOINT'){const j={name:T[i++],parent:cur,off:[0,0,0],ch:[],ci:0};joints.push(j);stack.push(cur);cur=j}else if(t==='End'){i++;const j={name:(cur?cur.name:'')+'_end',parent:cur,off:[0,0,0],ch:[],end:true};joints.push(j);stack.push(cur);cur=j}else if(t==='OFFSET'){cur.off=[+T[i],+T[i+1],+T[i+2]];i+=3}else if(t==='CHANNELS'){const n=+T[i++];cur.ch=T.slice(i,i+n);i+=n}else if(t==='}'){cur=stack.pop()}}
@@ -2416,7 +2419,7 @@ app.joinPieces=()=>{const L=selPieces();if(L.length!==2){toast('縫い合わせ�
 app.cutFree=(P,W)=>{const F=G.rdp(W.map(q=>({x:q.x-P.ox,y:q.y-P.oy})),.25);let ent=null,ex=null;
   for(let k=0;k<F.length-1&&!ex;k++){for(const h of G.lineHits(P,F[k],F[k+1]).filter(h=>h.u>=0&&h.u<=1)){if(!ent){ent={...h,k};continue}if(k>ent.k||h.u>ent.u+1e-6){ex={...h,k};break}}}
   if(!ent||!ex)return false;const mid=F.slice(ent.k+1,ex.k+1);return app.cutPiece(P,null,null,{hits:[ent,ex],mid})};
-app.cutPiece=(P,a,b,opt)=>{opt=opt||{};let h1=null,h2=null;if(opt.hits){[h1,h2]=opt.hits}else{const H=G.lineHits(P,a,b);if(H.length<2)return false;
+app.cutPiece=(P,a,b,opt)=>{if(!window.__noToast)app.autoSnap(`「${P.name}」を切る`);opt=opt||{};let h1=null,h2=null;if(opt.hits){[h1,h2]=opt.hits}else{const H=G.lineHits(P,a,b);if(H.length<2)return false;
   /* 引いた線の中ほどをはさむ2点 */for(const h of H){if(h.u<=.5)h1=h;else if(!h2)h2=h}if(!h1)h1=H[0],h2=H[1];if(!h2)h2=H[H.length-1],h1=H[H.length-2]}const mid=opt.mid||[];if(!a||!b){a={x:h1.x,y:h1.y};b={x:h2.x,y:h2.y}}
   app.apply(()=>{const anchorAt=h=>{const n=P.pts.length;if(h.t<.002)return P.pts[h.e];if(h.t>.998)return P.pts[(h.e+1)%n];return null};
     const hs=[h1,h2].sort((p,q)=>q.e-p.e||q.t-p.t),flip=hs[0]!==h1;const got=[];let prevE=-1,prevT=1;
