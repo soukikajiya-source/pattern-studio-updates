@@ -1,7 +1,7 @@
 {
- "version": "0.13.39",
+ "version": "0.13.40",
  "minShell": "0.5.0",
- "notes": "スライダー＋数字欄、原点に中央揃え",
+ "notes": "ツール一時切替・コマンド検索・定規の原点",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "3ac2faf0afa6c1fadf989dbb8ba41d3edaaf2144da115e443409c2acc7b3ebd8"
+   "sha256": "66c4e1f4746c33b428616ddae9e67fee1b9e9a08df3a2696a0d6f2f0ad359324"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "e2129fccc375095dd728356bfd717d08d0f3d4e646351a286ca3e1db3ea304a5"
+   "sha256": "e1135a6718c26ab59aa5d3e6b51fed6599511696496e4bb325689cc8e2a7851a"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d1b4722e070860503ef7d1913bdd7badb553118ca3ff6e01df87641e73e142e1"
+   "sha256": "9d50646af4ab1ebd249192ffc0a159c4bbb460811d45c03dafc4809e37b259ee"
   },
   {
    "path": "js/cloth.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "84a86befda8af99520f111f03bfd2dae6c45507ce3254fa8f0ef295fe8312103"
+   "sha256": "1ac8653998d5fba49f2a61d3e95a29a4ee2980725bd7b02e1e24a9b8155f5698"
   },
   {
    "path": "js/fit.js",
@@ -85,7 +85,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "baa8dcffa8c3016cf1d0b89f245dfa2e541e233f5c163474f68aab53d36e5080"
+   "sha256": "1fe7d996ecfdaf294c3d292c465eee6a359ddde920dadf23d34be70aff46596a"
   },
   {
    "path": "js/library.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "75a3c80f192dd53afc60e0bfab32007bbd2de37d65bb695a45ab99ee83381ede"
+   "sha256": "3cd6202003b6665cc47064a06adae82754b7c24e4fac5001ada8efbd602f3434"
   },
   {
    "path": "js/mhage.js",

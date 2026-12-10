@@ -432,7 +432,7 @@ function delSel(){const s=app.sel;/* イラレと同じ：パーツ・内部線�
 /* ---------- パネル ---------- */
 /* ---------- 単位（中身はいつも cm。表示と入力だけを選んだ単位にする） ---------- */
 const UF={cm:1,mm:10,in:1/2.54,px:96/2.54,pt:72/2.54},UL={cm:'cm',mm:'mm',in:'inch',px:'px',pt:'pt'},UD={cm:1,mm:0,in:2,px:0,pt:0};
-app.unit=()=>{const u=(app.st&&app.st.doc&&app.st.doc.unit)||app.opt.unit;return UF[u]?u:'cm'};
+app.toolList=()=>TL.slice();/* 定規の原点（イラレと同じ：定規の角からドラッグで動かす） */app.org=()=>(app.st&&app.st.doc&&app.st.doc.org)||{x:0,y:0};app.unit=()=>{const u=(app.st&&app.st.doc&&app.st.doc.unit)||app.opt.unit;return UF[u]?u:'cm'};
 /* 見やすさ：言語・大きさ・ハイコントラスト・タッチ用の大きいボタン */app.a11y=()=>{const o=app.opt,h=document.documentElement,z=+o.uiScale||1;h.classList.toggle('hc',!!o.hc);h.classList.toggle('bigui',!!o.bigUI);if(window.desktop&&window.desktop.setZoom)window.desktop.setZoom(z);else h.style.zoom=z===1?'':z;if(PS.i18n)PS.i18n.set(o.lang||'ja')};setTimeout(()=>app.a11y(),500);app.uLabel=()=>UL[app.unit()];
 app.fmtN=(cm,extra)=>{const u=app.unit(),d=UD[u]+(extra||0);return (+(cm*UF[u]).toFixed(d)).toString()};
 app.fmtL=(cm,extra)=>app.fmtN(cm,extra)+' '+app.uLabel();
@@ -500,7 +500,7 @@ app.panel=()=>{
     {const b=G.bbox(G.flat(P.pts)),rp=+app.opt.refPt||0,rx=(rp%3)/2,ry=Math.floor(rp/3)/2;/* イラレのプロパティパネルと同じ並び：基準点｜X・Y｜W・H（鎖で縦横比）、下の段に回転・シアー・反転 */
       const fi=(k,l,v,u,t)=>`<label class="tfi" title="${t}"><span>${l}</span><input type="number" id="f-${k}" data-k="${k}" step=".1" value="${(+v).toFixed(1)}"><i>${u}</i></label>`;
       h+=`<h3>変形</h3><div class="tfg"><div class="refpt" title="基準点（X・Y・拡大縮小・回転の基準）">${[0,1,2,3,4,5,6,7,8].map(i=>`<button data-refpt="${i}" class="${i===rp?'on':''}" aria-label="基準点 ${i+1}"></button>`).join('')}</div>`
-        +`<div class="tfc">${fi('tf.x','X',b.x0+b.w*rx+P.ox,'cm','X 位置')}${fi('tf.y','Y',b.y0+b.h*ry+P.oy,'cm','Y 位置')}</div>`
+        +`<div class="tfc">${fi('tf.x','X',b.x0+b.w*rx+P.ox-app.org().x,'cm','X 位置')}${fi('tf.y','Y',b.y0+b.h*ry+P.oy-app.org().y,'cm','Y 位置')}</div>`
         +`<div class="tfc">${fi('tf.w','W',b.w,'cm','幅')}${fi('tf.h','H',b.h,'cm','高さ')}</div>`
         +`<label class="tflink${app.opt.tfk?' on':''}" title="縦横比を固定"><input type="checkbox" id="f-o.tfk" data-k="o.tfk"${app.opt.tfk?' checked':''} hidden><svg viewBox="0 0 12 24"><path d="M3 9V5.5a3 3 0 016 0V9M3 15v3.5a3 3 0 006 0V15M6 9.5v5"/></svg></label></div>`
         +`<div class="tfg2">${fi('tf.a','⟲',0,'°','回転')}${fi('tf.sh','⧄',0,'°','シアー')}<button class="ib" data-a="flipH" title="水平方向に反転"><svg viewBox="0 0 24 24"><path d="M12 3v18M9 6L3 18h6zM15 6l6 12h-6z"/></svg></button><button class="ib" data-a="flipV" title="垂直方向に反転"><svg viewBox="0 0 24 24"><path d="M3 12h18M6 9L18 3v6zM6 15l12 6v-6z"/></svg></button></div>`}
@@ -701,7 +701,7 @@ function onPanel(e,final){
   if(k==='doc.style'){app.apply(()=>{app.st.doc=app.st.doc||{};app.st.doc.style=String(v).trim();if(!app.st.doc.style)delete app.st.doc.style;return true});return}
   if(k.startsWith('tf.')){const P=piece(app.sel.p);if(!P||P.locked)return;const kk=k.slice(3),b=G.bbox(G.flat(P.pts)),val=+v;
     const rp=+app.opt.refPt||0,rx=(rp%3)/2,ry=Math.floor(rp/3)/2,ref={x:b.x0+b.w*rx,y:b.y0+b.h*ry};
-    app.apply(()=>{if(kk==='x')P.ox+=val-(ref.x+P.ox);if(kk==='y')P.oy+=val-(ref.y+P.oy);
+    app.apply(()=>{const OG=app.org();if(kk==='x')P.ox+=val+OG.x-(ref.x+P.ox);if(kk==='y')P.oy+=val+OG.y-(ref.y+P.oy);
       if(kk==='w'||kk==='h'){if(val<=0)return false;let sx=kk==='w'?val/(b.w||1):1,sy=kk==='h'?val/(b.h||1):1;if(app.opt.tfk){sx=sy=kk==='w'?sx:sy}E.scalePiece(P,JSON.parse(JSON.stringify(P)),ref,sx,sy)}
       if(kk==='a'){if(!val)return false;E.rotPiece(P,JSON.parse(JSON.stringify(P)),{x:ref.x+P.ox,y:ref.y+P.oy},-val)}
       if(kk==='sh'){if(!val||Math.abs(val)>=89)return false;const t=Math.tan(val*Math.PI/180);for(const p of P.pts){p.x=+(p.x-t*(p.y-ref.y)).toFixed(3);for(const hk of ['hi','ho'])if(p[hk])p[hk].x=+(p[hk].x-t*p[hk].y).toFixed(3)}for(const l of P.lines||[])for(const e of ['a','b'])l[e].x-=t*(l[e].y-ref.y)}return true});return}
@@ -1287,7 +1287,7 @@ addEventListener('keydown',e=>{
   if(over==='3d'){const K3=e.key.toUpperCase(),c3=e.shiftKey&&K3.length===1?'⇧'+K3:K3;const t3=TL3.find(t=>t[2]===c3)||(!e.shiftKey&&TL3.find(t=>t[2]===K3));if(t3)setTool3(t3[0]);return}
   if(e.key==='+'||e.key==='='||e.key===';'&&e.shiftKey){setTool('aadd');return}if(e.key==='-'){setTool('adel');return}
   {const K=e.key.toUpperCase(),combo=e.shiftKey&&K.length===1?'⇧'+K:K;const t=TL.find(t=>t[2]===combo)||((!e.shiftKey||!/^[A-Z]$/.test(K))&&TL.find(t=>t[2]===K));if(t){if(e.repeat)return;/* イラレと同じ：ツールのキーを押したままにすると一時的に切り替え、離すと前のツールに戻る */if(app.tool!==t[0])app._spring={code:e.code,from:app.tool,at:performance.now()};setTool(t[0])}}});
-addEventListener('keyup',e=>{const S=app._spring;if(!S||S.code!==e.code)return;app._spring=null;if(performance.now()-S.at>450&&TL.some(t=>t[0]===S.from)){setTool(S.from);toast('前のツールに戻しました')}});
+addEventListener('keyup',e=>{const S=app._spring;if(!S||S.code!==e.code)return;app._spring=null;if(performance.now()-S.at>450&&TL.some(t=>t[0]===S.from)){setTool(S.from)}});
 addEventListener('keyup',e=>{if(e.code==='Space'){/* 2Dの上でも Space を押してすぐ離せば再生／停止（押したままドラッグは画面の移動） */const tap=E.spaceT&&performance.now()-E.spaceT<600&&!E.spaceUsed;E.spaceT=0;E.setSpace(false);if(tap&&!e.target.matches('input,select,textarea'))spacePlay()}});
 addEventListener('blur',()=>E.setSpace(false));
 
@@ -2381,6 +2381,20 @@ app.autoArrange=()=>{let n=0;app.apply(()=>{let side=0;for(const P of app.st.pie
     if(JSON.stringify([P.slot,P.top])!==old){P.rf=(P.rf||0)+1;n++}}return n>0});toast(n?`${n} 個のパーツを置き直しました`:'名前から置き場所が分かるパーツはありませんでした（前・後ろ・袖・左右 などを名前に入れてください）')};
 document.addEventListener('change',e=>{if(e.target.id!=='f-und')return;const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const mx=1600,k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   const ratio=c.height/c.width,v=E.view,w=Math.round(Math.min(v.w*.6,100));app.apply(()=>{app.st.under={src:c.toDataURL('image/jpeg',.85),w,r:ratio,h:+(w*ratio).toFixed(2),x:+(v.x+v.w*.2).toFixed(1),y:+(v.y+v.h*.1).toFixed(1),op:.5};return true});toast('下絵を読み込みました（幅を実寸に合わせてください）')};im.src=r.result};r.readAsDataURL(f)});
+/* ---------- ファイルのドラッグ＆ドロップ（イラレと同じ：画面に落とすだけで読み込む） ----------
+   画像 → 3D・2Dのパーツの上なら生地の画像、2Dの空いたところなら下絵。型紙ファイル（.pspattern / .json）→ 開く。複数でもまとめて */
+const imgCanvas=(f,mx)=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c)};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(f)});
+const dropTarget=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);if(!t)return null;if(t===canvas||t.closest&&t.closest('#v3')&&t.tagName==='CANVAS'){const h=S&&pick(e);return h?{k:'tex',P:piece(S.pieces[S.pid[h.i]].pc.id),where:'3D'}:{k:'none3'}}
+  const sv=t.closest&&t.closest('#svg');if(sv){const q=E.toSvg?E.toSvg(e):null;if(q)for(const P of [...app.st.pieces].reverse()){if(P.hidden)continue;if(G.inside(G.flat(P.pts),q.x-P.ox,q.y-P.oy))return{k:'tex',P,where:'2D'}}return{k:'und',q}}return null};
+let dropHL=null;const dropHint=(e,on)=>{if(!on){dropHL&&dropHL.remove();dropHL=null;return}if(!dropHL){dropHL=document.createElement('div');dropHL.className='dropHL';document.body.appendChild(dropHL)}const it=[...(e.dataTransfer.items||[])],img=it.some(x=>/^image\//.test(x.type)),T=img?dropTarget(e):null;
+  dropHL.textContent=!img?'ここに落とすと開きます':T&&T.k==='tex'?`「${T.P.name}」の生地の画像にする`:T&&T.k==='und'?'下絵（トレース用）として置く':T&&T.k==='none3'?'布の上に落としてください':'2D の上（下絵）か、パーツの上（生地の画像）に落としてください';dropHL.style.left=(e.clientX+14)+'px';dropHL.style.top=(e.clientY+14)+'px'};
+addEventListener('dragover',e=>{const dt=e.dataTransfer;if(!dt||![...dt.types].includes('Files'))return;e.preventDefault();dropHint(e,true)});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)dropHint(e,false)});
+addEventListener('drop',async e=>{dropHint(e,false);const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(!fs.length)return;const imgs=fs.filter(f=>/^image\//.test(f.type)&&!/svg/.test(f.type)),pats=fs.filter(f=>/\.(pspattern|json)$/i.test(f.name));if(!imgs.length&&!pats.length)return;e.preventDefault();e.stopPropagation();
+  for(const f of pats){const t=await f.text();app.openText(t,f.name)}
+  if(imgs.length){const T=dropTarget(e);if(!T||T.k==='none3'){toast('画像は 2D の上（下絵）か、パーツの上（生地の画像）に落としてください');return}const f=imgs[0];
+    if(T.k==='tex'){const c=await imgCanvas(f,512),url=c.toDataURL('image/jpeg',.88),P=T.P;app.apply(()=>{P.texImg=url;P.texCm=P.texCm||20;return true});refreshMats();app.select({type:'piece',p:P.id});toast(`「${P.name}」の生地の画像にしました（${T.where}・「画像1枚の大きさ」で柄の大きさを変えられます）`)}
+    else{const c=await imgCanvas(f,1600),ratio=c.height/c.width,v=E.view,w=Math.round(Math.min(v.w*.6,100));app.apply(()=>{app.st.under={src:c.toDataURL('image/jpeg',.85),w,r:ratio,h:+(w*ratio).toFixed(2),x:+T.q.x.toFixed(1),y:+T.q.y.toFixed(1),op:.5};return true});toast('下絵を置きました（幅を実寸に合わせてください）')}}},true);
 /* ---------- 平面モード（パーツを平らな板のまま体のまわりに置いて動かす） ---------- */
 app.setFlat=(ids,on)=>{const L=ids?ids.map(piece).filter(Boolean):app.st.pieces;if(!L.length)return;app.apply(()=>{for(const P of L){if(on){/* 平面に戻す：最後に平面で並べ直していなければ、最後に体のまわりに配置した場所へ平らに置く */if(P.arrLast!=='t3f'&&F&&F.M&&!P.fresh3)try{P.t3f=C.arrT3f(P,F)}catch(e){}P.flat3=true}else{/* 平面での並びは t3f に残す：次に「平面に配置」したら最後の並びに戻る */delete P.flat3;delete P.fresh3;P.rf=(P.rf||0)+1}}return true});
   const any=app.st.pieces.some(P=>P.flat3);$('#tFlat').classList.toggle('on',any);toast(on?(ids?'平面にしました。ドラッグで動かせます（V または G）':'すべてのパーツを平面にしました。1枚ずつドラッグで動かし、終わったら「着せる」'):(ids?'体に着せ直します':'すべてのパーツを体に着せ直します'))};
