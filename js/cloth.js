@@ -16,11 +16,11 @@ const FAB={
   tulle:{name:'チュール',cat:'透ける・ネット',weight:25,bend:.02,shear:.5,stretch:.8,damp:.992,limit:true,thick:.2,rmin:0.35,vis:{w:'net',r:.6,sh:.5,alpha:'net'}},
   lace:{name:'レース',cat:'透ける・ネット',weight:90,bend:.02,shear:.4,stretch:.85,damp:.99,limit:true,thick:.4,rmin:0.4,vis:{w:'lace',r:.7,sh:.4,alpha:'lace'}},
   wool:{name:'ウール',cat:'厚手・ジャケット',weight:260,bend:.3,shear:.85,stretch:1,damp:.982,limit:true,thick:1,rmin:2.2,vis:{w:'wool',r:.95,sh:.6,shr:.8}},
-  gabardine:{name:'ギャバジン',cat:'厚手・ジャケット',weight:240,bend:.32,shear:.9,stretch:1,damp:.982,limit:true,thick:.6,rmin:2.2,vis:{w:'twill',r:.82,sh:.35}},
+  gabardine:{name:'ギャバジン',cat:'厚手・ジャケット',weight:240,bend:.32,shear:.9,stretch:1,damp:.975,friction:1.2,limit:true,thick:.6,rmin:2.2,vis:{w:'twill',r:.82,sh:.35}},
   tweed:{name:'ツイード',cat:'厚手・ジャケット',weight:380,bend:.45,shear:.92,stretch:1,damp:.98,limit:true,thick:1.6,rmin:3,vis:{w:'tweed',r:.98,sh:.5,shr:.9}},
-  denim:{name:'デニム',cat:'厚手・ジャケット',weight:360,bend:.55,shear:1,stretch:1,damp:.978,limit:true,thick:.9,rmin:3.8,vis:{w:'twill',r:.95,sh:.25}},
-  sdenim:{name:'ストレッチデニム',cat:'厚手・ジャケット',weight:330,bend:.45,shear:.8,stretch:.6,stretchX:0.5,stretchY:0.9,damp:.98,limit:false,thick:.8,rmin:3,vis:{w:'twill',r:.93,sh:.25}},
-  canvas:{name:'キャンバス（帆布）',cat:'厚手・ジャケット',weight:420,bend:.9,shear:1,stretch:1,damp:.976,limit:true,thick:1.2,rmin:5.5,vis:{w:'basket',r:.97,sh:.2}},
+  denim:{name:'デニム',cat:'厚手・ジャケット',weight:400,bend:.75,shear:1,stretch:1,damp:.962,limit:true,thick:.9,friction:1.6,rmin:3.8,vis:{w:'twill',r:1,sh:.1,shr:.95}},
+  sdenim:{name:'ストレッチデニム',cat:'厚手・ジャケット',weight:340,bend:.55,shear:.8,stretch:.6,stretchX:0.5,stretchY:0.9,damp:.966,friction:1.5,limit:false,thick:.8,rmin:3,vis:{w:'twill',r:.98,sh:.12,shr:.9}},
+  canvas:{name:'キャンバス（帆布）',cat:'厚手・ジャケット',weight:420,bend:.9,shear:1,stretch:1,damp:.964,friction:1.5,limit:true,thick:1.2,rmin:5.5,vis:{w:'basket',r:.97,sh:.2}},
   corduroy:{name:'コーデュロイ',cat:'起毛・ふわふわ',weight:320,bend:.35,shear:.85,stretch:1,damp:.981,limit:true,thick:1.5,rmin:2.6,vis:{w:'cord',r:.95,sh:.8,shr:.5}},
   velvet:{name:'ベルベット',cat:'起毛・ふわふわ',weight:300,bend:.2,shear:.7,stretch:1,damp:.984,limit:true,thick:1.4,rmin:1.6,vis:{w:'pile',r:1,sh:1,shr:.3}},
   fleece:{name:'フリース',cat:'起毛・ふわふわ',weight:280,bend:.12,shear:.5,stretch:.6,stretchX:0.55,stretchY:0.75,damp:.985,limit:false,thick:2.5,rmin:1.6,vis:{w:'fleece',r:1,sh:.7,shr:.9}},
@@ -42,7 +42,7 @@ const FAB={
   voile:{name:'ボイル',cat:'薄手・とろみ',weight:60,bend:.01,shear:.4,stretch:1,damp:.992,limit:true,thick:.15,rmin:0.35,vis:{w:'fine',r:.8,sh:.4,op:.7}},
   cdc:{name:'クレープデシン',cat:'薄手・とろみ',weight:85,bend:.009,shear:.35,stretch:.95,damp:.993,limit:true,thick:.2,rmin:0.3,vis:{w:'crepe',r:.6,sh:.7}},
   taffeta:{name:'タフタ',cat:'薄手・とろみ',weight:90,bend:.09,shear:.8,stretch:1,damp:.989,limit:true,thick:.2,rmin:1.4,vis:{w:'satin',r:.35,sh:.9,shr:.3}},
-  chino:{name:'チノ（ツイル）',cat:'厚手・ジャケット',weight:250,bend:.3,shear:.9,stretch:1,damp:.982,limit:true,thick:.6,rmin:2.2,vis:{w:'twill',r:.85,sh:.3}},
+  chino:{name:'チノ（ツイル）',cat:'厚手・ジャケット',weight:260,bend:.36,shear:.9,stretch:1,damp:.972,friction:1.3,limit:true,thick:.6,rmin:2.2,vis:{w:'twill',r:.85,sh:.3}},
   flannel:{name:'フランネル',cat:'起毛・ふわふわ',weight:220,bend:.15,shear:.7,stretch:1,damp:.984,limit:true,thick:1,rmin:1.6,vis:{w:'wool',r:.95,sh:.2}},
   melton:{name:'メルトン',cat:'厚手・ジャケット',weight:480,bend:.6,shear:.9,stretch:1,damp:.979,limit:true,thick:2.2,rmin:3.2,vis:{w:'wool',r:.97,sh:.15}},
   cashmere:{name:'カシミヤ',cat:'起毛・ふわふわ',weight:300,bend:.12,shear:.6,stretch:.95,damp:.985,limit:true,thick:1.4,rmin:1.4,vis:{w:'wool',r:.9,sh:.35}},
@@ -233,7 +233,7 @@ function collide(S,F,fric){
     if(py<FY+.002){py=FY+.002;hit=true}
     if(!hit)continue;
     if(fric){const dx=px-x[i],dy=py-y[i],dz=pz-z[i],dl=Math.sqrt(dx*dx+dy*dy+dz*dz);
-      if(dl>1e-7){const nx=dx/dl,ny=dy/dl,nz=dz/dl,vx=px-ox[i],vy=py-oy[i],vz=pz-oz[i],vn=vx*nx+vy*ny+vz*nz,tx=vx-vn*nx,ty=vy-vn*ny,tz=vz-vn*nz,tl=Math.sqrt(tx*tx+ty*ty+tz*tz),lim=fric*(S.fr?S.fr[i]:1)*dl,s=tl<=lim?1:lim/tl;
+      if(dl>1e-7){const nx=dx/dl,ny=dy/dl,nz=dz/dl,vx=px-ox[i],vy=py-oy[i],vz=pz-oz[i],vn=vx*nx+vy*ny+vz*nz,tx=vx-vn*nx,ty=vy-vn*ny,tz=vz-vn*nz,tl=Math.sqrt(tx*tx+ty*ty+tz*tz),fr=S.fr?S.fr[i]:1,lim=fric*fr*(dl+.00022*fr),s=tl<=lim?1:lim/tl;
         ox[i]+=tx*s;oy[i]+=ty*s;oz[i]+=tz*s}}
     x[i]=px;y[i]=py;z[i]=pz}
 }
@@ -271,7 +271,8 @@ function step(S,F){
       for(let c=0;c<sa.length;c++){if(po&&!po[c])continue;const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
         x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
       if(ea)tieSeams(S,sk);
-      for(let c=0;c<ca.length;c++){const a=ca[c],b=cb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,k0=ck[c];
+      /* 毎回同じ順で拘束を解くと、その順番のくせで布が片方へねじれて回っていく（パンツが右に回る原因）。行きと帰りを交互にして打ち消す */
+      const rev=(it&1)===1,nC=ca.length;for(let q=0;q<nC;q++){const c=rev?nC-1-q:q,a=ca[c],b=cb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,k0=ck[c];
         if(k0<0&&L<=cr[c])continue;const f=(L-cr[c])/L*(k0<0?-k0:k0)/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}
       if(S.fa){const {fa,fb,frs,fk}=S;for(let c=0;c<fa.length;c++){const a=fa[c],b=fb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,f=(L-frs[c])/L*fk[c]/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}}
       if(S.ba&&(it&1)===0){const {ba,bb,bmin,bk}=S;for(let c=0;c<ba.length;c++){const a=ba[c],b=bb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L2=dx*dx+dy*dy+dz*dz,mn=bmin[c];if(L2>=mn*mn)continue;const L=Math.sqrt(L2)||1e-9,f=(L-mn)/L*bk[c]/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}}

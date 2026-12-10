@@ -1,11 +1,11 @@
 {
- "version": "0.13.1",
+ "version": "0.13.2",
  "minShell": "0.5.0",
- "notes": "ツーブロックの髪型、メンズ＝ツーブロック・レディース＝ボブを初期値に",
+ "notes": "3Dの右クリック・ギズモをマーベラス風に、裏面をつかめる、範囲選択で全パーツに柄、デニムの動きと摩擦、パンツが回る問題を修正",
  "files": [
   {
    "path": "index.html",
-   "sha256": "69c1e28197cf707e173beb4914aefc776032162e478ff347e4b8875a861d2ccb"
+   "sha256": "3a6432d050e0d151c186810d3c8630a6ada8d2d977d00ca4974c5d70528be8f2"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "8ae9965bb978ba3fafd55a21d3dd130404a34c79afcad3e488db6c5a69e92ff0"
+   "sha256": "a6f2d75e8e17287295026d463cda4c72df35d2cbdf2b8b5e661682193c48485b"
   },
   {
    "path": "js/body.js",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "5d1314614a9ee1f218c0b132b90c3f2f873a2b6e7c22896ecebb0b98caafe435"
+   "sha256": "dbc0be9ef2ac2728e08238983b85214a0d9a85f72dce6993899124e0aa2c5ec9"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "722c15cd29065f1d29d45300cf335d93adf5d6c5dd246ac043605c14ac8c7c0e"
+   "sha256": "33a5d030f6cca34b28218638ffd7c3d7a5b71403f8218f13d8c79cbdb83728d8"
   },
   {
    "path": "js/cursor.js",
