@@ -7,6 +7,7 @@ const toast=m=>{if(window.__noToast)return;const t=$('#toast');t.textContent=m;t
 const COLORS=['#2f4a7a','#1f2a44','#7a2f3c','#c9473d','#3f6b5a','#8a7b5a','#d8cbb0','#f2f0ea','#2b2b2e','#c9a3d4','#e3a72f','#6f8fb0'];
 const STYPE={plain:'地縫い（割る）',felled:'折り伏せ縫い',french:'袋縫い',overlock:'ロック始末（片倒し）',bind:'パイピング始末',flat:'フラットシーマ',mfell:'三つ巻き縫い（巻き伏せ）'};
 const PRINTS={plain:'無地',stripe:'ストライプ',check:'チェック',gingham:'ギンガム',dot:'ドット',twill:'綾織り'};
+/* パーツのカラーラベル（管理用の目印。レイヤーパネルに丸で出る） */const CTAGS=[['','なし'],['#ff5c5c','赤'],['#ffa94d','オレンジ'],['#ffd43b','黄'],['#69db7c','緑'],['#4dabf7','青'],['#b197fc','紫'],['#adb5bd','グレー']];
 const TOOLS=[['select','選択','V'],['direct','ダイレクト選択','A'],0,['pen','ペン','P'],['rect','長方形','M'],['ellipse','楕円','L'],['text','文字（メモ）','T'],0,['sew','縫製','N'],['msew','複数縫製','⇧N'],['esew','縫い合わせ編集','B'],['zip','ファスナー','⇧X'],['dart','ダーツ','D'],['tuck','タック','⇧T'],['pleat','プリーツ','⇧P'],['knife','展開','K'],0,['iline','内部線','G'],['gpen','ガイド（ペン）',''],['notch','合印','U'],['button','ボタン','⇧O'],['stitch','ステッチ','J'],['print','プリント','Y'],['rotate','回転','R'],['satool','縫い代','E'],0,['measure','計測','I'],['hand','手のひら','H'],['zoom','ズーム','Z']];
 /* 長押しで出てくる仲間のツール（イラストレーターのツールグループと同じ） */
 const GROUPS={select:['select','ptrans'],rect:['rect','rrect','poly','star'],measure:['measure','lentool','lenlab','arealab','dim','eyedrop'],sew:['sew','fsew','pjoin'],knife:['knife','scissors','knifef','eraser'],iline:['iline','irect','iell','ipoly','trace'],gpen:['gpen','grect','gell'],direct:['direct','seg','lasso','hline'],pen:['pen','curve','aadd','adel','aconv','pencil','smooth','peras','joinT'],rotate:['rotate','reflect','scale','slant'],notch:['notch','notchN'],text:['text','cmt','pnum']};
@@ -357,7 +358,8 @@ app.panel=()=>{
     h+='<h3>配置（3D）</h3>'+sel('slot','配置',C.SLOTS,P.slot)+rng('top','配置の高さ',.3,1.9,.01,P.top??1.6,' m')+rng('shift','周方向ずらし',-40,40,.5,P.shift||0,' cm');
     h+='<h3>外観</h3>';{const cats={};for(const [k,v] of Object.entries(C.FAB))(cats[v.cat||'その他']||(cats[v.cat||'その他']=[])).push([k,v.name]);
       h+=`<div class="row"><label for="f-fabric">生地</label><select id="f-fabric" data-k="fabric">${Object.entries(cats).map(([c,L])=>`<optgroup label="${esc(c)}">${L.map(([k,n])=>`<option value="${k}"${k===P.fabric?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div>`}
-    h+=sel('print','柄',PRINTS,P.print||'plain');
+    h+=sel('print','柄',PRINTS,P.print||'plain');if((P.print&&P.print!=='plain')||P.texImg)h+=rng('prS','柄の大きさ',20,400,5,P.prS||100,' %')+rng('prA','柄の角度',-180,180,1,P.prA||0,'°');
+    {const vs=(C.FAB[P.fabric]||C.FAB.cotton).vis||{};h+=rng('gloss','光沢',0,100,1,P.gloss??Math.round(Math.min(1,Math.max(0,((vs.sh??.35)-.15)/.85))*100),'')+rng('op3','透け（3D・100＝透けない）',15,100,1,P.op3??Math.round((vs.op??1)*100),' %')+`<div class="btns"><button class="btn sm" data-a="mkLining" title="このパーツと同じ形の裏地を内側に作って、同じ所に縫い付けます">裏地を作る</button>${P.gloss!=null||P.op3!=null||P.prS||P.prA?'<button class="btn sm" data-a="lookReset">生地の見た目を戻す</button>':''}</div>`}
     h+=`<div class="row"><label>生地の画像</label><div class="btns" style="margin:0"><label class="btn" for="f-teximg" style="cursor:pointer">${P.texImg?'画像を変える':'画像を読み込む'}</label><input type="file" id="f-teximg" accept="image/*" hidden>${P.texImg?'<button class="btn" data-a="texx">外す</button>':''}</div></div>`+(P.texImg?rng('texCm','画像1枚の大きさ',1,100,.5,P.texCm||20,' cm'):'');
     h+=`<div class="row"><label>色</label><div class="sws">${[...COLORS,...(app.opt.swatches||[])].map(c=>`<button class="sw${c===P.color?' on':''}" data-color="${c}" style="background:${c}" aria-label="色 ${c}"></button>`).join('')}<button class="sw swadd" data-a="swAdd" title="いまの色をスウォッチに登録">＋</button></div></div><div class="row"><label for="f-pcolor">色を指定</label><input type="color" id="f-pcolor" data-k="color" value="${/^#[0-9a-f]{6}$/i.test(P.color||'')?P.color:'#2f4a7a'}"></div>`;
     h+=`<div class="row"><label for="f-backOn">裏の色を自分で決める（決めなくても裏は薄い色で表示）</label><input type="checkbox" id="f-backOn" data-k="backOn"${P.backColor?' checked':''}></div>`+(P.backColor?`<div class="row"><label for="f-backColor">裏の色</label><input type="color" id="f-backColor" data-k="backColor" value="${P.backColor}"></div><div class="row"><label for="f-inside">裏返す（裏を外に）</label><input type="checkbox" id="f-inside" data-k="inside"${P.inside?' checked':''}></div>`:'')+`<div class="row"><label for="f-fuse">接着芯を貼る</label><input type="checkbox" id="f-fuse" data-k="fuse"${P.fuse?' checked':''}></div>`+`<div class="row"><label for="f-note">メモ</label><input id="f-note" data-k="note" class="nu2" value="${esc(P.note||'')}" placeholder="テックパックに載ります"></div>`;h+=rng('layer','重ね順（0が内側）',0,5,1,P.layer||0,'')+rng('grain','地の目',-90,90,1,P.grain||0,'°')+rng('sa','縫い代',0,4,.1,P.sa??1,' cm');
@@ -626,9 +628,9 @@ function onPanel(e,final){
     if(k==='edge.bulge')return G.setBulge(P,s.i,+v);
     if(k==='edge.off'){if(!v)return false;return G.segOffset(P,s.i,+v)}
     if(k==='edge.div'){app.opt.segDiv=Math.max(2,Math.min(50,Math.round(+v)||2));return false}
-    /* 外観（生地・柄・色など）は選んでいるパーツ全部に入れる（範囲選択した全部に柄が入る） */if(['fabric','print','color','texCm','nrmCm','nrmK','grain','backColor'].includes(k)){for(const Q of selIds().map(piece).filter(Boolean))Q[k]=v;return true}
+    /* 外観（生地・柄・色など）は選んでいるパーツ全部に入れる（範囲選択した全部に柄が入る） */if(['fabric','print','color','texCm','nrmCm','nrmK','grain','backColor','prS','prA','gloss','op3'].includes(k)){for(const Q of selIds().map(piece).filter(Boolean))Q[k]=v;return true}
     P[k]=v;return true});
-  if(k==='color'||k==='print'||k==='grain'||k==='fabric'||k==='texCm'||k==='nrmCm'||k==='nrmK')refreshMats();
+  if(k==='color'||k==='print'||k==='grain'||k==='fabric'||k==='texCm'||k==='nrmCm'||k==='nrmK'||k==='prS'||k==='prA'||k==='gloss'||k==='op3')refreshMats();
 }
 $('#panel').addEventListener('change',e=>{if(!e.target.dataset.nrm||!e.target.files[0])return;const P=piece(app.sel.p);if(!P)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/png');app.apply(()=>{P.nrmImg=url;P.nrmCm=P.nrmCm||10;return true});refreshMats();toast('ノーマルマップを読み込みました')};im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
 $('#panel').addEventListener('change',e=>{if(e.target.id!=='f-teximg'||!e.target.files[0])return;const P=piece(app.sel.p);if(!P)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,512/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
@@ -654,6 +656,8 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='pivReset'){E.pivot=null;E.render()}
   if(a==='phReset'&&P)app.apply(()=>{delete P.phys;return true});
   if(a==='primgx'){app.printImg=null;app.panel()}
+  if(a==='lookReset'&&P){app.apply(()=>{for(const Q of selIds().map(piece).filter(Boolean))for(const k of ['gloss','op3','prS','prA'])delete Q[k];return true});refreshMats()}
+  if(a==='mkLining'&&P){/* 裏地：同じ形（縫い代も同じ）を内側の重ね順で、生地はポリエステル（キュプラのような薄く滑る生地）。同じ辺どうしを縫い合わせる */app.apply(()=>{const out=[];for(const Q0 of selIds().map(piece).filter(Q=>Q&&!G.isLine(Q))){const Q=app.clonePiece(Q0,0,0);Q.name=Q0.name+'（裏地）';Q.fabric='poly';Q.color='#e8e2d8';Q.layer=Math.max(0,(Q0.layer||0)-1);Q0.layer=Math.max(Q0.layer||0,1);Q.lining=Q0.id;delete Q.print;delete Q.texImg;delete Q.prints;delete Q.link;app.st.pieces.splice(app.st.pieces.indexOf(Q0)+1,0,Q);const n=Q0.pts.length;for(let i=0;i<n;i++)app.st.seams.push({id:G.uid('s'),a:G.edgeSide(Q0,i),b:G.edgeSide(Q,i)});out.push(Q.id)}if(!out.length)return false;app.select({type:'piece',p:out[0],multi:out.slice(1)});return true});toast('裏地を作りました（表地の内側で、外周を縫い合わせています）')}
   if(a==='texx'&&P){app.apply(()=>{delete P.texImg;delete P.texCm;return true});refreshMats()}
   if(a==='grOn')app.apply(()=>{app.st.grading={sizes:['S','M','L','XL'],base:'M',active:'M'};return true});
   if(a==='grOff')app.apply(()=>{delete app.st.grading;for(const Q of app.st.pieces)for(const p of Q.pts)delete p.g;return true});
@@ -816,6 +820,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
       +grp('変形',it('mirror','左右反転')+it('flipv','上下反転')+it('r90','90°回す')+it('r-90','-90°回す')+it('r180','180°回す')+it('rotT','回転ツールで回す','R')+it('offset','オフセット（パスをずらしたパーツを作る）…')+it('fillet','角を丸める…')+it('renum','部品番号を振り直す（左上から順に）')+hr+it('tfMove','移動…','Enter')+it('tfRot','回転…')+it('tfRef','リフレクト…')+it('tfScale','拡大・縮小…')+it('tfShear','シアー…')+it('tfIndiv','個別に変形…','⌘⌥⇧D'))
       +grp('選択',it('selAbove','前面のオブジェクト','⌘⌥]')+it('selBelow','背面のオブジェクト','⌘⌥[')+it('sameFill','共通：塗りの色')+it('sameKind','共通：種類（パーツ／線）')+it('sameFab','共通：生地')+it('selInv','選択範囲を反転'))
       +grp('接続・連動',it('conn','接続…（次にクリックしたパーツと）')+it('lnkS','形を連動…（同じ向き）')+it('lnkM','形を連動…（左右対称）')+(P.link?it('unlink',P.lsame?'形の連動を解除':'左右対称の連動を解除'):it('link','左右対称のパーツを作る'))+(P.conn?it('disc',`接続を解除（🔗${E.connLabel(P.conn)}）`):''))
+      +grp('カラーラベル',`<div class="cfab">${CTAGS.map(([c,n])=>`<button data-c="ctag" data-tc="${c}" class="${(P.ctag||'')===c?'on':''}"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c||'transparent'};border:1px solid #888;margin-right:4px"></i>${n}</button>`).join('')}</div>`)
       +grp('重ね順・表示',it('front','前面へ（重ね順）')+it('back','背面へ（重ね順）')+it('lock',P.locked?'ロックを解除':'ロック（動かないように）')+it('hide','隠す（2D・3D）','⌘3')+it('hide3',P.hide3?'3Dに表示する':'3Dだけ隠す')+it('hideOth','ほかのパーツを隠す')+(app.st.pieces.some(q=>q.hidden||q.hide3)?it('showAll','隠したパーツをすべて表示','⌘⌥3'):''))
       +(PS.roles&&!G.isLine(P)?PS.roles.menuHTML(it,grp,P):'')+grp('生地',fabs)+hr
       +(G.isLine(P)?it('o3d',P.no3d?'3Dに反映する（折り・形に影響）':'3Dに反映しない（2Dだけの線）'):'')+it('sa',(P.sa||0)>0?'縫い代を外す':'縫い代 1cm を付ける')+grp('変換',it('cvG','ガイドに変換','⌘5')+it('cvL','内部線に変換')+(G.isLine(P)?it('cvP','パーツに変換'):''))+it('del','削除','Del')}
@@ -930,6 +935,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(c==='pinDelPc'&&S&&P){const pp=S.pieces.find(q=>q.pc.id===P.id);if(pp)for(const i of [...S.pins])if(i>=pp.start&&i<pp.end){S.pins.delete(i);S.w[i]=1}S.settled=false;S.wake=S.t;updateMeshes();toast(`「${P.name}」のピンを削除しました`)}
     if(c==='m3Close'){M3.closed=true;m3Draw()}if(c==='m3Clear'){M3.pts=[];M3.closed=false;m3Draw()}
     if(c==='tackDelAll')app.apply(()=>{app.st.tacks=[];return true});
+    if(c==='ctag'){const tc=b.dataset.tc,ids=selIds();app.apply(()=>{for(const id of ids.length?ids:[P.id]){const Q=piece(id);if(!Q)continue;if(tc)Q.ctag=tc;else delete Q.ctag}return true})}
     if(c==='unfrAll')app.apply(()=>{for(const q of app.st.pieces)delete q.frozen;return true});if(c==='actAll')app.apply(()=>{for(const q of app.st.pieces)delete q.simOff;return true});
     if(c==='arrTog')app.toggleArrDots();if(c==='avTog'){app.opt.hideAv=!app.opt.hideAv;store.set('opt',app.opt);if(bodyMesh)bodyMesh.visible=!app.opt.hideAv;if(hairMeshObj)hairMeshObj.visible=!app.opt.hideAv;for(const o of eyeObjs)o.visible=!app.opt.hideAv}
     }catch(err){toast(String(err))}app.panel();E.render()}}
@@ -1379,7 +1385,7 @@ function fabDetail(g,W,H,ppc,vs,grain,seed){const w=vs.w||'plain';let sd=[...Str
   else if(w==='leather'||w==='suede'||w==='pile'||w==='fleece'){for(let i=0;i<60;i++){const x=-R+rnd()*2*R,y=-R+rnd()*2*R,r=(15+rnd()*60)*mm,gr=g.createRadialGradient(x,y,0,x,y,r),dk=rnd()<.5;gr.addColorStop(0,dk?'rgba(0,0,0,.07)':'rgba(255,255,255,.05)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}}
   g.restore();g.globalCompositeOperation='source-over'}
 function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(24,4096/Math.max(b.w,b.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(b.w*ppc));c.height=Math.max(8,Math.ceil(b.h*ppc));
-  const g=c.getContext('2d'),pat=g.createPattern(tileFor(P),'repeat'),k=(P.texImg?(P.texCm||20):10)*ppc/256,gr=(P.grain||0)*Math.PI/180;pat.setTransform((P.texO?new DOMMatrix().translate((P.texO.x-b.x0)*ppc,(P.texO.y-b.y0)*ppc):new DOMMatrix()).rotate(-(P.grain||0)).scale(k));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);
+  const g=c.getContext('2d'),pat=g.createPattern(tileFor(P),'repeat'),k=(P.texImg?(P.texCm||20):10)*ppc/256*((P.prS||100)/100),gr=(P.grain||0)*Math.PI/180;/* 柄の大きさ（%）・柄の角度（地の目に足す） */pat.setTransform((P.texO?new DOMMatrix().translate((P.texO.x-b.x0)*ppc,(P.texO.y-b.y0)*ppc):new DOMMatrix()).rotate(-(P.grain||0)-(P.prA||0)).scale(k));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);
   if(!P.texImg)fabDetail(g,c.width,c.height,ppc,(C.FAB[P.fabric]||C.FAB.cotton).vis||{},P.grain||0,P.id);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const draw=()=>{for(const R of P.prints||[]){g.save();g.translate((R.x-b.x0)*ppc,(R.y-b.y0)*ppc);g.rotate((R.rot||0)*Math.PI/180);
@@ -1389,7 +1395,7 @@ function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(24,4
 const simPiece=P=>{const gr=app.st.grading;return gr?G.graded(P,gr.active):P};
 const RELIEF={quilt:.009,cable:.005,waffle:.0028,wcord:.003};
 function matFor(P){const fab=P.fabric;let m=mats.get(P.id);if(!m){m=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,roughness:.9,sheenRoughness:.7,sheenColor:new THREE.Color(0xffffff),vertexColors:true});mats.set(P.id,m)}
-  const bb=G.bbox(G.flat(simPiece(P).pts)),key=JSON.stringify([P.color,P.print,P.grain,P.prints||[],bb,P.texImg?P.texImg.length:0,P.texCm,fab,P.nrmImg?P.nrmImg.length:0,P.nrmCm,P.nrmK]);
+  const bb=G.bbox(G.flat(simPiece(P).pts)),key=JSON.stringify([P.color,P.print,P.grain,P.prints||[],bb,P.texImg?P.texImg.length:0,P.texCm,fab,P.nrmImg?P.nrmImg.length:0,P.nrmCm,P.nrmK,P.prS,P.prA]);
   const f=C.FAB[fab]||C.FAB.cotton,vs=f.vis||{};
   if(m.userData.key!==key){if(m.map)m.map.dispose();m.map=texFor(P);m.userData.key=key;
     if(m.normalMap)m.normalMap.dispose();const W=weaveTex(vs.w||'plain'),UN=P.nrmImg&&imgCache.get(P.nrmImg);if(P.nrmImg&&!UN){const im=new Image();im.onload=()=>{m.userData.key=null;refreshMats()};im.src=P.nrmImg;imgCache.set(P.nrmImg,im)}
@@ -1397,8 +1403,8 @@ function matFor(P){const fab=P.fabric;let m=mats.get(P.id);if(!m){m=new THREE.Me
     /* 大きい凹凸（キルト・ケーブル編み・ワッフル・太畝コーデュロイ）は、表示用の細かい網目を本当に凸凹させる（光だけでなく形と輪郭も変わる） */
     if(m.displacementMap){m.displacementMap.dispose();m.displacementMap=null}{const dz=RELIEF[vs.w];if(dz&&W.h){m.displacementMap=bakeTile(W.h,W.cm,bb,P.grain);m.displacementScale=dz;m.displacementBias=-dz*.5}else{m.displacementScale=1;m.displacementBias=0}}
     if(m.alphaMap){m.alphaMap.dispose();m.alphaMap=null}if(vs.alpha){const A=weaveTex(vs.alpha);m.alphaMap=bakeTile(A.a.image,A.cm,bb,P.grain);m.alphaTest=.45}else m.alphaTest=0;m.needsUpdate=true}
-  m.envMapIntensity=.75;{/* 光沢（シーン）の色は生地の色を明るくしたもの：白っぽく浮かず、布らしい柔らかい照りになる */const bc=new THREE.Color(P.color||'#888').convertSRGBToLinear(),hsl={};bc.getHSL(hsl);m.sheenColor.setHSL(hsl.h,Math.min(1,hsl.s*.8),Math.min(.95,.55+hsl.l*.6))}m.roughness=vs.r??.88;m.sheen=vs.sh??.35;m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=.35;
-  const op=vs.op??1;if((op<1)!==m.transparent){m.transparent=op<1;m.needsUpdate=true}m.opacity=op;m.depthWrite=op>=1;return m}
+  m.envMapIntensity=.75;{/* 光沢（シーン）の色は生地の色を明るくしたもの：白っぽく浮かず、布らしい柔らかい照りになる */const bc=new THREE.Color(P.color||'#888').convertSRGBToLinear(),hsl={};bc.getHSL(hsl);m.sheenColor.setHSL(hsl.h,Math.min(1,hsl.s*.8),Math.min(.95,.55+hsl.l*.6))}m.roughness=vs.r??.88;m.sheen=vs.sh??.35;/* パーツごとの光沢（0〜100）：上げるほど照りが強く、表面がなめらかに */if(P.gloss!=null){const g=P.gloss/100;m.sheen=.15+g*.85;m.roughness=Math.max(.25,.95-g*.65);m.sheenRoughness=Math.max(.2,.8-g*.55)}m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=.35;
+  const op=P.op3!=null?P.op3/100:(vs.op??1);if((op<1)!==m.transparent){m.transparent=op<1;m.needsUpdate=true}m.opacity=op;m.depthWrite=op>=1;return m}
 /* 織りの模様をパーツの大きさの画像に敷き詰める（three.js r147 は地図ごとの繰り返し設定が効かないため） */
 /* 刺繍・ワッペン：プリントの形を高さにして、斜めのサテン目の糸の凹凸を付け、法線マップに書き込む */
 function embNormals(tex,P,bb,ns=1){const c=tex.image,g=c.getContext('2d'),ppc=c.width/Math.max(1e-6,bb.w);

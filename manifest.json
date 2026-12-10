@@ -1,7 +1,7 @@
 {
- "version": "0.13.10",
+ "version": "0.13.11",
  "minShell": "0.5.0",
- "notes": "曲線ペン・ナイフ・はさみ・縫い代左右・合計面積・3D再生バー",
+ "notes": "生地の柄の大きさ・角度・光沢・透け、裏地を作る、カラーラベル",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "410f855036549005d30df1663dd31bc39db7a824e1282605e39892e52d4c497a"
+   "sha256": "1df02300678f78006c13066b5f4d147fa07180466ea48a6de3a792f5c8da05dd"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "20b2ea885659fff15f6e2c483d33cd44182fb7738bf775e87f8f63418ceb1bc7"
+   "sha256": "e1cbdf73b2adf5342751755a35a1e6a2c4c2fac76c76052faaface20f780d255"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b09ce0d706bd62cde8abb1bcc9f9885b073d2867b25070dcb448554d1e68a89e"
+   "sha256": "c56ed8735c9636d1cf8714fd95619199cc0ff28f2c64307387defb22930f9676"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "c44c4891a4730b1c261ab2b370cb0c176a6b44dcfcfa02106bfd8d511657fce7"
+   "sha256": "a1c7643384a0a6256bc50c27146429824bbc16dc777578daa9b0cc984bb4f697"
   },
   {
    "path": "js/library.js",
