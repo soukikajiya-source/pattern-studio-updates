@@ -1,7 +1,7 @@
 {
- "version": "0.13.30",
+ "version": "0.13.31",
  "minShell": "0.5.0",
- "notes": "ミラー・全身展開・グレーディングの強化",
+ "notes": "計測ツール強化・文字/ラベルツール強化（エリア内文字・自動ラベル・パーツ紐付け・表示切替）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "079d1ad21907a1d5ab89c1db66509a370a47af3a0acfa0c6aa4bf40b69dbb802"
+   "sha256": "a1f2f894af3e46c54da8a3828f0f30d74e61ee05223f7e4aa4df13f092cc17eb"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "2f5ed948ea3db6ea1e33a9b671978258641199ae5cd16edd935aeca9a74cddba"
+   "sha256": "30255178eb9739dafaee2c2fdcec228ad903665f6da2770b75a6ff7ccc4d7fc6"
   },
   {
    "path": "js/cloth.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "7eba8eb02dfe82c34ac896b07c56e5d959fec75bbc67b02384c0476198441ac7"
+   "sha256": "51cdeb2ae33896ac6c8d51d32fe98c41d9127290db0b5d2a5e58e1c991b59fa7"
   },
   {
    "path": "js/fit.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "21e1da591d1605f3f8fe064c5e415a329dbf4d8d3caba692e76161589cd7af9d"
+   "sha256": "b3fc7557a72577b2dd4169bf02b714484e340640f81bf95f122df2d6e913f3d9"
   },
   {
    "path": "js/mhage.js",
