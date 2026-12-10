@@ -1,11 +1,27 @@
 {
- "version": "0.13.4",
+ "version": "0.13.5",
  "minShell": "0.5.0",
- "notes": "アバターの目・肌・髪をリアルに",
+ "notes": "iPadのタッチ操作、何もしてない時は3Dを描き直さず軽く",
  "files": [
   {
+   "path": "app.webmanifest",
+   "sha256": "32be3b7a1db366f15546fa151e9418bbd7240854d78074b242389af5452d33a3"
+  },
+  {
+   "path": "icon-180.png",
+   "sha256": "36d65dea3c4bd8b8e2b2bf6cce3ef61f2ed9bc14c37d2411e7ba050c905ec768"
+  },
+  {
+   "path": "icon-192.png",
+   "sha256": "390c2b08e76792f1a3b12ed57e216e2c3725870d5c1b4de7a2ee43c54120be85"
+  },
+  {
+   "path": "icon-512.png",
+   "sha256": "87f6f9dc8d1cc29df806dcc3beedd3b418f54ce980cd37e33127b594ab4665b0"
+  },
+  {
    "path": "index.html",
-   "sha256": "3a6432d050e0d151c186810d3c8630a6ada8d2d977d00ca4974c5d70528be8f2"
+   "sha256": "87a669e2a2d0b467b3f02dd586bac59e0802cbe792cf125cf386ffb3ce972aa5"
   },
   {
    "path": "js/ai.js",
@@ -13,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "ecd0d6b2c2ee9709fcbb0eec6454cd558d944b93edb598866cb396059f552641"
+   "sha256": "3a46df9fc67a2a5e9e300cd64b9a676611801d45771e41ddafd0c120db1a050d"
   },
   {
    "path": "js/body.js",
@@ -25,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "acf93bbe56fe77ef3d20d2ef61f47b56c8e6dbd42ba425a91174d5f89e405f9f"
+   "sha256": "bfb8317c4a21057b910801f84c8ff8b19757376a884e2907a0f1607a98ae712e"
   },
   {
    "path": "js/cloth.js",
@@ -110,6 +126,10 @@
   {
    "path": "js/theme.js",
    "sha256": "cb69aa99b7767edcbba6c58f0a9a76b88836e14adabcb4cba7f60eb2e8829d3d"
+  },
+  {
+   "path": "js/touch.js",
+   "sha256": "62123f403d0f3579c267fe575715ece54810cf3d044c657cc46e7d6b8f779192"
   },
   {
    "path": "vendor/OrbitControls.js",

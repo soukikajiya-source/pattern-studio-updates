@@ -2401,12 +2401,19 @@ function setHQ(on){hqOn=on;const T=GPU.tier,f=T==='high'?1.5:T==='mid'?1.25:1,pr
   const ms=on?(GPU.tier==='high'?4096:GPU.tier==='mid'?3072:2048):2048;if(key.shadow.mapSize.x!==ms){key.shadow.mapSize.set(ms,ms);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}}renderer.shadowMap.needsUpdate=true}
 app.hq=()=>hqOn;
 const DPRMAX=Math.min(devicePixelRatio||1,2);let fEMA=16,fLast=performance.now(),fN=0,dprCur=DPRMAX,dprT=0;
-let acc=0;(function loop(){requestAnimationFrame(loop);const now=performance.now(),fdt=Math.min(100,now-fLast);fLast=now;fEMA=fEMA*.92+fdt*.08;
+let acc=0,lastAct=0,lastR=0;(function loop(){requestAnimationFrame(loop);const now=performance.now(),fdt=Math.min(100,now-fLast);fLast=now;fEMA=fEMA*.92+fdt*.08;
   if(ironing){iron();renderer.shadowMap.needsUpdate=true}if(page==='work'&&S&&playing&&!S.settled){C.step(S,simF());updateMeshes();status();renderer.shadowMap.needsUpdate=true}if(page==='work')foldUpdate();else if(page==='work'&&S&&acc++%30===0)status();
   if(++fN%45===0)renderer.shadowMap.needsUpdate=true;
   /* 止まったら高画質（解像度を上げる・影をくっきり細かく・しわの影）、動かしたらすぐ軽い表示に戻す */{const busy=(playing&&S&&!S.settled)||ironing||now-lastCam<220||(app.dragging3d&&app.dragging3d());if(app.opt.hq!==false&&!busy&&!hqOn){setHQ(true);aoAll(false);aoDirty=false}else if(busy&&hqOn){setHQ(false);if(playing&&S&&!S.settled)aoAll(true)}else if(hqOn&&aoDirty){aoAll(false);aoDirty=false}}
   if(!hqOn&&now-dprT>1500&&!app.opt.fixDpr){dprT=now;let nd=dprCur;if(fEMA>21&&dprCur>1)nd=Math.max(1,+(dprCur-.25).toFixed(2));else if(fEMA<13&&dprCur<DPRMAX)nd=Math.min(DPRMAX,+(dprCur+.25).toFixed(2));if(nd!==dprCur){dprCur=nd;renderer.setPixelRatio(nd);const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)}}
-  gizUpdate();controls.update();renderer.render(scene,camera)})();
+  /* 軽さ：何も動いていない時は描き直さない（操作した直後1.2秒・計算中・カメラが動いている間だけ毎フレーム。止まっている時は4回/秒だけ）。3D画面が隠れている時は描かない */
+  const camMv=controls.update(),act=camMv||ironing||(playing&&S&&!S.settled)||now-lastAct<1200||now-lastCam<400||walking||(S&&S.wind&&S.wind.s>0)||gdrag||fdrag||(app.dragging3d&&app.dragging3d());
+  if(!canvas.clientWidth||!canvas.clientHeight)return;if(!act&&now-lastR<250)return;lastR=now;
+  gizUpdate();renderer.render(scene,camera)})();
+/* 操作したら描き直す（クリック・ドラッグ・キー・ホイール・元に戻すなど） */
+for(const t of ['pointerdown','pointermove','pointerup','wheel','keydown','keyup','input','change','click'])window.addEventListener(t,()=>{lastAct=performance.now()},{capture:true,passive:true});
+{const oc=app.commit;app.commit=function(...a){lastAct=performance.now();return oc.apply(this,a)};const os=app.select;app.select=function(...a){lastAct=performance.now();return os.apply(this,a)}}
+app.wake3d=()=>{lastAct=performance.now()};
 /* 3D画面の上の「女性｜男性」ボタン */
 $('#ov3').addEventListener('click',e=>{const b=e.target.closest('[data-gender]');if(b)app.setGender(b.dataset.gender)});syncGender();
 window.__ps={rebuildBody:()=>buildBody(),load:st=>load(st),faceU,app,camera,controls,giz,renderer,scene,undo,redo,doUndo,doRedo,store,toast,get bodyMesh(){return bodyMesh},get playing(){return playing},togglePlay:()=>togglePlay(),buildSim:k=>buildSim(k),updateMeshes:()=>updateMeshes(),get S(){return S},get F(){return F},step:()=>{C.step(S,F);updateMeshes()}};
