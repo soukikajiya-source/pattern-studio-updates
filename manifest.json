@@ -1,7 +1,7 @@
 {
- "version": "0.13.32",
+ "version": "0.13.33",
  "minShell": "0.5.0",
- "notes": "3D移動・3D回転・3D拡大縮小ツールを強化",
+ "notes": "シミュレーション再生：速度0.1〜2倍・今のコマで固定・MP4/GIF録画",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "5a7f751ba9aa532c6f266241bbd26208ff226137e21437d8f64b01c9f522817e"
+   "sha256": "e52b30f4615fe3fd6f1e0e79568872373167c96ac0f1b7c3d32b44a2b7d0b94a"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "6fb4a67e0f9246d73d628b06c45847451378de51958174c7adb46470fb0c3c91"
+   "sha256": "7c13899cf48d600ec1a4d6a787c27e7b8f01f488bde3d75e6d334beecaf812cb"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c015a184c1f7e70e493fff7641399ee79537158e987a0d6b6fdcea4ffbc22691"
+   "sha256": "59a205c6c0406efb5ac9457b4ea8db01587b676efe6df87e12ac6ebd1dded77e"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "cb3cf3d473b47854d05be4b4b189d7a053b94cafb9081ef13c629741a58c1818"
+   "sha256": "8dec6fe68edfa3e4c44c8c4b21eabbb4951d4c498b2005be1c68480480a56e01"
   },
   {
    "path": "js/cursor.js",

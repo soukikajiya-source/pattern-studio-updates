@@ -259,7 +259,7 @@ function selfCollide(S){
 /* ストレイン（布の伸び率）：粒子ごとに縦横の拘束の最大伸び */
 function strain(S,out){out.fill(0);const {ca,cb,cr,ck,x,y,z}=S;for(let c=0;c<ca.length;c++){if(ck[c]<.7)continue;const a=ca[c],b=cb[c],L=Math.hypot(x[b]-x[a],y[b]-y[a],z[b]-z[a]),e=L/cr[c]-1;if(e>out[a])out[a]=e;if(e>out[b])out[b]=e}return out}
 function step(S,F){
-  const {n,x,y,z,ox,oy,oz,w,damp,ca,cb,cr,ck,sa,sb,ea}=S,dt=1/60/SUB;let maxV=0;const fp=S.flatP,po=S.ea?S.pairOn:null;
+  const {n,x,y,z,ox,oy,oz,w,damp,ca,cb,cr,ck,sa,sb,ea}=S,TS=Math.min(1,S.ts||1),dt=1/60/SUB*TS;let maxV=0;const fp=S.flatP,po=S.ea?S.pairOn:null;
   for(let s=0;s<SUB;s++){S.t+=dt;const age=S.t;
     const gg=9.8*dt*dt*Math.max(0,Math.min(1,(age-.8)/.8)),early=age<1.6,upC=(S.grab?3:.35)*dt;
     for(let i=0;i<n;i++){if(w[i]===0){ox[i]=x[i];oy[i]=y[i];oz[i]=z[i];continue}const dm=early?.93:damp[i],vx=(x[i]-ox[i])*dm,vz=(z[i]-oz[i])*dm;let vy=(y[i]-oy[i])*dm;/* 上向きの勢いは小さく抑える（縫い縮みや体との当たりで服が上へ飛んでいかないように） */if(vy>upC)vy=upC;
@@ -286,9 +286,9 @@ function step(S,F){
     if(S.stopP){const sp=S.stopP,sy=S.stopY;for(let i=0;i<n;i++){if(!sp[i]||w[i]===0)continue;if(sy[i]!==sy[i]){if(age>1.6&&(F.sample(x[i],y[i],z[i])<.014||age>3.2))sy[i]=y[i];continue}
       if(y[i]<sy[i]){y[i]=sy[i];if(oy[i]<y[i])oy[i]=y[i]}}}
     /* 最後にもう一度縫い目を閉じる（体との当たりで縫い目が開いたままにならないように） */if(ea&&!globalThis.__NOFINAL){tieSeams(S,sk,0);tieSeams(S,sk,0)}}
-  if(!S.grab&&S.t-S.wake>4&&maxV<1.2e-4)S.settled=true;
+  if(!S.grab&&S.t-S.wake>4&&maxV<1.2e-4*TS)S.settled=true;
   /* 実際の動き（20フレームでの移動量）でも落ち着いたか判定する：縫い目の補正で速さの値だけが残っても止められるように */
-  S.fc=(S.fc||0)+1;if(S.fc%20===0){if(S.snapX&&!S.grab&&S.t-S.wake>4){let m=0;for(let i=0;i<n;i++){const d=Math.abs(x[i]-S.snapX[i])+Math.abs(y[i]-S.snapY[i])+Math.abs(z[i]-S.snapZ[i]);if(d>m)m=d}if(m<6e-3)S.settled=true}
+  S.fc=(S.fc||0)+1;if(S.fc%20===0){if(S.snapX&&!S.grab&&S.t-S.wake>4){let m=0;for(let i=0;i<n;i++){const d=Math.abs(x[i]-S.snapX[i])+Math.abs(y[i]-S.snapY[i])+Math.abs(z[i]-S.snapZ[i]);if(d>m)m=d}if(m<6e-3*TS)S.settled=true}
     if(!S.snapX){S.snapX=new Float32Array(n);S.snapY=new Float32Array(n);S.snapZ=new Float32Array(n)}S.snapX.set(x);S.snapY.set(y);S.snapZ.set(z)}if(S.t-S.wake>30)S.settled=true;if(S.wind&&S.wind.s>0)S.settled=false;
 }
 /* 型紙上の点 (x,y) が布のどの三角形のどこにあるか（ステッチやプリントを布に貼り付けるため） */
