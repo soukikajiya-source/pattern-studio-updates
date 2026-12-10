@@ -674,7 +674,7 @@ function wbox(list){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const P of list){const
 /* 縫う向きの矢印（線の6割の所に「>」） */
 function seamArrow(sp,P,c,u){const L=G.polyLen(sp);if(L<1e-6)return'';let acc=0,t=L*.6;for(let k=0;k<sp.length-1;k++){const a=sp[k],b=sp[k+1],l=Math.hypot(b.x-a.x,b.y-a.y);if(acc+l>=t){const f=(t-acc)/(l||1),x=a.x+(b.x-a.x)*f+P.ox,y=a.y+(b.y-a.y)*f+P.oy,dx=(b.x-a.x)/(l||1),dy=(b.y-a.y)/(l||1),r=4.5*u;
   return `<path class="smar" d="M${x-dx*r-dy*r*.7} ${y-dy*r+dx*r*.7}L${x} ${y}L${x-dx*r+dy*r*.7} ${y-dy*r-dx*r*.7}" fill="none" style="stroke:${c}" stroke-width="${(1.4*u).toFixed(3)}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`}acc+=l}return''}
-function extraSVG(u){let s='';const sw=k=>(k*u).toFixed(3),S=app.sel;
+function extraSVG(u){let s='';const sw=k=>(k*u).toFixed(3),S=app.sel;if(E.symMarks&&E.symMarks.length){for(const m of E.symMarks)s+=m.l?`<line x1="${m.x}" y1="${m.y}" x2="${m.x2}" y2="${m.y2}" stroke="#ff2d55" stroke-width="${sw(3)}" stroke-linecap="round" opacity=".85" pointer-events="none"/>`:`<line x1="${m.x}" y1="${m.y}" x2="${m.x2}" y2="${m.y2}" stroke="#ff2d55" stroke-dasharray="${sw(4)} ${sw(3)}" stroke-width="${sw(1)}" pointer-events="none"/>`}
   /* マウスが乗っている物：線の色で縁取り＋中心（×）と辺の真ん中（◇）の印。選択中の物にも印を出す */
   if(app.opt.hoverHi!==false&&!drag){const list=[];if(E.hovO&&app.st.pieces.includes(E.hovO.P))list.push(E.hovO);if(S.type==='piece')for(const P of selList())if(!list.some(o=>o.P===P&&!o.L))list.push({P,sel:1});
     if(S.type==='ishape'){const P=pc(S.p),Sh=P&&(P.shapes||[]).find(x=>x.id===S.s);if(Sh&&!list.some(o=>o.Sh===Sh))list.push({P,Sh,sel:1})}
