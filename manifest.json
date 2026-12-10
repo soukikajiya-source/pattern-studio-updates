@@ -1,7 +1,7 @@
 {
- "version": "0.13.28",
+ "version": "0.13.29",
  "minShell": "0.5.0",
- "notes": "ペン・はさみ・ナイフ・縫い代ツールの強化",
+ "notes": "縫い目・ノッチ・ズーム・回転・拡大縮小ツールの強化",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "2d630ef85d77c144f7639b728ee03e1a7ca218322d60a93a4ae6a37b4574f301"
+   "sha256": "5a7f751ba9aa532c6f266241bbd26208ff226137e21437d8f64b01c9f522817e"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "70672d0246aec2b6d99743666f3ac03bf84dd674214473e1bd8a842efc40ef73"
+   "sha256": "df28c249032ba75f6147b4f054add3fa06bb334b179a743dbca1884a8b7a8046"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6227ee003703898cdcf0dc462302ba9c063ae671a2ec4a0191ae06edb6e1406d"
+   "sha256": "61e0243f68eaf8ae42c017a7c55109bdfe21d9da245a0d01ef4e4e438127aded"
   },
   {
    "path": "js/cloth.js",
@@ -61,11 +61,11 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "921f2ff30c40104f7a04f03516c883925cd542a1523bdb838ca3e571e5165b5d"
+   "sha256": "0e044874fc8836febf218c9d4e9d947482a382153953cb23130eb7b136a6fd5e"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "1ce1f1e94889c5fa9c2ac2f119512097e46c52b8d4a6f3243da934b917db0f49"
+   "sha256": "9f28507863cf91582944e6504c171554b2845f1b2aca79a52fbe81ecb53d92c8"
   },
   {
    "path": "js/fit.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "9f383c218fd9da291c6c112ec612dd3123470909238bf33179d23901ed74d7d2"
+   "sha256": "21e1da591d1605f3f8fe064c5e415a329dbf4d8d3caba692e76161589cd7af9d"
   },
   {
    "path": "js/mhage.js",

@@ -33,17 +33,24 @@ function notchAt(q,e){const r=10*px();let best=null;
   if(!best)return null;const {P,ne,l}=best,i=ne.e,L=G.segLen(P,i),r0=G.distOf(P,l.x,l.y);if(!r0)return null;let d=r0.d;const tol=8*px();let snap='';
   if(d<tol){d=0;snap='端'}else if(L-d<tol){d=L;snap='端'}else if(Math.abs(d-L/2)<tol){d=L/2;snap='真ん中'}else if(e&&e.shiftKey)d=Math.round(d);else d=Math.round(d*10)/10;
   return{P,i,a:P.pts[i].id,d,L,snap}}
-const NK={'':'I（まっすぐ）',T:'T（横棒つき）',V:'V（三角）',U:'U（切り込み）',slit2:'二本線',hole:'穴（ドリル）'};
+PS._pairNotch=(...a)=>pairNotch(...a);const NK={'':'I（まっすぐ）',T:'T（横棒つき）',V:'V（三角）',U:'U（切り込み）',sq:'四角（角形の切り込み）',slit2:'二本線',hole:'穴（ドリル）'};
 /* ノッチの形を描く（q：辺の上の点・nx,ny：外向き・L：長さ）。合印ツールでも描画でも共通 */
-function notchSvg(q,L,k,on,lw,cls){const nx=q.nx,ny=q.ny,tx=-ny,ty=nx,w=Math.max(.25,L*.35),S=lw;cls=cls||'nt'+(on?' on':'');const ln=(x1,y1,x2,y2)=>`<line class="${cls}" x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke-width="${S}"/>`;
+function notchSvg(q,L,k,on,lw,cls,W){const nx=q.nx,ny=q.ny,tx=-ny,ty=nx,w=W>0?W/2:Math.max(.25,L*.35),S=lw;cls=cls||'nt'+(on?' on':'');const ln=(x1,y1,x2,y2)=>`<line class="${cls}" x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke-width="${S}"/>`;
   const X=(a,b)=>q.x+nx*a+tx*b,Y=(a,b)=>q.y+ny*a+ty*b;
   if(k==='T')return ln(X(-.35,0),Y(-.35,0),X(L,0),Y(L,0))+ln(X(L,-w),Y(L,-w),X(L,w),Y(L,w));
   if(k==='V')return `<path class="${cls}" d="M${X(L,-w)} ${Y(L,-w)}L${X(-.35,0)} ${Y(-.35,0)}L${X(L,w)} ${Y(L,w)}" fill="none" stroke-width="${S}"/>`;
   if(k==='U'){const r=w*.6;return `<path class="${cls}" d="M${X(L,-r)} ${Y(L,-r)}L${X(0,-r)} ${Y(0,-r)}A${r} ${r} 0 0 0 ${X(0,r)} ${Y(0,r)}L${X(L,r)} ${Y(L,r)}" fill="none" stroke-width="${S}"/>`}
+  if(k==='sq')return `<path class="${cls}" d="M${X(L,-w)} ${Y(L,-w)}L${X(0,-w)} ${Y(0,-w)}L${X(0,w)} ${Y(0,w)}L${X(L,w)} ${Y(L,w)}" fill="none" stroke-width="${S}"/>`;
   if(k==='slit2'){const g=Math.max(.12,L*.12);return ln(X(-.35,-g),Y(-.35,-g),X(L,-g),Y(L,-g))+ln(X(-.35,g),Y(-.35,g),X(L,g),Y(L,g))}
   if(k==='hole'){const r=.18;return `<circle class="${cls}" cx="${X(-.6,0)}" cy="${Y(-.6,0)}" r="${r}" fill="none" stroke-width="${S}"/>`+ln(X(-.6,-r*1.8),Y(-.6,-r*1.8),X(-.6,r*1.8),Y(-.6,r*1.8))+ln(X(-.6-r*1.8,0),Y(-.6-r*1.8,0),X(-.6+r*1.8,0),Y(-.6+r*1.8,0))}
   return ln(X(-.35,0),Y(-.35,0),X(L,0),Y(L,0))}
 function addNotch(P,a,d){const N={id:G.uid('n'),a,d:+(+d).toFixed(2)};if(app().opt.ntK)N.k=app().opt.ntK;(P.notches||(P.notches=[])).push(N);return N}
+/* 縫い合わせの相手にも、同じ割合の位置へ対になる合印を入れる（マーベラスと同じ） */
+function pairNotch(P,N){const A=app();if(A.opt.ntPair===false)return null;const q=G.atDist(P,N.a,N.d);if(!q)return null;
+  for(const m of A.st.seams||[]){for(const [me,ot] of [[m.a,m.b],[m.b,m.a]]){if(!me||!ot)continue;const MP=G.parts(me),OP=G.parts(ot);if(MP.length!==1||OP.length!==1)continue;const ms=MP[0],os=OP[0];if(ms.p!==P.id||ms.line||os.line)continue;
+    const sp=G.sidePts(P,ms);if(!sp||sp.length<2)continue;let acc=0,tot=G.polyLen(sp),at=-1;for(let k=0;k<sp.length-1;k++){const pr=G.proj(sp[k],sp[k+1],q.x,q.y);if(pr.d<.05){at=acc+G.dist(sp[k],sp[k+1])*pr.t;break}acc+=G.dist(sp[k],sp[k+1])}if(at<0||tot<1e-6)continue;
+    const Q=A.st.pieces.find(x=>x.id===os.p);if(!Q)continue;const op=G.sidePts(Q,os);if(!op||op.length<2)continue;let f=at/tot;const rev=m.rev!=null?m.rev:!!m._rev;if(rev)f=1-f;const L2=G.polyLen(op)*f;let a2=0,pt=op[op.length-1];for(let k=0;k<op.length-1;k++){const l=G.dist(op[k],op[k+1]);if(a2+l>=L2){const t=(L2-a2)/(l||1);pt={x:op[k].x+(op[k+1].x-op[k].x)*t,y:op[k].y+(op[k+1].y-op[k].y)*t};break}a2+=l}
+    const r=G.distOf(Q,pt.x,pt.y);if(!r)continue;if((Q.notches||[]).some(n=>n.a===r.a&&Math.abs(n.d-r.d)<.3))continue;const N2={id:G.uid('n'),a:r.a,d:+r.d.toFixed(2),pair:N.id,pp:P.id};if(N.k)N2.k=N.k;(Q.notches||(Q.notches=[])).push(N2);N.pair=N2.id;N.pp=Q.id;return N2}}return null}
 /* ===== フィレット3種 ===== */
 function filletGeo(P,i,r){const pts=P.pts,n=pts.length,p=pts[i],a=pts[(i-1+n)%n],b=pts[(i+1)%n];if(n<3||p.hi||p.ho)return null;
   const v1={x:a.x-p.x,y:a.y-p.y},v2={x:b.x-p.x,y:b.y-p.y},l1=Math.hypot(v1.x,v1.y),l2=Math.hypot(v2.x,v2.y);if(l1<.01||l2<.01)return null;
@@ -91,7 +98,7 @@ const HINT={pjoin:'パターン修正（突き合わせ）：1本目の辺をク
 function hitLabel(q){const r=8*px();let best=null;for(const Lb of st().labels||[]){const g=labGeo(Lb);if(!g)continue;const d=Math.hypot(g.x-q.x,g.y-q.y);if(d<r*2.2&&(!best||d<best.d))best={Lb,d}}return best&&best.Lb}
 function hitDim(q){const r=8*px();let best=null;for(const Dm of st().dims||[]){const g=dimGeo(Dm);if(!g)continue;const h=segD(q,g.A2,g.B2);if(h.d<r&&(!best||h.d<best.d))best={Dm,d:h.d}}return best&&best.Dm}
 function down(e,q,h,tool){if(!TOOLS.has(tool))return false;const A=app();if(tool==='pjoin')return pjDown(e,q);
-  if(tool==='notch'){if(h.nt)return false;const n=notchAt(q,e);if(!n)return false;ap(()=>{const N=addNotch(n.P,n.a,n.d);A.select({type:'notch',p:n.P.id,n:N.id});return true});A.hint(`合印を入れました（辺の始まりから ${fmt(n.d)}）`);return true}
+  if(tool==='notch'){if(h.nt||(PS.editor.nearNotch&&PS.editor.nearNotch(q)))return false;const n=notchAt(q,e);if(!n)return false;let N2=null;ap(()=>{const N=addNotch(n.P,n.a,n.d);N2=pairNotch(n.P,N);A.select({type:'notch',p:n.P.id,n:N.id});return true});A.hint(`合印を入れました（辺の始まりから ${fmt(n.d)}）${N2?'・縫い合わせの相手にも対の合印を入れました':''}`);return true}
   if(tool==='notchN'){const n=notchAt(q,e);if(!n){A.hint(HINT.notchN);return true}const P0=n.P,i=n.i,L=n.L;
     A.dialog(`数値で合印（辺の長さ ${fmt(L)}）`,[['from','基準',A.opt.ntFrom||'s',{s:'始点から',e:'終点から',m:'真ん中から'}],['d','距離 (cm)',A.opt.ntD??1],['n','本数',A.opt.ntN||1],['g','間隔 (cm)',A.opt.ntG??.5]],v=>{const P=I().pc(P0.id);if(!P)return;
       A.opt.ntFrom=v.from;A.opt.ntD=+v.d;A.opt.ntN=Math.max(1,Math.min(20,Math.round(v.n)||1));A.opt.ntG=+v.g;const cnt=A.opt.ntN,ds=[];
