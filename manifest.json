@@ -1,7 +1,7 @@
 {
- "version": "0.13.19",
+ "version": "0.13.20",
  "minShell": "0.5.0",
- "notes": "ミニマップ・選択範囲にズーム・保存した表示・iPad 2本指の改善",
+ "notes": "テンプレート（サイズ選択・マイテンプレート・.pstemplate）とパーツライブラリ",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "1c68f3857b6ef1d6eb4ba004b9c23266ec8969f96402ca2aedd91f86ce527ec2"
+   "sha256": "61569653846b5011a834053320378cbe8e35e82689dbf64310bafa1ed474a7bd"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d3cfcf90d64f42e26be32da2f5d04a1c80cf6a81d95d11730bbb5fc16bee83ca"
+   "sha256": "a93584fa373ddcd931ed33e9c9353299e7ebee4d65cb901d15897bf557712eb5"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "0779316ad5cca935341db2891594c7915c54f98e4a7c0b6bb3e56a9ffb4a2275"
+   "sha256": "b83c668ad09880eeefb5e2390e2ffe28362ba02138c5a872f3ab2836a33ad186"
   },
   {
    "path": "js/cloth.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "6a5aea2ff3a7fcbc6d4845c98add8ecb419278a2b9edd79309c95b1df340d23e"
+   "sha256": "44d2f66b97d977cf41445bba0ee807cdcfe0e9fe0cc81ae5aab73f83a5406242"
   },
   {
    "path": "js/mhage.js",
@@ -130,6 +130,10 @@
   {
    "path": "js/touch.js",
    "sha256": "8ef4722d3eb0b11ad424f8dfb25ed6c201d4f54fafc7002d2daff9cd0bae9184"
+  },
+  {
+   "path": "js/tpl.js",
+   "sha256": "024c72ded90af1f70417bf76e952d7b9d669f4351cdc5b6fcb7396a24abf6b45"
   },
   {
    "path": "vendor/OrbitControls.js",
