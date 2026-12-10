@@ -1,7 +1,7 @@
 {
- "version": "0.13.33",
+ "version": "0.13.34",
  "minShell": "0.5.0",
- "notes": "シミュレーション再生：速度0.1〜2倍・今のコマで固定・MP4/GIF録画",
+ "notes": "3Dカメラ：画角・追従モード・ターンテーブル速さ・4分割表示",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "e52b30f4615fe3fd6f1e0e79568872373167c96ac0f1b7c3d32b44a2b7d0b94a"
+   "sha256": "2ea87005774b0bc5ac10fbe674613e9bd2654168e48b395a5188179415a2649a"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "7c13899cf48d600ec1a4d6a787c27e7b8f01f488bde3d75e6d334beecaf812cb"
+   "sha256": "3449f14bd1458d05153ad3c229bf8b2a95cab16ae9686ecf0a4b89085486033e"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "59a205c6c0406efb5ac9457b4ea8db01587b676efe6df87e12ac6ebd1dded77e"
+   "sha256": "046f22b60676c7774082a90a63d07ec03ebec0b02cef17e21c8e1dab8d985165"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "b3fc7557a72577b2dd4169bf02b714484e340640f81bf95f122df2d6e913f3d9"
+   "sha256": "0d44a2aac7a044998304f8f30fd579a232398743eb44adc4391c38a181dea638"
   },
   {
    "path": "js/mhage.js",
