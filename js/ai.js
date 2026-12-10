@@ -11,32 +11,40 @@ function download(data,name,type){const b=data instanceof Blob?data:new Blob([da
 const pieces=()=>{const st=X().app.st,GR=st.grading;return(st.pieces||[]).filter(P=>!P.hidden).map(P=>GR?G().graded(P,GR.active):P)};
 
 /* ---------- 書き出しに使う図形（cm、y は下向き） ---------- */
-function shapes(){const g=G(),ps=pieces();if(!ps.length)return null;const out=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+/* 用紙に合わせて自動で並べる：パーツ（縫い代込み）の外枠を棚詰めして、紙の枚数がいちばん少ない幅を選ぶ */
+function packShift(ps,o){const g=G(),gap=1.2,B=ps.map(P=>{const F=((P.sa>0||Object.keys(P.saE||{}).length)?g.saPoly(P):g.flat(P.pts));const b=g.bbox(F);return{P,x:b.x0,y:b.y0,w:b.w,h:b.h}}).sort((a,b)=>b.h-a.h);
+  const pg=PAPER[o.paper||'A4'],land=!!o.land,PW=(land?pg[1]:pg[0])-2-(o.ov??1),PH=(land?pg[0]:pg[1])-2-(o.ov??1);let best=null;
+  for(let k=1;k<=6;k++){const lim=Math.max(PW*k,...B.map(b=>b.w))+.01;let x=0,y=0,rh=0,mx=0;const pos=new Map();for(const b of B){if(x>0&&x+b.w>lim){x=0;y+=rh+gap;rh=0}pos.set(b.P.id,{dx:x-b.x,dy:y-b.y});x+=b.w+gap;rh=Math.max(rh,b.h);mx=Math.max(mx,x)}const H=y+rh,nc=Math.ceil(mx/PW),nr=Math.ceil(H/PH);let n=0;for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){const X0=c*PW,Y0=r*PH;if(B.some(b=>{const q=pos.get(b.P.id),bx=b.x+q.dx,by=b.y+q.dy;return bx<X0+PW&&bx+b.w>X0&&by<Y0+PH&&by+b.h>Y0}))n++}if(!best||n<best.n)best={n,pos}}
+  return best.pos}
+const PAPER={A4:[21,29.7],A3:[29.7,42],B4:[25.7,36.4],B5:[18.2,25.7],Letter:[21.59,27.94]};
+function shapes(o){o=o||{};const g=G(),ps=pieces();if(!ps.length)return null;const out=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const SH=o.pack?packShift(ps,o):null;
   const ext=p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)};
-  for(const P of ps){const T=p=>({x:p.x+P.ox,y:p.y+P.oy}),n=P.pts.length;
+  for(const P of ps){const sh=SH?SH.get(P.id):null,T=sh?p=>({x:p.x+sh.dx,y:p.y+sh.dy}):p=>({x:p.x+P.ox,y:p.y+P.oy}),n=P.pts.length;
     /* 出来上がり線：直線と3次ベジェの列 */const segs=[];for(let i=0;i<n;i++){const a=P.pts[i],b=P.pts[(i+1)%n],c=g.curve(a,b);segs.push(c?{c:[T(c[1]),T(c[2]),T(b)]}:{l:T(b)})}
-    const FL=g.flat(P.pts).map(T),SP=(P.sa>0||Object.keys(P.saE||{}).length)?g.saPoly(P).map(T):[];FL.forEach(ext);SP.forEach(ext);
+    const FL=g.flat(P.pts).map(T),SP=(o.sa!==false&&(P.sa>0||Object.keys(P.saE||{}).length))?g.saPoly(P).map(T):[];
+    /* わ（折り山）の辺 */const folds=[];for(let i=0;i<n;i++){const a=P.pts[i];if(!(P.foldE||{})[a.id])continue;folds.push([...g.segPts(P.pts,i),P.pts[(i+1)%n]].map(T))}FL.forEach(ext);SP.forEach(ext);
     const b=g.bbox(FL),gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cy=b.cy+b.h*.12;
     const notches=[];for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);notches.push([T(q),T({x:q.x+q.nx*L,y:q.y+q.ny*L})])}}
-    out.push({P,start:T(P.pts[0]),segs,cut:SP,lines:(P.lines||[]).map(L=>[T(L.a),T(L.b)]),notches,grain:[{x:b.cx-gx,y:cy-gy},{x:b.cx+gx,y:cy+gy}],name:{x:b.cx,y:b.cy-b.h*.08,s:P.name||'',h:Math.max(.8,Math.min(1.6,b.w/Math.max(4,(P.name||'').length)*1.2))},
+    out.push({P,folds,start:T(P.pts[0]),segs,cut:SP,lines:(P.lines||[]).map(L=>[T(L.a),T(L.b)]),notches,grain:[{x:b.cx-gx,y:cy-gy},{x:b.cx+gx,y:cy+gy}],name:{x:b.cx,y:b.cy-b.h*.08,s:P.name||'',h:Math.max(.8,Math.min(1.6,b.w/Math.max(4,(P.name||'').length)*1.2))},
       sub:{x:b.cx,y:b.cy-b.h*.08+2,s:`${b.w.toFixed(1)} × ${b.h.toFixed(1)} cm`}})}
   const m=2;return{list:out,x0:x0-m,y0:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}
 
 /* ---------- PDF（.ai としても開ける） ---------- */
-function pdfBytes(opt){opt=opt||{};const D=shapes();if(!D)return null;const W=D.w*K,H=D.h*K,f=v=>v.toFixed(2),X_=p=>f((p.x-D.x0)*K),Y_=p=>f((D.y0+D.h-p.y)*K),P_=p=>X_(p)+' '+Y_(p);
+function pdfBytes(opt){opt=opt||{};const D=shapes(opt);if(!D)return null;const W=D.w*K,H=D.h*K,f=v=>v.toFixed(2),X_=p=>f((p.x-D.x0)*K),Y_=p=>f((D.y0+D.h-p.y)*K),P_=p=>X_(p)+' '+Y_(p);
   const hex=s=>{let h='';for(const ch of String(s)){const c=ch.codePointAt(0);if(c>0xffff){const v=c-0x10000;h+=(0xd800+(v>>10)).toString(16).padStart(4,'0')+(0xdc00+(v&1023)).toString(16).padStart(4,'0')}else h+=c.toString(16).padStart(4,'0')}return'<'+h+'>'};
   const textW=s=>{let w=0;for(const ch of String(s))w+=ch.charCodeAt(0)>255?1:.55;return w};
   /* レイヤー（オプショナルコンテンツ）ごとに描く */
-  const L={cut:'裁ち線',sew:'出来上がり線',int:'内部線',notch:'合印',grain:'地の目',text:'パーツ名'},keys=Object.keys(L),cs={};keys.forEach(k=>cs[k]=[]);
+  const inc=opt.inc||{},L0={cut:'裁ち線',sew:'出来上がり線',int:'内部線',notch:'合印',grain:'地の目',fold:'わ（折り山）',text:'パーツ名'},L=Object.fromEntries(Object.entries(L0).filter(([k])=>inc[k]!==false)),keys=Object.keys(L),cs={};keys.forEach(k=>cs[k]=[]);
   for(const S of D.list){
     {let d=P_(S.start)+' m\n';for(const s of S.segs)d+=s.c?`${P_(s.c[0])} ${P_(s.c[1])} ${P_(s.c[2])} c\n`:`${P_(s.l)} l\n`;d+='h S\n';
-      if(S.cut.length){cs.cut.push(S.cut.map((p,i)=>P_(p)+(i?' l':' m')).join('\n')+'\nh S');cs.sew.push(d)}else cs.cut.push(d)}
-    for(const [a,b] of S.lines)cs.int.push(`${P_(a)} m ${P_(b)} l S`);
-    for(const [a,b] of S.notches)cs.notch.push(`${P_(a)} m ${P_(b)} l S`);
+      if(S.cut.length){cs.cut&&cs.cut.push(S.cut.map((p,i)=>P_(p)+(i?' l':' m')).join('\n')+'\nh S');cs.sew&&cs.sew.push(d)}else (cs.cut||cs.sew||[]).push(d)}
+    if(cs.fold)for(const F of S.folds){cs.fold.push(F.map((p,i)=>P_(p)+(i?' l':' m')).join('\n')+'\nS');const m=F[Math.floor(F.length/2)],fs=1.1*K;cs.text&&cs.text.push(`BT /F1 ${f(fs)} Tf ${f((m.x-D.x0)*K-fs/2)} ${f((D.y0+D.h-m.y)*K-fs/2)} Td ${hex('わ')} Tj ET`)}
+    if(cs.int)for(const [a,b] of S.lines)cs.int.push(`${P_(a)} m ${P_(b)} l S`);
+    if(cs.notch)for(const [a,b] of S.notches)cs.notch.push(`${P_(a)} m ${P_(b)} l S`);
     {const [a,b]=S.grain,dx=b.x-a.x,dy=b.y-a.y,L2=Math.hypot(dx,dy)||1,ux=dx/L2,uy=dy/L2,h=.8,w2=.35;const head=(t,s)=>`${P_({x:t.x-s*ux*h+uy*w2,y:t.y-s*uy*h-ux*w2})} m ${P_(t)} l ${P_({x:t.x-s*ux*h-uy*w2,y:t.y-s*uy*h+ux*w2})} l S`;
-      cs.grain.push(`${P_(a)} m ${P_(b)} l S\n${head(b,1)}\n${head(a,-1)}`)}
-    for(const t of [S.name,{...S.sub,h:S.name.h*.6}]){const fs=t.h*K,w=textW(t.s)*fs;cs.text.push(`BT /F1 ${f(fs)} Tf ${f((t.x-D.x0)*K-w/2)} ${f((D.y0+D.h-t.y)*K)} Td ${hex(t.s)} Tj ET`)}}
-  const style={cut:'0 0 0 RG 0.6 w []0 d',sew:'0.2 0.2 0.2 RG 0.4 w [3 2]0 d',int:'0 0.35 0.8 RG 0.4 w [4 2]0 d',notch:'0.85 0.1 0.1 RG 0.6 w []0 d',grain:'0.3 0.3 0.3 RG 0.4 w []0 d',text:'0 0 0 rg'};
+      cs.grain&&cs.grain.push(`${P_(a)} m ${P_(b)} l S\n${head(b,1)}\n${head(a,-1)}`)}
+    if(cs.text)for(const t of [S.name,{...S.sub,h:S.name.h*.6}]){const fs=t.h*K,w=textW(t.s)*fs;cs.text.push(`BT /F1 ${f(fs)} Tf ${f((t.x-D.x0)*K-w/2)} ${f((D.y0+D.h-t.y)*K)} Td ${hex(t.s)} Tj ET`)}}
+  const style={fold:'0 0 0 RG 0.6 w [8 3 1.5 3]0 d',cut:'0 0 0 RG 0.6 w []0 d',sew:'0.2 0.2 0.2 RG 0.4 w [3 2]0 d',int:'0 0.35 0.8 RG 0.4 w [4 2]0 d',notch:'0.85 0.1 0.1 RG 0.6 w []0 d',grain:'0.3 0.3 0.3 RG 0.4 w []0 d',text:'0 0 0 rg'};
   let content='1 J 1 j\n';keys.forEach((k,i)=>{content+=`/OC /oc${i} BDC\nq ${style[k]}\n${cs[k].join('\n')}\nQ\nEMC\n`});
   /* オブジェクトを並べて xref を作る */
   const objs=[],add=s=>{objs.push(s);return objs.length};
@@ -52,7 +60,7 @@ function pdfBytes(opt){opt=opt||{};const D=shapes();if(!D)return null;const W=D.
   objs[pageN-1]=`<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${f(W)} ${f(H)}] /ArtBox [0 0 ${f(W)} ${f(H)}] /Resources << ${RES} >> /Contents ${contN} 0 R >>`;
   const cb=enc.encode(content);objs[contN-1]={dict:`<< /Length ${cb.length} >>`,bytes:cb};
   }else{/* A4 分割印刷：型紙全体を1つの部品（XObject）にして、のりしろ1cmを重ねながら A4 に並べる */
-    const land=opt.tile==='A4L',PW=(land?29.7:21)*K,PH=(land?21:29.7)*K,M=1*K,OV=1*K,IW=PW-2*M,IH=PH-2*M,SX=IW-OV,SY=IH-OV,nc=Math.max(1,Math.ceil((W-OV)/SX)),nr=Math.max(1,Math.ceil((H-OV)/SY));
+    const pg=PAPER[opt.paper||'A4'],land=opt.tile==='A4L'||!!opt.land,PW=(land?pg[1]:pg[0])*K,PH=(land?pg[0]:pg[1])*K,M=1*K,OV=(opt.ov??1)*K,IW=PW-2*M,IH=PH-2*M,SX=IW-OV,SY=IH-OV,nc=Math.max(1,Math.ceil((W-OV)/SX)),nr=Math.max(1,Math.ceil((H-OV)/SY));
     const cb=enc.encode(content);objs[contN-1]={dict:`<< /Type /XObject /Subtype /Form /BBox [0 0 ${f(W)} ${f(H)}] /Resources << ${RES} >> /Length ${cb.length} >>`,bytes:cb};
     const BB=D.list.map(S=>{const pts=[...(S.cut||[]),S.start,...S.segs.map(q=>q.l||q.c[2])].filter(Boolean);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of pts){const x=(q.x-D.x0)*K,y=(D.y0+D.h-q.y)*K;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return[x0,y0,x1,y1]});
     const used=(tx,ty)=>BB.some(b=>b[2]>tx&&b[0]<tx+IW&&b[3]>ty&&b[1]<ty+IH);const keep=[];for(let r=0;r<nr;r++)for(let c=0;c<nc;c++)if(used(c*SX,H-IH-r*SY))keep.push([r,c]);
@@ -62,7 +70,7 @@ function pdfBytes(opt){opt=opt||{};const D=shapes();if(!D)return null;const W=D.
       /* のりしろ（重なり）の帯：右と下 */if(c<nc-1)pc+=`q 0.85 0.9 1 rg ${f(M+IW-OV)} ${f(M)} ${f(OV)} ${f(IH)} re f Q\n`;if(r<nr-1)pc+=`q 0.85 0.9 1 rg ${f(M)} ${f(M)} ${f(IW)} ${f(OV)} re f Q\n`;
       /* 合わせの三角：上・左の辺に */const tri=(x,y,dx,dy)=>`${f(x)} ${f(y)} m ${f(x+dx+dy)} ${f(y+dy-dx)} l ${f(x+dx-dy)} ${f(y+dy+dx)} l h f`;
       pc+=`q 0.85 0.1 0.1 rg ${tri(M+IW/2,M+IH,0,-8)} ${tri(M,M+IH/2,8,0)} Q\n`;
-      pc+=`q 0 0 0 rg BT /F1 9 Tf ${f(M)} ${f(PH-M*.65)} Td ${hex(`${X().app.docName||'型紙'}　${lab}（${pi+1}/${keep.length}枚）　列A〜${col(nc-1)}・行1〜${nr}・青い帯（1cm）を隣の紙に重ねて貼る`)} Tj ET Q\n`;
+      pc+=`q 0 0 0 rg BT /F1 9 Tf ${f(M)} ${f(PH-M*.65)} Td ${hex(`${X().app.docName||'型紙'}　${lab}（${pi+1}/${keep.length}枚）　列A〜${col(nc-1)}・行1〜${nr}・青い帯（${opt.ov??1}cm）を隣の紙に重ねて貼る`)} Tj ET Q\n`;
       pc+=`q 0.2 0.2 0.2 rg BT /F1 22 Tf ${f(PW-M-30)} ${f(M+8)} Td ${hex(lab)} Tj ET Q\n`;
       if(pi===0)pc+=`q 0 0 0 RG 0.6 w ${f(M+10)} ${f(M+10)} ${f(5*K)} ${f(5*K)} re S 0 0 0 rg BT /F1 8 Tf ${f(M+10)} ${f(M+14+5*K)} Td ${hex('5cm 角：この四角が 5cm になるよう「実際のサイズ（100%）」で印刷')} Tj ET Q\n`;
       const pb=enc.encode(pc),cn=add({dict:`<< /Length ${pb.length} >>`,bytes:pb}),pn=add('');objs[pn-1]=`<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${f(PW)} ${f(PH)}] /Resources << ${RES} /XObject << /Fm0 ${contN} 0 R >> >> /Contents ${cn} 0 R >>`;kids.push(pn)})
@@ -77,6 +85,28 @@ function pdfBytes(opt){opt=opt||{};const D=shapes();if(!D)return null;const W=D.
   let x=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;for(const o of xref)x+=String(o).padStart(10,'0')+' 00000 n \n';
   x+=`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info << /Producer (Pattern Studio) /Title ${hex(X().app.docName||'pattern').replace('<','<FEFF')} >> >>\nstartxref\n${off}\n%%EOF\n`;parts.push(enc.encode(x));
   return new Blob(parts,{type:'application/pdf'})}
+/* 印刷・PDF の書き出し（イラレの「プリント」と同じく、用紙・向き・タイル・入れるものを選んでから）。右側にページ割りのプレビュー */
+function printDlg(){const app=X().app,o=app.opt.prt||{paper:'A4',land:false,mode:'tile',ov:1,pack:false,inc:{}};const d=document.createElement('div');d.className='dlg';
+  const ck=(k,l)=>`<label style="display:block"><input type="checkbox" data-inc="${k}"${o.inc[k]===false?'':' checked'}> ${l}</label>`;
+  d.innerHTML=`<form style="width:680px!important;max-width:94vw;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px"><div style="min-width:0"><h3>印刷・PDF で書き出し</h3>
+    <div class="row"><label for="pr-mode">出し方</label><select id="pr-mode"><option value="tile"${o.mode==='tile'?' selected':''}>実寸を用紙に分けて印刷（タイル）</option><option value="one"${o.mode==='one'?' selected':''}>実寸の1枚（プロッター・大判）</option></select></div>
+    <div class="row"><label for="pr-paper">用紙</label><select id="pr-paper">${Object.keys(PAPER).map(k=>`<option${k===o.paper?' selected':''}>${k}</option>`).join('')}</select></div>
+    <div class="row"><label for="pr-land">向き</label><select id="pr-land"><option value="0">縦</option><option value="1"${o.land?' selected':''}>横</option></select></div>
+    <div class="row"><label for="pr-ov">のりしろ (cm)</label><input type="number" step="0.5" min="0" max="3" id="pr-ov" value="${o.ov??1}"></div>
+    <div class="row"><label for="pr-pack">並べ方</label><select id="pr-pack"><option value="0">今の配置のまま</option><option value="1"${o.pack?' selected':''}>用紙に合わせて自動で並べる（枚数が少なくなる）</option></select></div>
+    <div style="margin:6px 0 2px;font-size:12px;opacity:.8">入れるもの</div>${ck('cut','縫い代（裁ち線）')}${ck('notch','合印')}${ck('grain','地の目（布目線）')}${ck('fold','わ（折り山）')}${ck('int','内部線')}${ck('text','パーツ名と寸法')}
+    <div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">書き出す</button></div></div>
+    <div><div id="pr-pv" style="background:#fff;border:1px solid #999;border-radius:4px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden"></div><p class="note" id="pr-n" style="margin-top:6px"></p></div></form>`;
+  document.body.appendChild(d);const f=d.querySelector('form'),$$=k=>f.querySelector('#pr-'+k);
+  const read=()=>{const inc={};f.querySelectorAll('[data-inc]').forEach(c=>{if(!c.checked)inc[c.dataset.inc]=false});return{mode:$$('mode').value,paper:$$('paper').value,land:$$('land').value==='1',ov:+$$('ov').value||0,pack:$$('pack').value==='1',inc}};
+  const pv=()=>{const v=read(),D=shapes({...v,sa:v.inc.cut!==false});if(!D)return;const pg=PAPER[v.paper],PW=(v.land?pg[1]:pg[0])-2,PH=(v.land?pg[0]:pg[1])-2,SX=PW-v.ov,SY=PH-v.ov,nc=Math.max(1,Math.ceil((D.w-v.ov)/SX)),nr=Math.max(1,Math.ceil((D.h-v.ov)/SY));
+    let sv=`<svg viewBox="${D.x0-1} ${D.y0-1} ${Math.max(D.w,nc*SX+v.ov)+2} ${Math.max(D.h,nr*SY+v.ov)+2}" style="width:100%;height:100%">`;let used=0;
+    if(v.mode==='tile')for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){const x=D.x0+c*SX,y=D.y0+r*SY,u=D.list.some(S=>{const pts=[...(S.cut.length?S.cut:[]),S.start,...S.segs.map(q=>q.l||q.c[2])];return pts.some(p=>p.x>=x&&p.x<=x+PW&&p.y>=y&&p.y<=y+PH)});if(u)used++;sv+=`<rect x="${x}" y="${y}" width="${PW}" height="${PH}" fill="${u?'rgba(61,139,253,.06)':'none'}" stroke="${u?'#3d8bfd':'#ccc'}" stroke-width="${D.w/300}" stroke-dasharray="${D.w/80}"/>`}
+    for(const S of D.list){const pts=S.cut.length?S.cut:[S.start,...S.segs.map(q=>q.l||q.c[2])];sv+=`<polygon points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="#eee" stroke="#222" stroke-width="${D.w/400}"/>`;for(const F of S.folds||[])sv+=`<polyline points="${F.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#c00" stroke-width="${D.w/250}" stroke-dasharray="${D.w/60} ${D.w/150}"/>`}
+    $$('pv').innerHTML=sv+'</svg>';$$('n').textContent=v.mode==='tile'?`${v.paper}${v.land?'横':'縦'}で ${used} 枚（${nc}列×${nr}行のうち型紙がある紙だけ）。5cm の確認用の四角とページ番号・貼り合わせの三角が入ります。`:`実寸 ${D.w.toFixed(0)} × ${D.h.toFixed(0)} cm の1枚`};
+  f.addEventListener('input',pv);f.addEventListener('change',pv);pv();
+  d.querySelector('[data-x]').onclick=()=>d.remove();d.addEventListener('keydown',e=>{if(e.key==='Escape')d.remove()});
+  f.onsubmit=e=>{e.preventDefault();const v=read();app.opt.prt=v;X().store.set('opt',app.opt);d.remove();const b=pdfBytes({...v,sa:v.inc.cut!==false,tile:v.mode==='tile'?(v.land?'A4L':'A4'):null});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,v.mode==='tile'?`_${v.paper}分割.pdf`:'.pdf'),'application/pdf');toast(v.mode==='tile'?`${v.paper} 分割の PDF を書き出しました（実際のサイズ・100% で印刷してください）`:'実寸の PDF を書き出しました')}}
 function exportTile(land){const b=pdfBytes({tile:land?'A4L':'A4'});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,'_A4分割.pdf'),'application/pdf');toast('A4 分割の PDF を書き出しました（実際のサイズ・100% で印刷してください）')}
 function exportAI(ext){const b=pdfBytes();if(!b){toast('パーツがありません');return}download(b,fname(ext||'ai'),ext==='pdf'?'application/pdf':'application/postscript')}
 
@@ -359,5 +389,5 @@ function linkMenu(btn){if(LK.h){stopLink();return}document.querySelectorAll('.ct
 function initLink(){const head=document.getElementById('expBtn')||document.getElementById('export');if(!head||document.getElementById('aiLink'))return;const b=document.createElement('button');b.className='btn';b.id='aiLink';head.after(b);b.onclick=()=>linkMenu(b);linkUI()}
 setTimeout(initLink,0);addEventListener('load',initLink);
 
-PS.ai={dxfData,exportTile,aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
+PS.ai={printDlg,dxfData,exportTile,aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
 })();

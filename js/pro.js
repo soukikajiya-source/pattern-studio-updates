@@ -9,17 +9,22 @@ function download(data,name,type){const b=data instanceof Blob?data:new Blob([da
 const pieces=()=>{const st=X.app.st,GR=st.grading;return(st.pieces||[]).filter(P=>!P.hidden).map(P=>GR?G().graded(P,GR.active):P)};
 
 /* ---------- DXF（CAD用・R12 ASCII、mm） ---------- */
-function dxf(){const ps=pieces();if(!ps.length){toast('パーツがありません');return}const g=G(),out=[],w=(c,v)=>out.push(String(c),String(v));
+/* DXF：縫い代あり（裁ち線＋出来上がり線）／なし（出来上がり線だけ）、わ（折り山）は線で入れる／開いた形にする を選んでから */
+function dxfDlg(){X.app.dialog('DXF で書き出し',[['sa','縫い代',X.app.opt.dxfSA||'with',{with:'あり（裁ち線 CUT ＋ 出来上がり線 SEW）',none:'なし（出来上がり線だけ）'}],['fold','わ（折り山）',X.app.opt.dxfFold||'mark',{mark:'FOLD レイヤーに線を入れる',open:'わで開いた形（左右対称に広げる）'}]],v=>{if(window.__noToast)return;X.app.opt.dxfSA=v.sa;X.app.opt.dxfFold=v.fold;X.store.set('opt',X.app.opt);dxf(v)},{any:true})}
+function dxf(o){o=o||{};const ps=pieces();if(!ps.length){toast('パーツがありません');return}const g=G(),out=[],w=(c,v)=>out.push(String(c),String(v));
   const mm=v=>(v*10).toFixed(3);/* 型紙は y が下向き → CAD は上向き */
   const poly=(pts,layer,closed)=>{w(0,'POLYLINE');w(8,layer);w(66,1);w(70,closed?1:0);for(const p of pts){w(0,'VERTEX');w(8,layer);w(10,mm(p.x));w(20,mm(-p.y));w(30,0)}w(0,'SEQEND');w(8,layer)};
   const line=(a,b,layer)=>{w(0,'LINE');w(8,layer);w(10,mm(a.x));w(20,mm(-a.y));w(30,0);w(11,mm(b.x));w(21,mm(-b.y));w(31,0)};
   const text=(p,h,s,layer)=>{w(0,'TEXT');w(8,layer);w(10,mm(p.x));w(20,mm(-p.y));w(30,0);w(40,(h*10).toFixed(2));w(1,s.replace(/[\r\n]/g,' '));w(72,1);w(11,mm(p.x));w(21,mm(-p.y));w(31,0)};
-  const LAY=[['CUT',7],['SEW',3],['GRAIN',5],['NOTCH',1],['INTERNAL',4],['TEXT',2],['DRILL',6]];
+  const LAY=[['CUT',7],['SEW',3],['FOLD',1],['GRAIN',5],['NOTCH',1],['INTERNAL',4],['TEXT',2],['DRILL',6]];
   w(0,'SECTION');w(2,'HEADER');w(9,'$ACADVER');w(1,'AC1009');w(9,'$INSUNITS');w(70,4);w(0,'ENDSEC');
   w(0,'SECTION');w(2,'TABLES');w(0,'TABLE');w(2,'LAYER');w(70,LAY.length);for(const [n,c] of LAY){w(0,'LAYER');w(2,n);w(70,0);w(62,c);w(6,'CONTINUOUS')}w(0,'ENDTAB');w(0,'ENDSEC');
   w(0,'SECTION');w(2,'ENTITIES');
-  for(const P of ps){const T=p=>({x:p.x+P.ox,y:p.y+P.oy}),FL=g.flat(P.pts).map(T),SP=g.saPoly(P).map(T),b=g.bbox(FL);
-    poly(SP.length?SP:FL,'CUT',true);if(SP.length)poly(FL,'SEW',true);
+  for(const P0 of ps){let P=P0;/* わで開く：わの辺を軸に左右対称に広げた1枚にする（カーブのハンドルも鏡に写す） */if(o.fold==='open'&&P0.foldE&&Object.keys(P0.foldE).length){const n=P0.pts.length,i=P0.pts.findIndex(p=>P0.foldE[p.id]);if(i>=0){const a=P0.pts[i],b2=P0.pts[(i+1)%n],dx=b2.x-a.x,dy=b2.y-a.y,Ln=Math.hypot(dx,dy)||1,ux=dx/Ln,uy=dy/Ln,RV=v=>{const d=v.x*ux+v.y*uy;return{x:2*d*ux-v.x,y:2*d*uy-v.y}},R=p=>{const r=RV({x:p.x-a.x,y:p.y-a.y});return{x:a.x+r.x,y:a.y+r.y}};
+      const ord=[];for(let k=0;k<n;k++){const p=P0.pts[(i+1+k)%n];ord.push({id:p.id,x:p.x,y:p.y,hi:p.hi,ho:p.ho})}ord[0].hi=undefined;ord[n-1].ho=undefined;const mir=ord.slice(1,-1).reverse().map(p=>{const q=R(p);return{id:p.id+'m',x:q.x,y:q.y,hi:p.ho?RV(p.ho):undefined,ho:p.hi?RV(p.hi):undefined}});
+      P={...P0,pts:[...ord,...mir].map(p=>{const o2={id:p.id,x:p.x,y:p.y};if(p.hi)o2.hi=p.hi;if(p.ho)o2.ho=p.ho;return o2}),saE:{},foldE:{}}}}
+    const T=p=>({x:p.x+P.ox,y:p.y+P.oy}),FL=g.flat(P.pts).map(T),SP=o.sa==='none'?[]:g.saPoly(P).map(T),b=g.bbox(FL);
+    poly(SP.length?SP:FL,SP.length?'CUT':'SEW',true);if(SP.length)poly(FL,'SEW',true);if(P.foldE){const n=P.pts.length;for(let i=0;i<n;i++)if(P.foldE[P.pts[i].id])poly([...g.segPts(P.pts,i),P.pts[(i+1)%n]].map(T),'FOLD',false)}
     for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);line(T(q),T({x:q.x+q.nx*L,y:q.y+q.ny*L}),'NOTCH')}}
     for(const L of P.lines||[])line(T(L.a),T(L.b),'INTERNAL');
     for(const B of P.buttons||[]){const c=T(B);line({x:c.x-.3,y:c.y},{x:c.x+.3,y:c.y},'DRILL');line({x:c.x,y:c.y-.3},{x:c.x,y:c.y+.3},'DRILL')}
@@ -216,10 +221,10 @@ function sizeChart(){const app=X.app,st=app.st,g=G(),GR=st.grading,sizes=GR?GR.s
 /* ---------- 書き出しメニュー ---------- */
 function menu(btn){document.querySelectorAll('.ctx').forEach(m=>m.remove());const m=document.createElement('div');m.className='ctx';m.setAttribute('role','menu');
   const it=(k,l,sub)=>`<button data-x="${k}" role="menuitem">${l}${sub?`<kbd>${sub}</kbd>`:''}</button>`;
-  m.innerHTML=`<div class="ch">型紙</div>`+it('svg','SVG（型紙）')+it('ai','Illustrator（.ai）で保存：型紙の情報入り・そのまま開き直せる','実寸')+it('svgL','SVG（レイヤー付き・Illustrator用）','実寸')+it('pdf','PDF（実寸・ベクター）')+it('pimg','画像（PNG・型紙）','150dpi')+it('pjpg','画像（JPG・型紙）','150dpi')+it('dxf','DXF（CAD・カッティング用）','mm')+it('yd','用尺・マーカーを計算…')+it('tp','テックパック（仕様書・PDF）…')+it('sz','サイズ表（CSV）…')+'<hr><div class="ch">3D</div>'+it('obj','OBJ（3Dの服・テクスチャ1枚）')+it('uv','UV 編集…')+it('glb','GLB / glTF（3Dの服）')+it('png','画像（PNG・3Dの見た目）')+it('vid','ターンテーブル動画（WebM・6秒）');
+  m.innerHTML=`<div class="ch">型紙</div>`+it('svg','SVG（型紙）')+it('ai','Illustrator（.ai）で保存：型紙の情報入り・そのまま開き直せる','実寸')+it('svgL','SVG（レイヤー付き・Illustrator用）','実寸')+it('prt','プリント・PDF（用紙・タイル・自動で並べる）…','⌘P')+it('pdf','PDF（実寸・ベクター）')+it('pimg','画像（PNG・型紙）','150dpi')+it('pjpg','画像（JPG・型紙）','150dpi')+it('dxf','DXF（CAD・カッティング用・縫い代あり／なし）…','mm')+it('yd','用尺・マーカーを計算…')+it('tp','テックパック（仕様書・PDF）…')+it('sz','サイズ表（CSV）…')+'<hr><div class="ch">3D</div>'+it('obj','OBJ（3Dの服・テクスチャ1枚）')+it('uv','UV 編集…')+it('glb','GLB / glTF（3Dの服）')+it('png','画像（PNG・3Dの見た目）')+it('vid','ターンテーブル動画（WebM・6秒）');
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-6,r.left)+'px';m.style.top=r.bottom+4+'px';
   const off=e=>{if(!m.contains(e.target)&&e.target!==btn){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
-  m.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;m.remove();const k=b.dataset.x;({ai:()=>PS.ai.exportAI('ai'),svgL:()=>PS.ai.svgLayered(),pdf:()=>PS.ai.exportAI('pdf'),svg:()=>$('#export').click(),sz:sizeChart,dxf,yd:yardageDlg,tp:techPack,obj:()=>X.app.exportOBJ?X.app.exportOBJ():obj(),uv:()=>X.app.uvDlg(),glb,png:()=>$('#tShot').click(),pimg:()=>X.app.patternImage('png'),pjpg:()=>X.app.patternImage('jpg'),vid:video})[k]()}}
+  m.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;m.remove();const k=b.dataset.x;({prt:()=>PS.ai.printDlg(),ai:()=>PS.ai.exportAI('ai'),svgL:()=>PS.ai.svgLayered(),pdf:()=>PS.ai.exportAI('pdf'),svg:()=>$('#export').click(),sz:sizeChart,dxf:dxfDlg,yd:yardageDlg,tp:techPack,obj:()=>X.app.exportOBJ?X.app.exportOBJ():obj(),uv:()=>X.app.uvDlg(),glb,png:()=>$('#tShot').click(),pimg:()=>X.app.patternImage('png'),pjpg:()=>X.app.patternImage('jpg'),vid:video})[k]()}}
 
 function init(x){X=x;const head=$('#export');if(head&&!$('#expBtn')){const b=document.createElement('button');b.className='btn';b.id='expBtn';b.textContent='書き出し ▾';b.title='DXF・OBJ・GLB・用尺・テックパック・動画';head.after(b);b.onclick=()=>menu(b);
     const h=document.createElement('button');h.className='btn';h.id='histBtn';h.textContent='履歴';h.title='編集の履歴（クリックでその時点に戻る）';b.after(h);h.onclick=history}
@@ -231,5 +236,5 @@ function easeMatch(id,ease){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x
   for(const q of g.parts(capSide)){if(q.line)continue;const P=st.pieces.find(y=>y.id===q.p);if(!P)continue;const i0=g.idx(P,q.from),i1=g.idx(P,q.to),n=P.pts.length;if(i0<0||i1<0)continue;for(let i=i0,k=0;i!==i1&&k<n;i=(i+1)%n,k++){const l=g.segLen(P,i),cv=!!g.curve(...g.segEnds(P,i));const sc=l*(cv?2:1);if(!best||sc>best.sc)best={P,i,l,sc}}}
   if(!best)return false;let ok=false;app.apply(()=>{const want=other+ease;for(let it=0;it<4;it++){const now=L(capSide),tgt=g.segLen(best.P,best.i)+(want-now);if(Math.abs(want-now)<.02)break;ok=g.segFitLen(best.P,best.i,tgt);if(!ok)break}return ok});
   return ok?{name:best.P.name,len:L(capSide),other}:false}
-PS.pro={fitSeam,easeMatch,init,sizeChart,dxf,obj,glb,marker,markerSVG,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,notchCheck,matchNotches,histLabel};
+PS.pro={dxfDlg,fitSeam,easeMatch,init,sizeChart,dxf,obj,glb,marker,markerSVG,yardageDlg,techPack,history,turntable,video,applyWind,seamCheck,matchSeam,notchCheck,matchNotches,histLabel};
 })();
