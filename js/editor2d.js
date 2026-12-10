@@ -305,7 +305,7 @@ E.pathD=pathD;
 E.render=()=>{if(svg&&app.st&&svg.clientWidth){render();miniUpd()}if(app&&app.onSel)app.onSel()};
 /* ミニマップ：2D の右下に全体の縮図。赤い枠が今見えている範囲。クリック・ドラッグでそこへ移動（表示 → ミニマップ） */
 let miniEl=null,miniKey='',miniT=0;
-function miniUpd(){const on=!!app.opt.mini;if(!on){if(miniEl)miniEl.hidden=true;return}const cv=document.getElementById('cv');if(!cv)return;
+function miniUpd(){const on=app.opt.mini!==false;if(!on){if(miniEl)miniEl.hidden=true;return}const cv=document.getElementById('cv');if(!cv)return;
   if(!miniEl){miniEl=document.createElement('div');miniEl.className='mini2';miniEl.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><g class="mp"></g><rect class="mv" vector-effect="non-scaling-stroke"/></svg>';cv.appendChild(miniEl);
     let dn=false;const go=e=>{const s=miniEl.firstChild,m=s.getScreenCTM();if(!m)return;const p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),v=E.view;E.view={...v,x:q.x-v.w/2,y:q.y-v.h/2};E.render()};
     miniEl.addEventListener('pointerdown',e=>{e.stopPropagation();dn=true;miniEl.setPointerCapture(e.pointerId);go(e)});miniEl.addEventListener('pointermove',e=>{if(dn)go(e)});miniEl.addEventListener('pointerup',()=>dn=false);miniEl.addEventListener('wheel',e=>e.stopPropagation(),{passive:true})}
