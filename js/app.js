@@ -213,33 +213,34 @@ app.splitGrid=()=>{const P=piece(app.sel.p);if(!P||app.sel.type!=='piece'){toast
     app.apply(()=>{for(let i=0;i<R;i++)for(let j=0;j<Cn;j++){const x=P.ox+b.x+j*(w+gp),y=P.oy+b.y+i*(h+gp),Q=PS.newPiece(P.name+'-'+(i*Cn+j+1),[],{ox:x,oy:y,color:P.color,kind:P.kind,fabric:P.fabric,lyr:P.lyr});Q.pts=[G.P(0,0),G.P(w,0),G.P(w,h),G.P(0,h)];if(P.kind==='line'){delete Q.lines}app.st.pieces.push(Q);nw.push(Q.id)}
       app.st.pieces=app.st.pieces.filter(q=>q!==P);app.select({type:'piece',p:nw[0],multi:nw.slice(1)});return true});toast(`${R}×${Cn} に分割しました`)})};
 /* 変形の数値ダイアログ（イラレの オブジェクト＞変形：移動・回転・リフレクト・拡大縮小・シアー・個別に変形）。「コピー」で複製して変形 */
-app.tfDlg=kind=>{/* ガイド・内部線が入った選択：まとめて変形（プレビュー・コピー付き） */if(E.mixGet){const M=E.mixGet(app.sel);if((M.D.length||M.K.length)&&['move','rotate','scale','reflect'].includes(kind)){const cp=(fn,copy)=>{if(copy){E.xMove(0,0,true)}fn()};
+app.tfDlg=(kind,opt)=>{opt=opt||{};/* ガイド・内部線が入った選択：まとめて変形（プレビュー・コピー付き） */if(E.mixGet){const M=E.mixGet(app.sel);if((M.D.length||M.K.length)&&['move','rotate','scale','reflect'].includes(kind)){if(opt.run)return;const cp=(fn,copy)=>{if(copy){E.xMove(0,0,true)}fn()};
       if(kind==='move')app.dialog('移動',[['dx','水平方向 (cm)',0],['dy','垂直方向 (cm)',0]],(v,c)=>E.xMove(v.dx,v.dy,c),{copy:1,any:1});
-      if(kind==='rotate')app.dialog('回転',[['a','角度 (°)',90]],(v,c)=>cp(()=>E.xRot(-v.a),c),{copy:1,any:1});
-      if(kind==='scale')app.dialog('拡大・縮小',[['sx','水平方向 (%)',100],['sy','垂直方向 (%)',100]],(v,c)=>cp(()=>E.xScale(v.sx/100,v.sy/100),c),{copy:1,any:1});
-      if(kind==='reflect')app.dialog('リフレクト',[['ax','軸',"0",{'0':'垂直軸（左右反転）','90':'水平軸（上下反転）'}]],(v,c)=>cp(()=>E.xRefl(v.ax==='90'),c),{copy:1,any:1});return}}
+      if(kind==='rotate')app.dialog('回転',[['a','角度 (°)',90]],(v,c)=>cp(()=>E.xRot(-v.a,E.pivot),c),{copy:1,any:1});
+      if(kind==='scale')app.dialog('拡大・縮小',[['sx','水平方向 (%)',100],['sy','垂直方向 (%)',100]],(v,c)=>cp(()=>E.xScale(v.sx/100,v.sy/100,E.pivot),c),{copy:1,any:1});
+      if(kind==='reflect')app.dialog('リフレクト',[['ax','軸',"0",{'0':'垂直軸（左右反転）','90':'水平軸（上下反転）'}]],(v,c)=>cp(()=>E.xRefl(v.ax==='90',E.pivot),c),{copy:1,any:1});return}}
   const ids=selIds().filter(id=>{const P=piece(id);return P&&!P.locked});if(!ids.length){toast('先にパーツやパスを選んでください');return}
   const F={move:[['dx','水平方向 (cm)',0],['dy','垂直方向 (cm)',0]],rotate:[['a','角度 (°)',90]],reflect:[['ax','軸（0＝垂直軸で左右反転、90＝水平軸で上下反転）',0]],scale:[['sx','水平方向 (%)',100],['sy','垂直方向 (%)',100]],shear:[['a','シアーの角度 (°)',15],['ax','方向の角度（0＝水平、90＝垂直）',0]],indiv:[['sx','拡大縮小：水平 (%)',100],['sy','拡大縮小：垂直 (%)',100],['dx','移動：水平 (cm)',0],['dy','移動：垂直 (cm)',0],['a','回転 (°)',0]]}[kind];
   const T={move:'移動',rotate:'回転',reflect:'リフレクト',scale:'拡大・縮小',shear:'シアー',indiv:'個別に変形'}[kind];if(!F)return;
   const d=document.createElement('div');d.className='dlg';d.innerHTML=`<form><h3>${T}</h3>${F.map(([k,l,v])=>`<div class="row"><label for="tf-${k}">${esc(l)}</label><input type="number" step="any" id="tf-${k}" name="${k}" value="${(app.lastTfDlg||{})[kind+k]??v}"></div>`).join('')}<div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button type="button" class="btn" data-cp>コピー</button><button class="btn primary">OK</button></div></form>`;document.body.appendChild(d);
   const f=d.querySelector('form');f.querySelector('input').select();let PV=null;const close=()=>{PV&&PV.restore();d.remove()};d.querySelector('[data-x]').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  const go=(copy,prev)=>{const v={};for(const [k] of F){v[k]=+f.elements[k].value||0;if(!prev)(app.lastTfDlg=app.lastTfDlg||{})[kind+k]=v[k]}if(!prev)close();
+  const go=(copy,prev,vv)=>{const v={};for(const [k] of F){v[k]=vv?+vv[k]||0:+f.elements[k].value||0;if(!prev&&!vv)(app.lastTfDlg=app.lastTfDlg||{})[kind+k]=v[k]}if(!prev)close();
     const mat=()=>{const r=x=>x*Math.PI/180;if(kind==='rotate'){const c=Math.cos(r(v.a)),s=Math.sin(r(v.a));return[c,-s,s,c]}if(kind==='reflect'){const t=r(v.ax)*2+Math.PI;const c=Math.cos(t),s=Math.sin(t);return[c,s,s,-c]}
       if(kind==='scale')return[v.sx/100,0,0,v.sy/100];if(kind==='shear'){const k=Math.tan(r(v.a)),t=r(v.ax),c=Math.cos(t),s=Math.sin(t);/* 方向 t に沿ったシアー */return[1-k*c*s,k*c*c,-k*s*s,1+k*c*s]}
       if(kind==='indiv'){const c=Math.cos(r(v.a)),s=Math.sin(r(v.a)),a=v.sx/100,b=v.sy/100;return[c*a,-s*b,s*a,c*b]}return[1,0,0,1]};
     const M=mat(),ap=(q,C)=>({x:C.x+M[0]*(q.x-C.x)+M[1]*(q.y-C.y),y:C.y+M[2]*(q.x-C.x)+M[3]*(q.y-C.y)}),li=h=>({x:M[0]*h.x+M[1]*h.y,y:M[2]*h.x+M[3]*h.y});
     app.apply(()=>{let L=ids.map(piece);if(copy){L=L.map(P=>{const Q=app.clonePiece(P,0,0);app.st.pieces.push(Q);return Q})}
-      const wb=P=>{const b=G.bbox(G.flat(P.pts,P.open));return{x:b.x+P.ox,y:b.y+P.oy,w:b.w,h:b.h}};let C;{const bs=L.map(wb),x0=Math.min(...bs.map(b=>b.x)),y0=Math.min(...bs.map(b=>b.y)),x1=Math.max(...bs.map(b=>b.x+b.w)),y1=Math.max(...bs.map(b=>b.y+b.h));C={x:(x0+x1)/2,y:(y0+y1)/2}}
+      const wb=P=>{const b=G.bbox(G.flat(P.pts,P.open));return{x:b.x+P.ox,y:b.y+P.oy,w:b.w,h:b.h}};let C;{const bs=L.map(wb),x0=Math.min(...bs.map(b=>b.x)),y0=Math.min(...bs.map(b=>b.y)),x1=Math.max(...bs.map(b=>b.x+b.w)),y1=Math.max(...bs.map(b=>b.y+b.h));C={x:(x0+x1)/2,y:(y0+y1)/2}}/* 回転・リフレクト・拡大ツールで Alt＋クリックした所（基準点）があればそこを中心に（イラレと同じ） */if(E.pivot&&kind!=='indiv')C={x:E.pivot.x,y:E.pivot.y}
       for(const P of L){if(kind==='move'){P.ox+=v.dx;P.oy+=v.dy;continue}const Cc=kind==='indiv'?(b=>({x:b.x+b.w/2,y:b.y+b.h/2}))(wb(P)):C;
         for(const p of P.pts){const q=ap({x:p.x+P.ox,y:p.y+P.oy},Cc);p.x=q.x-P.ox;p.y=q.y-P.oy;if(p.hi)p.hi=li(p.hi);if(p.ho)p.ho=li(p.ho)}
         for(const l of P.lines||[])for(const k of ['a','b'])if(l[k]){const q=ap({x:l[k].x+P.ox,y:l[k].y+P.oy},Cc);l[k]={...l[k],x:q.x-P.ox,y:q.y-P.oy}}
         if(kind==='reflect'||(M[0]*M[3]-M[1]*M[2])<0){P.pts.reverse();for(const p of P.pts){const h=p.hi;p.hi=p.ho;p.ho=h;if(!p.hi)delete p.hi;if(!p.ho)delete p.ho}}
         if(kind==='indiv'){P.ox+=v.dx;P.oy+=v.dy}}
-      if(copy)app.select({type:'piece',p:L[0].id,multi:L.slice(1).map(P=>P.id)});if(kind==='move')app.lastTf={dx:v.dx,dy:v.dy,dup:copy};return true});toast(T+(copy?'（コピー）':'')+'しました')};
+      if(copy)app.select({type:'piece',p:L[0].id,multi:L.slice(1).map(P=>P.id)});if(kind==='move')app.lastTf={dx:v.dx,dy:v.dy,dup:copy};else if(!prev)app.lastTf={k:kind,v:{...v},dup:copy,piv:E.pivot?{x:E.pivot.x,y:E.pivot.y}:null};return true});toast(T+(copy?'（コピー）':'')+'しました')};
   if(kind==='move'){/* イラレと同じ：水平・垂直と、距離・角度がつながって動く */const r2=f.elements.dy.closest('.row'),mk=(k,l)=>{const r=document.createElement('div');r.className='row';r.innerHTML=`<label for="tf-${k}">${l}</label><input type="number" step="any" id="tf-${k}" data-mv="${k}">`;return r};
     const rd=mk('dist','距離 (cm)'),ra=mk('ang','角度 (°)');r2.after(rd);rd.after(ra);let lock=0;const X=f.elements.dx,Y=f.elements.dy,D=rd.querySelector('input'),Ag=ra.querySelector('input'),fx=v=>+(+v).toFixed(3);
     const fromXY=()=>{const x=+X.value||0,y=+Y.value||0;D.value=fx(Math.hypot(x,y));Ag.value=fx(Math.atan2(-y,x)*180/Math.PI)},fromDA=()=>{const d0=+D.value||0,a=(+Ag.value||0)*Math.PI/180;X.value=fx(d0*Math.cos(a));Y.value=fx(-d0*Math.sin(a));lock=1;X.dispatchEvent(new Event('input',{bubbles:true}));lock=0};
     fromXY();X.addEventListener('input',()=>{if(!lock)fromXY()});Y.addEventListener('input',()=>{if(!lock)fromXY()});D.addEventListener('input',fromDA);Ag.addEventListener('input',fromDA)}
+  /* ⌘D（変形の繰り返し）：ダイアログを出さずに同じ数値でもう一度 */if(opt.run){d.style.display='none';go(!!opt.run.dup,false,opt.run.v);return}
   PV=app.pvHook(d,f,()=>go(false,true));d.querySelector('[data-cp]').onclick=()=>go(true);f.onsubmit=e=>{e.preventDefault();go(false)}};
 /* 選択＞共通・再選択（⌘6）・選択範囲を反転 */
 app.selSame=k=>{const P=piece(app.sel.p);if(!P){toast('先に基準になるものを1つ選んでください');return}const f={fill:Q=>(Q.color||'')===(P.color||''),kind:Q=>(Q.kind||'piece')===(P.kind||'piece'),fabric:Q=>(Q.fabric||'')===(P.fabric||''),layer:Q=>(Q.lyr||'')===(P.lyr||'')}[k];if(!f)return;
@@ -802,6 +803,12 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
   else if(gid){if(!(E.mixGet&&E.mixGet(app.sel).D.includes(gid)))app.select({type:'guide',g:gid});/* パーツの右クリックと同じ並び：変形・編集・変換・ガイド */h+=`<div class="ch">ガイド</div>`+grp('変形',it('gmir','左右反転')+it('gflv','上下反転')+it('gr90','90°回す')+it('gr-90','-90°回す')+it('gr180','180°回す')+it('rotT','回転ツールで回す','R')+it('sclT','拡大・縮小ツール','S')+it('refT','リフレクトツール','O')+hr+it('gmove','移動…','Enter')+it('grot','回転…')+it('gscl','拡大・縮小…'))+grp('編集',it('gdup','複製（少しずらして）')+it('gdel','削除','Del'))+grp('変換',it('grel','ガイドを解除（元の線に戻す）','⌘⌥5')+it('grelL','内部線に変換')+it('grelP','パーツに変換'))+grp('ガイド',it('glock',app.opt.glock?'ガイドのロックを解除':'ガイドをロック','⌘⌥;')+it('ghide','ガイドを隠す','⌘;')+it('gclear','ガイドをすべて削除'))}
   else if(in3)h+=it('selAll','すべてを選択','⌘A')+(app.st.pieces.some(q=>q.hidden||q.hide3)?it('showAll','すべて表示','⌘⌥3'):'')+(app.st.pieces.some(q=>q.frozen)?it('unfrAll','すべてのフリーズを解除'):'')+(app.st.pieces.some(q=>q.simOff)?it('actAll','すべて有効化'):'')+hr+flatAllIt()+it('autoArr','3D配置をリセット（名前から体に置き直して着せる）')+it('resim','着せ直す','R')+hr+(clip?it('paste','貼り付け','⌘V'):'')+it('avTog',app.opt.hideAv?'アバターを表示':'アバターを隠す')+it('arrTog',app.opt.arrDots===false?'配置点を表示':'配置点を隠す','⇧A');
   else h+=it('undo','取り消し','⌘Z')+it('redo','やり直し','⌘⇧Z')+(clip?it('paste','貼り付け','⌘V'):'')+hr+it('zin','ズームイン','⌘+')+it('zout','ズームアウト','⌘−')+it('fit','全体を表示','F')+hr+it('selAll','すべてを選択','⌘A')+it('gridT',app.opt.grid===false?'グリッドを表示':'グリッドを隠す',"⌘'")+(app.st.pieces.some(q=>q.hidden)?it('showAll','隠したパーツをすべて表示'):'')+it('rul',app.opt.rulers?'定規を隠す':'定規を表示','⌘R')+it('ghide',app.opt.guides===false?'ガイドを表示':'ガイドを隠す','⌘;')+it('resim','着せ直す','R');
+  /* マーベラスと同じ：3Dで今のツールに合わせた項目を一番上に出す（ピン・計測・タック止め） */
+  if(in3){const t3=app.tool3;let th='';
+    if(t3==='pin'&&S&&S.pins&&S.pins.size){const pp=P&&S.pieces.find(q=>q.pc.id===P.id),np=pp?[...S.pins].filter(i=>i>=pp.start&&i<pp.end).length:0;th+=`<div class="ch">ピン（${S.pins.size}本）</div>`+(np?it('pinDelPc',`このパターンのピンを削除（${np}本）`):'')+it('pinDelAll','すべてのピンを削除')}
+    if(t3==='meas3'&&M3.pts.length)th+=`<div class="ch">服の寸法を測る</div>`+(M3.pts.length>2&&!M3.closed?it('m3Close','線を閉じる（一周の長さ）','C'):'')+it('m3Clear','測った線を消す','Esc');
+    if(t3==='tack'&&(app.st.tacks||[]).length)th+=`<div class="ch">タック止め（${app.st.tacks.length}）</div>`+it('tackDelAll','すべてのタック止めを削除');
+    if(th)h=th+hr+h}
   m.innerHTML=h;document.body.appendChild(m);const place=()=>{m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,x))+'px';m.style.top=Math.max(6,Math.min(innerHeight-m.offsetHeight-6,y))+'px'};place();m.addEventListener('toggle',place,true);
   const off=e=>{if(!m.contains(e.target)){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
   /* メニューの上にカーソルを置くと、押す前に結果をプレビュー（離れたら元に戻る。押したら決定） */
@@ -900,6 +907,10 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(c==='gclear')ap(()=>{app.st.guides=[];app.sel={type:null}});
     if(c==='fit'){E.fit();E.render()}if(c==='rul'){app.opt.rulers=!app.opt.rulers;store.set('opt',app.opt);E.render()}
     if(c==='paste'&&clip){pasteClip('center')}
+    if(c==='pinDelAll'&&S){for(const i of S.pins)S.w[i]=1;S.pins.clear();S.settled=false;S.wake=S.t;updateMeshes();toast('ピンをすべて削除しました')}
+    if(c==='pinDelPc'&&S&&P){const pp=S.pieces.find(q=>q.pc.id===P.id);if(pp)for(const i of [...S.pins])if(i>=pp.start&&i<pp.end){S.pins.delete(i);S.w[i]=1}S.settled=false;S.wake=S.t;updateMeshes();toast(`「${P.name}」のピンを削除しました`)}
+    if(c==='m3Close'){M3.closed=true;m3Draw()}if(c==='m3Clear'){M3.pts=[];M3.closed=false;m3Draw()}
+    if(c==='tackDelAll')app.apply(()=>{app.st.tacks=[];return true});
     if(c==='unfrAll')app.apply(()=>{for(const q of app.st.pieces)delete q.frozen;return true});if(c==='actAll')app.apply(()=>{for(const q of app.st.pieces)delete q.simOff;return true});
     if(c==='arrTog')app.toggleArrDots();if(c==='avTog'){app.opt.hideAv=!app.opt.hideAv;store.set('opt',app.opt);if(bodyMesh)bodyMesh.visible=!app.opt.hideAv;if(hairMeshObj)hairMeshObj.visible=!app.opt.hideAv;for(const o of eyeObjs)o.visible=!app.opt.hideAv}
     }catch(err){toast(String(err))}app.panel();E.render()}}
@@ -930,7 +941,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('#tbMore');if(!b)
   $('#tools').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-grp]');if(b){e.preventDefault();fly(b)}});
   $('#tools').addEventListener('click',e=>{if(lt==='done'){e.stopImmediatePropagation();lt=null}},true)}
 const setTool=t=>{app.tool=t;app.pending=null;app.multi=null;E.cancel();for(const [h,g] of Object.entries(GROUPS))if(g.includes(t)&&app.grp[h]!==t&&(app.grp[h]||h)!==t){app.grp[h]=t;store.set('grp',app.grp)}drawPal();app.hint();app.panel();E.render()};app.setTool=setTool;
-$('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(b)setTool(b.dataset.tool)};
+let tbLast=null;$('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool,now=performance.now();/* ツールバーは押すたびに描き直すのでブラウザの dblclick が来ない：自前で2回目を判定 */if(tbLast&&tbLast.t===t&&now-tbLast.at<400){tbLast=null;toolDbl(t);return}tbLast={t,at:now};setTool(t)};
+/* イラレと同じ：ツールのアイコンをダブルクリックすると、そのツールのダイアログ（選択→移動、回転→回転…）。手のひら→全体表示、ズーム→100% */
+const toolDbl=t=>{
+  if(t==='select'||t==='direct'){if(app.sel.type)app.tfDlg('move');else toast('先に動かしたい物を選んでください');return}
+  if(['rotate','scale','reflect'].includes(t)){if(app.sel.type)app.tfDlg(t);else toast('先に変形したい物を選んでください');return}
+  if(t==='hand'){E.fit();E.render();return}
+  if(t==='zoom'){const sv=$('#svg');if(sv&&sv.clientWidth&&E.view)E.zoom(sv.clientWidth/E.view.w/(96/2.54));return}};
 $('#undo').onclick=doUndo;$('#redo').onclick=doRedo;
 $('#dockT').onclick=()=>{$('#dock').classList.toggle('off');$('#dock').style.width=$('#dock').classList.contains('off')?'':lay.dock+'px';$('#dockT').classList.toggle('on',!$('#dock').classList.contains('off'));requestAnimationFrame(()=>E.render())};$('#dockT').classList.add('on');
 /* 「プロパティ」ボタンを矢印アイコンに：開いている時は ›（押すと右へしまう）、閉じている時は ‹（押すと開く） */
@@ -993,7 +1010,7 @@ addEventListener('keydown',e=>{
       for(const P of sel){P.layer=Math.max(0,(P.layer||0)+(up?1:-1));if(!P.layer)delete P.layer}return true});toast(up?(e.shiftKey?'最前面へ':'前へ'):(e.shiftKey?'最背面へ':'後ろへ'));return}
   if(mod&&k==='z'){e.preventDefault();if(!e.shiftKey&&E.drawUndo&&E.drawUndo())return;e.shiftKey?doRedo():doUndo();return}
   if(mod&&k==='y'&&e.shiftKey){e.preventDefault();doRedo();return}
-  if(mod&&k==='d'){e.preventDefault();/* イラレと同じ：変形の繰り返し（前の移動・複製移動をもう一度） */const T=app.lastTf,ids=selIds();if(T&&ids.length){app.apply(()=>{if(T.dup){const nw=[];for(const id of ids){const P=piece(id);if(!P)continue;const Q=app.clonePiece(P,T.dx,T.dy);app.st.pieces.splice(app.st.pieces.indexOf(P)+1,0,Q);nw.push(Q.id)}app.sel={type:'piece',p:nw[0],multi:nw.slice(1)}}else for(const id of ids){const P=piece(id);if(P&&!P.locked){P.ox+=T.dx;P.oy+=T.dy}}return true});return}const P=piece(app.sel.p);if(P)dup(P,G.bbox(G.flat(P.pts)).w+5,0);return}
+  if(mod&&k==='d'){e.preventDefault();/* イラレと同じ：変形の繰り返し（前の移動・複製移動をもう一度） */const T=app.lastTf,ids=selIds();if(T&&T.k&&ids.length){const sp=E.pivot;E.pivot=T.piv;app.tfDlg(T.k,{run:T});E.pivot=sp;return}if(T&&ids.length){app.apply(()=>{if(T.dup){const nw=[];for(const id of ids){const P=piece(id);if(!P)continue;const Q=app.clonePiece(P,T.dx,T.dy);app.st.pieces.splice(app.st.pieces.indexOf(P)+1,0,Q);nw.push(Q.id)}app.sel={type:'piece',p:nw[0],multi:nw.slice(1)}}else for(const id of ids){const P=piece(id);if(P&&!P.locked){P.ox+=T.dx;P.oy+=T.dy}}return true});return}const P=piece(app.sel.p);if(P)dup(P,G.bbox(G.flat(P.pts)).w+5,0);return}
   /* コピー・カット・ペースト（イラレと同じ：選んでいるもの全部。⌘F 前面へ／⌘B 背面へ／⌘⇧V 同じ位置に） */
   if(mod&&(k==='c'||k==='x')&&!e.altKey){const ids=selIds().filter(id=>piece(id));if(!ids.length)return;e.preventDefault();clip=ids.map(id=>JSON.parse(JSON.stringify(piece(id))));if(k==='x'){app.apply(()=>{app.st.pieces=app.st.pieces.filter(P=>!ids.includes(P.id)||P.locked);const gone=new Set(ids);app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>gone.has(q.p))));app.sel={type:'none'};return true});toast(`${ids.length}個をカットしました`)}else toast(`${ids.length}個をコピーしました`);return}
   if(mod&&(k==='v'||((k==='f'||k==='b')&&!e.ctrlKey!==!e.metaKey))&&!e.altKey){if(!clip||!clip.length)return;e.preventDefault();pasteClip(k==='f'?'front':k==='b'?'back':e.shiftKey?'place':'center');return}
@@ -1008,6 +1025,8 @@ addEventListener('keydown',e=>{
   if(mod&&k==='-'){e.preventDefault();E.zoom(1.25);return}
   if(mod&&k==='0'){e.preventDefault();E.fit();E.render();return}
   if(mod&&(k==='1'||k==='2'||k==='3')){e.preventDefault();if(k==='3'){lay.mode='both';applyLayout()}else app.layout(k==='1'?'3d':'2d');return}
+  /* Alt＋矢印：複製してから動かす（イラレと同じ。Shift で10倍） */if(e.altKey&&!mod&&e.key.startsWith('Arrow')&&app.sel.type==='piece'&&!e.target.matches('input,textarea,select')){e.preventDefault();const ki=+app.opt.keyInc||.1,d=e.shiftKey?ki*10:ki,dx=e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,dy=e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0;const ids=selIds().filter(id=>{const P=piece(id);return P&&!P.locked});if(!ids.length)return;
+    app.apply(()=>{const L=ids.map(id=>{const P=piece(id),Q=app.clonePiece(P,dx,dy);app.st.pieces.splice(app.st.pieces.indexOf(P)+1,0,Q);return Q});app.sel={type:'piece',p:L[0].id,multi:L.slice(1).map(Q=>Q.id)};app.lastTf={dx,dy,dup:true};return true});return}
   if(mod||e.altKey)return;
   if(!mod&&!e.altKey&&!e.shiftKey&&/^(Digit|Numpad)[0-9]$/.test(e.code)&&page==='work'){e.preventDefault();setView(+e.code.slice(-1));return}
   if(e.code==='Space'){e.preventDefault();/* ボタンにフォーカスがあると Space で二重に押されるので外す */if(document.activeElement&&document.activeElement.matches('button,[role=button],summary'))document.activeElement.blur();if(over==='3d'||lay.mode==='3d'){if(!e.repeat)spacePlay()}else{if(!e.repeat){E.spaceT=performance.now();E.spaceUsed=false}E.setSpace(true)}return}
@@ -1256,7 +1275,7 @@ function skinTint(F,m){faceU.uFOn.value=0;if(!F.mh||!F.M.eyes)return;const P=m.p
 function buildBody(){setTimeout(()=>{if(app.tool3==='arr')arrDots(true)},0);F=PS.body.bake(app.body);const m=PS.body.mesh(F);skinTint(F,m);
   for(const o of [bodyMesh,hairMeshObj,...eyeObjs])if(o){scene.remove(o);o.geometry.dispose();o.children.forEach(ch=>ch.geometry&&ch.geometry.dispose())}
   {const real=app.body.skin!=='mannequin'&&app.body.skin!=='dark',t=real&&m.uv?skinTexFor(F.M.o.form==='m'?'m':'f'):null;faceU.uSk.value=t;faceU.uSkOn.value=t?1:0;if(t&&t.userData.avg)faceU.uSkAvg.value.copy(t.userData.avg)}
-  if(bodyMat.vertexColors!==!!m.col){bodyMat.vertexColors=!!m.col;bodyMat.needsUpdate=true}bodyMesh=new THREE.Mesh(geo(m),bodyMat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;scene.add(bodyMesh);buildShoes(m);
+  if(bodyMat.vertexColors!==!!m.col){bodyMat.vertexColors=!!m.col;bodyMat.needsUpdate=true}bodyMesh=new THREE.Mesh(geo(m),bodyMat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;scene.add(bodyMesh);buildShoes(m);try{sil2d()}catch(e){console.error(e)}
   const real=app.body.skin!=='mannequin'&&app.body.skin!=='dark';hairMeshObj=null;eyeObjs=[];
   if(real&&PS.body.hairMesh&&F.M.hair){const hm=PS.body.hairMesh(F);if(hm){try{hairlineTex(hm)}catch(e){}hairMeshObj=new THREE.Mesh(geo(hm),hairMat);hairMeshObj.castShadow=true;if(hm.cards){const cg=geo(hm.cards);if(hm.cards.tng)cg.setAttribute('tng',new THREE.BufferAttribute(hm.cards.tng,3));const cm=new THREE.Mesh(cg,cardMat);cm.onBeforeRender=(r,sc,cam)=>{cardMat.userData.hk.uL.value.copy(key.position).normalize().transformDirection(cam.matrixWorldInverse)};cm.castShadow=true;hairMeshObj.add(cm)}scene.add(hairMeshObj);hairMeshObj.userData.base=F.M.eyes[0].c.slice()}
     const nat=(app.body.faceLook||'natural')==='natural';eyeObjs=F.M.eyes.map(E=>{const o=new THREE.Mesh(new THREE.SphereGeometry(E.r*(nat?1:1.04),32,24),nat?eyeMat:bodyMat);o.position.set(E.c[0],E.c[1],E.c[2]-(nat?.0012:0));o.rotation.set(0,-Math.PI/2,0);o.userData.c=E.c.slice();scene.add(o);return o});
@@ -1993,6 +2012,18 @@ app._bvh={parseBVH,bvhPose};app.importMotion=()=>{const inp=document.createEleme
 /* ---------- 断面表示（体と服を切って内側を見る） ---------- */
 const clipModes=[null,{n:[0,0,-1],l:'前半分を切る'},{n:[-1,0,0],l:'右半分を切る'}];let clipK=0;
 function setClip(k){clipK=k%clipModes.length;const m=clipModes[clipK];renderer.clippingPlanes=m?[new THREE.Plane(new THREE.Vector3(...m.n),0)]:[];bodyMat.side=m?THREE.DoubleSide:THREE.FrontSide;bodyMat.needsUpdate=true;$('#tClip').classList.toggle('on',!!m);{const b=$('#tClip');if(b.dataset.ico)b.dataset.tip=m?'断面：'+m.l.replace('を切る',''):'断面';else b.textContent=m?'断面：'+m.l.replace('を切る',''):'断面'}toast(m?`断面表示：${m.l}`:'断面表示をやめました')}
+
+/* ---------- 2Dにアバターのシルエット（実寸）：前・横・後ろ。型紙を体に重ねて描ける（CLOのように） ---------- */
+function sil2d(){const v=app.opt.av2d||'';if(!v||!bodyMesh){E.avSil=null;E.render&&E.render();return}const A=bodyMesh.geometry.attributes.position.array,I=bodyMesh.geometry.index.array,ppc=4;
+  const px=i=>v==='side'?A[i*3+2]:v==='back'?-A[i*3]:A[i*3];let x0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<A.length/3;i++){const x=px(i);x0=Math.min(x0,x);x1=Math.max(x1,x);y1=Math.max(y1,A[i*3+1])}
+  /* 髪も影に入れる */const H=[];if(hairMeshObj){const ha=hairMeshObj.geometry.attributes.position.array,hi=hairMeshObj.geometry.index;if(hi)H.push([ha,hi.array])}
+  const W=Math.ceil((x1-x0)*100*ppc)+8,Hh=Math.ceil((y1+.02)*100*ppc)+8,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');g.fillStyle='#8d9096';
+  /* 三角形の向きを全部そろえてから塗る（向きが逆の三角形が打ち消し合って網目に抜けるのを防ぐ） */const tri=(P,J,f)=>{g.beginPath();const X=[0,0,0],Y=[0,0,0];for(let t=0;t<J.length;t+=3){for(let k=0;k<3;k++){const i=J[t+k];X[k]=(f(P,i)-x0)*100*ppc+4;Y[k]=Hh-4-P[i*3+1]*100*ppc}const ar=(X[1]-X[0])*(Y[2]-Y[0])-(X[2]-X[0])*(Y[1]-Y[0]);if(Math.abs(ar)<1e-6)continue;const o=ar>0?[0,1,2]:[0,2,1];g.moveTo(X[o[0]],Y[o[0]]);g.lineTo(X[o[1]],Y[o[1]]);g.lineTo(X[o[2]],Y[o[2]]);g.closePath()}g.fill()};
+  const f=(P,i)=>v==='side'?P[i*3+2]:v==='back'?-P[i*3]:P[i*3];tri(A,I,f);for(const [P,J] of H)tri(P,J,f);
+  /* 中心線と、胸・ウエスト・ヒップの高さの細い線 */const cx=(0-x0)*100*ppc+4;g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.setLineDash([6,5]);g.beginPath();g.moveTo(cx,0);g.lineTo(cx,Hh);g.stroke();
+  const Wd=(x1-x0)*100,top=-(y1+.02)*100-1;E.avSil={src:c.toDataURL('image/png'),x:x0*100-1,y:top,w:Wd+2,h:(y1+.02)*100+2,op:app.opt.av2dOp??.45};E.render&&E.render()}
+app.sil2d=v=>{if(v!==undefined){app.opt.av2d=v;store.set('opt',app.opt)}sil2d();if(v!==undefined)toast(v?`2Dにアバターの${{front:'前',side:'横',back:'後ろ'}[v]}のシルエットを表示（床が y=0、中心が x=0）`:'2Dのアバターのシルエットを隠しました')};
+
 /* ---------- 靴：足の形をもとに少し膨らませた靴を作り、底・ヒールの分だけ床を下げる ---------- */
 let shoeObj=null;app.floorY=0;
 function buildShoes(m){if(shoeObj){scene.remove(shoeObj);shoeObj.traverse(o=>o.geometry&&o.geometry.dispose());shoeObj=null}const T=SHOES[app.body.shoes];app.floorY=T?-T.hb:0;floor.position.y=app.floorY;if(S)S.floorY=app.floorY;if(!T||!m||!m.pos)return;

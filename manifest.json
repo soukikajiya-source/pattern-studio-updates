@@ -1,7 +1,7 @@
 {
- "version": "0.13.6",
+ "version": "0.13.7",
  "minShell": "0.5.0",
- "notes": "ギズモを触りやすく、平面に戻すと最後に配置した場所へ",
+ "notes": "2Dアバターシルエット、Alt＋クリックで変形ダイアログ、⌘Dで回転などの繰り返し、Alt＋矢印で複製移動、ツールのダブルクリック、3Dのツール別右クリック",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "835debafb39985a13b95124faaadc789b7dd3f2f429d9956c0dda515709e6b12"
+   "sha256": "1a7f68ec69a34a53bb0528f33652e19b7f972c03d4e4311bc0e83f29ca916a39"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "835094989744c108e256bbdd6bca9579d7ddfc66631b733558138f6c6b03a87a"
+   "sha256": "c2b4b143a9502687b637ad30ba6b301a996649ac12284e44e784fbb8883530ef"
   },
   {
    "path": "js/cloth.js",
@@ -57,7 +57,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "ef9a0402c7af256d71c950824c2cd99b152cd2f29ae6bfaec26bd7a8a0f585d6"
+   "sha256": "b38a1f7222fb206051081db11c7c6a03937366ddd722c45a214c0ae1e68f20c2"
   },
   {
    "path": "js/geom.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "59bd01d1c9af832f7ce22bd4ca21f3e7b48b2396620a83b9f1d5cd4e6ba2689d"
+   "sha256": "ec97b95909c8689f58fdd940bfd3be653255284f0e7703634845fb361f293bc8"
   },
   {
    "path": "js/mhage.js",

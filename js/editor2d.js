@@ -140,6 +140,7 @@ function render0(){
   svg.classList.toggle('gdot',app.opt.guideStyle==='dot');svg.classList.toggle('grdot',app.opt.gridStyle==='dot');let GRID='';if(app.opt.gridBack===false){GRID=s;s=''}
   /* ドキュメント設定の用紙（イラレのアートボード） */
   {const D=st.doc;if(D&&D.show!==false&&D.w>0&&D.h>0)s+=`<rect class="paper" x="0" y="0" width="${D.w}" height="${D.h}" stroke-width="${sw(1)}"/>`}
+  if(E.avSil&&E.avSil.src)s+=`<image class="avsil" href="${E.avSil.src}" x="${E.avSil.x}" y="${E.avSil.y}" width="${E.avSil.w}" height="${E.avSil.h}" opacity="${E.avSil.op}" preserveAspectRatio="none" pointer-events="none"/>`;
   if(st.under&&st.under.src&&!st.under.hide)s+=`<image href="${st.under.src}" x="${st.under.x}" y="${st.under.y}" width="${st.under.w}" height="${st.under.h}" opacity="${st.under.op??.5}" preserveAspectRatio="none" pointer-events="none"/>`;
   /* 重ね順（イラレと同じ）：パーツと自由な線（ガイドのパス）は1つの重なりに並べる。パーツは配列の順、パスは z（その順番の間に入る小数） */
   const ZI=[];let GT='';/* ガイドはイラレと同じくいつも一番手前に出す */
@@ -431,6 +432,8 @@ function down(e){
     else{const L=(P.lines||[]).find(x=>x.id===h.ctr2.dataset.l);if(L){const grp=L.path?P.lines.filter(x=>x.path===L.path):[L];app.select({type:'line',p:P.id,l:L.id});drag={k:'lmove',P,L,grp,O:grp.map(x=>({a:{...x.a},b:{...x.b}})),q0:q,snap,cs:{x:(L.a.x+L.b.x)/2+P.ox,y:(L.a.y+L.b.y)/2+P.oy},skip:L,moved:true};render();return}}}}
   if(app.connecting){const el=h.pt||h.hd||h.eh||h.il||h.pc,T=el?pc(el.dataset.p):pieceAt(q),c=app.connecting;app.connecting=null;
     if(T&&T.id!==c.from)app.connectPieces(c.from,T.id,c.mode);else app.hint('接続をやめました');render();return}
+  /* イラレと同じ：回転・拡大縮小・リフレクトツールで Alt＋クリック＝そこを基準点にして数値のダイアログを開く */
+  if(['rotate','scale','reflect'].includes(tool)&&e.altKey&&e.button===0){const hasSel=app.sel.type&&app.sel.type!=='seam';if(!hasSel){const T=pieceAt(q);if(!T){app.hint('先に変形したいものを選んでください');return}app.select({type:'piece',p:T.id})}E.pivot={x:q.x,y:q.y};render();app.tfDlg(tool);return}
   /* 選んでいないパーツには触れない：別のパーツをクリックしたら、まず選ぶだけ（編集はしない） */
   if(['rotate','dart','tuck','pleat','notch','button','print','satool','seg','direct','stitch','pen','iline','irect','iell','ipoly','aadd','adel','aconv','curve','reflect','scale'].includes(tool)&&!(pre&&pre.click)&&!cdraft){
     const el=h.pt||h.hd||h.eh||h.il||h.bt||h.pr||h.nt||h.st||h.ish||h.pc;let T=el?pc(el.dataset.p):pieceAt(q);if(tool==='pen'&&(pen||!h.eh))T=null;
@@ -915,7 +918,7 @@ function up(e){
   if(d.k==='mix'){if(d.moved){if(e.altKey||d.alt0){const n=mixDup(d.M,app.sel);app.sel=mixMake({P:n.nP,K:n.nK,D:n.nD})}app.commit(d.snap,true);app.lastTf={k:'move',dx:d.dx||0,dy:d.dy||0,dup:!!(e.altKey||d.alt0)}}return}
   if(d.k==='sadrag'){if(d.moved)app.commit(d.snap,true);else E.saEdge(d.P,d.i);return}
   if(d.k==='xrot'||d.k==='xscl'||d.k==='xbb'){if(d.k==='xbb'&&!d.moved)return;if(d.moved){if((e.altKey||d.alt0)&&d.k!=='xbb'&&!d.bb){/* Alt：変形したコピーを作り、元はそのまま */const snapNow=JSON.stringify(app.st);const s0=app.sel;const nP=[],nK=[],nD=[];for(const{Q,orig}of d.O.P){const C=app.clonePiece(Q,0,0);app.st.pieces.splice(app.st.pieces.indexOf(Q)+1,0,C);nP.push(C.id);Object.assign(Q,JSON.parse(JSON.stringify(orig)))}for(const{Q,it,o,t}of d.O.K){const c2=JSON.parse(JSON.stringify(it));c2.id=G.uid(t==='line'?'l':'sh');(t==='line'?Q.lines:Q.shapes).push(c2);nK.push({p:Q.id,t,id:c2.id});for(const k in it)delete it[k];Object.assign(it,o)}for(const{g,o}of d.O.D){const c2=JSON.parse(JSON.stringify(g));c2.id=G.uid('gd');app.st.guides.push(c2);nD.push(c2.id);for(const k in g)delete g[k];Object.assign(g,o)}app.sel=mixMake({P:nP,K:nK,D:nD})}app.commit(d.snap,true)}else if(!d.bb){E.pivot=toSvg(e);app.hint('基準点を決めました。ドラッグで変形（Shift で45°きざみ／縦横比を変える）');render()}return}
-  if(d.k==='rot'){if(d.moved){app.commit(d.snap,true);app.hint(`${(-d.deg).toFixed(1)}° 回転しました`)}else{E.pivot=toSvg(e);app.hint('回転の中心を決めました。ドラッグで回転（Shiftで45°ずつ）');render()}return}
+  if(d.k==='rot'){if(d.moved){app.commit(d.snap,true);app.lastTf={k:'rotate',v:{a:-d.deg},dup:false,piv:E.pivot?{x:E.pivot.x,y:E.pivot.y}:{x:d.c.x,y:d.c.y}};app.hint(`${(-d.deg).toFixed(1)}° 回転しました`)}else{E.pivot=toSvg(e);app.hint('回転の中心を決めました。ドラッグで回転（Shiftで45°ずつ）');render()}return}
   let exN=null;if(d.k==='move'&&d.moved&&(e.altKey||d.alt0)&&d.ex){exN=mixDup(d.ex,app.sel)}
   if(d.k==='move'&&d.moved&&(e.altKey||d.alt0)){/* 複製：動かした物はコピーとして残し、元は元の位置へ */const movers=[{Q:d.P,x:d.o.x,y:d.o.y},...(d.mt||[])],nw=[],gmap={};
     for(const m of movers){const C=app.clonePiece(m.Q,0,0);if(m.Q.grp){C.grp=gmap[m.Q.grp]||(gmap[m.Q.grp]=G.uid('gp'));const gn=app.st.grpNames;if(gn&&gn[m.Q.grp])gn[C.grp]=gn[m.Q.grp]}app.st.pieces.splice(app.st.pieces.indexOf(m.Q)+1,0,C);nw.push(C);m.Q.ox=m.x;m.Q.oy=m.y}
