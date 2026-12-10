@@ -1,7 +1,7 @@
 {
- "version": "0.13.9",
+ "version": "0.13.10",
  "minShell": "0.5.0",
- "notes": "3Dの範囲選択・中ボタン移動、ペンのSpace移動とAlt切り替え",
+ "notes": "曲線ペン・ナイフ・はさみ・縫い代左右・合計面積・3D再生バー",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "e6495df86386f79115a01873c7e9c9ac08c19c501158d1dc3422b1d7d281d43f"
+   "sha256": "20b2ea885659fff15f6e2c483d33cd44182fb7738bf775e87f8f63418ceb1bc7"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f169b174dda74458027dc9500d74460ded8e98b174a4b7847e8ff244605277b7"
+   "sha256": "b09ce0d706bd62cde8abb1bcc9f9885b073d2867b25070dcb448554d1e68a89e"
   },
   {
    "path": "js/cloth.js",
@@ -57,7 +57,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "3db6df12bbf067e07a650c9c885ad05d7fcf5d6d157c57d07e0faf0f51212e9a"
+   "sha256": "2dd6ade8b7073090d76d356f717d480426aed17db1615b1f7009cffa0c8897ea"
   },
   {
    "path": "js/geom.js",
