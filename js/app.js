@@ -1000,6 +1000,7 @@ addEventListener('keydown',e=>{
   if(E.pleatKey&&!e.ctrlKey&&!e.metaKey&&E.pleatKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
   if(E.dartKey&&!e.ctrlKey&&!e.metaKey&&E.dartKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  /* イラレと同じ：⌘" でグリッド、⇧⌘" でグリッドにスナップ（日本語キーボードでは ⌘＠/⌘2 の位置にあるので、キーの場所＝Quote で判定） */if(mod&&!e.altKey&&(e.code==='Quote'||e.key==='"'||e.key==="'")){e.preventDefault();if(e.shiftKey){app.opt.snap=!app.opt.snap;toast(app.opt.snap?'グリッドにスナップ オン':'グリッドにスナップ オフ')}else{app.opt.grid=app.opt.grid===false;toast(app.opt.grid===false?'グリッド オフ':'グリッド オン')}store.set('opt',app.opt);E.render();app.panel();return}
   /* ⇧R：着せ直す（上のボタンの代わり） */if(!mod&&!e.altKey&&e.shiftKey&&e.code==='KeyR'){e.preventDefault();app.resim();return}
   /* グループ化（Ctrl/⌘+G）・解除（Ctrl/⌘+Shift+G） */
   /* ---- イラレのオブジェクトメニューのキー ---- */
@@ -1858,7 +1859,7 @@ app.layout=m=>{lay.mode=lay.mode===m?'both':m;applyLayout()};
     const out=ev=>{if(!m.contains(ev.target)&&ev.target!==b){m.remove();document.removeEventListener('pointerdown',out,true)}};setTimeout(()=>document.addEventListener('pointerdown',out,true),0)}}}
 /* 2Dの表示メニュー：パーツの塗り（白・生地の色・半透明・塗りなし）と、縫い代・内部線・地の目・縫い線・合印・名前・ガイド・グリッドの表示／非表示 */{const b=$('#dispB');if(b)b.onclick=e=>{e.stopPropagation();document.querySelector('.dispm')?.remove();const o=app.opt,fill=o.pcFill||(o.pcWhite===false?'trans':'white');const m=document.createElement('div');m.className='dispm';
   const rd=(v,l)=>`<label><input type="radio" name="pcf" value="${v}"${fill===v?' checked':''}> ${l}</label>`,ck=(k,l,on)=>`<label><input type="checkbox" data-o="${k}"${on?' checked':''}> ${l}</label>`;
-  m.innerHTML='<h4>パーツの塗り</h4>'+rd('white','白')+rd('fabric','生地の色')+rd('trans','半透明')+rd('none','塗りなし（線だけ）')+'<h4>表示</h4>'+ck('saShow','縫い代',o.saShow!==false)+ck('ilShow','内部線・内部図形',o.ilShow!==false)+ck('grShow','地の目',o.grShow!==false)+ck('smShow','縫い線',o.smShow!==false)+ck('ntShow','合印',o.ntShow!==false)+ck('names','名前',o.names!==false)+ck('sizeShow','サイズ（幅×高さ）',o.sizeShow!==false)+ck('guides','ガイド',o.guides!==false)+ck('grid','グリッド',o.grid!==false);
+  m.innerHTML='<h4>パーツの塗り</h4>'+rd('white','白')+rd('fabric','生地の色')+rd('trans','半透明')+rd('none','塗りなし（線だけ）')+'<h4>表示</h4>'+ck('saShow','縫い代',o.saShow!==false)+ck('ilShow','内部線・内部図形',o.ilShow!==false)+ck('grShow','地の目',o.grShow!==false)+ck('smShow','縫い線',o.smShow!==false)+ck('ntShow','合印',o.ntShow!==false)+ck('names','名前',o.names!==false)+ck('sizeShow','サイズ（幅×高さ）',o.sizeShow!==false)+ck('edgeLen','辺の長さ（いつも）',!!o.edgeLen)+ck('guides','ガイド',o.guides!==false)+ck('grid','グリッド',o.grid!==false);
   document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.bottom+4)+'px';
   m.addEventListener('change',ev=>{const t=ev.target;if(t.name==='pcf'){o.pcFill=t.value;delete o.pcWhite}else if(t.dataset.o)o[t.dataset.o]=t.checked;store.set('opt',app.opt);E.render();const nb=$('#nmTog');if(nb)nb.classList.toggle('off',o.names===false);if(app.__szUp)app.__szUp()});
   const off=ev=>{if(!m.contains(ev.target)&&ev.target!==b){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true))}}

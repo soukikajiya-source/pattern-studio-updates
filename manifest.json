@@ -1,7 +1,7 @@
 {
- "version": "0.13.11",
+ "version": "0.13.12",
  "minShell": "0.5.0",
- "notes": "生地の柄の大きさ・角度・光沢・透け、裏地を作る、カラーラベル",
+ "notes": "メニューのチェック、グリッドのショートカット、辺の長さ表示、履歴のスナップショット",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "1df02300678f78006c13066b5f4d147fa07180466ea48a6de3a792f5c8da05dd"
+   "sha256": "914a3cf0aeda644ff00f24531a2af953556897bbb68347b8a9755b358af87ae4"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "e1cbdf73b2adf5342751755a35a1e6a2c4c2fac76c76052faaface20f780d255"
+   "sha256": "d6f61f9fd3c50db579df18cee76683a62ef25f5223b88f16028d7b3f01f61197"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c56ed8735c9636d1cf8714fd95619199cc0ff28f2c64307387defb22930f9676"
+   "sha256": "d8f0e3511326c70da2d439ca7a647db26df6da6c79d09e05d3c05cbb4f068c70"
   },
   {
    "path": "js/cloth.js",
@@ -57,7 +57,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "2dd6ade8b7073090d76d356f717d480426aed17db1615b1f7009cffa0c8897ea"
+   "sha256": "d580b0a1d4124ee4cfa98488f806670be02453742f58b76bfa7c4f54b05d690f"
   },
   {
    "path": "js/geom.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "ec97b95909c8689f58fdd940bfd3be653255284f0e7703634845fb361f293bc8"
+   "sha256": "069801af18f8bd841535713070bac9571f12c05117b0d37ea50e8eeae4101937"
   },
   {
    "path": "js/mhage.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "01c275cd022affd20d3e0dc7caf1f6a4e1811a573c8ef96234bf23006d2e001b"
+   "sha256": "6598126069516c0fed6666e147ac14989c7012097834fb42cdf4809a10242b8d"
   },
   {
    "path": "js/roles.js",
