@@ -132,7 +132,8 @@ const _selMemo=new Map();E.readable=c=>{const bg=_bgList(),a=_hex(c);if(!a||!bg.
 const selCol=P=>E.readable(app.opt.selMode==='custom'?(app.opt.selColor||'#ffb84d'):((((app.st&&app.st.layers)||[]).find(L=>L.id===(P&&P.lyr))||{}).color||'#4f8bff'));E.selCol=selCol;
 const gZ=g=>g.z??(1e5+(app.st.guides||[]).indexOf(g));E.gZ=gZ;
 /* ドラッグ中は1フレームに1回だけ描き直す（マウスの細かいイベントごとに描くとカクつく） */let inMove=false,rq=0;function render(){if(inMove){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render0()});return}if(rq){cancelAnimationFrame(rq);rq=0}render0()}
-function render0(){
+function render0(){render0a();if(E.postRender)try{E.postRender()}catch(e){}}
+function render0a(){
   if(E.preRender)E.preRender();
   {const u2=document.getElementById('u2d');if(u2&&u2.textContent!==app.uLabel())u2.textContent=app.uLabel()}
   E.view.h=E.view.w*svg.clientHeight/Math.max(1,svg.clientWidth);const v=E.view,S=app.sel,st=app.st,u=px(),_sc=svg.style.getPropertyValue('--sel'),_nc=selCol(S&&S.p&&st.pieces.find(P=>P.id===S.p));if(_sc!==_nc)svg.style.setProperty('--sel',_nc);const _u=0,sw=k=>(k*u).toFixed(3),LW=E.lineWpx()/1.2,lw=k=>(k*u*LW).toFixed(3),fs=k=>(k*u).toFixed(2);

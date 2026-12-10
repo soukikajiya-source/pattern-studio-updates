@@ -1,7 +1,7 @@
 {
- "version": "0.13.40",
+ "version": "0.13.41",
  "minShell": "0.5.0",
- "notes": "ツール一時切替・コマンド検索・定規の原点",
+ "notes": "ドラッグ＆ドロップ・取り消しの手応え",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "66c4e1f4746c33b428616ddae9e67fee1b9e9a08df3a2696a0d6f2f0ad359324"
+   "sha256": "5e381696053c6e1da5990d98c8eb2eb76a1f6cf9b77a0197b9692f08bfd801cf"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "e1135a6718c26ab59aa5d3e6b51fed6599511696496e4bb325689cc8e2a7851a"
+   "sha256": "ad5cf81a4137ce015b2ffd777a586f6f6e2585c309468e3b3cecbea2597134aa"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "9d50646af4ab1ebd249192ffc0a159c4bbb460811d45c03dafc4809e37b259ee"
+   "sha256": "621ba46f0e9c07d81cc88baa6f19ca6625a9b07f3e725799c160e77aa8d9294c"
   },
   {
    "path": "js/cloth.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "1ac8653998d5fba49f2a61d3e95a29a4ee2980725bd7b02e1e24a9b8155f5698"
+   "sha256": "d5cc938654aea01ee7a60f75f10b925620d1360db708fd73d43298ee69b332e3"
   },
   {
    "path": "js/fit.js",
