@@ -1,7 +1,7 @@
 {
- "version": "0.13.37",
+ "version": "0.13.38",
  "minShell": "0.5.0",
- "notes": "グループの入れ子・グループ編集モード・親子・着せ替えセット・パーツ一覧CSV・縫う順番の自動作成",
+ "notes": "最近使ったファイル・ツールバーの並べ替え",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "6989cf27d5e81345ac48104afcfee366f4e1833da5d99a9dcb7748d5208ee2e8"
+   "sha256": "815ce2b0aa236cdc066354b7354cab5de4ec8c4bd2b2d1c37a0142f902f29a6f"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "67bf7fadfa3033bb8e78228792935445ba7d8643e954e2297716b71d83c8797c"
+   "sha256": "fa2d94d2d23ffe559b065cae3f927d02f6338387d73ee84a913d5578bd64c72f"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b820c18a22b667cbd07654cc0c65fab556b5dec0d79e48358fabc21d8597f31d"
+   "sha256": "be36d0626bd55bae98f1f855da9cc6e888529c45a1506236eb24148dd02493e3"
   },
   {
    "path": "js/cloth.js",
