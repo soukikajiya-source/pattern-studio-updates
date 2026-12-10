@@ -157,7 +157,18 @@ function matchSeam(id){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x.id==
 
 
 /* 縫い目の長さを合わせる（方法・基準を選べる）：o.side 変える側（a/b/long/short）・o.how（curve/end/start/mid）・o.edge（auto/first/last/longest）・o.ease 変える側をもう一方より何 cm 長くするか */
-function fitSeam(id,o){if(o.how==='auto'){const snap=JSON.stringify(X.app.st.pieces);const r=fitSeam(id,{...o,how:'curve'});if(r.ok){r.used='curve';return r}
+/* なめらかさの点数：変える側の線を細かくたどり、曲がり具合の変化（カクつき）の合計。小さいほどなめらか */
+function smoothScore(side){const st=X.app.st,g=G();let pts=[];for(const q of g.parts(side)){if(q.line)continue;const P=st.pieces.find(y=>y.id===q.p),sp=P&&g.sidePts(P,q);if(sp)pts=pts.concat(sp)}
+  if(pts.length<4)return 0;/* 等間隔に並べ直す */const L=g.polyLen(pts),N=Math.max(24,Math.min(160,Math.round(L*2))),R=[];let acc=0,j=0;for(let k=0;k<=N;k++){const t=L*k/N;while(j<pts.length-2&&acc+Math.hypot(pts[j+1].x-pts[j].x,pts[j+1].y-pts[j].y)<t){acc+=Math.hypot(pts[j+1].x-pts[j].x,pts[j+1].y-pts[j].y);j++}const l=Math.hypot(pts[j+1].x-pts[j].x,pts[j+1].y-pts[j].y)||1,u=Math.min(1,Math.max(0,(t-acc)/l));R.push({x:pts[j].x+(pts[j+1].x-pts[j].x)*u,y:pts[j].y+(pts[j+1].y-pts[j].y)*u})}
+  const th=[];for(let k=1;k<R.length;k++)th.push(Math.atan2(R[k].y-R[k-1].y,R[k].x-R[k-1].x));const cu=[];for(let k=1;k<th.length;k++){let d=th[k]-th[k-1];while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;cu.push(d)}
+  let e=0,m=0;for(let k=1;k<cu.length;k++){e+=(cu[k]-cu[k-1])**2;m=Math.max(m,Math.abs(cu[k]-cu[k-1]))}return e*N+m*4}
+/* いちばんなめらかに合わせる：いろんなカーブの付け方を全部ためして、長さがぴったり合ったもののうち一番なめらかなものを使う */
+const FIT_TRY=[['curve','sin','両端を止めて真ん中をふくらませる'],['curve','sin2','真ん中だけをやわらかくふくらませる'],['curve','wide','全体を広くふくらませる'],['curve','early','始まり寄りをふくらませる'],['curve','late','終わり寄りをふくらませる'],['seg','','カーブの辺の長さを合わせる（ハンドル）'],['spread','','カーブの辺すべてに少しずつ分ける'],['end','','終わりの点を動かす'],['start','','始まりの点を動かす'],['mid','','辺の真ん中を基準に伸び縮み']];
+function fitBest(id,o){const st=X.app.st,s=st.seams.find(x=>x.id===id);if(!s)return{ok:false,msg:'縫い目が見つかりません'};const snap=JSON.stringify(st.pieces),seamSnap=JSON.stringify(s);
+  const back=()=>{st.pieces.splice(0,st.pieces.length,...JSON.parse(snap));Object.assign(s,JSON.parse(seamSnap))};const res=[];
+  for(const [how,prof,label] of FIT_TRY){back();let r;try{r=fitSeam0(id,{...o,how,prof})}catch(e){r={ok:false}}if(!r||!r.ok)continue;const s2=st.seams.find(x=>x.id===id),sc=smoothScore(s2[r.side])+(r.hit||0)*50;res.push({how,prof,label,sc,r})}
+  back();if(!res.length)return{ok:false,msg:'どの方法でも合わせきれませんでした'};res.sort((a,b)=>a.sc-b.sc);const b=res[0],r=fitSeam0(id,{...o,how:b.how,prof:b.prof});r.used='best';r.label=b.label;r.tried=res.length;return r}
+function fitSeam(id,o){if(o.how==='best')return fitBest(id,o);if(o.how==='auto'){const snap=JSON.stringify(X.app.st.pieces);const r=fitSeam(id,{...o,how:'curve'});if(r.ok){r.used='curve';return r}
     const back=()=>X.app.st.pieces.splice(0,X.app.st.pieces.length,...JSON.parse(snap));let best=null;
     for(const h of ['end','start']){back();const r2=fitSeam0(id,{...o,how:h});if(r2.ok&&(!best||r2.hit<best.hit))best={h,hit:r2.hit}}back();if(!best)return{ok:false,msg:'合わせられませんでした'};const r3=fitSeam0(id,{...o,how:best.h});r3.used=best.h;return r3}
   return fitSeam0(id,o)}
@@ -171,10 +182,15 @@ function fitSeam0(id,o){const app=X.app,st=app.st,g=G(),s=st.seams.find(x=>x.id=
   let e=ed==='first'?E[0]:ed==='last'?E[E.length-1]:E.reduce((b,x)=>{const sc=len(x)*(how==='curve'&&cv(x)?2:1);return !b||sc>b.sc?{...x,sc}:b},null);
   const before=st.seams.map(m=>m===s?0:L(m.a)-L(m.b));let ok=true;
   /* カーブで合わせる：間のアンカーがあれば、両端を止めたまま間の点をふくらませる／へこませる（ほかの縫い目に影響しない） */
+  if(how==='spread'){const C=E.filter(cv);if(!C.length)return{ok:false,msg:'カーブの辺がありません'};for(let it=0;it<10;it++){const now=L(side),d=want-now;if(Math.abs(d)<.01)break;const tl=C.reduce((t,x)=>t+len(x),0)||1;for(const x of C){const tg=len(x)+d*len(x)/tl;if(!(tg>0)||!g.segFitLen(x.P,x.i,tg))return{ok:false,msg:''}}}
+    const now=L(side),hit=st.seams.filter((m,k)=>m!==s&&!m.kind&&Math.abs((L(m.a)-L(m.b))-before[k])>.02).length;return{ok:Math.abs(want-now)<.05,side:sd,P:C[0].P,len:now,other,hit}}
+  if(how==='seg'){e=E.filter(cv).reduce((b,x)=>!b||len(x)>len(b)?x:b,null);if(!e)return{ok:false,msg:''};for(let it=0;it<12;it++){const now=L(side),tgt=len(e)+(want-now);if(Math.abs(want-now)<.01)break;if(!(tgt>0)||!g.segFitLen(e.P,e.i,tgt))return{ok:false,msg:''}}
+    const now=L(side),hit=st.seams.filter((m,k)=>m!==s&&!m.kind&&Math.abs((L(m.a)-L(m.b))-before[k])>.02).length;return{ok:Math.abs(want-now)<.05,side:sd,P:e.P,i:e.i,len:now,other,hit}}
   if(how==='curve'){const parts=g.parts(side).filter(q=>!q.line);let best=null;for(const q of parts){const P=st.pieces.find(y=>y.id===q.p);if(!P)continue;const i0=g.idx(P,q.from),i1=g.idx(P,q.to),n=P.pts.length,ids=[];for(let i=(i0+1)%n,k=0;i!==i1&&k<n;i=(i+1)%n,k++)ids.push(i);const sp=g.sidePts(P,q),l=sp?g.polyLen(sp):0;if(ids.length&&(!best||l>best.l))best={P,i0,i1,ids,l}}
     if(best){const {P,i0,i1,ids}=best,A=P.pts[i0],B=P.pts[i1],cx=B.x-A.x,cy=B.y-A.y,cl=Math.hypot(cx,cy)||1,nx=-cy/cl,ny=cx/cl,O=ids.map(i=>({x:P.pts[i].x,y:P.pts[i].y}));
       const cum=[0];let pr=A;for(const i of ids){const p=P.pts[i];cum.push(cum[cum.length-1]+Math.hypot(p.x-pr.x,p.y-pr.y));pr=p}const tot=cum[cum.length-1]+Math.hypot(B.x-pr.x,B.y-pr.y)||1;
-      const set=k=>ids.forEach((i,j)=>{const w=Math.sin(Math.PI*cum[j+1]/tot);P.pts[i].x=O[j].x+nx*k*w;P.pts[i].y=O[j].y+ny*k*w});
+      const pf=o.prof||'sin',W=t=>pf==='sin2'?Math.sin(Math.PI*t)**2:pf==='wide'?Math.sqrt(Math.sin(Math.PI*t)):pf==='early'?Math.sin(Math.PI*Math.pow(t,1.6)):pf==='late'?Math.sin(Math.PI*Math.pow(t,.6)):Math.sin(Math.PI*t);
+      const set=k=>ids.forEach((i,j)=>{const w=W(cum[j+1]/tot);P.pts[i].x=O[j].x+nx*k*w;P.pts[i].y=O[j].y+ny*k*w});
       const f=k=>{set(k);return L(side)-want};const f0=f(0);if(Math.abs(f0)<.01){set(0);return{ok:true,side:sd,P,len:L(side),other,hit:0}}
       const e0=.01,dir=(f(e0)-f(-e0))*(f0<0?1:-1)>0?1:-1;let lo=0,hi=dir*.5,fh=f(hi),guard=0;while(Math.sign(fh)===Math.sign(f0)&&guard++<14){lo=hi;hi*=2;fh=f(hi)}
       if(Math.sign(fh)===Math.sign(f0)){set(0);return{ok:false,msg:'カーブでは合わせきれません。「端の点を動かす」を試してください'}}

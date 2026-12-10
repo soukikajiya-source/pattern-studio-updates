@@ -1,7 +1,7 @@
 {
- "version": "0.13.2",
+ "version": "0.13.3",
  "minShell": "0.5.0",
- "notes": "3Dの右クリック・ギズモをマーベラス風に、裏面をつかめる、範囲選択で全パーツに柄、デニムの動きと摩擦、パンツが回る問題を修正",
+ "notes": "⇧⌘M移動ダイアログ、縫い目をいちばんなめらかに合わせる、靴を作り直し",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "a6f2d75e8e17287295026d463cda4c72df35d2cbdf2b8b5e661682193c48485b"
+   "sha256": "97668c9ea2aad91d8e09123f1195c9e0083b78f26ad95ceed01c7784892bf713"
   },
   {
    "path": "js/body.js",
@@ -25,7 +25,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "dbc0be9ef2ac2728e08238983b85214a0d9a85f72dce6993899124e0aa2c5ec9"
+   "sha256": "b4c90dd80d42eee1293dce93f35c564c42a43410f4e63332ce824049f8130f0d"
   },
   {
    "path": "js/cloth.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "7422ffbc098daaf2a45c60775b49151d0ca4aa4b24f589e4cb0d1b3e178fadc0"
+   "sha256": "59bd01d1c9af832f7ce22bd4ca21f3e7b48b2396620a83b9f1d5cd4e6ba2689d"
   },
   {
    "path": "js/mhage.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "c3f6bde59607af863dc06e7599745070e1e5517e85512a1e34af2e35245b2a1a"
+   "sha256": "01c275cd022affd20d3e0dc7caf1f6a4e1811a573c8ef96234bf23006d2e001b"
   },
   {
    "path": "js/roles.js",

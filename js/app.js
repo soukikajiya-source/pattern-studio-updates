@@ -84,12 +84,12 @@ app.clonePiece=(P,dx,dy)=>{const Q=JSON.parse(JSON.stringify(P));Q.id=G.uid('pc'
 app.seamFitDlg=(id,mode)=>{const m=app.st.seams.find(x=>x.id===id);if(!m)return;const G=PS.G,L=x=>G.parts(x).reduce((t,q)=>{const Q=piece(q.p),sp=Q&&G.sidePts(Q,q);return t+(sp?G.polyLen(sp):0)},0),la=L(m.a),lb=L(m.b),nm=m.name||('縫製 '+(app.st.seams.indexOf(m)+1));
   const ez=mode==='ease',o=app.opt;app.dialog(`${ez?'いせで合わせる':'長さを合わせる'}：${nm}（A ${app.fmtL(la,1)}・B ${app.fmtL(lb,1)}）`,[
     ['side','変える側',ez?(o.sfSideE||'long'):(o.sfSide||'b'),{b:'B側を変える（Aに合わせる）',a:'A側を変える（Bに合わせる）',long:'長い方を変える',short:'短い方を変える'}],
-    ['how','合わせ方',ez?(o.sfHowE||'auto'):(o.sfHow||'auto'),{auto:'おまかせ（まずカーブ・無理なら端の点）',end:'端の点を動かす（始まりを基準に固定）',start:'始まりの点を動かす（終わりを基準に固定）',mid:'辺の真ん中を基準に両側へ伸び縮み',curve:'カーブのふくらみで合わせる（両端は動かさない・ほかの縫い目に影響なし）'}],
+    ['how','合わせ方',ez?(o.sfHowE||'best'):(o.sfHow||'best'),{best:'いちばんなめらか（いろんなカーブを全部ためして選ぶ）',auto:'おまかせ（まずカーブ・無理なら端の点）',end:'端の点を動かす（始まりを基準に固定）',start:'始まりの点を動かす（終わりを基準に固定）',mid:'辺の真ん中を基準に両側へ伸び縮み',curve:'カーブのふくらみで合わせる（両端は動かさない・ほかの縫い目に影響なし）'}],
     ['edge','使う辺',o.sfEdge||'auto',{auto:'おまかせ',last:'最後の辺',first:'最初の辺',longest:'いちばん長い辺'}],
     ['ease',ez?'いせ量（変える側を何 cm 長く）':'差を残す（変える側を何 cm 長く・0で同じ）',ez?(o.sfEase??1):0]],v=>{
     if(ez){o.sfSideE=v.side;o.sfHowE=v.how;o.sfEase=+v.ease}else{o.sfSide=v.side;o.sfHow=v.how}o.sfEdge=v.edge;let r=null;
     app.apply(()=>{r=PS.pro.fitSeam(id,{side:v.side,how:v.how,edge:v.edge,ease:+v.ease});return !!(r&&r.ok)});
-    if(r&&r.ok)app.hint(`${r.used==='curve'?'カーブで':r.used==='end'?'終わりの点で':r.used==='start'?'始まりの点で':''}${r.side.toUpperCase()}側を ${app.fmtL(r.len,1)} にしました（もう一方 ${app.fmtL(r.other,1)}）${r.hit?`・ほかの縫い目 ${r.hit} 本の長さも変わりました（端の点を共有しているため。カーブで合わせると影響しません）`:''}`);else app.hint(r?r.msg:'合わせられませんでした')},{any:true})};
+    if(r&&r.ok)app.hint(`${r.used==='best'?`${r.tried}通りためして「${r.label}」がいちばんなめらかでした。`:''}${r.used==='curve'?'カーブで':r.used==='end'?'終わりの点で':r.used==='start'?'始まりの点で':''}${r.side.toUpperCase()}側を ${app.fmtL(r.len,1)} にしました（もう一方 ${app.fmtL(r.other,1)}）${r.hit?`・ほかの縫い目 ${r.hit} 本の長さも変わりました（端の点を共有しているため。カーブで合わせると影響しません）`:''}`);else app.hint(r?r.msg:'合わせられませんでした')},{any:true})};
 app.pvHook=(d,f,run)=>{const row=document.createElement('div');row.className='row pvrow';row.innerHTML='<label class="pvl"><input type="checkbox" class="pvck"'+(store.get('dlgPv',true)?' checked':'')+'> プレビュー</label>';const btns=f.querySelector('.btns');btns.before(row);const ck=row.querySelector('input');let snap=null,su=0,ssel=null;
   let refs=null;const fill=(v,top)=>{if(Array.isArray(v))return v.map(x=>fill(x));if(!v||typeof v!=='object')return v;let o=top||(typeof v.id==='string'&&refs.get(v.id));if(o&&!Array.isArray(o)&&typeof o==='object'){for(const k of Object.keys(o))delete o[k];for(const k in v)o[k]=fill(v[k]);return o}const n={};for(const k in v)n[k]=fill(v[k]);return n};
   const restore=()=>{if(snap==null)return;/* 元のオブジェクトをそのまま戻す（ダイアログが持っているパーツの参照が古くならないように） */app.st=fill(JSON.parse(snap),app.st);refs=null;app.sel=ssel;undo.length=su;snap=null;E.render();app.panel()};
@@ -236,6 +236,10 @@ app.tfDlg=kind=>{/* ガイド・内部線が入った選択：まとめて変形
         if(kind==='reflect'||(M[0]*M[3]-M[1]*M[2])<0){P.pts.reverse();for(const p of P.pts){const h=p.hi;p.hi=p.ho;p.ho=h;if(!p.hi)delete p.hi;if(!p.ho)delete p.ho}}
         if(kind==='indiv'){P.ox+=v.dx;P.oy+=v.dy}}
       if(copy)app.select({type:'piece',p:L[0].id,multi:L.slice(1).map(P=>P.id)});if(kind==='move')app.lastTf={dx:v.dx,dy:v.dy,dup:copy};return true});toast(T+(copy?'（コピー）':'')+'しました')};
+  if(kind==='move'){/* イラレと同じ：水平・垂直と、距離・角度がつながって動く */const r2=f.elements.dy.closest('.row'),mk=(k,l)=>{const r=document.createElement('div');r.className='row';r.innerHTML=`<label for="tf-${k}">${l}</label><input type="number" step="any" id="tf-${k}" data-mv="${k}">`;return r};
+    const rd=mk('dist','距離 (cm)'),ra=mk('ang','角度 (°)');r2.after(rd);rd.after(ra);let lock=0;const X=f.elements.dx,Y=f.elements.dy,D=rd.querySelector('input'),Ag=ra.querySelector('input'),fx=v=>+(+v).toFixed(3);
+    const fromXY=()=>{const x=+X.value||0,y=+Y.value||0;D.value=fx(Math.hypot(x,y));Ag.value=fx(Math.atan2(-y,x)*180/Math.PI)},fromDA=()=>{const d0=+D.value||0,a=(+Ag.value||0)*Math.PI/180;X.value=fx(d0*Math.cos(a));Y.value=fx(-d0*Math.sin(a));lock=1;X.dispatchEvent(new Event('input',{bubbles:true}));lock=0};
+    fromXY();X.addEventListener('input',()=>{if(!lock)fromXY()});Y.addEventListener('input',()=>{if(!lock)fromXY()});D.addEventListener('input',fromDA);Ag.addEventListener('input',fromDA)}
   PV=app.pvHook(d,f,()=>go(false,true));d.querySelector('[data-cp]').onclick=()=>go(true);f.onsubmit=e=>{e.preventDefault();go(false)}};
 /* 選択＞共通・再選択（⌘6）・選択範囲を反転 */
 app.selSame=k=>{const P=piece(app.sel.p);if(!P){toast('先に基準になるものを1つ選んでください');return}const f={fill:Q=>(Q.color||'')===(P.color||''),kind:Q=>(Q.kind||'piece')===(P.kind||'piece'),fabric:Q=>(Q.fabric||'')===(P.fabric||''),layer:Q=>(Q.lyr||'')===(P.lyr||'')}[k];if(!f)return;
@@ -964,6 +968,7 @@ addEventListener('keydown',e=>{
   if(!mod&&e.shiftKey&&!e.altKey&&k==='a'&&app.tool3==='arr'&&!e.target.matches('input,textarea,select')){e.preventDefault();app.toggleArrDots();return}
   if(mod&&k==='u'&&!e.shiftKey&&!e.altKey){e.preventDefault();app.opt.smart=app.opt.smart===false;store.set('opt',app.opt);toast(app.opt.smart===false?'スマートガイド オフ（⌘U でオン）':'スマートガイド オン（整列・平行・垂直・角度の細い線を出します）');PS.editor&&PS.editor.render();return}
   if(mod&&k==='y'&&!e.shiftKey){e.preventDefault();app.opt.outline=!app.opt.outline;store.set('opt',app.opt);$('#svg').classList.toggle('outline',!!app.opt.outline);toast(app.opt.outline?'アウトライン表示（⌘Y で戻す）':'プレビュー表示');return}
+  if(mod&&e.shiftKey&&k==='m'&&!e.altKey&&!e.target.matches('input,textarea,select')){e.preventDefault();app.tfDlg('move');return}
   if(mod&&e.shiftKey&&k==='b'){e.preventDefault();app.opt.bbox=app.opt.bbox===false;store.set('opt',app.opt);E.render();toast(app.opt.bbox===false?'バウンディングボックスを隠す':'バウンディングボックスを表示');return}
   if(mod&&k==='h'&&!e.shiftKey){e.preventDefault();app.opt.hideEdges=!app.opt.hideEdges;store.set('opt',app.opt);$('#svg').classList.toggle('noedge',!!app.opt.hideEdges);toast(app.opt.hideEdges?'境界線を隠す（⌘H で戻す）':'境界線を表示');return}
 
@@ -1988,19 +1993,31 @@ function setClip(k){clipK=k%clipModes.length;const m=clipModes[clipK];renderer.c
 let shoeObj=null;app.floorY=0;
 function buildShoes(m){if(shoeObj){scene.remove(shoeObj);shoeObj.traverse(o=>o.geometry&&o.geometry.dispose());shoeObj=null}const T=SHOES[app.body.shoes];app.floorY=T?-T.hb:0;floor.position.y=app.floorY;if(S)S.floorY=app.floorY;if(!T||!m||!m.pos)return;
   const P=m.pos,n=P.length/3,c1=new THREE.Color(T.c).convertSRGBToLinear(),c2=new THREE.Color(T.sole).convertSRGBToLinear(),grp=new THREE.Group();
-  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:app.body.shoes==='sneaker'?.85:.32,metalness:0});
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:app.body.shoes==='sneaker'?.8:.38,metalness:0,side:THREE.DoubleSide});
   const mk=(pos,col,idx)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.castShadow=true;grp.add(o)};
   /* 輪をつないだ筒（rings: [[x,y,z]...] の配列） */const loft=(R,colF,capA,capB,inv)=>{const pos=[],col=[],idx=[],K=R[0].length;R.forEach((r,i)=>r.forEach((q,j)=>{pos.push(...q);const c=colF(q,i,j);col.push(c.r,c.g,c.b)}));
     for(let i=0;i<R.length-1;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;if(inv)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d)}
     for(const [ci,flip] of [[0,capA],[R.length-1,capB]]){if(flip==null)continue;let cx=0,cy=0,cz=0;for(const q of R[ci]){cx+=q[0];cy+=q[1];cz+=q[2]}const c0=pos.length/3;pos.push(cx/K,cy/K,cz/K);const cc=colF([cx/K,cy/K,cz/K],ci,0);col.push(cc.r,cc.g,cc.b);for(let j=0;j<K;j++){const a=ci*K+j,b=ci*K+(j+1)%K;if(!!flip!==!!inv)idx.push(c0,a,b);else idx.push(c0,b,a)}}
     mk(pos,col,idx)};
-  for(const sd of [-1,1]){const V=[];for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(x*sd>.01&&y<.11)V.push([x,y,z])}if(V.length<20)continue;
-    let z0=1e9,z1=-1e9;for(const q of V)if(q[1]<.03){z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2])}const NZ=22,K=28,R=[],e=.006;
-    for(let i=0;i<=NZ;i++){const t=i/NZ,z=z0-.006+(z1-z0+.026)*t,band=V.filter(q=>Math.abs(q[2]-z)<(z1-z0)/NZ*1.2);let x0=1e9,x1=-1e9,yt=0;for(const q of band){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);yt=Math.max(yt,q[1])}if(!band.length){x0=x1=R.length?0:0}
-      const end=Math.min(1,Math.sin(Math.min(1,t/.08)*Math.PI/2),Math.sin(Math.min(1,(1-t)/.2)*Math.PI/2)),cx=band.length?(x0+x1)/2:sd*.09,hw=Math.max(.006,(band.length?(x1-x0)/2:.01)+e)*(.35+.65*end);
-      const yb=-T.h,ytop=Math.min(T.top,(band.length?yt:.03)+e)*(.45+.55*end)+(1-end)*.0,ring=[];
-      for(let j=0;j<K;j++){const an=j/K*2*Math.PI,c=Math.cos(an),s2=Math.sin(an),sx=Math.sign(c)*Math.pow(Math.abs(c),.5),sy=Math.sign(s2)*Math.pow(Math.abs(s2),.5),ym=(yb+ytop)/2,hh=(ytop-yb)/2;ring.push([cx+sx*hw,ym+sy*hh,z])}R.push(ring)}
-    loft(R,q=>q[1]<.002?c2:c1,false,true,true);
+  for(const sd of [-1,1]){const V=[];for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(x*sd>.01&&y<.12)V.push([x,y,z])}if(V.length<20)continue;
+    /* 足の裏の範囲（かかと→つま先） */let z0=1e9,z1=-1e9;for(const q of V)if(q[1]<.035){z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2])}if(!(z1>z0))continue;
+    /* 足の形を前後に細かく測り、測れない所は前後から補い、なめらかにならす（でっぱり・穴が出ないように） */
+    const NZ=40,K=36,e=.008,ZA=z0-.008,ZB=z1+.014,dz=(ZB-ZA)/NZ,X0=[],X1=[],YT=[];
+    for(let i=0;i<=NZ;i++){const t=i/NZ,z=ZA+(ZB-ZA)*t,cap=t<.4?.075:.11;let x0=1e9,x1=-1e9,yt=-1;for(const q of V){if(Math.abs(q[2]-z)>dz*1.3||q[1]>cap)continue;x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);yt=Math.max(yt,q[1])}X0.push(yt<0?NaN:x0);X1.push(yt<0?NaN:x1);YT.push(yt<0?NaN:yt)}
+    const fill=A=>{for(let i=0;i<A.length;i++)if(isNaN(A[i])){let l=i-1,r=i+1;while(l>=0&&isNaN(A[l]))l--;while(r<A.length&&isNaN(A[r]))r++;A[i]=l<0?A[r]:r>=A.length?A[l]:A[l]+(A[r]-A[l])*(i-l)/(r-l)}};
+    const sm=(A,k)=>{for(let it=0;it<k;it++){const B=A.slice();for(let i=1;i<A.length-1;i++)A[i]=(B[i-1]+2*B[i]+B[i+1])/4}};
+    {fill(X0);fill(X1);fill(YT);const r0=X0.slice(),r1=X1.slice(),ry=YT.slice();[X0,X1,YT].forEach(A=>sm(A,4));for(let i=0;i<=NZ;i++){X0[i]=Math.min(X0[i],r0[i]);X1[i]=Math.max(X1[i],r1[i]);YT[i]=Math.max(YT[i],ry[i])}sm(X0,1);sm(X1,1);sm(YT,1)}const soleH=Math.max(.008,Math.min(T.h+.006,.03)),R=[],RS=[];
+    for(let i=0;i<=NZ;i++){const t=i/NZ,z=ZA+(ZB-ZA)*t;
+      /* つま先・かかとを丸く（幅と高さを端でしぼる） */const toe=t>.8?Math.sqrt(Math.max(0,1-((t-.8)/.2)**2)):1,heel=t<.14?Math.sqrt(Math.max(0,1-((.14-t)/.14)**2)):1,end=Math.max(.04,Math.min(toe,heel));
+      const cx=(X0[i]+X1[i])/2,hw=Math.max(.012,(X1[i]-X0[i])/2+e)*(.4+.6*end),yb=-T.h;
+      /* 甲の高さ：つま先は低く、かかと側は履き口の高さまで */let yt=YT[i]+e;{/* 履き口（かかと側）は一定の高さでなめらかに。甲へ向けてゆるやかにつなぐ */const col=Math.max(.05,Math.min(T.top,.075)),w=Math.min(1,Math.max(0,(t-.4)/.2));yt=col*(1-w)+Math.max(yt,col*.9)*w*(t<.6?1:0)+(t>=.6?yt:0)}yt=Math.max(yt,t>.75?.028:.04);const ytop=yb+(yt-yb)*(.5+.5*Math.min(toe,1));
+      const ring=[],rs=[];for(let j=0;j<K;j++){const an=j/K*2*Math.PI,c=Math.cos(an),s2=Math.sin(an),sx=Math.sign(c)*Math.pow(Math.abs(c),s2<0?.35:.75),sy=s2<0?-Math.pow(-s2,.3):Math.pow(s2,.9),ym=yb,hh=s2<0?0:ytop-yb;
+        ring.push([cx+sx*hw,ym+sy*(s2<0?.0001:hh),z]);rs.push([cx+sx*(hw+.0035*end+.001),yb+(s2<0?-.0005:soleH*Math.max(0,sy)),z])}R.push(ring);RS.push(rs)}
+    /* 靴の中に入る足は少し細く低くして、靴から肌が突き抜けないようにする */if(bodyMesh&&bodyMesh.geometry){const BA=bodyMesh.geometry.attributes.position,ar=BA.array;let ch=0;for(let v=0;v<BA.count;v++){const x=ar[v*3],y=ar[v*3+1],z=ar[v*3+2];if(x*sd<=.01||y>.115||z<ZA||z>ZB)continue;const k=Math.max(0,Math.min(NZ,Math.round((z-ZA)/(ZB-ZA)*NZ))),top=R[k][Math.round(K/4)][1],cx=(X0[k]+X1[k])/2,hw=(R[k][0][0]-cx);if(y>top-.004)continue;
+        const nx=cx+(x-cx)*.8,lim=Math.abs(hw)-.004;ar[v*3]=Math.abs(nx-cx)>lim?cx+Math.sign(nx-cx)*lim:nx;ar[v*3+1]=Math.min(y,top-.006);ch=1}if(ch){BA.needsUpdate=true;bodyMesh.geometry.computeVertexNormals()}}
+    /* 甲（アッパー）と底（ソール：少し外に張り出す） */loft(R,q=>q[1]<-T.h+soleH-.001?c2:c1,false,true,true);loft(RS,()=>c2,true,true,true);
+    if(app.body.shoes==='sneaker'){/* 靴ひも：甲の上に細い横線 */const pos=[],col=[],idx=[],lc=new THREE.Color(0x9a9a9a).convertSRGBToLinear();for(let k=0;k<5;k++){const t=.52+k*.055,i=Math.round(t*NZ),z=ZA+(ZB-ZA)*t,cx=(X0[i]+X1[i])/2,w=(X1[i]-X0[i])*.22,y=R[i][Math.round(K/4)][1]+.0015,b0=pos.length/3;
+        for(const [dx,dzz] of [[-w,-.003],[w,-.003],[w,.003],[-w,.003]]){pos.push(cx+dx,y,z+dzz);col.push(lc.r,lc.g,lc.b)}idx.push(b0,b0+2,b0+1,b0,b0+3,b0+2)}mk(pos,col,idx)}
     /* ヒール：かかとの下に細めのブロック */if(T.heel){const zc=z0+(z1-z0)*.1,cx=V.reduce((a,q)=>a+q[0],0)/V.length,hr=[],K2=16;for(const [y,r] of [[-T.h,.016],[-T.hb,.009]]){const ring=[];for(let j=0;j<K2;j++){const an=j/K2*2*Math.PI;ring.push([cx+Math.cos(an)*r,y,zc+Math.sin(an)*r*1.2])}hr.push(ring)}loft(hr,()=>c2,true,false)}
     /* ブーツ：足首から上の筒 */if(T.top>.1){const R2=[],K3=28;for(let y=.06;y<=T.top+1e-6;y+=.01){const L=[];for(let i=0;i<n;i++){const yy=P[i*3+1];if(Math.abs(yy-y)<.006&&P[i*3]*sd>.01)L.push([P[i*3],P[i*3+2]])}if(L.length<6)continue;let ax0=1e9,ax1=-1e9,az0=1e9,az1=-1e9;for(const q of L){ax0=Math.min(ax0,q[0]);ax1=Math.max(ax1,q[0]);az0=Math.min(az0,q[1]);az1=Math.max(az1,q[1])}const cx=(ax0+ax1)/2,cz=(az0+az1)/2,rx=(ax1-ax0)/2+.008,rz=(az1-az0)/2+.008,ring=[];
         for(let j=0;j<K3;j++){const an=j/K3*2*Math.PI;ring.push([cx+Math.cos(an)*rx,y,cz+Math.sin(an)*rz])}R2.push(ring)}if(R2.length>1)loft(R2,()=>c1,null,null)}}
