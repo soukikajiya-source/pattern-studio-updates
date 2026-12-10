@@ -1,7 +1,7 @@
 {
- "version": "0.13.46",
+ "version": "0.13.47",
  "minShell": "0.5.0",
- "notes": "マイポーズ・曲率コーム",
+ "notes": "はじめてガイド・サステナビリティ",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "2ca8b1aa0a43ec808d15a55043690d9e5bdc65fe6400efaed1f27708382869ed"
+   "sha256": "ac72f2d831431090ca0b1ed73d8522b6cdd21c35e5a8a30c14b0c9c11f176fb4"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "131029530451d58280e3aeb13caeb5c47679dc8a206c792068b037807251f2ca"
+   "sha256": "61b3250cb76a38f6aa22b79607b24c26218b89d6154e41a257b1467ec72c69aa"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "178c3ee56e759b227bfd10f3ee132341ecddba1790a10a22cda5fa1ca3e2ccd8"
+   "sha256": "fa63488163a4943e34a6c4406539b64a66fece1a7bcc375c8d68d5d60b348541"
   },
   {
    "path": "js/cloth.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/help.js",
-   "sha256": "dadc44ad18629e048fc40de7115756c86d27304ad1308b2dcfe479204fc93f1b"
+   "sha256": "9b44da4e8f5f660fd9746e7b069d1dd620dc110aa32db5e367aacaf12394e479"
   },
   {
    "path": "js/i18n.js",
@@ -85,7 +85,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "1fe7d996ecfdaf294c3d292c465eee6a359ddde920dadf23d34be70aff46596a"
+   "sha256": "e5b2dfddf113c97ff938507146645bb0840a262c4b3365f97988681527bc9ff0"
   },
   {
    "path": "js/library.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "5454e63e155da3ead7e789a057a8a6644d0954584d93f62158c687ade83f47b5"
+   "sha256": "4baf077aec0612479d39896d9caa4b9e5b9f90a3166806ba477c7df35395915a"
   },
   {
    "path": "js/mhage.js",
@@ -125,7 +125,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "6bea17f247730f8f1a76cc2a67fd9407ddac430ab5a9185f40a79a73900926a8"
+   "sha256": "f18a3e818ac3e3818a6cd6bd011c6b79cb331eb8c689ce1512e38a51f87b34ae"
   },
   {
    "path": "js/roles.js",

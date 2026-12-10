@@ -69,3 +69,27 @@ function open(q){if(el){el.querySelector('input').focus();return}IDX=null;el=doc
 document.addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();e.stopPropagation();el?close():open()}},true);
 PS.help={open,close,search,_build:()=>{IDX=build();return IDX.length}};
 })();
+
+/* ---------- はじめてガイド（画面の場所を光らせながら、型紙 → 縫う → 3D で着せる → 生地 → 書き出し の順に案内） ---------- */
+(()=>{const $=s=>document.querySelector(s);
+const STEPS=[
+  {go:'#work',sel:'#tools [data-tool="direct"]',t:'1. 型紙の点を動かす',d:'ダイレクト選択（A）で型紙の点をドラッグすると、形が変わります。いまの型紙は T シャツのひな形です。'},
+  {sel:'#svg',t:'2. 2D の型紙',d:'ここが型紙の画面です。ホイールで拡大・縮小、スペースを押したままドラッグで移動。数字で直したい時は右のプロパティに入れます（5mm＋2cm のような計算もできます）。'},
+  {sel:'#tools [data-tool="sew"]',t:'3. 縫い合わせる',d:'縫製ツール（N）で、縫い合わせたい辺を順にクリックします。T シャツは最初から縫い合わせてあります。'},
+  {sel:'#play',t:'4. 3D で着せる',d:'再生（スペース）を押すと、型紙を縫い合わせてアバターに着せます。もう一度押すと止まります。'},
+  {sel:'#gl',t:'5. 3D の画面',d:'左ドラッグで布を引っぱる、右ドラッグで回転、ホイールで拡大。布の上で右クリックすると、生地・ピン・録画などのメニューが出ます。'},
+  {sel:'#panel',t:'6. 生地と色',d:'パーツを選ぶと、ここで生地（コットン・デニム・ニット…）や色・柄を変えられます。3D にすぐ反映されます。'},
+  {sel:'#export',t:'7. 書き出す',d:'実寸の SVG・PDF・DXF、3D の画像・動画、ルックブックなどを書き出せます。困ったら ⇧⌘/ でコマンドを検索してください。'}];
+let i=0,box=null,tip=null;const end=done=>{box&&box.remove();tip&&tip.remove();box=tip=null;removeEventListener('resize',place,true);const X2=window.__ps,a=X2&&X2.app;if(a&&done){a.opt.tourDone=1;X2.store.set('opt',a.opt)}};
+function place(){const S=STEPS[i];if(!S||!tip)return;const el=$(S.sel);const r=el&&el.offsetParent!==null?el.getBoundingClientRect():null;
+  if(r){box.style.display='';Object.assign(box.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'})}else box.style.display='none';
+  const tw=320,th=tip.offsetHeight||160;let x=r?r.right+14:innerWidth/2-tw/2,y=r?r.top:innerHeight/2-th/2;if(r&&x+tw>innerWidth-8){x=Math.max(8,r.left-tw-14)}if(r&&r.width>innerWidth*.5){x=Math.min(innerWidth-tw-8,Math.max(8,r.left+r.width/2-tw/2));y=Math.min(innerHeight-th-8,r.top+40)}y=Math.max(8,Math.min(innerHeight-th-8,y));tip.style.left=x+'px';tip.style.top=y+'px'}
+function show(){const S=STEPS[i];if(S.go&&location.hash!==S.go){location.hash=S.go;setTimeout(show,500);return}
+  tip.innerHTML=`<b>${S.t}</b><p>${S.d}</p><div class="tourb"><span class="note">${i+1} / ${STEPS.length}</span><button class="btn" data-tq>やめる</button>${i?'<button class="btn" data-tb>戻る</button>':''}<button class="btn primary" data-tn>${i<STEPS.length-1?'次へ':'おわり'}</button></div>`;place()}
+function start(){end();const a=window.__ps&&window.__ps.app;if(a&&!a.st.pieces.length)a.newFrom('tshirt');i=0;box=document.createElement('div');box.className='tourbox';tip=document.createElement('div');tip.className='tourtip';document.body.append(box,tip);
+  tip.addEventListener('click',e=>{if(e.target.closest('[data-tq]'))return end(true);if(e.target.closest('[data-tb]')){i--;show();return}if(e.target.closest('[data-tn]')){if(i>=STEPS.length-1)return end(true);i++;show()}});addEventListener('resize',place,true);
+  document.addEventListener('keydown',function k(e){if(!tip){document.removeEventListener('keydown',k,true);return}if(e.key==='Escape'){e.stopPropagation();end(true);document.removeEventListener('keydown',k,true)}},true);setTimeout(show,location.hash==='#work'?0:400)}
+PS.tour=start;
+/* はじめて開いたとき：ホームに「はじめてガイド」を出す（一度終えたら出さない） */
+setTimeout(()=>{const X2=window.__ps,a=X2&&X2.app;if(!a||a.opt.tourDone)return;const h=$('#home .hmain');if(h&&!$('.tourask')){const d=document.createElement('div');d.className='tourask';d.innerHTML='<b>はじめての方へ</b><span>型紙を作って 3D で着せるまでを、画面の場所を光らせながら 1 分で案内します。</span><button class="btn primary" data-ts>はじめてガイドを見る</button><button class="btn" data-tx>あとで</button>';h.prepend(d);d.addEventListener('click',e=>{if(e.target.closest('[data-ts]')){d.remove();start()}if(e.target.closest('[data-tx]')){d.remove();a.opt.tourDone=1;X2.store.set('opt',a.opt)}})}},1500);
+})();

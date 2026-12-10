@@ -435,6 +435,7 @@ function delSel(){const s=app.sel;/* イラレと同じ：パーツ・内部線�
 /* ---------- パネル ---------- */
 /* ---------- 単位（中身はいつも cm。表示と入力だけを選んだ単位にする） ---------- */
 const UF={cm:1,mm:10,in:1/2.54,px:96/2.54,pt:72/2.54},UL={cm:'cm',mm:'mm',in:'inch',px:'px',pt:'pt'},UD={cm:1,mm:0,in:2,px:0,pt:0};
+/* Web 版（https）だけ：オフラインで使えるようにする（デスクトップ版・ファイルで開いたときは何もしない） */if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.desktop&&window.top===window){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='ps-update')toast('新しい版があります。ページを読み込み直すと更新されます')})}
 app.toolList=()=>TL.slice();/* 定規の原点（イラレと同じ：定規の角からドラッグで動かす） */app.org=()=>(app.st&&app.st.doc&&app.st.doc.org)||{x:0,y:0};app.unit=()=>{const u=(app.st&&app.st.doc&&app.st.doc.unit)||app.opt.unit;return UF[u]?u:'cm'};
 /* 見やすさ：言語・大きさ・ハイコントラスト・タッチ用の大きいボタン */app.a11y=()=>{const o=app.opt,h=document.documentElement,z=+o.uiScale||1;h.classList.toggle('hc',!!o.hc);h.classList.toggle('bigui',!!o.bigUI);if(window.desktop&&window.desktop.setZoom)window.desktop.setZoom(z);else h.style.zoom=z===1?'':z;if(PS.i18n)PS.i18n.set(o.lang||'ja')};setTimeout(()=>app.a11y(),500);app.uLabel=()=>UL[app.unit()];
 app.fmtN=(cm,extra)=>{const u=app.unit(),d=UD[u]+(extra||0);return (+(cm*UF[u]).toFixed(d)).toString()};
