@@ -302,7 +302,21 @@ function render0(){
   svg.dataset.tool=app.tool+(space?' pan':'');
 }
 E.pathD=pathD;
-E.render=()=>{if(svg&&app.st&&svg.clientWidth)render();if(app&&app.onSel)app.onSel()};
+E.render=()=>{if(svg&&app.st&&svg.clientWidth){render();miniUpd()}if(app&&app.onSel)app.onSel()};
+/* ミニマップ：2D の右下に全体の縮図。赤い枠が今見えている範囲。クリック・ドラッグでそこへ移動（表示 → ミニマップ） */
+let miniEl=null,miniKey='',miniT=0;
+function miniUpd(){const on=!!app.opt.mini;if(!on){if(miniEl)miniEl.hidden=true;return}const cv=document.getElementById('cv');if(!cv)return;
+  if(!miniEl){miniEl=document.createElement('div');miniEl.className='mini2';miniEl.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><g class="mp"></g><rect class="mv" vector-effect="non-scaling-stroke"/></svg>';cv.appendChild(miniEl);
+    let dn=false;const go=e=>{const s=miniEl.firstChild,m=s.getScreenCTM();if(!m)return;const p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),v=E.view;E.view={...v,x:q.x-v.w/2,y:q.y-v.h/2};E.render()};
+    miniEl.addEventListener('pointerdown',e=>{e.stopPropagation();dn=true;miniEl.setPointerCapture(e.pointerId);go(e)});miniEl.addEventListener('pointermove',e=>{if(dn)go(e)});miniEl.addEventListener('pointerup',()=>dn=false);miniEl.addEventListener('wheel',e=>e.stopPropagation(),{passive:true})}
+  miniEl.hidden=false;const L=app.st.pieces.filter(P=>!P.hidden&&P.pts&&P.pts.length>1),v=E.view;
+  /* パーツの形は 0.3 秒に1回だけ作り直す（ドラッグ中も軽い） */const now=performance.now(),k=L.length+'|'+L.map(P=>P.ox.toFixed(0)+','+P.oy.toFixed(0)+','+P.pts.length).join(';');let b=miniEl._b;
+  if(!b||(k!==miniKey&&now-miniT>300)){miniKey=k;miniT=now;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ds=L.map(P=>{const f=G.flat(P.pts);for(const p of f){x0=Math.min(x0,p.x+P.ox);y0=Math.min(y0,p.y+P.oy);x1=Math.max(x1,p.x+P.ox);y1=Math.max(y1,p.y+P.oy)}return'M'+f.map(p=>(p.x+P.ox).toFixed(1)+' '+(p.y+P.oy).toFixed(1)).join('L')+'Z'});if(!L.length){x0=-50;y0=-50;x1=50;y1=50}
+    b=miniEl._b={x0,y0,x1,y1};miniEl.querySelector('.mp').innerHTML=ds.map((d,i)=>`<path d="${d}" fill="${L[i].color||'#cfd3da'}"/>`).join('')}
+  const X0=Math.min(b.x0,v.x),Y0=Math.min(b.y0,v.y),X1=Math.max(b.x1,v.x+v.w),Y1=Math.max(b.y1,v.y+v.h),m=(X1-X0)*.04;miniEl.firstChild.setAttribute('viewBox',[X0-m,Y0-m,X1-X0+2*m,Y1-Y0+2*m].map(n=>n.toFixed(1)).join(' '));const r=miniEl.querySelector('.mv');r.setAttribute('x',v.x);r.setAttribute('y',v.y);r.setAttribute('width',v.w);r.setAttribute('height',v.h)}
+/* 選択範囲にズーム（⇧⌘0）：選んだパーツ（なければ全体）がちょうど入る倍率に */
+E.fitSel=()=>{const ids=new Set([app.sel.p,...(app.sel.multi||[])].filter(Boolean)),L=app.st.pieces.filter(P=>ids.has(P.id));if(!L.length){E.fit();E.render();return false}let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const P of L){const b=G.bbox(G.flat(P.pts));x0=Math.min(x0,b.x0+P.ox);y0=Math.min(y0,b.y0+P.oy);x1=Math.max(x1,b.x1+P.ox);y1=Math.max(y1,b.y1+P.oy)}
+  const r=svg.clientWidth/Math.max(1,svg.clientHeight),pad=Math.max(3,(x1-x0+y1-y0)*.06);let w=x1-x0+2*pad,h=y1-y0+2*pad;if(w/h<r)w=h*r;else h=w/r;E.view={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};E.render();return true};
 const H=e=>{const t=e.target;return{mxc:t.closest&&t.closest('[data-mxc]'),sac:t.closest&&t.closest('.sac'),bbh:t.closest&&t.closest('.bbh'),bbr:t.closest&&t.closest('.bbr'),ish:t.closest&&t.closest('.ish'),gl:t.closest&&t.closest('.glh'),rul:t.closest&&t.closest('.rul'),st:t.closest&&t.closest('.sth'),pr:t.closest&&t.closest('.prh'),tk:t.closest&&t.closest('.tkh'),bt:t.closest&&t.closest('.bth'),nt:t.closest&&t.closest('.nth'),pt:t.closest&&t.closest('.pt[data-p]'),hd:t.closest&&t.closest('.hd[data-p]'),eh:t.closest&&t.closest('.eh'),pc:t.closest&&t.closest('.pc'),sm:t.closest&&t.closest('.sm,.smh'),il:t.closest&&t.closest('.ilh'),lep:t.closest&&t.closest('.lep'),lcw:t.closest&&t.closest('.lcw'),cpm:t.closest&&t.closest('.cpm'),ctr:t.closest&&t.closest('.ctr'),ctr2:t.closest&&t.closest('.ctr2'),smend:t.closest&&t.closest('.smend'),tx:t.closest&&t.closest('.memo')}};
 function rectFrom(a,b,e){let w=b.x-a.x,h=b.y-a.y;if(e.shiftKey){const m=Math.max(Math.abs(w),Math.abs(h));w=Math.sign(w||1)*m;h=Math.sign(h||1)*m}
   if(e.altKey)return{x:a.x-Math.abs(w),y:a.y-Math.abs(h),w:2*Math.abs(w),h:2*Math.abs(h)};return{x:Math.min(a.x,a.x+w),y:Math.min(a.y,a.y+h),w:Math.abs(w),h:Math.abs(h)}}

@@ -32,12 +32,19 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none}`;
     if(tp.size===1){clearTimeout(lp&&lp.t);lp={id:e.pointerId,x:e.clientX,y:e.clientY,el,t:setTimeout(()=>{if(lp&&tp.size===1){const L=lp;lp=null;fireRight(L.el,L.x,L.y,L.id)}},LP_MS)};return}
     clearTimeout(lp&&lp.t);lp=null;
     if(el.id==='svg'&&tp.size===2){/* 1本目の指で始まった操作は取り消す */const [a,b]=[...tp.entries()];try{el.dispatchEvent(new PointerEvent('pointercancel',{pointerId:a[0],pointerType:'touch',bubbles:true,clientX:a[1].x,clientY:a[1].y}))}catch(_){}
-      pinch={d:Math.hypot(a[1].x-b[1].x,a[1].y-b[1].y)||1,mx:(a[1].x+b[1].x)/2,my:(a[1].y+b[1].y)/2};e.stopImmediatePropagation();e.preventDefault()}};
+      const d0=Math.hypot(a[1].x-b[1].x,a[1].y-b[1].y)||1;pinch={ids:[a[0],b[0]],d:d0,d0,zoomOn:false,mx:(a[1].x+b[1].x)/2,my:(a[1].y+b[1].y)/2,t0:performance.now(),mv:0,n:2};e.stopImmediatePropagation();e.preventDefault()}
+    else if(pinch&&tp.size===3){pinch.n=3;e.stopImmediatePropagation();e.preventDefault()}};
+  /* 指の動きは1コマに1回だけ描き直す（重くならない・ガタつかない） */let raf=0;const flush=()=>{raf=0;PS.editor.render()};
   const onMove=(e,el)=>{if(e.pointerType!=='touch'||!tp.has(e.pointerId))return;tp.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(lp&&lp.id===e.pointerId&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>LP_MOVE){clearTimeout(lp.t);lp=null}
-    if(pinch&&el.id==='svg'&&tp.size>=2){e.stopImmediatePropagation();e.preventDefault();const [a,b]=[...tp.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,svg=el,E=PS.editor;
-      /* ずらした分だけ動かしてから、指の真ん中を中心に拡大 */const r=svg.getBoundingClientRect(),v=E.view;E.view={...v,x:v.x-(mx-pinch.mx)/r.width*v.w,y:v.y-(my-pinch.my)/r.height*v.h};E.zoom(pinch.d/d,svgPt(svg,mx,my));pinch.d=d;pinch.mx=mx;pinch.my=my}};
-  const onUp=e=>{if(e.pointerType!=='touch')return;tp.delete(e.pointerId);if(lp&&lp.id===e.pointerId){clearTimeout(lp.t);lp=null}if(pinch){e.stopImmediatePropagation();if(tp.size<2)pinch=null;if(!tp.size)pinch=null}};
+    if(pinch&&el.id==='svg'&&tp.size>=2){e.stopImmediatePropagation();e.preventDefault();const a=tp.get(pinch.ids[0]),b=tp.get(pinch.ids[1]);if(!a||!b)return;const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,svg=el,E=PS.editor;pinch.mv+=Math.abs(mx-pinch.mx)+Math.abs(my-pinch.my)+Math.abs(d-pinch.d);
+      /* 2本指でずらすだけのときは倍率を変えない（指の間隔が 4% 以上変わったら拡大縮小を始める）＝スクロールがぶれない */if(!pinch.zoomOn&&Math.abs(d/pinch.d0-1)>.04){pinch.zoomOn=true}
+      /* ずらした分だけ動かしてから、指の真ん中を中心に拡大 */const r=svg.getBoundingClientRect(),v=E.view;E.view={...v,x:v.x-(mx-pinch.mx)/r.width*v.w,y:v.y-(my-pinch.my)/r.height*v.h};
+      if(pinch.zoomOn){const k=pinch.d/d,c=svgPt(svg,mx,my),v2=E.view,w=Math.max(5,Math.min(3000,v2.w*k)),rr=w/v2.w;E.view={x:c.x-(c.x-v2.x)*rr,y:c.y-(c.y-v2.y)*rr,w,h:v2.h*rr}}
+      pinch.d=d;pinch.mx=mx;pinch.my=my;if(!raf)raf=requestAnimationFrame(flush)}};
+  const onUp=e=>{if(e.pointerType!=='touch')return;tp.delete(e.pointerId);if(lp&&lp.id===e.pointerId){clearTimeout(lp.t);lp=null}if(pinch){e.stopImmediatePropagation();
+    /* 2本指でトンと叩く＝取り消し、3本指＝やり直し（ほとんど動かさず 0.3 秒以内に離したとき） */if(!tp.size&&performance.now()-pinch.t0<300&&pinch.mv<14){try{document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'z',code:'KeyZ',metaKey:/Mac|iP/.test(navigator.platform),ctrlKey:!/Mac|iP/.test(navigator.platform),shiftKey:pinch.n>=3,bubbles:true}))}catch(_){}}
+    if(!tp.size)pinch=null}};
   /* 3Dは親の要素が先に指を受け取って止めるので、文書全体の一番最初（キャプチャ）で見張る */
   const elOf=e=>{const t=e.target;return t&&t.closest?t.closest('#svg,#gl'):null};
   document.addEventListener('pointerdown',e=>{const el=elOf(e);if(el)onDown(e,el)},true);document.addEventListener('pointermove',e=>{const el=elOf(e)||(pinch&&document.getElementById('svg'));if(el)onMove(e,el)},true);

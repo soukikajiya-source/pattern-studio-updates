@@ -1,7 +1,7 @@
 {
- "version": "0.13.18",
+ "version": "0.13.19",
  "minShell": "0.5.0",
- "notes": "アバターに下着・インナー、座るポーズといす、体型ワンタッチ",
+ "notes": "ミニマップ・選択範囲にズーム・保存した表示・iPad 2本指の改善",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "fa33526db325afc0a80169f54975608d791d8f989b232dd4314176aa028cda37"
+   "sha256": "1c68f3857b6ef1d6eb4ba004b9c23266ec8969f96402ca2aedd91f86ce527ec2"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "a24d3182b3a1effad6269c92f6079d386c860ca5b1c457491d51b6c60b6c2433"
+   "sha256": "d3cfcf90d64f42e26be32da2f5d04a1c80cf6a81d95d11730bbb5fc16bee83ca"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "75c40e7deecd3715986de38b1ba15fdd1b0d25e64325de56aacfb00fcd4d4185"
+   "sha256": "0779316ad5cca935341db2891594c7915c54f98e4a7c0b6bb3e56a9ffb4a2275"
   },
   {
    "path": "js/cloth.js",
@@ -57,7 +57,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "3e865022561268389dc9d6774d415e58a9998a72eed2b593d88cfb085d27db28"
+   "sha256": "8835577d28637de5fe2cc64603c5a5174417106c8b2226e2077ad10e7de8a685"
   },
   {
    "path": "js/geom.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "26d3aad0416e880f5f45a7919b6e6dd7dbe7aff7b94562db21071fa2f4262c2d"
+   "sha256": "6a5aea2ff3a7fcbc6d4845c98add8ecb419278a2b9edd79309c95b1df340d23e"
   },
   {
    "path": "js/mhage.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/touch.js",
-   "sha256": "62123f403d0f3579c267fe575715ece54810cf3d044c657cc46e7d6b8f779192"
+   "sha256": "8ef4722d3eb0b11ad424f8dfb25ed6c201d4f54fafc7002d2daff9cd0bae9184"
   },
   {
    "path": "vendor/OrbitControls.js",
