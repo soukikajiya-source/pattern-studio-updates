@@ -1,7 +1,7 @@
 {
- "version": "0.13.17",
+ "version": "0.13.18",
  "minShell": "0.5.0",
- "notes": "縫い目の自動提案（左右対の反対側・長い辺のまとめ・まちがった組を除外）",
+ "notes": "アバターに下着・インナー、座るポーズといす、体型ワンタッチ",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "eeae450262f64b67d213081f4b59e4c52ea1e59f001d92daf691086f023ca89a"
+   "sha256": "a24d3182b3a1effad6269c92f6079d386c860ca5b1c457491d51b6c60b6c2433"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "2e04b186b576d26823be8e0a1599f0dc3e79a44c585ef347fbefd35dc8531bb0"
+   "sha256": "75c40e7deecd3715986de38b1ba15fdd1b0d25e64325de56aacfb00fcd4d4185"
   },
   {
    "path": "js/cloth.js",
