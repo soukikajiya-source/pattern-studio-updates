@@ -1,7 +1,7 @@
 {
- "version": "0.13.7",
+ "version": "0.13.8",
  "minShell": "0.5.0",
- "notes": "2Dアバターシルエット、Alt＋クリックで変形ダイアログ、⌘Dで回転などの繰り返し、Alt＋矢印で複製移動、ツールのダブルクリック、3Dのツール別右クリック",
+ "notes": "プロパティパネルをイラレの並びに（変形・アンカー・何も選んでいない時）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "87a669e2a2d0b467b3f02dd586bac59e0802cbe792cf125cf386ffb3ce972aa5"
+   "sha256": "76be7afa62f3e00562a0f6b629f74aa459ee7b3b975381654dc1e6e4265759bd"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "1a7f68ec69a34a53bb0528f33652e19b7f972c03d4e4311bc0e83f29ca916a39"
+   "sha256": "0d2ef70cb490cda27b0f95703fa23def9e047b7c589524f631203b87b38b1292"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c2b4b143a9502687b637ad30ba6b301a996649ac12284e44e784fbb8883530ef"
+   "sha256": "beb09f6694deab1333c789cd6890f20bb9d7f2ad8af419c51838a9f3d95dc97b"
   },
   {
    "path": "js/cloth.js",
