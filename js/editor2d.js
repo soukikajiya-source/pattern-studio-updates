@@ -274,7 +274,7 @@ function render0(){
     const H8={nw:[x0,y0],n:[xm,y0],ne:[x1,y0],e:[x1,ym],se:[x1,y1],s:[xm,y1],sw:[x0,y1],w:[x0,ym]};
     s+=`<rect class="bbx" x="${x0}" y="${y0}" width="${b.w}" height="${b.h}" stroke-width="${sw(1)}"/>`;
     for(const k of ['nw','ne','se','sw'])s+=`<circle class="bbr" data-h="${k}" cx="${H8[k][0]+(k.includes('w')?-1:1)*hs*2.2}" cy="${H8[k][1]+(k.includes('n')?-1:1)*hs*2.2}" r="${hs*2.6}"/>`;
-    for(const k in H8)s+=`<rect class="bbh" data-h="${k}" x="${H8[k][0]-hs}" y="${H8[k][1]-hs}" width="${hs*2}" height="${hs*2}" stroke-width="${sw(1)}"/>`}
+    for(const k in H8)s+=`<rect class="bbh" data-h="${k}" x="${H8[k][0]-hs}" y="${H8[k][1]-hs}" width="${hs*2}" height="${hs*2}" stroke-width="${sw(1)}"/>`;if(drag&&drag.k==='bbs'&&drag.wh)s+=`<text class="len" x="${xm}" y="${y1+hs*5}" text-anchor="middle" font-size="${fs(12)}">${drag.wh[0].toFixed(1)} × ${drag.wh[1].toFixed(1)} cm</text>`}
   s+=GRID;
   if(E.alignG&&(drag||pen||hover||cdraft))for(const g of E.alignG)s+=g.a?(()=>{const dx=g.to.x-g.o.x,dy=g.to.y-g.o.y,l=Math.hypot(dx,dy)||1,ex=dx/l*30*u,ey=dy/l*30*u;return `<line class="sgd" x1="${g.o.x-ex}" y1="${g.o.y-ey}" x2="${g.to.x+ex}" y2="${g.to.y+ey}" stroke-width="${sw(g.ref?2.2:1)}"/>`})():g.x!=null?`<line class="sgd" x1="${g.x}" y1="${Math.min(g.o.y,(E.snapHit||g.o).y)-20*u}" x2="${g.x}" y2="${Math.max(g.o.y,(E.snapHit||g.o).y)+20*u}" stroke-width="${sw(1)}"/>`:`<line class="sgd" x1="${Math.min(g.o.x,(E.snapHit||g.o).x)-20*u}" y1="${g.y}" x2="${Math.max(g.o.x,(E.snapHit||g.o).x)+20*u}" y2="${g.y}" stroke-width="${sw(1)}"/>`;
   /* Option(Alt)＋ドラッグで複製中：イラレと同じく元の形をその場に残して見せる（動いているのがコピー） */
@@ -421,9 +421,9 @@ function down(e){
   if(pre&&pre.k==='dartp'&&e.button===0&&!space){dartApply();return}
   if(pre&&pre.k==='pleatp'&&e.button===0&&!space){if(pre.stage===1){pre.stage=2;pleatHint();render()}else pleatApply();return}
   /* ダブルクリック（自前で判定：1回目のクリックで画面が描き直されると、ブラウザの dblclick が来ないため） */
-  if(e.button===0&&tool==='select'){const now=performance.now(),ld=E._ld;E._ld={t:now,x:e.clientX,y:e.clientY};if(ld&&now-ld.t<420&&Math.hypot(e.clientX-ld.x,e.clientY-ld.y)<6){E._ld=null;
-      const P=!h.il&&!h.gl&&!h.tx?((h.pc||h.eh)?pc((h.pc||h.eh).dataset.p):pieceAt(q)):null;if(P&&E.iso!==P.id){E.iso=P.id;app.select({type:'piece',p:P.id});app.hint(`編集モード：「${P.name}」だけを触れます（Esc か何もない所をダブルクリックで戻る）`);render();return}
-      if(!P&&E.iso&&!h.il){E.iso=null;app.hint('編集モードを終わりました');render();return}}}
+  if(e.button===0&&(tool==='select'||(tool==='direct'&&E.iso))){const now=performance.now(),ld=E._ld;E._ld={t:now,x:e.clientX,y:e.clientY};if(ld&&now-ld.t<420&&Math.hypot(e.clientX-ld.x,e.clientY-ld.y)<6){E._ld=null;
+      const P=!h.il&&!h.gl&&!h.tx?((h.pc||h.eh)?pc((h.pc||h.eh).dataset.p):pieceAt(q)):null;if(P&&E.iso!==P.id){const pt0=app.tool;if(pt0!=='direct'&&app.opt.dblAnchor!==false){app.setTool('direct');E.isoTool=pt0}E.iso=P.id;app.select({type:'piece',p:P.id});app.hint(`アンカー編集モード：「${P.name}」の点や線を直接動かせます（Esc か何もない所をダブルクリックで戻る）`);render();return}
+      if(!P&&E.iso&&!h.il){E.isoEnd();app.hint('編集モードを終わりました');render();return}}}
   if(app.opt.selPathOnly&&tool==='select'&&h.pc&&!h.pc.classList.contains('plh')&&!h.eh&&!h.ctr)h.pc=null;/* 環境設定：選択範囲をパスに制限 */
   if(down2(e,q,h))return;if(tool==='ptrans')tool='select';
   if(pre&&pre.k==='slash'&&e.button===0&&!space){const qa=local(pre.P,q);
@@ -870,7 +870,7 @@ function move(e){
     if(e.shiftKey){const m=(hk.length===2)?(Math.abs(sx)>Math.abs(sy)?sx:sy):(hk==='n'||hk==='s'?sy:sx);sx=Math.sign(sx||1)*Math.abs(m);sy=Math.sign(sy||1)*Math.abs(m)}
     if(Math.abs(sx)<.02)sx=.02*Math.sign(sx||1);if(Math.abs(sy)<.02)sy=.02*Math.sign(sy||1);
     const o=e.altKey?{x:b.cx,y:b.cy}:{x:hk.includes('w')?b.x0+b.w:hk.includes('e')?b.x0:b.cx,y:hk.includes('n')?b.y0+b.h:hk.includes('s')?b.y0:b.cy};
-    scalePiece(P,orig,o,sx,sy);drag.moved=true;app.hint(`横 ${(sx*100).toFixed(1)}%・縦 ${(sy*100).toFixed(1)}%（Shiftで縦横同じ・Altで中心から）`);render();return}
+    scalePiece(P,orig,o,sx,sy);drag.moved=true;drag.wh=[Math.abs(ow*sx),Math.abs(oh*sy)];app.hint(`幅 ${app.fmtL?app.fmtL(drag.wh[0]):drag.wh[0].toFixed(1)}・高さ ${app.fmtL?app.fmtL(drag.wh[1]):drag.wh[1].toFixed(1)}（横 ${(sx*100).toFixed(1)}%・縦 ${(sy*100).toFixed(1)}%）Shiftで縦横比を保つ・Altで中心から`);render();return}
   if(drag.k==='scl'){const {P,orig,c,o,d0,v0}=drag;let sx,sy;if(e.shiftKey){sx=Math.abs(v0.x)>.3?(q.x-c.x)/v0.x:1;sy=Math.abs(v0.y)>.3?(q.y-c.y)/v0.y:1}else{sx=sy=Math.hypot(q.x-c.x,q.y-c.y)/d0}
     sx=Math.max(.05,Math.min(20,sx));sy=Math.max(.05,Math.min(20,sy));scalePiece(P,orig,o,sx,sy);drag.sx=sx;drag.sy=sy;drag.moved=true;app.hint(`拡大縮小 横 ${(sx*100).toFixed(1)}%・縦 ${(sy*100).toFixed(1)}%（Shiftで縦横べつべつ）`);render();return}
   if(drag.k==='move'){let dx=q.x-drag.q0.x,dy=q.y-drag.q0.y;if(e.shiftKey)[dx,dy]=c45(dx,dy);
@@ -1016,7 +1016,7 @@ function closePen(open){const pen0=pen,pts=pen.pts;pen=null;
   if(open){if(pts.length<2){render();return}app.apply(()=>{const host=pieceAt(pts[0]);const O=PS.newPiece('線',[],{kind:'line',open:true,fabric:null,color:'none',lyr:host?host.lyr:undefined});delete O.lines;O.pts=pts.map(p=>{const q=G.P(p.x,p.y);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});app.hint('線（オープンパス）を作成しました');return}
   if(pts.length<3){render();return}const b=G.bbox(G.flat(pts));
   app.apply(()=>{const P=PS.newPiece('パーツ'+(app.st.pieces.length+1),[],{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45});P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});app.hint('パーツを作成しました')}
-E.chaining=()=>!!(pre&&pre.chain);E.cancel=()=>{if(E.iso){E.iso=null;app.hint('編集モードを終わりました')}app.connecting=null;pre=null;if(pen&&pen.pts.length>=2){closePen(true)}pen=null;cdraft=null;E.pivot=null;app.pending=null;app.multi=null;E.render()};
+E.chaining=()=>!!(pre&&pre.chain);E.isoEnd=()=>{const t=E.isoTool;E.isoTool=null;E.iso=null;if(t&&app.tool==='direct')app.setTool(t)};E.cancel=()=>{if(E.iso){E.isoEnd();app.hint('編集モードを終わりました')}app.connecting=null;pre=null;if(pen&&pen.pts.length>=2){closePen(true)}pen=null;cdraft=null;E.pivot=null;app.pending=null;app.multi=null;E.render()};
 E.finishPen=()=>{if(pen)closePen(true)};
 E.drawing=()=>!!pen;
 E.setSpace=v=>{space=v;if(svg)svg.dataset.tool=app.tool+(space?' pan':'')};
@@ -1040,7 +1040,7 @@ E.init=(el,a)=>{svg=el;app=a;{const d=document.createElement('div');d.id='info2d
     if(h.tx){const T=(app.st.texts||[]).find(x=>x.id===h.tx.dataset.t);if(T){memoEdit(T,false);return}}
     const isoP=app.tool==='select'&&!h.il&&!h.gl?((h.pc||h.eh)?pc((h.pc||h.eh).dataset.p):pieceAt(toSvg(e))):null;
     if(isoP){const P=isoP;E.iso=P.id;app.hint(`編集モード：「${P.name}」だけを触れます（Esc か何もない所をダブルクリックで戻る）`);render();return}
-    if(E.iso&&!isoP&&!h.pc&&!h.eh&&!h.il&&!h.pt){E.iso=null;app.hint('編集モードを終わりました');render()}});
+    if(E.iso&&!isoP&&!h.pc&&!h.eh&&!h.il&&!h.pt){E.isoEnd();app.hint('編集モードを終わりました');render()}});
   svg.addEventListener('wheel',e=>{e.preventDefault();if(pre&&pre.k==='pleatp'&&!e.ctrlKey&&!e.metaKey){if(e.shiftKey)app.opt.pleatW=Math.max(.2,+((app.opt.pleatW||2)+((e.deltaY||e.deltaX)<0?.25:-.25)).toFixed(2));else app.opt.pleatN=Math.max(1,Math.min(60,pleatN()+(e.deltaY<0?1:-1)));pleatHint();render();return}if(pre&&pre.k==='dartp'&&!e.ctrlKey&&!e.metaKey){const w=Math.max(.2,+(dartW(pre)+(e.deltaY<0?.25:-.25)).toFixed(2));pre.typed='';if(pre.tool==='dart')app.opt.dartW=w;else app.opt.tuckW=w;dartHint();render();return}const q=toSvg(e);E.zoom(Math.exp(-e.deltaY*.0015),q)},{passive:false});
   new ResizeObserver(()=>E.render()).observe(svg)};
 /* ---------- 混ざった選択（イラレと同じ：パーツ・内部線・ガイドをいっしょに選んで、いっしょに動かす・消す） ---------- */

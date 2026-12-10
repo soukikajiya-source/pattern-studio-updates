@@ -1,7 +1,7 @@
 {
- "version": "0.13.26",
+ "version": "0.13.27",
  "minShell": "0.5.0",
- "notes": "3D表示モード・縫い線ドラッグ・3Dミニプレビュー・ミニマップ",
+ "notes": "選択ツール・ダイレクト選択の強化",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "ebe3fa3bc3fa86cc1d87a64c5c8ba0ea4ee978d975495db0c1bd5f79c2c6e9b9"
+   "sha256": "05fc0c47f0ec110ad44c06a7810281d57249f1c2b6371009a74d19370108d849"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "9e75dec34e3858e3b5a265bcdb0535bc004753bc95bd75e6fed12a52e32da4cd"
+   "sha256": "54bb8c36e16578bdf9cc7651cde043a4e4c103e68d9af41c97c224747f8fa11f"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c814091536a809917f1abd06e509ba258e7871718e6482bbe5ef8992e932186c"
+   "sha256": "3863ea0010cad50d37e81b947e57a84779e5f15fc2ed2d43d7685e3009961861"
   },
   {
    "path": "js/cloth.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "56f285b54d9696005e0c18ede4360f6ee8a648357efc83743f6fc3947f05d1c9"
+   "sha256": "62af48aa6e3760df866c487ba3654adb3116877bb521e1978aff3528c688ac86"
   },
   {
    "path": "js/fit.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "b2117e509a43d6379de83df2563600f6bd8cdaf980707e2231f1d25e6ffab21a"
+   "sha256": "9f383c218fd9da291c6c112ec612dd3123470909238bf33179d23901ed74d7d2"
   },
   {
    "path": "js/mhage.js",
