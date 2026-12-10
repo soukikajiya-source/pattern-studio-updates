@@ -1,7 +1,7 @@
 {
- "version": "0.13.42",
+ "version": "0.13.43",
  "minShell": "0.5.0",
- "notes": "アイテム自動生成7種",
+ "notes": "AAMA DXF・BOM・PLM XML・パーツごとPDF",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,15 +21,15 @@
   },
   {
    "path": "index.html",
-   "sha256": "5e381696053c6e1da5990d98c8eb2eb76a1f6cf9b77a0197b9692f08bfd801cf"
+   "sha256": "ad1fc8b0657afa1be67078baec5ef42db96c9818d13d59cc5df05901c5a9b0eb"
   },
   {
    "path": "js/ai.js",
-   "sha256": "8a1c57fb33aff86951b6d87839771f077ecd9e6232fa9d903c0bc7bd0ccbbf1c"
+   "sha256": "1531c8b318a53b908a79ea8010f74f52d3456a097008ad9954b1b53f8ce9f10c"
   },
   {
    "path": "js/app.js",
-   "sha256": "ad5cf81a4137ce015b2ffd777a586f6f6e2585c309468e3b3cecbea2597134aa"
+   "sha256": "0549d7590fad8075678c4e01bfc5fe28b5815a4c4133b95a6740375c67f66bd7"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "e41c9a67dfe03e97cdbf94f8eb689477fe487f0ab0acc4aae3ac1cabd5b313ef"
+   "sha256": "0c34c05b58cf5d8610c2941d26a0c1b2190fdb00da10e3b2ad55099dd58a9581"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "3cd6202003b6665cc47064a06adae82754b7c24e4fac5001ada8efbd602f3434"
+   "sha256": "38f2e47ea5d43b374d3d5c7ea0bfb9e54dd0a56a257ed5036140a5e632c60cba"
   },
   {
    "path": "js/mhage.js",
@@ -125,7 +125,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "80775dac3ce212f2491f6e30e71b2688cb699706efcc545754a87b892a7d334a"
+   "sha256": "58cf1acc17d818a594db7210f3e8c9ebcb70cacc423625f0eeab4210bb6c9ab0"
   },
   {
    "path": "js/roles.js",

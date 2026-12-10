@@ -57,7 +57,13 @@ function pdfBytes(opt){opt=opt||{};const D=shapes(opt);if(!D)return null;const W
   const embN=add({dict:`<< /Type /EmbeddedFile /Subtype /application#2Fjson /Filter /ASCIIHexDecode /Length ${hx.length} >>`,bytes:enc.encode(hx)}),fsN=add(`<< /Type /Filespec /F (pattern-studio.json) /UF (pattern-studio.json) /EF << /F ${embN} 0 R >> /Desc (Pattern Studio project) >>`);
   objs[cat-1]=`<< /Type /Catalog /Pages ${pagesN} 0 R /PSProject ${embN} 0 R /Names << /EmbeddedFiles << /Names [(pattern-studio.json) ${fsN} 0 R] >> >> /OCProperties << /OCGs [${ocN.map(n=>n+' 0 R').join(' ')}] /D << /Order [${ocN.map(n=>n+' 0 R').join(' ')}] /ON [${ocN.map(n=>n+' 0 R').join(' ')}] >> >> >>`;
   const RES=`/Font << /F1 ${fontN} 0 R >> /Properties << ${ocN.map((n,i)=>`/oc${i} ${n} 0 R`).join(' ')} >>`;
-  if(!opt.tile){
+  if(opt.perPiece){/* パーツごとに1ページ（アートボード）：型紙全体を部品（XObject）にして、各ページはそのパーツの範囲（まわり 1.5cm）だけを実寸で見せる */
+    const cb=enc.encode(content);objs[contN-1]={dict:`<< /Type /XObject /Subtype /Form /BBox [0 0 ${f(W)} ${f(H)}] /Resources << ${RES} >> /Length ${cb.length} >>`,bytes:cb};
+    const BB=D.list.map(S=>{const pts=[...(S.cut||[]),S.start,...S.segs.map(q=>q.l||q.c[2])].filter(Boolean);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of pts){const x=(q.x-D.x0)*K,y=(D.y0+D.h-q.y)*K;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return[x0,y0,x1,y1]});
+    const kids=[],M=1.5*K;BB.forEach((b,pi)=>{const x0=b[0]-M,y0=b[1]-M,pw=b[2]-b[0]+2*M,ph=b[3]-b[1]+2*M;const pc=`q 1 0 0 1 ${f(-x0)} ${f(-y0)} cm /Fm0 Do Q\n`;const pb=enc.encode(pc),cn=add({dict:`<< /Length ${pb.length} >>`,bytes:pb}),pn=add('');
+      objs[pn-1]=`<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /ArtBox [0 0 ${f(pw)} ${f(ph)}] /Resources << ${RES} /XObject << /Fm0 ${contN} 0 R >> >> /Contents ${cn} 0 R >>`;kids.push(pn)});
+    objs[pagesN-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;objs[pageN-1]='<< >>';
+  }else if(!opt.tile){
   objs[pagesN-1]=`<< /Type /Pages /Kids [${pageN} 0 R] /Count 1 >>`;
   objs[pageN-1]=`<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${f(W)} ${f(H)}] /ArtBox [0 0 ${f(W)} ${f(H)}] /Resources << ${RES} >> /Contents ${contN} 0 R >>`;
   const cb=enc.encode(content);objs[contN-1]={dict:`<< /Length ${cb.length} >>`,bytes:cb};
@@ -110,6 +116,7 @@ function printDlg(){const app=X().app,o=app.opt.prt||{paper:'A4',land:false,mode
   d.querySelector('[data-x]').onclick=()=>d.remove();d.addEventListener('keydown',e=>{if(e.key==='Escape')d.remove()});
   f.onsubmit=e=>{e.preventDefault();const v=read();app.opt.prt=v;X().store.set('opt',app.opt);d.remove();const b=pdfBytes({...v,sa:v.inc.cut!==false,tile:v.mode==='tile'?(v.land?'A4L':'A4'):null});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,v.mode==='tile'?`_${v.paper}分割.pdf`:'.pdf'),'application/pdf');toast(v.mode==='tile'?`${v.paper} 分割の PDF を書き出しました（実際のサイズ・100% で印刷してください）`:'実寸の PDF を書き出しました')}}
 function exportTile(land){const b=pdfBytes({tile:land?'A4L':'A4'});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,'_A4分割.pdf'),'application/pdf');toast('A4 分割の PDF を書き出しました（実際のサイズ・100% で印刷してください）')}
+function exportPerPiece(){const b=pdfBytes({perPiece:true});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,'_parts.pdf'),'application/pdf')}
 function exportAI(ext){const b=pdfBytes();if(!b){toast('パーツがありません');return}download(b,fname(ext||'ai'),ext==='pdf'?'application/pdf':'application/postscript')}
 
 /* ---------- レイヤー付き SVG（実寸。イラストレーターで開くとグループ名がレイヤーになる） ---------- */
@@ -391,5 +398,5 @@ function linkMenu(btn){if(LK.h){stopLink();return}document.querySelectorAll('.ct
 function initLink(){const head=document.getElementById('expBtn')||document.getElementById('export');if(!head||document.getElementById('aiLink'))return;const b=document.createElement('button');b.className='btn';b.id='aiLink';head.after(b);b.onclick=()=>linkMenu(b);linkUI()}
 setTimeout(initLink,0);addEventListener('load',initLink);
 
-PS.ai={labelOf,printDlg,dxfData,exportTile,aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
+PS.ai={exportPerPiece,labelOf,printDlg,dxfData,exportTile,aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
 })();
