@@ -10,7 +10,7 @@ const pc=id=>app.st.pieces.find(p=>p.id===id);
 const pieceAt=(q,lines)=>{for(let k=app.st.pieces.length-1;k>=0;k--){const P=app.st.pieces[k];if(P.hidden)continue;if(P.kind==='line'){if(!lines)continue;const d=G.nearestAnchorEdge(P,q.x-P.ox,q.y-P.oy);if(d&&Math.hypot(d.x-(q.x-P.ox),d.y-(q.y-P.oy))<5*px())return P;continue}if(G.inside(G.flat(P.pts),q.x-P.ox,q.y-P.oy))return P}return null};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const px=()=>E.view.w/Math.max(1,svg.clientWidth);
-const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};E.toSvg=toSvg;
 const st0=()=>app.st;const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let hovA=null,hovKey='';const HOVT=['direct','curve','aadd','adel','aconv','pen','seg','notch','sew','msew','stitch','iline','dart','tuck','pleat','select'],HOVE=['direct','curve','aadd','seg','notch','sew','msew','stitch','dart','tuck','pleat'];const local=(P,q)=>({x:q.x-P.ox,y:q.y-P.oy});
 /* カーブツール：なめらかな点（auto）のハンドルを、となりの2点から自動で決める（イラストレーターの曲線ツールと同じ考え方） */
 const autoH=(pts,i,closed)=>{const n=pts.length,p=pts[i];if(!p||!p.auto)return;const a=closed||i>0?pts[(i-1+n)%n]:null,b=closed||i<n-1?pts[(i+1)%n]:null;
@@ -133,6 +133,7 @@ const selCol=P=>E.readable(app.opt.selMode==='custom'?(app.opt.selColor||'#ffb84
 const gZ=g=>g.z??(1e5+(app.st.guides||[]).indexOf(g));E.gZ=gZ;
 /* ドラッグ中は1フレームに1回だけ描き直す（マウスの細かいイベントごとに描くとカクつく） */let inMove=false,rq=0;function render(){if(inMove){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render0()});return}if(rq){cancelAnimationFrame(rq);rq=0}render0()}
 function render0(){
+  if(E.preRender)E.preRender();
   {const u2=document.getElementById('u2d');if(u2&&u2.textContent!==app.uLabel())u2.textContent=app.uLabel()}
   E.view.h=E.view.w*svg.clientHeight/Math.max(1,svg.clientWidth);const v=E.view,S=app.sel,st=app.st,u=px(),_sc=svg.style.getPropertyValue('--sel'),_nc=selCol(S&&S.p&&st.pieces.find(P=>P.id===S.p));if(_sc!==_nc)svg.style.setProperty('--sel',_nc);const _u=0,sw=k=>(k*u).toFixed(3),LW=E.lineWpx()/1.2,lw=k=>(k*u*LW).toFixed(3),fs=k=>(k*u).toFixed(2);
   svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);
@@ -425,8 +426,8 @@ function down(e){
   /* ダブルクリック（自前で判定：1回目のクリックで画面が描き直されると、ブラウザの dblclick が来ないため） */
   if(e.button===0&&(tool==='select'||(tool==='direct'&&E.iso))){const now=performance.now(),ld=E._ld;E._ld={t:now,x:e.clientX,y:e.clientY};if(ld&&now-ld.t<420&&Math.hypot(e.clientX-ld.x,e.clientY-ld.y)<6){E._ld=null;
       if(h.tx){const T=(app.st.texts||[]).find(x=>x.id===h.tx.dataset.t);if(T){app.select({type:'text',t:T.id});memoEdit(T,false);return}}
-      const P=!h.il&&!h.gl&&!h.tx?((h.pc||h.eh)?pc((h.pc||h.eh).dataset.p):pieceAt(q)):null;if(P&&E.iso!==P.id){const pt0=app.tool;if(pt0!=='direct'&&app.opt.dblAnchor!==false){app.setTool('direct');E.isoTool=pt0}E.iso=P.id;app.select({type:'piece',p:P.id});app.hint(`アンカー編集モード：「${P.name}」の点や線を直接動かせます（Esc か何もない所をダブルクリックで戻る）`);render();return}
-      if(!P&&E.iso&&!h.il){E.isoEnd();app.hint('編集モードを終わりました');render();return}}}
+      const P=!h.il&&!h.gl&&!h.tx?((h.pc||h.eh)?pc((h.pc||h.eh).dataset.p):pieceAt(q)):null;if(P&&P.grp&&app.grpIsoEnter&&app.grpIsoEnter(P))return;if(P&&E.iso!==P.id){const pt0=app.tool;if(pt0!=='direct'&&app.opt.dblAnchor!==false){app.setTool('direct');E.isoTool=pt0}E.iso=P.id;app.select({type:'piece',p:P.id});app.hint(`アンカー編集モード：「${P.name}」の点や線を直接動かせます（Esc か何もない所をダブルクリックで戻る）`);render();return}
+      if(!P&&E.iso&&!h.il){E.isoEnd();app.hint('編集モードを終わりました');render();return}if(!P&&E.isoG){app.grpIsoExit();return}}}
   if(app.opt.selPathOnly&&tool==='select'&&h.pc&&!h.pc.classList.contains('plh')&&!h.eh&&!h.ctr)h.pc=null;/* 環境設定：選択範囲をパスに制限 */
   if(down2(e,q,h))return;if(tool==='ptrans')tool='select';
   if(pre&&pre.k==='slash'&&e.button===0&&!space){const qa=local(pre.P,q);
@@ -494,7 +495,7 @@ function down(e){
       app.select(mixMake({...M0,P:L}));return}
     if(el){let P=pc(el.dataset.p);const snap0=JSON.stringify(app.st);
       /* Alt（Option）＋ドラッグで複製：イラレと同じく、離したときに Alt を押していれば複製（途中で押してもよい） */
-      {const keep=app.sel.type==='piece'&&[app.sel.p,...(app.sel.multi||[])].includes(P.id)&&((app.sel.multi||[]).length||(app.sel.gx||[]).length||(app.sel.xtra||[]).length);const grp=P.grp?app.st.pieces.filter(Q=>Q.grp===P.grp&&Q!==P).map(Q=>Q.id):[];
+      {const keep=app.sel.type==='piece'&&[app.sel.p,...(app.sel.multi||[])].includes(P.id)&&((app.sel.multi||[]).length||(app.sel.gx||[]).length||(app.sel.xtra||[]).length);const grp=P.grp&&app.grpMembers?app.grpMembers(P).filter(id=>id!==P.id):[];
         if(!keep)app.select({type:'piece',p:P.id,multi:grp})}if(P.locked){app.hint('このパーツはロックされています（右クリック→ロック解除）');return}drag={k:'move',P,q0:q,gp:grabPt(P,q,h),o:{x:P.ox,y:P.oy},snap:snap0,dup:false,alt0:e.altKey,mt:app.st.pieces.filter(Q=>Q!==P&&!Q.locked&&((P.conn&&Q.conn===P.conn)||[app.sel.p,...(app.sel.multi||[])].includes(Q.id))).map(Q=>({Q,x:Q.ox,y:Q.oy}))};{const M=mixMoveList();M.PZ=[];if(M.GG.length||M.L.length)drag.ex=M}return}
     app.select({type:null});drag={k:'marq',a:q,add:e.shiftKey};return}
   if(tool==='direct'){
@@ -1037,7 +1038,7 @@ function closePen(open){const pen0=pen,pts=pen.pts;pen=null;
   if(open){if(pts.length<2){render();return}app.apply(()=>{const host=pieceAt(pts[0]);const O=PS.newPiece('線',[],{kind:'line',open:true,fabric:null,color:'none',lyr:host?host.lyr:undefined});delete O.lines;O.pts=pts.map(p=>{const q=G.P(p.x,p.y);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});app.hint('線（オープンパス）を作成しました');return}
   if(pts.length<3){render();return}const b=G.bbox(G.flat(pts));
   app.apply(()=>{const P=PS.newPiece('パーツ'+(app.st.pieces.length+1),[],{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45});P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});app.hint('パーツを作成しました')}
-E.chaining=()=>!!(pre&&pre.chain);E.isoEnd=()=>{const t=E.isoTool;E.isoTool=null;E.iso=null;if(t&&app.tool==='direct')app.setTool(t)};E.cancel=()=>{if(E.iso){E.isoEnd();app.hint('編集モードを終わりました')}app.connecting=null;pre=null;if(pen&&pen.pts.length>=2){closePen(true)}pen=null;cdraft=null;E.pivot=null;app.pending=null;app.multi=null;E.render()};
+E.chaining=()=>!!(pre&&pre.chain);E.isoEnd=()=>{const t=E.isoTool;E.isoTool=null;E.iso=null;if(t&&app.tool==='direct')app.setTool(t)};E.cancel=()=>{if(E.iso){E.isoEnd();app.hint('編集モードを終わりました')}else if(E.isoG&&app.grpIsoExit)app.grpIsoExit();app.connecting=null;pre=null;if(pen&&pen.pts.length>=2){closePen(true)}pen=null;cdraft=null;E.pivot=null;app.pending=null;app.multi=null;E.render()};
 E.nearNotch=q=>{const u=px();let bd=7*u,best=null;for(const Q of app.st.pieces){if(Q.hidden)continue;for(const N of Q.notches||[]){const g=G.atDist(Q,N.a,N.d);if(!g)continue;const d=Math.hypot(g.x+Q.ox-q.x,g.y+Q.oy-q.y);if(d<bd){bd=d;best={Q,N}}}}return best};E.zoomPct=(p,c)=>{const sv=document.getElementById('svg');if(!sv||!sv.clientWidth)return;const w=sv.clientWidth/(96/2.54)*100/p;E.zoom(w/E.view.w,c);render()};E.wrapT=wrapT;E.finishPen=()=>{if(pen)closePen(true)};E.penKey=e=>{if(!pen||!pen.pts.length||e.metaKey||e.ctrlKey||e.altKey)return false;const k=e.key;
   if(/^[0-9.]$/.test(k)){pen.typed=(pen.typed||'')+k;app.hint(`長さ ${pen.typed} cm（Enter で今の向きに点を置く・Backspace で消す）`);render();return true}
   if(k==='Backspace'&&pen.typed){pen.typed=pen.typed.slice(0,-1);render();return true}

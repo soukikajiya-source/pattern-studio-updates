@@ -1,7 +1,7 @@
 {
- "version": "0.13.35",
+ "version": "0.13.36",
  "minShell": "0.5.0",
- "notes": "素材ライブラリ・対称チェック・回転対称",
+ "notes": "3Dで付属品を付ける・付属品ライブラリ・付属品の重さ・ファスナーの長さ",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "2ea87005774b0bc5ac10fbe674613e9bd2654168e48b395a5188179415a2649a"
+   "sha256": "9a76b9fc10ca65998c4a2309daa06602dc53a1aaf8e6ccfea191978cb5f0cc26"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2e08d333e0486e48dd9dd0f437644aa0b3df15f0b61bacb3b63112fe5854f278"
+   "sha256": "0a110509f6f658130c1a785f4c695c4eecdb7162a3ee698a285a7aa79322d868"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "21ba847151e98b8c5e4b2de9407348aeb8a3ae19f15a644c831a9caee73aae67"
+   "sha256": "ff2aac97ce2b8143b5f42283c5fcb6c2cde3f98d44dbe4c1cb7eb4567075e552"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "8dec6fe68edfa3e4c44c8c4b21eabbb4951d4c498b2005be1c68480480a56e01"
+   "sha256": "40ccb40188881b57fbe3d4f0600ee8fa33e93d93093cabd2daacc55aba4a0ffb"
   },
   {
    "path": "js/cursor.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "a123c8eac8f39aca94e2b318279d56faa2ef1be7bfe734b665e3c9c13144e9d5"
+   "sha256": "84a86befda8af99520f111f03bfd2dae6c45507ce3254fa8f0ef295fe8312103"
   },
   {
    "path": "js/fit.js",
