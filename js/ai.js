@@ -17,6 +17,8 @@ function packShift(ps,o){const g=G(),gap=1.2,B=ps.map(P=>{const F=((P.sa>0||Obje
   for(let k=1;k<=6;k++){const lim=Math.max(PW*k,...B.map(b=>b.w))+.01;let x=0,y=0,rh=0,mx=0;const pos=new Map();for(const b of B){if(x>0&&x+b.w>lim){x=0;y+=rh+gap;rh=0}pos.set(b.P.id,{dx:x-b.x,dy:y-b.y});x+=b.w+gap;rh=Math.max(rh,b.h);mx=Math.max(mx,x)}const H=y+rh,nc=Math.ceil(mx/PW),nr=Math.ceil(H/PH);let n=0;for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){const X0=c*PW,Y0=r*PH;if(B.some(b=>{const q=pos.get(b.P.id),bx=b.x+q.dx,by=b.y+q.dy;return bx<X0+PW&&bx+b.w>X0&&by<Y0+PH&&by+b.h>Y0}))n++}if(!best||n<best.n)best={n,pos}}
   return best.pos}
 const PAPER={A4:[21,29.7],A3:[29.7,42],B4:[25.7,36.4],B5:[18.2,25.7],Letter:[21.59,27.94]};
+/* パーツのラベル（イラレ・CAD の型紙と同じ）：品番・サイズ・裁断枚数と生地・寸法 */
+function labelOf(P,b){const st=X().app.st,gr=st.grading,cn=P.cutN??(P.link?'2':'1'),CN={'1':'×1','2':'×2（左右対称）','2s':'×2','4':'×4','0':'裁断しない'}[cn]||'×'+cn,CM={lining:'裏地',fuse:'芯',contrast:'別布'}[P.cutM]||'表地';return[(st.doc||{}).style,gr&&gr.active?`サイズ ${gr.active}`:'',`${CM} ${CN}`,`${b.w.toFixed(1)} × ${b.h.toFixed(1)} cm`].filter(Boolean).join('　')}
 function shapes(o){o=o||{};const g=G(),ps=pieces();if(!ps.length)return null;const out=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const SH=o.pack?packShift(ps,o):null;
   const ext=p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)};
   for(const P of ps){const sh=SH?SH.get(P.id):null,T=sh?p=>({x:p.x+sh.dx,y:p.y+sh.dy}):p=>({x:p.x+P.ox,y:p.y+P.oy}),n=P.pts.length;
@@ -26,7 +28,7 @@ function shapes(o){o=o||{};const g=G(),ps=pieces();if(!ps.length)return null;con
     const b=g.bbox(FL),gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cy=b.cy+b.h*.12;
     const notches=[];for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);notches.push([T(q),T({x:q.x+q.nx*L,y:q.y+q.ny*L})])}}
     out.push({P,folds,start:T(P.pts[0]),segs,cut:SP,lines:(P.lines||[]).map(L=>[T(L.a),T(L.b)]),notches,grain:[{x:b.cx-gx,y:cy-gy},{x:b.cx+gx,y:cy+gy}],name:{x:b.cx,y:b.cy-b.h*.08,s:P.name||'',h:Math.max(.8,Math.min(1.6,b.w/Math.max(4,(P.name||'').length)*1.2))},
-      sub:{x:b.cx,y:b.cy-b.h*.08+2,s:`${b.w.toFixed(1)} × ${b.h.toFixed(1)} cm`}})}
+      sub:{x:b.cx,y:b.cy-b.h*.08+2,s:labelOf(P,b)}})}
   const m=2;return{list:out,x0:x0-m,y0:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}
 
 /* ---------- PDF（.ai としても開ける） ---------- */
@@ -389,5 +391,5 @@ function linkMenu(btn){if(LK.h){stopLink();return}document.querySelectorAll('.ct
 function initLink(){const head=document.getElementById('expBtn')||document.getElementById('export');if(!head||document.getElementById('aiLink'))return;const b=document.createElement('button');b.className='btn';b.id='aiLink';head.after(b);b.onclick=()=>linkMenu(b);linkUI()}
 setTimeout(initLink,0);addEventListener('load',initLink);
 
-PS.ai={printDlg,dxfData,exportTile,aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
+PS.ai={labelOf,printDlg,dxfData,exportTile,aiText:async()=>{const b=pdfBytes();return b?await b.text():null},startLink,openLink,stopLink,linkSVG,applyLinked,initLink,exportAI,svgLayered,importFile,pickFile,pdfBytes,_fromSVG:fromSVG,_fromPDF:fromPDF,_build:build};
 })();

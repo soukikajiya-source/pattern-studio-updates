@@ -29,7 +29,7 @@ function dxf(o){o=o||{};const ps=pieces();if(!ps.length){toast('パーツがあ�
     for(const L of P.lines||[])line(T(L.a),T(L.b),'INTERNAL');
     for(const B of P.buttons||[]){const c=T(B);line({x:c.x-.3,y:c.y},{x:c.x+.3,y:c.y},'DRILL');line({x:c.x,y:c.y-.3},{x:c.x,y:c.y+.3},'DRILL')}
     const gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cy=b.cy+b.h*.12;line({x:b.cx-gx,y:cy-gy},{x:b.cx+gx,y:cy+gy},'GRAIN');
-    text({x:b.cx,y:b.cy-b.h*.08},1.5,P.name,'TEXT');text({x:b.cx,y:b.cy-b.h*.08+2.2},1,`${(C().FAB[P.fabric]||{}).name||''}`,'TEXT')}
+    text({x:b.cx,y:b.cy-b.h*.08},1.5,P.name,'TEXT');text({x:b.cx,y:b.cy-b.h*.08+2.2},1,`${(C().FAB[P.fabric]||{}).name||''}　${PS.ai&&PS.ai.labelOf?PS.ai.labelOf(P0,b):''}`,'TEXT')}
   w(0,'ENDSEC');w(0,'EOF');download(out.join('\r\n'),fname('dxf'),'application/dxf')}
 
 /* ---------- 3D の書き出し（OBJ / GLB） ---------- */
