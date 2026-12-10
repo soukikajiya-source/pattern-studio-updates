@@ -1,7 +1,7 @@
 {
- "version": "0.13.12",
+ "version": "0.13.13",
  "minShell": "0.5.0",
- "notes": "メニューのチェック、グリッドのショートカット、辺の長さ表示、履歴のスナップショット",
+ "notes": "自動生成メニュー、メニューバーのカスタマイズ",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d6f61f9fd3c50db579df18cee76683a62ef25f5223b88f16028d7b3f01f61197"
+   "sha256": "602509fe1ed4619eba866f5193d66027afc869bf421cc8dd2a838c42928bdfc6"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d8f0e3511326c70da2d439ca7a647db26df6da6c79d09e05d3c05cbb4f068c70"
+   "sha256": "566cc5dadfdc9178859e850e47bedaeaf613278b7071775fd4520e60d545ee03"
   },
   {
    "path": "js/cloth.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "069801af18f8bd841535713070bac9571f12c05117b0d37ea50e8eeae4101937"
+   "sha256": "5bcb2ecd23d767a8f486a13646e7287e5c5cabed5faaf938b2aa7799e169dde7"
   },
   {
    "path": "js/mhage.js",
@@ -105,7 +105,7 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "714c88e339db7af79799ef3fdba58daea8cda07c15fb71f6318e6415ee1a182f"
+   "sha256": "09a431b8283ad8a63cfc5a3e5ee110736c9197f13291ce413d9b89c830e89f6f"
   },
   {
    "path": "js/pro.js",

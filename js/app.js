@@ -243,6 +243,19 @@ app.tfDlg=(kind,opt)=>{opt=opt||{};/* ガイド・内部線が入った選択：
     fromXY();X.addEventListener('input',()=>{if(!lock)fromXY()});Y.addEventListener('input',()=>{if(!lock)fromXY()});D.addEventListener('input',fromDA);Ag.addEventListener('input',fromDA)}
   /* ⌘D（変形の繰り返し）：ダイアログを出さずに同じ数値でもう一度 */if(opt.run){d.style.display='none';go(!!opt.run.dup,false,opt.run.v);return}
   PV=app.pvHook(d,f,()=>go(false,true));d.querySelector('[data-cp]').onclick=()=>go(true);f.onsubmit=e=>{e.preventDefault();go(false)}};
+/* ---------- 自動生成：体型・寸法からパターンを作る（今の型紙に足す。プレビュー付き） ---------- */
+app.autoGen=kind0=>{const bd=app.body||{},PK=Object.fromEntries(Object.entries(PS.presets).filter(([k])=>k!=='empty').map(([k,v])=>[k,v.name]));
+  const F=[...(kind0?[]:[['kind','作るもの','block',PK]]),['height','身長 (cm)',bd.height||160],['B','バスト (cm)',bd.B||84],['W','ウエスト (cm)',bd.W||66],['H','ヒップ (cm)',bd.H||92],['ease','ゆとり（バスト・cm）',8]];
+  app.dialog(kind0==='block'?'体型から原型を作る':'寸法からパターンを作る',F,v=>{const k=kind0||v.kind,keep=app.body,tmp={...keep,height:v.height,B:v.B,W:v.W,H:v.H,bust:v.B,waist:v.W,hip:v.H,ease:v.ease};let out;try{app.body=tmp;out=PS.presets[k].make()}finally{app.body=keep}
+    app.apply(()=>{let x1=-1e9;for(const P of app.st.pieces){const b=G.bbox(G.flat(P.pts));x1=Math.max(x1,b.x0+b.w+P.ox)}const b0=out.pieces.reduce((m,P)=>{const b=G.bbox(G.flat(P.pts));return Math.min(m,b.x0+P.ox)},1e9),dx=app.st.pieces.length?x1+15-b0:0;
+      for(const P of out.pieces)P.ox+=dx;app.st.pieces.push(...out.pieces);app.st.seams.push(...(out.seams||[]));app.sel={type:'piece',p:out.pieces[0].id,multi:out.pieces.slice(1).map(P=>P.id)};return true})},{any:true})};
+/* 縫い目の長さが合わないものを全部、いちばんなめらかなカーブで合わせる */
+app.autoFitAll=()=>{const L=app.st.seams.filter(m=>!m.kind);let n=0,bad=0;const snap=JSON.stringify(app.st);const W=window.__noToast;window.__noToast=1;try{for(const m of L){const len=x=>G.parts(x).reduce((t,q)=>{const P=piece(q.p),sp=P&&G.sidePts(P,q);return t+(sp?G.polyLen(sp):0)},0);if(Math.abs(len(m.a)-len(m.b))<.2||m.ease)continue;const r=PS.pro&&PS.pro.fitSeam(m.id,{how:'best'});if(r&&r.ok)n++;else bad++}}finally{window.__noToast=W}
+  if(n)app.commit(snap,true);E.render();toast(n||bad?`${n}本の縫い目の長さをカーブで合わせました${bad?`（${bad}本は合わせられませんでした）`:''}`:'長さが合っていない縫い目はありません（いせ量を付けた縫い目はそのまま）')};
+/* 縫い代を一括で（選んでいればそのパーツだけ、なければ全部） */
+app.autoSA=()=>{const ids=selIds(),L=(ids.length?ids.map(piece):app.st.pieces).filter(P=>P&&!G.isLine(P));app.dialog(`縫い代を一括で付ける（${L.length}枚）`,[['w','縫い代の幅 (cm)',1],['keep','辺ごとに決めた幅','reset',{reset:'全部この幅にそろえる',keep:'辺ごとの幅は残す'}]],v=>app.apply(()=>{for(const P of L){P.sa=v.w;if(v.keep==='reset')delete P.saE}return true}),{any:true})};
+/* 衿ぐり・袖ぐり：選んだ辺をカーブのまま指定の長さに */
+app.autoCurveLen=()=>{const s=app.sel;if(s.type!=='edge'){toast('先にダイレクト選択（A）で衿ぐり・袖ぐりの辺をクリックしてください');return}app.ctxRun('eLen',s.p,s.i)};
 /* 選択＞共通・再選択（⌘6）・選択範囲を反転 */
 app.selSame=k=>{const P=piece(app.sel.p);if(!P){toast('先に基準になるものを1つ選んでください');return}const f={fill:Q=>(Q.color||'')===(P.color||''),kind:Q=>(Q.kind||'piece')===(P.kind||'piece'),fabric:Q=>(Q.fabric||'')===(P.fabric||''),layer:Q=>(Q.lyr||'')===(P.lyr||'')}[k];if(!f)return;
   const L=app.st.pieces.filter(Q=>!Q.hidden&&!Q.locked&&f(Q)).map(Q=>Q.id);app.lastSame=k;app.select({type:'piece',p:L[0],multi:L.slice(1)});toast(`${L.length}個を選びました`)};
