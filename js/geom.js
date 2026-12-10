@@ -263,8 +263,8 @@ G.distOf=(pc,x,y)=>{const q=G.nearestAnchorEdge(pc,x,y);if(!q)return null;const 
 /* グレーディング：サイズごとの差分（p.g[size]={x,y}）を足した型紙 */
 G.graded=(pc,size)=>{if(!size)return pc;const has=pc.pts.some(p=>p.g&&p.g[size]);if(!has)return pc;const q={...pc,pts:pc.pts.map(p=>{const g=p.g&&p.g[size];return g?{...p,x:p.x+g.x,y:p.y+g.y}:p})};return q};
 /* 自動グレーディング：パーツの中心から、1サイズあたり幅 w cm・丈 h cm ずつ広げる差分を作る */
-G.autoGrade=(pc,sizes,base,w,h)=>{const bi=sizes.indexOf(base),b=G.bbox(G.flat(pc.pts));for(const p of pc.pts){p.g={};sizes.forEach((sz,i)=>{const k=i-bi;if(!k)return;
-  p.g[sz]={x:+((p.x-b.cx)/(b.w||1)*w*k).toFixed(2),y:+((p.y-b.y0)/(b.h||1)*h*k).toFixed(2)}})}};
+G.autoGrade=(pc,sizes,base,w,h,rule)=>{const bi=sizes.indexOf(base),b=G.bbox(G.flat(pc.pts));for(const p of pc.pts){p.g={};sizes.forEach((sz,i)=>{const k=i-bi;if(!k)return;const R=rule&&rule[sz],W=R?+R.w:w*k,H=R?+R.h:h*k;
+  p.g[sz]={x:+((p.x-b.cx)/(b.w||1)*W).toFixed(2),y:+((p.y-b.y0)/(b.h||1)*H).toFixed(2)}})}};
 /* 左右対称の連動：src の形を dst へ（向きが違えば反転して）写す。アンカーの対応表を保つ */
 G.linkSync=(src,dst)=>{const mir=!!src.mir!==!!dst.mir,map=dst.lmap||(dst.lmap={}),b0=G.bbox(G.flat(dst.pts));
   const tmp={pts:src.pts.map(p=>{const q={id:p.id,x:p.x,y:p.y};if(p.hi)q.hi={...p.hi};if(p.ho)q.ho={...p.ho};if(p.smooth)q.smooth=true;if(p.g)q.g=JSON.parse(JSON.stringify(p.g));return q}),lines:(src.lines||[]).map(l=>({...l,a:{...l.a},b:{...l.b}}))};

@@ -1,7 +1,7 @@
 {
- "version": "0.13.29",
+ "version": "0.13.30",
  "minShell": "0.5.0",
- "notes": "縫い目・ノッチ・ズーム・回転・拡大縮小ツールの強化",
+ "notes": "ミラー・全身展開・グレーディングの強化",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "df28c249032ba75f6147b4f054add3fa06bb334b179a743dbca1884a8b7a8046"
+   "sha256": "079d1ad21907a1d5ab89c1db66509a370a47af3a0acfa0c6aa4bf40b69dbb802"
   },
   {
    "path": "js/assist.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/biz.js",
-   "sha256": "db4f0643030b391b6b22df6ecdd88ef442774c3fe8afc5bf0b73a21bf3107c03"
+   "sha256": "3b65fd2950c223b0920085c860a0c8a970c704218a8658bb2dd352ecf58454e2"
   },
   {
    "path": "js/body.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "61e0243f68eaf8ae42c017a7c55109bdfe21d9da245a0d01ef4e4e438127aded"
+   "sha256": "2f5ed948ea3db6ea1e33a9b671978258641199ae5cd16edd935aeca9a74cddba"
   },
   {
    "path": "js/cloth.js",
@@ -61,11 +61,11 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "0e044874fc8836febf218c9d4e9d947482a382153953cb23130eb7b136a6fd5e"
+   "sha256": "67f0cc1bd8f429f3e760ba9343c219e79d1ad90c8c4a226093382f341baaf956"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "9f28507863cf91582944e6504c171554b2845f1b2aca79a52fbe81ecb53d92c8"
+   "sha256": "7eba8eb02dfe82c34ac896b07c56e5d959fec75bbc67b02384c0476198441ac7"
   },
   {
    "path": "js/fit.js",
@@ -73,7 +73,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "897098325e00e0b54f9951235365fa12bb4f8c39bb1e71f11a1d06728fe04c83"
+   "sha256": "5dc55a1dab2091ff9e4ce1edcf6be3de5f496fb03b2c6fdc3588b866c156e27e"
   },
   {
    "path": "js/help.js",

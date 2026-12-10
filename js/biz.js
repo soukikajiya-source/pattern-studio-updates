@@ -76,5 +76,5 @@ function quote(R,C,sizes,width){const a=A(),D=doc(),M=D.meta||{};let img='';try{
     <h3>工程</h3><table><tr><th>#</th><th>工程</th><th class="r">分</th></tr>${C.proc.map((o,i)=>`<tr><td>${i+1}</td><td>${esc(o.n)}</td><td class="r">${(+o.m||0).toFixed(1)}</td></tr>`).join('')}</table></body></html>`;
   const d=document.createElement('div');d.className='prowrap';d.innerHTML=`<div class="probox" style="width:min(900px,96vw)"><div class="prohead"><h2>見積書</h2><span class="note">プレビュー</span><span style="flex:1"></span><button class="btn primary" data-p>印刷 / PDF に保存</button><button class="btn" data-x>閉じる</button></div><iframe style="flex:1;border:0;background:#fff"></iframe></div>`;document.body.appendChild(d);const fr=d.querySelector('iframe');fr.srcdoc=html;d.querySelector('[data-x]').onclick=()=>d.remove();d.querySelector('[data-p]').onclick=()=>fr.contentWindow.print()}
 
-PS.biz={zip,zipLibrary,zipRecents,infoDlg,costDlg,autoProc,autoTrims};
+PS.biz={patFile,dl,zip,zipLibrary,zipRecents,infoDlg,costDlg,autoProc,autoTrims};
 })();
