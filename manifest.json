@@ -1,7 +1,7 @@
 {
- "version": "0.13.31",
+ "version": "0.13.32",
  "minShell": "0.5.0",
- "notes": "計測ツール強化・文字/ラベルツール強化（エリア内文字・自動ラベル・パーツ紐付け・表示切替）",
+ "notes": "3D移動・3D回転・3D拡大縮小ツールを強化",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "a1f2f894af3e46c54da8a3828f0f30d74e61ee05223f7e4aa4df13f092cc17eb"
+   "sha256": "6fb4a67e0f9246d73d628b06c45847451378de51958174c7adb46470fb0c3c91"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "30255178eb9739dafaee2c2fdcec228ad903665f6da2770b75a6ff7ccc4d7fc6"
+   "sha256": "c015a184c1f7e70e493fff7641399ee79537158e987a0d6b6fdcea4ffbc22691"
   },
   {
    "path": "js/cloth.js",
