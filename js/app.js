@@ -16,7 +16,7 @@ const TOOLX=[['pjoin','パターン修正（辺と辺を突き合わせ）',''],
 const TL=[...TOOLS.filter(Boolean),...TOOLX];
 const DEFK={};
 const TOOLS3=[['grab','選択・移動','Q'],['move3','3D移動（ギズモ）','W'],['rot3','3D回転','E'],['scl3','3D拡大縮小','⇧S'],['arr','配置点','A'],['pin','ピン','⇧W'],0,['sew','縫製','N'],['msew','複数縫製','⇧N'],0,['dart','ダーツ','D'],['tuck','タック','T'],['tack','タック止め','K'],['iron','アイロン','I'],['pen3','3Dペン（布に線を描く）','P'],['gfx3','プリントを動かす（3D）','⇧G'],['btn3','付属品を付ける（3D）','B'],['meas3','服の寸法を測る','M']];
-const TL3=TOOLS3.filter(Boolean);
+const TL3=TOOLS3.filter(Boolean);const TOOLS0=TOOLS.slice();{const O=(store.get('opt',{})||{}).tbOrder;if(Array.isArray(O)){const by=new Map(TOOLS.filter(Boolean).map(t=>[t[0],t]));if(O.filter(Boolean).length===by.size&&O.every(k=>!k||by.has(k)))TOOLS.splice(0,TOOLS.length,...O.map(k=>k?by.get(k):0))}}
 TL.forEach(t=>DEFK['2:'+t[0]]=t[2]||'');TL3.forEach(t=>DEFK['3:'+t[0]]=t[2]||'');
 const applyKeys=K=>{K=K||{};TL.forEach(t=>{const v=K['2:'+t[0]];t[2]=v!=null&&v!==''?v.toUpperCase():DEFK['2:'+t[0]]});TL3.forEach(t=>{const v=K['3:'+t[0]];t[2]=v!=null&&v!==''?v.toUpperCase():DEFK['3:'+t[0]]})};applyKeys((store.get('opt',{})||{}).keys);
 const HINTS3={gfx3:'プリントを動かす：3Dの服の上でプリント（ロゴ・画像）をドラッグすると、その位置へ動きます。2Dの型紙にも同じ位置で反映されます（マーベラスのグラフィック移動と同じ）',meas3:'服の寸法を測る：布（または体）の上を順にクリック → 点をつないだ長さを表示。C で輪にして周囲（胴回り・袖口など）を測る。布が動いても点は布に付いていく。Esc でやり直し',pen3:'3Dペン：布の上をドラッグ → その線が型紙の内部線に。体（布のない所）の上をぐるっと囲むようにドラッグ → その形の型紙を作ります',move3:'布をクリックして選ぶ→矢印で軸ごとに移動・中央の丸で自由に移動（Shiftで一番動いた軸だけ）・輪で回転・Altで複製。右クリックで数値入力・最後に置いた位置へ戻す・前後左右へ自動配置',btn3:'付属品を付ける：布の上をクリックでボタン・スナップ・ホックなどを付けます（2Dの型紙にも自動で印が付きます）。右上の付属品ライブラリから布の上へドラッグしても置けます。Alt＋クリックで向かいの前立てにボタンホールも付けます',rot3:'3D回転：輪をドラッグで軸ごとに回す・布を直接ドラッグで縦軸まわりに回す（Shiftで15°ずつ）。右クリックで90°回転・数値で回転・体の表面に合わせる',scl3:'3D拡大縮小：四角をドラッグでその軸だけ・中央の四角で縦横同じ（Shiftでも均等）。−側へ引くと反転。離すと型紙も同じ倍率になり、着せ直します',arr:'布をクリックして選んでから、体の上の置きたい場所をクリック（その場所に、体に向けて置き直します）',grab:'布をドラッグで引っぱる・Shift＋クリックでピン・空白を左ドラッグで範囲選択・右ドラッグで回転・ホイールを押してドラッグで移動・ホイールで拡大',pin:'布をクリックでピン留め／解除（ピンの点は動かなくなります）',
@@ -1163,11 +1163,11 @@ function drawPal(){const HID=app.opt.tbHide||[];$('#tools').innerHTML=TOOLS.filt
 drawPal();
 /* イラレの「ツールバーを編集」：すべてのツールの一覧。クリックで使う・チェックでツールバーに出す／隠す */
 document.addEventListener('click',e=>{const b=e.target.closest('#tbMore');if(!b)return;e.stopPropagation();document.querySelectorAll('.fly').forEach(m=>m.remove());const m=document.createElement('div');m.className='fly allt';
-  const draw=()=>{const HID=app.opt.tbHide||[];m.innerHTML=`<div class="allh">すべてのツール<span>チェックを外すとツールバーから隠れます（ここからはいつでも使えます）</span></div><div class="allg">`+TOOLS.filter(Boolean).map(t0=>{const ks=GROUPS[t0[0]]||[t0[0]];return`<div class="allr"><label class="allc"><input type="checkbox" data-pin="${t0[0]}"${HID.includes(t0[0])?'':' checked'}></label>`+ks.map(k=>{const t=TL.find(x=>x[0]===k);return t?`<button data-t="${k}" data-h="${t0[0]}" title="${esc(t[1])}${t[2]?' ('+t[2]+')':''}"><svg viewBox="0 0 24 24">${ICON[k]||''}</svg></button>`:''}).join('')+`<span class="alln">${esc(TL.find(x=>x[0]===t0[0])[1])}</span></div>`}).join('')+`</div><div class="btns"><button class="btn" data-reset>初期設定に戻す</button></div>`};draw();
+  const draw=()=>{const HID=app.opt.tbHide||[];m.innerHTML=`<div class="allh">すべてのツール<span>チェックを外すとツールバーから隠れます（ここからはいつでも使えます）</span></div><div class="allg">`+TOOLS.filter(Boolean).map(t0=>{const ks=GROUPS[t0[0]]||[t0[0]];return`<div class="allr"><label class="allc"><input type="checkbox" data-pin="${t0[0]}"${HID.includes(t0[0])?'':' checked'}></label>`+ks.map(k=>{const t=TL.find(x=>x[0]===k);return t?`<button data-t="${k}" data-h="${t0[0]}" title="${esc(t[1])}${t[2]?' ('+t[2]+')':''}"><svg viewBox="0 0 24 24">${ICON[k]||''}</svg></button>`:''}).join('')+`<span class="alln">${esc(TL.find(x=>x[0]===t0[0])[1])}</span><span class="allo"><button data-up="${t0[0]}" title="上へ">↑</button><button data-dn="${t0[0]}" title="下へ">↓</button></span></div>`}).join('')+`</div><div class="btns"><button class="btn" data-reset>初期設定に戻す（表示と並び）</button></div>`};draw();
   document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.left=r.right+6+'px';m.style.top=Math.max(8,Math.min(innerHeight-m.offsetHeight-8,r.top-200))+'px';m.style.maxHeight=(innerHeight-parseFloat(m.style.top)-8)+'px';
   const off=k=>{if(!m.contains(k.target)&&!k.target.closest('#tbMore')){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
   m.addEventListener('change',k=>{const c=k.target.closest('[data-pin]');if(!c)return;const H=new Set(app.opt.tbHide||[]);c.checked?H.delete(c.dataset.pin):H.add(c.dataset.pin);app.opt.tbHide=[...H];store.set('opt',app.opt);drawPal()});
-  m.addEventListener('click',k=>{if(k.target.closest('[data-reset]')){app.opt.tbHide=[];store.set('opt',app.opt);drawPal();draw();return}const t=k.target.closest('[data-t]');if(!t)return;if(GROUPS[t.dataset.h])app.grp[t.dataset.h]=t.dataset.t;setTool(t.dataset.t);drawPal();m.remove()})},true);
+  m.addEventListener('click',k=>{if(k.target.closest('[data-reset]')){app.opt.tbHide=[];delete app.opt.tbOrder;TOOLS.splice(0,TOOLS.length,...TOOLS0);store.set('opt',app.opt);drawPal();draw();return}{const u=k.target.closest('[data-up],[data-dn]');if(u){k.stopPropagation();const key=u.dataset.up||u.dataset.dn,dir=u.dataset.up?-1:1,i=TOOLS.findIndex(t=>t&&t[0]===key);let j=i+dir;if(j>=0&&j<TOOLS.length){/* 区切り線をまたいだら区切りの向こう側へ */const t=TOOLS[i];TOOLS.splice(i,1);TOOLS.splice(j,0,t);app.opt.tbOrder=TOOLS.map(t=>t?t[0]:0);store.set('opt',app.opt);drawPal();draw()}return}}const t=k.target.closest('[data-t]');if(!t)return;if(GROUPS[t.dataset.h])app.grp[t.dataset.h]=t.dataset.t;setTool(t.dataset.t);drawPal();m.remove()})},true);
 /* 長押し（または右クリック）で仲間のツールを選ぶ */
 {let lt=null;const fly=b=>{document.querySelectorAll('.fly').forEach(m=>m.remove());const head=b.dataset.grp,m=document.createElement('div');m.className='fly';
     m.innerHTML=GROUPS[head].map(k=>{const t=TL.find(x=>x[0]===k);return`<button data-t="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${t[1]}${t[2]?`<kbd>${t[2]}</kbd>`:''}</button>`}).join('');document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.left=r.right+4+'px';m.style.top=r.top+'px';
@@ -2308,6 +2308,9 @@ let recentT=0;
 function saveRecent(){if(!app.st||!app.st.pieces||!app.st.pieces.length)return;let L=recents().filter(r=>r.id!==app.docId);
   L.unshift({id:app.docId,name:app.docName,t:Date.now(),n:app.st.pieces.length,thumb:thumbOf(app.st),st:app.st,body:app.body});L=L.slice(0,12);
   for(let k=0;k<6;k++){try{localStorage.setItem('ps2.recent',JSON.stringify(L));break}catch(e){L.pop()}}}
+app.recentDlg=()=>{const L=recents();document.querySelectorAll('.rcdlg').forEach(x=>x.remove());const d=document.createElement('div');d.className='dlg rcdlg';const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':Math.round(m/1440)+'日前'};
+  d.innerHTML=`<form onsubmit="return false" style="width:min(520px,92vw)"><h3>最近使ったファイル</h3>${L.length?`<div class="rclist">${L.slice(0,12).map(r=>`<button type="button" class="rci${r.id===app.docId?' on':''}" data-id="${r.id}"><img alt="" src="${r.thumb||''}"><span><b>${esc(r.name||'無題')}</b><small>${r.n||0}パーツ・${ago(r.t)}</small></span></button>`).join('')}</div>`:'<p class="note">まだありません</p>'}<div class="btns" style="justify-content:flex-end"><button type="button" class="btn primary" data-x>閉じる</button></div></form>`;
+  d.onclick=e=>{if(e.target.closest('[data-x]')){d.remove();return}const b=e.target.closest('[data-id]');if(b){d.remove();app.openRecent(b.dataset.id)}};d.addEventListener('keydown',e=>{if(e.key==='Escape')d.remove()});document.body.appendChild(d)};
 app.queueRecent=()=>{clearTimeout(recentT);recentT=setTimeout(saveRecent,1500)};
 const newDoc=name=>{app.docId='d'+Date.now().toString(36);app.docName=name;store.set('docId',app.docId);store.set('docName',name)};
 app.newFrom=k=>{saveRecent();app.dirty=false;fromPreset(k);newDoc(k==='empty'?'無題の型紙':PS.presets[k].name.replace(/（.*?）/,''));saveRecent();location.hash='#work'};
@@ -2640,6 +2643,43 @@ app.importPart=()=>{const inp=document.createElement('input');inp.type='file';in
   else if(kind==='fabric'&&d.fab){const n=app.applyFab(d.fab);const L=myFabs.get().filter(x=>x.name!==d.name);L.push({id:'mf'+Date.now().toString(36),name:d.name||f.name,fab:d.fab});myFabs.set(L);app.panel();toast(`生地「${d.name||''}」を ${n} 枚のパーツに使いました（マイ生地にも入れました）`)}
   else toast('型紙・アバター・生地のファイルではないようです')};inp.click()};
 app._myFabs=myFabs;
+/* ---------- パーツ一覧（CSV）と縫う順番の自動作成 ---------- */
+const csvQ=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+app.partsRows=()=>{const st=app.st,rows=[];for(const P of st.pieces){if(P.hidden||G.isLine(P))continue;const F=G.flat(P.pts),b=G.bbox(F);let a=0,per=0;for(let i=0,j=F.length-1;i<F.length;j=i++){a+=(F[j].x+F[i].x)*(F[j].y-F[i].y);per+=Math.hypot(F[i].x-F[j].x,F[i].y-F[j].y)}
+    const fb=(C.FAB[P.fabric]||{}).name||P.fabric||'',pair=P.link||st.pieces.some(q=>q.link===P.id),seams=(st.seams||[]).filter(m=>[m.a,m.b].some(x=>G.parts(x).some(q=>q.p===P.id))).length;
+    rows.push({name:P.name,role:P.role?((PS.roles&&PS.roles.RN&&PS.roles.RN[P.role])||P.role):'',fabric:fb,color:P.color||'',w:b.w.toFixed(1),h:b.h.toFixed(1),area:(Math.abs(a)/2).toFixed(0),per:per.toFixed(1),sa:(P.sa??1).toFixed(1),grain:(P.grain||0)+'°',cut:pair?'左右対称（ペア）':'1枚',notch:(P.notches||[]).length,btn:(P.buttons||[]).length,seams,fuse:P.fuse?'あり':'',note:P.note||''})}return rows};
+app.partsCSV=()=>{const R=app.partsRows();if(!R.length){toast('パーツがありません');return}const H=[['name','パーツ名'],['role','役割'],['fabric','生地'],['color','色'],['w','幅 (cm)'],['h','丈 (cm)'],['area','面積 (cm²)'],['per','外周 (cm)'],['sa','縫い代 (cm)'],['grain','地の目'],['cut','裁ち方'],['notch','合印の数'],['btn','ボタン類の数'],['seams','縫い目の数'],['fuse','接着芯'],['note','メモ']];
+  const csv='﻿'+[H.map(h=>csvQ(h[1])).join(','),...R.map(r=>H.map(h=>csvQ(r[h[0]])).join(','))].join('\r\n');dl(fileSafe(app.docName||'pattern')+'_パーツ一覧.csv',csv,'text/csv');toast(`パーツ一覧（${R.length}件）をCSVで保存しました`)};
+/* 縫う順番：ダーツ → ポケットなど表に付く物 → 肩 → 衿・見返し → 袖付け → 脇・袖下 → カフス・ウエスト → ファスナー → 裾・袖口の始末 → ボタン付け */
+app.sewOrder=()=>{const st=app.st,pc=id=>st.pieces.find(q=>q.id===id),nm=x=>G.parts(x).map(q=>(pc(q.p)||{}).name||'').filter(Boolean).join('・');
+  const edgeInfo=x=>{const q=G.parts(x)[0],P=q&&pc(q.p);if(!P)return{};const sp=G.sidePts(P,q);if(!sp||sp.length<2)return{P};const b=G.bbox(G.flat(P.pts)),m=sp[Math.floor(sp.length/2)],dx=sp[sp.length-1].x-sp[0].x,dy=sp[sp.length-1].y-sp[0].y;return{P,top:(m.y-b.y0)/(b.h||1),hor:Math.abs(dx)>Math.abs(dy)*1.2,len:G.polyLen(sp)}};
+  const has=(s,re)=>re.test(s),steps=[];
+  for(const m of st.seams||[]){const A=nm(m.a),B=nm(m.b),both=A+' '+B,ea=edgeInfo(m.a),ra=[...G.parts(m.a),...G.parts(m.b)].map(q=>(pc(q.p)||{}).role).filter(Boolean);let k,what;
+    if(['dart','tuck','pleat'].includes(m.kind)){k=1;what=m.kind==='dart'?'ダーツを縫う':m.kind==='tuck'?'タックをたたんで止める':'プリーツをたたむ'}
+    else if(m.kind==='zipper'){k=8;what='ファスナーを付ける'}
+    else if(ra.includes('pocket')||has(both,/ポケット|フラップ|ワッペン/)){k=2;what='ポケット・フラップを付ける'}
+    else if(ra.includes('collar')||ra.includes('stand')||ra.includes('facing')||ra.includes('hood')||has(both,/衿|襟|カラー|見返し|フード|ネック/)){k=5;what='衿・見返しを付ける'}
+    else if(ra.includes('cuff')||ra.includes('waist')||has(both,/カフス|ベルト|ウエスト|リブ|裾布/)){k=7;what='カフス・ウエストを付ける'}
+    else if(has(A,/袖/)!==has(B,/袖/)){k=6;what='袖を付ける'}
+    else if(ea.top!=null&&ea.top<.2&&ea.hor){k=3;what='肩を縫う'}
+    else if(has(A,/袖/)&&has(B,/袖/)){k=7.5;what='袖下を縫う'}
+    else if(ea.top!=null&&!ea.hor){k=7.6;what='脇を縫う'}
+    else{k=7.7;what='縫い合わせる'}
+    steps.push({k,what,detail:A===B?A:`${A} × ${B}`,len:ea.len||0,id:m.id})}
+  steps.sort((a,b)=>a.k-b.k||b.len-a.len);
+  /* 同じ工程・同じパーツはまとめる（肩 2か所 など） */{const M=[];for(const x of steps){const y=M.find(z=>z.what===x.what&&z.detail===x.detail);if(y){y.n=(y.n||1)+1;continue}M.push(x)}steps.length=0;for(const x of M){if(x.n>1)x.what+=`（${x.n}か所）`;steps.push(x)}}
+  const body=st.pieces.filter(P=>!P.hidden&&!G.isLine(P));if(body.length)steps.push({k:9,what:'裾・袖口の始末（三つ折り・まつり など）',detail:body.filter(P=>/身頃|袖|スカート|パンツ|ワンピ/.test(P.name)).map(P=>P.name).join('・')||'すべて'});
+  const nb=body.reduce((t,P)=>t+(P.buttons||[]).filter(b=>b.kind!=='hole').length,0),nh=body.reduce((t,P)=>t+(P.buttons||[]).filter(b=>b.kind==='hole').length,0);if(nh)steps.push({k:10,what:`ボタンホールを作る（${nh}か所）`,detail:''});if(nb)steps.push({k:10.5,what:`ボタン・スナップを付ける（${nb}個）`,detail:''});
+  steps.push({k:11,what:'仕上げアイロン・検品',detail:''});return steps};
+app.sewOrderDlg=()=>{const L=app.sewOrder();document.querySelectorAll('.sodlg').forEach(x=>x.remove());const d=document.createElement('div');d.className='dlg sodlg';
+  d.innerHTML=`<form onsubmit="return false" style="width:min(560px,92vw)"><h3>縫う順番（自動）</h3><p class="note">縫製の情報から、ふつうの縫い方の順番に並べました。ドラッグで並べ替え、保存すると仕様書やテックパックで使えます。</p><ol class="solist">${L.map((x,i)=>`<li draggable="true" data-i="${i}"><b>${esc(x.what)}</b>${x.detail?`<small>${esc(x.detail)}${x.len?`（${x.len.toFixed(1)} cm）`:''}</small>`:''}</li>`).join('')}</ol><div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-csv>CSVで保存</button><button type="button" class="btn" data-cp>コピー</button><button type="button" class="btn" data-sv>この順番を保存</button><button type="button" class="btn primary" data-x>閉じる</button></div></form>`;
+  let ord=L.slice(),dragI=-1;const ol=d.querySelector('.solist');
+  ol.addEventListener('dragstart',e=>{const li=e.target.closest('li');dragI=+li.dataset.i});ol.addEventListener('dragover',e=>e.preventDefault());ol.addEventListener('drop',e=>{e.preventDefault();const li=e.target.closest('li');if(!li||dragI<0)return;const to=+li.dataset.i,[x]=ord.splice(dragI,1);ord.splice(to,0,x);ol.innerHTML=ord.map((x,i)=>`<li draggable="true" data-i="${i}"><b>${esc(x.what)}</b>${x.detail?`<small>${esc(x.detail)}</small>`:''}</li>`).join('');dragI=-1});
+  const txt=()=>ord.map((x,i)=>`${i+1}. ${x.what}${x.detail?'　'+x.detail:''}`).join('\n');
+  d.onclick=e=>{const t=e.target;if(t.closest('[data-x]')){d.remove();return}if(t.closest('[data-cp]')){try{navigator.clipboard.writeText(txt())}catch(er){}toast('縫う順番をコピーしました');return}
+    if(t.closest('[data-csv]')){dl(fileSafe(app.docName||'pattern')+'_縫製順.csv','﻿'+['順番,工程,内容',...ord.map((x,i)=>[i+1,x.what,x.detail].map(csvQ).join(','))].join('\r\n'),'text/csv');return}
+    if(t.closest('[data-sv]')){app.apply(()=>{app.st.sewOrder=ord.map(x=>({what:x.what,detail:x.detail}));return true});toast('縫う順番を保存しました');d.remove()}};document.body.appendChild(d)};
+
 /* ---------- グループ（入れ子）・グループ編集モード・親子・着せ替えセット ---------- */
 /* st.grpPar = {子グループ: 親グループ}。P.grp はいちばん内側のグループ */
 const gPar=()=>app.st.grpPar||(app.st.grpPar={});

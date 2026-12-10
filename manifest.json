@@ -1,7 +1,7 @@
 {
- "version": "0.13.36",
+ "version": "0.13.37",
  "minShell": "0.5.0",
- "notes": "3Dで付属品を付ける・付属品ライブラリ・付属品の重さ・ファスナーの長さ",
+ "notes": "グループの入れ子・グループ編集モード・親子・着せ替えセット・パーツ一覧CSV・縫う順番の自動作成",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "9a76b9fc10ca65998c4a2309daa06602dc53a1aaf8e6ccfea191978cb5f0cc26"
+   "sha256": "6989cf27d5e81345ac48104afcfee366f4e1833da5d99a9dcb7748d5208ee2e8"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "0a110509f6f658130c1a785f4c695c4eecdb7162a3ee698a285a7aa79322d868"
+   "sha256": "67bf7fadfa3033bb8e78228792935445ba7d8643e954e2297716b71d83c8797c"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "ff2aac97ce2b8143b5f42283c5fcb6c2cde3f98d44dbe4c1cb7eb4567075e552"
+   "sha256": "b820c18a22b667cbd07654cc0c65fab556b5dec0d79e48358fabc21d8597f31d"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "6e64d30168206cc4dd6e08dbdee749bcd99c45a4bf764e9de3b3f83324bf690d"
+   "sha256": "75a3c80f192dd53afc60e0bfab32007bbd2de37d65bb695a45ab99ee83381ede"
   },
   {
    "path": "js/mhage.js",
