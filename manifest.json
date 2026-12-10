@@ -1,7 +1,7 @@
 {
- "version": "0.13.8",
+ "version": "0.13.9",
  "minShell": "0.5.0",
- "notes": "プロパティパネルをイラレの並びに（変形・アンカー・何も選んでいない時）",
+ "notes": "3Dの範囲選択・中ボタン移動、ペンのSpace移動とAlt切り替え",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "76be7afa62f3e00562a0f6b629f74aa459ee7b3b975381654dc1e6e4265759bd"
+   "sha256": "410f855036549005d30df1663dd31bc39db7a824e1282605e39892e52d4c497a"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "0d2ef70cb490cda27b0f95703fa23def9e047b7c589524f631203b87b38b1292"
+   "sha256": "e6495df86386f79115a01873c7e9c9ac08c19c501158d1dc3422b1d7d281d43f"
   },
   {
    "path": "js/body.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "beb09f6694deab1333c789cd6890f20bb9d7f2ad8af419c51838a9f3d95dc97b"
+   "sha256": "f169b174dda74458027dc9500d74460ded8e98b174a4b7847e8ff244605277b7"
   },
   {
    "path": "js/cloth.js",
@@ -57,7 +57,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "b38a1f7222fb206051081db11c7c6a03937366ddd722c45a214c0ae1e68f20c2"
+   "sha256": "3db6df12bbf067e07a650c9c885ad05d7fcf5d6d157c57d07e0faf0f51212e9a"
   },
   {
    "path": "js/geom.js",

@@ -527,6 +527,7 @@ function down(e){
       if(oe){/* オープンパスの端点をクリック：その線の続きを描く（イラレと同じ） */const P=oe.P,W=P.pts.map(p=>{const o={x:p.x+P.ox,y:p.y+P.oy};if(p.hi)o.hi={...p.hi};if(p.ho)o.ho={...p.ho};if(p.smooth)o.smooth=true;return o});
         if(oe.i===0){W.reverse();for(const o of W){const a=o.hi,b=o.ho;delete o.hi;delete o.ho;if(b)o.hi=b;if(a)o.ho=a}}
         pen={pts:W,cont:P.id};app.hint('線の続きを描きます（Enter で終了）');render();return}
+      /* Alt＋アンカーをクリック：アンカーポイントの切り替え（角⇔なめらか。イラレのペンで Alt と同じ） */if(e.altKey){const P=pc(h.pt.dataset.p),i=+h.pt.dataset.i,p=P&&P.pts[i];if(P&&p&&!P.locked){app.apply(()=>{if(p.hi||p.ho){delete p.hi;delete p.ho;delete p.auto;p.smooth=false}else{p.auto=true;autoH(P.pts,i,true)}return true});app.hint(p.hi||p.ho?'なめらかなアンカーにしました':'角のアンカーにしました');return}}
       /* アンカーの上をクリック：そのアンカーを消す（イラレの「−」と同じ） */const P=pc(h.pt.dataset.p),i=+h.pt.dataset.i;if(P&&!P.locked&&isSelP(P)){const op=P.open||P.kind==='line',id=P.pts[i].id;if(P.pts.length<=(op?2:3)){app.hint(op?'2点より少なくはできません':'3点より少なくはできません');return}
         if(E.delAnchor(P,i))app.hint('アンカーを削除しました');return}}
     if(pen&&pen.pts.length&&h.pt){const oe=oEnd(h.pt);if(oe&&oe.P.id!==pen.cont){/* 描いている途中でほかのオープンパスの端点をクリック：つないで1本の線にする */const P=oe.P,W=P.pts.map(p=>{const o={x:p.x+P.ox,y:p.y+P.oy};if(p.hi)o.hi={...p.hi};if(p.ho)o.ho={...p.ho};if(p.smooth)o.smooth=true;return o});
@@ -877,6 +878,9 @@ function move(e){
   if(drag.k==='hd'){const P=drag.P,p=P.pts[drag.i],l=local(P,q),o=drag.hk==='hi'?'ho':'hi';delete p.auto;p[drag.hk]={x:l.x-p.x,y:l.y-p.y};
     if(e.altKey)p.smooth=false;else if(p.smooth&&p[o]){const L=Math.hypot(p[o].x,p[o].y),d=Math.hypot(p[drag.hk].x,p[drag.hk].y)||1;p[o]={x:-p[drag.hk].x/d*L,y:-p[drag.hk].y/d*L}}drag.moved=true;render();return}
   if(drag.k==='penho'){const A=drag.A,dx=q.x-A.x,dy=q.y-A.y;if(Math.hypot(dx,dy)>3*px()){A.ho={x:dx,y:dy};A.smooth=false}render();return}
+  /* イラレと同じ：ペンでドラッグ中に Space を押している間は、置いているアンカーごと動かす（離すとまたハンドルを引ける） */
+  if(drag.k==='pen'&&space){E.spaceUsed=true;const A=drag.A;if(drag.lq){A.x+=q.x-drag.lq.x;A.y+=q.y-drag.lq.y}drag.lq={x:q.x,y:q.y};drag.sp=1;app.hint('Space：アンカーの位置を動かしています');render();return}
+  if(drag.k==='pen'){if(drag.sp&&drag.A.ho){/* Space を離した瞬間：今のハンドルの先を基準にし直す */drag.sp=0;const A=drag.A;A.x=q.x-A.ho.x;A.y=q.y-A.ho.y}drag.lq={x:q.x,y:q.y}}
   if(drag.k==='pen'||drag.k==='penclose'){const A=drag.k==='pen'?drag.A:pen.pts[0];const dx=q.x-(drag.k==='pen'?A.x:drag.a.x),dy=q.y-(drag.k==='pen'?A.y:drag.a.y);
     if(Math.hypot(dx,dy)>3*px()){if(drag.k==='pen'&&e.altKey){/* イラレと同じ：⌥を押すとハンドルが折れて、次に向かう側だけ動く */if(!drag.brk){drag.brk=1;drag.hi0=A.hi?{...A.hi}:null}A.ho={x:dx,y:dy};if(drag.hi0)A.hi=drag.hi0;else delete A.hi;A.smooth=false;app.hint('⌥：ハンドルを折っています（次の線の向きだけ変わる）')}else if(drag.k==='pen'){A.ho={x:dx,y:dy};A.hi={x:-dx,y:-dy};A.smooth=true}else{A.hi={x:-dx,y:-dy};if(A.ho)A.ho={x:dx,y:dy};else A.ho={x:dx,y:dy};A.smooth=true}drag.curved=true}render();return}
   if(drag.k==='shape'){const b=snapPt(q,e);pre.r=rectFrom(pre.a,b,e);render();return}
