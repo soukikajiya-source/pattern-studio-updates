@@ -1,7 +1,7 @@
 {
- "version": "0.13.22",
+ "version": "0.13.23",
  "minShell": "0.5.0",
- "notes": "見やすさ（英語表示・大きさ・ハイコントラスト・タッチ用）・型紙ごとの単位・前面/背面のオブジェクト選択",
+ "notes": "型紙チェック・文章で直す・パーツ名の自動ラベル・写真トレース・2本指ダブルタップで取り消し",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "2700a095e09a8ac7be93b9a23bfe9228e4a7dd3275950540280e6d2bdf1011cb"
+   "sha256": "c899f5767c26506c7bcbcaafc06b52b5edcbe06975fa6d2d83f5427e9c4d3c6a"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,11 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "8fbaf6f2c01b1748e5f2b30121a26a9df45f5fefdc8101ce9accdff5f9c58fd8"
+   "sha256": "91a370c8729414660e39e41b9c0537ca66ad2346d4e70aacbb87a23f0f978feb"
+  },
+  {
+   "path": "js/assist.js",
+   "sha256": "8ad1c831338825109b66aa2447fb6a057deb2344c76bdb45d5b5222ea6b553c4"
   },
   {
    "path": "js/biz.js",
@@ -45,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c1a601b12af9f7bb8749235c6fc719a97a141bb56511efe36789b6f8cb0541fb"
+   "sha256": "d8fc33a9614874cbe54d541de2fae54d90fb98742815d0d0bfcf51b349afbb7f"
   },
   {
    "path": "js/cloth.js",
@@ -85,7 +89,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "94a89ac3ca6101d2e7dc0c1379dd2101cd60b1037a2366d5c2b78ddc7ba80251"
+   "sha256": "f4c30c53e91fe3e4168556a9d4d813f5eb9aa51b114edbdd370285fbacdde7b7"
   },
   {
    "path": "js/mhage.js",
@@ -137,7 +141,7 @@
   },
   {
    "path": "js/touch.js",
-   "sha256": "8ef4722d3eb0b11ad424f8dfb25ed6c201d4f54fafc7002d2daff9cd0bae9184"
+   "sha256": "4d6c43a2f87b00ed2e8c319313c0a175bb416117cb24f9c9592ca9b6bf7d8094"
   },
   {
    "path": "js/tpl.js",

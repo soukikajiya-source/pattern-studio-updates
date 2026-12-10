@@ -1157,6 +1157,7 @@ const CMDS=[['rect 幅 高さ [x y]','長方形のパーツを作る'],['square 
 const hist=[];let hi=0;
 function run(line){const a=line.trim().split(/\s+/),c=(a[0]||'').toLowerCase(),n=a.slice(1).map(Number),P=piece(app.sel.p),ctr=E.center();
   const need=()=>{if(!P)throw '先にパーツを選択してください';return P};const pos=(w,h)=>n.length>=4?[n[2],n[3]]:[ctr.x-w/2,ctr.y-h/2];
+  /* 日本語の文（「袖を1cm広げて」など）はアシストで読む */if(/[ぁ-んァ-ヶ一-龠]/.test(line)&&PS.assist){const r=PS.assist.nl(line);if(r!=null)return r;throw '分かりませんでした。例：「袖を1cm広げて」「前身頃の丈を2cm短く」「スカートを5mm大きく」'}
   switch(c){
     case'':return'';
     case'help':case'?':return CMDS.map(x=>x[0]).join('  ｜  ');

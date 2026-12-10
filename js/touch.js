@@ -26,7 +26,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none}`;
     const o={pointerId:1,pointerType:'mouse',isPrimary:true,bubbles:true,cancelable:true,clientX:x,clientY:y,button:2,buttons:2};el.dispatchEvent(new PointerEvent('pointerdown',o));el.dispatchEvent(new PointerEvent('pointerup',{...o,buttons:0}));
     if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}};
   /* ---------- 2Dの2本指：つまんで拡大・ずらして移動（その間は2Dのツールに指を渡さない） ---------- */
-  let pinch=null;
+  let pinch=null,lastTap=null;
   const svgPt=(svg,x,y)=>{const E=PS.editor,r=svg.getBoundingClientRect(),v=E.view;return{x:v.x+(x-r.left)/r.width*v.w,y:v.y+(y-r.top)/r.height*v.h}};
   const onDown=(e,el)=>{if(e.pointerType!=='touch')return;if(e.isPrimary){tp.clear();pinch=null}tp.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(tp.size===1){clearTimeout(lp&&lp.t);lp={id:e.pointerId,x:e.clientX,y:e.clientY,el,t:setTimeout(()=>{if(lp&&tp.size===1){const L=lp;lp=null;fireRight(L.el,L.x,L.y,L.id)}},LP_MS)};return}
@@ -43,7 +43,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none}`;
       if(pinch.zoomOn){const k=pinch.d/d,c=svgPt(svg,mx,my),v2=E.view,w=Math.max(5,Math.min(3000,v2.w*k)),rr=w/v2.w;E.view={x:c.x-(c.x-v2.x)*rr,y:c.y-(c.y-v2.y)*rr,w,h:v2.h*rr}}
       pinch.d=d;pinch.mx=mx;pinch.my=my;if(!raf)raf=requestAnimationFrame(flush)}};
   const onUp=e=>{if(e.pointerType!=='touch')return;tp.delete(e.pointerId);if(lp&&lp.id===e.pointerId){clearTimeout(lp.t);lp=null}if(pinch){e.stopImmediatePropagation();
-    /* 2本指でトンと叩く＝取り消し、3本指＝やり直し（ほとんど動かさず 0.3 秒以内に離したとき） */if(!tp.size&&performance.now()-pinch.t0<300&&pinch.mv<14){try{document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'z',code:'KeyZ',metaKey:/Mac|iP/.test(navigator.platform),ctrlKey:!/Mac|iP/.test(navigator.platform),shiftKey:pinch.n>=3,bubbles:true}))}catch(_){}}
+    /* 2本指で2回トントン＝取り消し、3本指で2回トントン＝やり直し（ほとんど動かさず、0.3 秒以内に離して 0.4 秒以内にもう一度） */if(!tp.size&&performance.now()-pinch.t0<300&&pinch.mv<14){const now=performance.now(),dbl=lastTap&&lastTap.n===pinch.n&&now-lastTap.t<400;lastTap=dbl?null:{n:pinch.n,t:now};if(dbl)try{document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'z',code:'KeyZ',metaKey:/Mac|iP/.test(navigator.platform),ctrlKey:!/Mac|iP/.test(navigator.platform),shiftKey:pinch.n>=3,bubbles:true}))}catch(_){}}
     if(!tp.size)pinch=null}};
   /* 3Dは親の要素が先に指を受け取って止めるので、文書全体の一番最初（キャプチャ）で見張る */
   const elOf=e=>{const t=e.target;return t&&t.closest?t.closest('#svg,#gl'):null};
