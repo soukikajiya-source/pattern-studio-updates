@@ -54,12 +54,64 @@ function block(){const bd=(window.__ps&&window.__ps.app&&window.__ps.app.body)||
   const full=h=>[...h,...h.slice(0,-1).reverse().map(([x,y])=>[-x,y])];
   const c='#8a7f6a',F=piece('前身頃（原型）',full(half(false)),{ox:-30,slot:'front',color:c}),Bk=piece('後ろ身頃（原型）',full(half(true)),{ox:30,slot:'back',color:c});
   const s=[seam(F,0,1,Bk,13,14),seam(F,13,14,Bk,0,1),seam(F,4,5,Bk,9,10),seam(F,9,10,Bk,4,5)];return{pieces:[F,Bk],seams:s}}
+/* ---------- アイテムの自動生成（アバターの寸法から）：スカート・トップス・小物 ---------- */
+const BD=()=>{const bd=(window.__ps&&window.__ps.app&&window.__ps.app.body)||{};return{B:bd.B||bd.bust||84,W:bd.W||bd.waist||66,Hp:bd.H||bd.hip||92,ht:bd.height||160,head:bd.head||57}};
+const R1=v=>+v.toFixed(2);
+/* 円の一部（扇形）：内側の弧の長さ inner、幅 w、角度 th（ラジアン）。中心は真上、ウエストが y=0 */
+function sector(r,R,th,ni,no){const P=[];for(let i=0;i<ni;i++){const a=-th/2+th*i/(ni-1);P.push([R1(r*Math.sin(a)),R1(-r+r*Math.cos(a))])}for(let i=0;i<no;i++){const a=th/2-th*i/(no-1);P.push([R1(R*Math.sin(a)),R1(-r+R*Math.cos(a))])}return P}
+/* フレアスカート（frac：1＝円・.5＝半円・.25＝1/4円）。前後2枚・脇で縫う */
+function flare(frac){const {W,ht}=BD(),L=R1(ht*.36),th=Math.PI*frac,r=(W+1)/(2*th),c='#6a3b5a',ni=9,no=17;
+  const pts=sector(r,r+L,th,ni,no),o={top:1.045,color:c,fabric:'rayon'};const F=piece('前スカート',pts,{...o,ox:-(r+L)*Math.sin(Math.min(th/2,Math.PI/2))-6,slot:'front'}),B=piece('後ろスカート',pts,{...o,ox:(r+L)*Math.sin(Math.min(th/2,Math.PI/2))+6,slot:'back'});
+  /* ウエストは少しだけ縮めて（ゴム 90%）、裾の重さでずり落ちないように */for(const P of [F,B]){P.elastic={};for(let i=0;i<ni-1;i++)P.elastic[P.pts[i].id]=90}
+  return{pieces:[F,B],seams:[seam(F,ni-1,ni,B,ni+no-1,0),seam(F,ni+no-1,0,B,ni-1,ni)]}}
+/* ギャザースカート：長方形2枚をウエストでゴム（縮める）にして寄せる */
+function gather(){const {W,ht}=BD(),k=1.8,w=R1(W*k/2),L=R1(ht*.38),c='#4b6a3b',pts=[[-w/2,0],[w/2,0],[w/2,L],[-w/2,L]],o={top:1.045,color:c,fabric:'cotton'};
+  const F=piece('前スカート（ギャザー）',pts,{...o,ox:-w/2-4,slot:'front'}),B=piece('後ろスカート（ギャザー）',pts,{...o,ox:w/2+4,slot:'back'});
+  for(const P of [F,B])P.elastic={[P.pts[0].id]:Math.round(100/k)};
+  return{pieces:[F,B],seams:[seam(F,1,2,B,3,0),seam(F,3,0,B,1,2)]}}
+/* タンクトップ：Tシャツの身頃から袖を外して、袖ぐりを深く・肩を細く */
+function tank(){const {B,ht}=BD(),sx=(B+20)/104,sy=ht/160,sc=a=>a.map(([x,y])=>[R1(x*sx),R1(y*sy)]);
+  const f=sc([[-26,66],[-25,24],[-21,21],[-17.5,14],[-15,3],[-8,0],[-6,7],[0,11],[6,7],[8,0],[15,3],[17.5,14],[21,21],[25,24],[26,66]]),b=sc([[-26,66],[-25,24],[-21.5,19],[-18,12],[-15,3],[-8,0],[-5,2],[0,2.5],[5,2],[8,0],[15,3],[18,12],[21.5,19],[25,24],[26,66]]);
+  const c='#a0522d',F=piece('前身頃（タンクトップ）',f,{ox:-32,slot:'front',color:c,fabric:'jersey'}),Bk=piece('後ろ身頃（タンクトップ）',b,{ox:32,slot:'back',color:c,fabric:'jersey'});
+  return{pieces:[F,Bk],seams:[seam(F,0,1,Bk,13,14),seam(F,13,14,Bk,0,1),seam(F,4,5,Bk,9,10),seam(F,9,10,Bk,4,5)]}}
+/* パーカー：Tシャツ＋フード（フードは平らに置いておき、首まわりに合わせてから着せる） */
+function hoodie(){const T=top('tshirt');const hc=[[0,34],[25,34],[27.5,22],[26,9],[19,1.5],[9,0],[2,3],[0,12]],mir=a=>a.map(([x,y])=>[-x,y]).reverse();
+  const c='#556070',HL=piece('フード（左）',hc,{ox:-30,oy:-50,color:c,flat3:true,shift:-95,top:1.75}),HR=piece('フード（右）',mir(hc),{ox:30,oy:-50,color:c,flat3:true,shift:-60,top:1.75});
+  const m=(x,y)=>[-x,y];T.seams.push({id:G.uid('s'),a:span(HL,[25,34],[2,3]),b:span(HR,m(25,34),m(2,3)),rev:null});for(const P of T.pieces)P.color=c;
+  return{pieces:[...T.pieces,HL,HR],seams:T.seams}}
+/* トートバッグ：前・後ろ・マチ（底と脇）・持ち手2本。小物は体に着せず、平らに置いておく */
+function tote(){const W=36,H=38,g=10,c='#c8b48a',o={color:c,fabric:'canvas',flat3:true};const S2=(a,b)=>({id:G.uid('s'),a,b,rev:null});
+  const F=piece('バッグ前',[[0,0],[W,0],[W,H],[0,H]],{...o,ox:-W-g-8,oy:0}),Bk=piece('バッグ後ろ',[[0,0],[W,0],[W,H],[0,H]],{...o,ox:g+8,oy:0});
+  const Gu=piece('マチ（脇・底）',[[0,0],[g,0],[g,H],[g,H+W],[g,2*H+W],[0,2*H+W],[0,H+W],[0,H]],{...o,ox:-g/2,oy:0});
+  const h1=piece('持ち手',[[0,0],[4,0],[4,60],[0,60]],{...o,ox:-W-g-20,oy:H+10}),h2=piece('持ち手',[[0,0],[4,0],[4,60],[0,60]],{...o,ox:W+g+16,oy:H+10});
+  const seams=[S2(span(F,[0,0],[0,H]),span(Gu,[g,0],[g,H])),S2(span(F,[0,H],[W,H]),span(Gu,[g,H],[g,H+W])),S2(span(F,[W,H],[W,0]),span(Gu,[g,H+W],[g,2*H+W])),
+    S2(span(Bk,[W,0],[W,H]),span(Gu,[0,0],[0,H])),S2(span(Bk,[W,H],[0,H]),span(Gu,[0,H],[0,H+W])),S2(span(Bk,[0,H],[0,0]),span(Gu,[0,H+W],[0,2*H+W]))];
+  /* 3D では体の右横に、2D と同じ並びで平らに置く（体に重ならないように） */for(const P of [F,Bk,Gu,h1,h2]){P.shift=R1(P.ox+110);P.top=1.35}
+  return{pieces:[F,Bk,Gu,h1,h2],seams}}
+/* バケットハット：トップ（円）・サイド（帯）・ブリム（つば：円すい形を開いた扇形）。頭まわり（既定 57cm）から */
+function bucket(){const C=BD().head,rc=C/(2*Math.PI),n=24,c='#8a8f6a',o={color:c,fabric:'canvas',flat3:true},S2=(a,b)=>({id:G.uid('s'),a,b,rev:null});
+  const crown=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n;crown.push([R1(rc*Math.sin(a)),R1(-rc*Math.cos(a))])}
+  const bh=7,band=[[0,0],[R1(C/2),0],[R1(C),0],[R1(C),bh],[R1(C/2),bh],[0,bh]];
+  const Rin=12,Rout=18,th=C/Rin,ni=13,no=19,brim=sector(Rin,Rout,th,ni,no);
+  const Cr=piece('トップ',crown,{...o,ox:-C/2-rc-8,oy:0}),Bd=piece('サイド',band,{...o,ox:-C/2,oy:rc+6}),Br=piece('ブリム（つば）',brim,{...o,ox:C/2+Rout+6,oy:0});
+  const seams=[S2(span(Bd,[0,0],[0,bh]),span(Bd,[R1(C),0],[R1(C),bh])),
+    S2({p:Br.id,from:Br.pts[ni-1].id,to:Br.pts[ni].id},{p:Br.id,from:Br.pts[ni+no-1].id,to:Br.pts[0].id}),
+    S2({p:Cr.id,from:Cr.pts[0].id,to:Cr.pts[n/2].id},span(Bd,[0,0],[R1(C/2),0])),S2({p:Cr.id,from:Cr.pts[n/2].id,to:Cr.pts[0].id},span(Bd,[R1(C/2),0],[R1(C),0])),
+    S2({p:Br.id,from:Br.pts[0].id,to:Br.pts[(ni-1)/2].id},span(Bd,[0,bh],[R1(C/2),bh])),S2({p:Br.id,from:Br.pts[(ni-1)/2].id,to:Br.pts[ni-1].id},span(Bd,[R1(C/2),bh],[R1(C),bh]))];
+  /* 3D では体の左横に平らに置く */for(const P of [Cr,Bd,Br]){P.shift=R1(P.ox-110);P.top=1.5}
+  return{pieces:[Cr,Bd,Br],seams}}
 PS.presets={
   block:{name:'原型（身頃・アバターの寸法から）',make:block},
   tshirt:{name:'Tシャツ（セットインスリーブ）',make:()=>top('tshirt')},
   dress:{name:'ワンピース',make:()=>top('dress')},
   skirt:{name:'ダーツ入りタイトスカート',make:skirt},
   pants:{name:'ストレートパンツ',make:pants},
+  flare:{name:'フレアスカート（半円）',make:()=>flare(.5)},
+  gather:{name:'ギャザースカート',make:gather},
+  tank:{name:'タンクトップ',make:tank},
+  hoodie:{name:'パーカー（フード付き）',make:hoodie},
+  tote:{name:'トートバッグ',make:tote},
+  bucket:{name:'バケットハット',make:bucket},
   empty:{name:'空のプロジェクト',make:()=>({pieces:[],seams:[]})}
 };
 /* 新しく作ったパーツはすぐ着せずに3Dで平面に置いておき、再生したときに着せる（マーベラスと同じ） */

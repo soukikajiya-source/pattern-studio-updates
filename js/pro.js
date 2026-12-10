@@ -10,7 +10,7 @@ const pieces=()=>{const st=X.app.st,GR=st.grading;return(st.pieces||[]).filter(P
 
 /* ---------- DXF（CAD用・R12 ASCII、mm） ---------- */
 /* DXF：縫い代あり（裁ち線＋出来上がり線）／なし（出来上がり線だけ）、わ（折り山）は線で入れる／開いた形にする を選んでから */
-function dxfDlg(){X.app.dialog('DXF で書き出し',[['sa','縫い代',X.app.opt.dxfSA||'with',{with:'あり（裁ち線 CUT ＋ 出来上がり線 SEW）',none:'なし（出来上がり線だけ）'}],['fold','わ（折り山）',X.app.opt.dxfFold||'mark',{mark:'FOLD レイヤーに線を入れる',open:'わで開いた形（左右対称に広げる）'}]],v=>{if(window.__noToast)return;X.app.opt.dxfSA=v.sa;X.app.opt.dxfFold=v.fold;X.store.set('opt',X.app.opt);dxf(v)},{any:true})}
+function dxfDlg(){X.app.dialog('DXF で書き出し',[['fmt','形式',X.app.opt.dxfFmt||'cad',{cad:'ふつうの CAD 用（レイヤー名つき）',aama:'AAMA / ASTM（アパレル CAD・グレーディング用）'}],['sa','縫い代',X.app.opt.dxfSA||'with',{with:'あり（裁ち線 CUT ＋ 出来上がり線 SEW）',none:'なし（出来上がり線だけ）'}],['fold','わ（折り山）',X.app.opt.dxfFold||'mark',{mark:'FOLD レイヤーに線を入れる',open:'わで開いた形（左右対称に広げる）'}]],v=>{if(window.__noToast)return;X.app.opt.dxfSA=v.sa;X.app.opt.dxfFold=v.fold;X.app.opt.dxfFmt=v.fmt;X.store.set('opt',X.app.opt);if(v.fmt==='aama')dxfAAMA(v);else dxf(v)},{any:true})}
 function dxf(o){o=o||{};const ps=pieces();if(!ps.length){toast('パーツがありません');return}const g=G(),out=[],w=(c,v)=>out.push(String(c),String(v));
   const mm=v=>(v*10).toFixed(3);/* 型紙は y が下向き → CAD は上向き */
   const poly=(pts,layer,closed)=>{w(0,'POLYLINE');w(8,layer);w(66,1);w(70,closed?1:0);for(const p of pts){w(0,'VERTEX');w(8,layer);w(10,mm(p.x));w(20,mm(-p.y));w(30,0)}w(0,'SEQEND');w(8,layer)};
@@ -31,6 +31,32 @@ function dxf(o){o=o||{};const ps=pieces();if(!ps.length){toast('パーツがあ�
     const gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cy=b.cy+b.h*.12;line({x:b.cx-gx,y:cy-gy},{x:b.cx+gx,y:cy+gy},'GRAIN');
     text({x:b.cx,y:b.cy-b.h*.08},1.5,P.name,'TEXT');text({x:b.cx,y:b.cy-b.h*.08+2.2},1,`${(C().FAB[P.fabric]||{}).name||''}　${PS.ai&&PS.ai.labelOf?PS.ai.labelOf(P0,b):''}`,'TEXT')}
   w(0,'ENDSEC');w(0,'EOF');download(out.join('\r\n'),fname('dxf'),'application/dxf')}
+
+/* ---------- AAMA / ASTM DXF（アパレル CAD の交換形式）：パーツごとに BLOCK、決まった番号のレイヤー
+   1 外周（裁ち線）・2 角の点・4 ノッチ・7 地の目・8 内部線・13 穴（ボタン位置）・14 出来上がり線・6 わ（折り山）・文字は 1 に「Piece Name:」など */
+function dxfAAMA(o){o=o||{};const ps=pieces();if(!ps.length){toast('パーツがありません');return}const g=G(),out=[],w=(c,v)=>out.push(String(c),String(v)),mm=v=>(v*10).toFixed(3),asc=s=>String(s).replace(/[\r\n]/g,' ');
+  const poly=(pts,ly,closed)=>{w(0,'POLYLINE');w(8,ly);w(66,1);w(70,closed?1:0);w(10,0);w(20,0);w(30,0);for(const p of pts){w(0,'VERTEX');w(8,ly);w(10,mm(p.x));w(20,mm(-p.y));w(30,0)}w(0,'SEQEND');w(8,ly)};
+  const line=(a,b,ly)=>{w(0,'LINE');w(8,ly);w(10,mm(a.x));w(20,mm(-a.y));w(30,0);w(11,mm(b.x));w(21,mm(-b.y));w(31,0)};
+  const pt=(a,ly)=>{w(0,'POINT');w(8,ly);w(10,mm(a.x));w(20,mm(-a.y));w(30,0)};
+  const text=(a,s,ly,h)=>{w(0,'TEXT');w(8,ly);w(10,mm(a.x));w(20,mm(-a.y));w(30,0);w(40,((h||1)*10).toFixed(2));w(1,asc(s))};
+  const qty=P=>{const c=String(P.cutN??(P.link?'2':'1'));return c==='2s'?2:+c||0},size=(X.app.st.grade&&X.app.st.grade.base)||'M';
+  w(0,'SECTION');w(2,'HEADER');w(9,'$ACADVER');w(1,'AC1009');w(9,'$INSUNITS');w(70,4);w(0,'ENDSEC');
+  w(0,'SECTION');w(2,'BLOCKS');
+  ps.forEach((P0,k)=>{const P=P0,T=p=>({x:p.x+P.ox,y:p.y+P.oy}),FL=g.flat(P.pts).map(T),SP=o.sa==='none'?[]:g.saPoly(P).map(T),b=g.bbox(FL);
+    w(0,'BLOCK');w(8,0);w(2,'P'+(k+1));w(70,0);w(10,0);w(20,0);w(30,0);
+    poly(SP.length?SP:FL,1,true);if(SP.length)poly(FL,14,true);
+    for(const q of P.pts)pt(T(q),2);
+    const n=P.pts.length;if(P.foldE)for(let i=0;i<n;i++)if(P.foldE[P.pts[i].id])line(T(P.pts[i]),T(P.pts[(i+1)%n]),6);
+    for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);line(T(q),T({x:q.x+q.nx*L,y:q.y+q.ny*L}),4)}}
+    for(const L of P.lines||[])line(T(L.a),T(L.b),8);
+    for(const B of P.buttons||[])pt(T(B),13);
+    const gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cy=b.cy+b.h*.12;line({x:b.cx-gx,y:cy-gy},{x:b.cx+gx,y:cy+gy},7);
+    const tl={x:b.cx-b.w*.3,y:b.cy-b.h*.2};[`Piece Name: ${P.name||'P'+(k+1)}`,`Size: ${size}`,`Quantity: ${qty(P)}`,`Material: ${(C().FAB[P.fabric]||{}).name||P.fabric||''}`,`Category: ${P.cutM||'main'}`].forEach((t,i)=>text({x:tl.x,y:tl.y+i*1.6},t,1));
+    w(0,'ENDBLK');w(8,0)});
+  w(0,'ENDSEC');w(0,'SECTION');w(2,'ENTITIES');
+  text({x:0,y:-10},'Units: METRIC',1);text({x:0,y:-8},'Author: Pattern Studio',1);
+  ps.forEach((P,k)=>{w(0,'INSERT');w(8,1);w(2,'P'+(k+1));w(10,0);w(20,0);w(30,0)});
+  w(0,'ENDSEC');w(0,'EOF');download(out.join('\r\n'),fname('dxf').replace(/\.dxf$/,'_aama.dxf'),'application/dxf');toast(`AAMA / ASTM 形式の DXF を書き出しました（${ps.length} パーツ）`)}
 
 /* ---------- 3D の書き出し（OBJ / GLB） ---------- */
 function meshData(){const S=X.S;if(!S){toast('3Dの服がありません');return null}const L=[];

@@ -1,7 +1,7 @@
 {
- "version": "0.13.41",
+ "version": "0.13.42",
  "minShell": "0.5.0",
- "notes": "ドラッグ＆ドロップ・取り消しの手応え",
+ "notes": "アイテム自動生成7種",
  "files": [
   {
    "path": "app.webmanifest",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "621ba46f0e9c07d81cc88baa6f19ca6625a9b07f3e725799c160e77aa8d9294c"
+   "sha256": "e41c9a67dfe03e97cdbf94f8eb689477fe487f0ab0acc4aae3ac1cabd5b313ef"
   },
   {
    "path": "js/cloth.js",
@@ -121,11 +121,11 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "09a431b8283ad8a63cfc5a3e5ee110736c9197f13291ce413d9b89c830e89f6f"
+   "sha256": "276b9540ce2774d2f7b4215380324228785ca70dd721a28776a97432a46e0f0a"
   },
   {
    "path": "js/pro.js",
-   "sha256": "7b5bc2a1fdcd7216a1b3dd7c1f162993584c4d0d3ae3a6ba79205f28577836a5"
+   "sha256": "80775dac3ce212f2491f6e30e71b2688cb699706efcc545754a87b892a7d334a"
   },
   {
    "path": "js/roles.js",
