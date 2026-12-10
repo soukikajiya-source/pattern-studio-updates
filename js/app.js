@@ -1914,7 +1914,7 @@ $('#export').onclick=async()=>{const out=svgString();if(!out){toast('パーツ�
 /* デスクトップ版：ファイル操作 */
 if(window.desktop){let cur=null;const title=()=>document.title=(cur?cur.split(/[\\/]/).pop()+' — ':'')+'Pattern Studio';
   const valid=d=>d&&Array.isArray(d.pieces)&&Array.isArray(d.seams)&&d.pieces.every(p=>Array.isArray(p.pts));
-  const save=async asNew=>{const isAI=!asNew&&cur&&/\.ai$/i.test(cur);let txt=JSON.stringify({app:'pattern-studio',version:2,...app.st,body:app.body},null,1);if(isAI&&PS.ai&&PS.ai.aiText){const t=await PS.ai.aiText();if(t)txt=t}const r=await window.desktop.savePattern(txt,asNew?null:cur);if(r){cur=r;title();toast('保存しました')}};
+  const save=async asNew=>{const isAI=!asNew&&cur&&/\.ai$/i.test(cur);let txt=JSON.stringify({app:'pattern-studio',version:2,...app.st,body:app.body},null,1);if(isAI&&PS.ai&&PS.ai.aiText){const t=await PS.ai.aiText();if(t)txt=t}const r=await window.desktop.savePattern(txt,asNew?null:cur);if(r){cur=r;title();toast('保存しました');PS.safety&&PS.safety.saved()}};
   window.desktop.onMenu(async cmd=>{
     if(cmd==='new'){location.hash='#home';cur=null;title()}
     else if(cmd==='open'){app.onOpened=p=>{cur=p;title()};app.openFile()}
@@ -1997,7 +1997,7 @@ function saveRecent(){if(!app.st||!app.st.pieces||!app.st.pieces.length)return;l
   for(let k=0;k<6;k++){try{localStorage.setItem('ps2.recent',JSON.stringify(L));break}catch(e){L.pop()}}}
 app.queueRecent=()=>{clearTimeout(recentT);recentT=setTimeout(saveRecent,1500)};
 const newDoc=name=>{app.docId='d'+Date.now().toString(36);app.docName=name;store.set('docId',app.docId);store.set('docName',name)};
-app.newFrom=k=>{saveRecent();fromPreset(k);newDoc(k==='empty'?'無題の型紙':PS.presets[k].name.replace(/（.*?）/,''));saveRecent();location.hash='#work'};
+app.newFrom=k=>{saveRecent();app.dirty=false;fromPreset(k);newDoc(k==='empty'?'無題の型紙':PS.presets[k].name.replace(/（.*?）/,''));saveRecent();location.hash='#work'};
 app.openRecent=id=>{const r=recents().find(x=>x.id===id);if(!r)return;if(id!==app.docId){saveRecent();undo.push(JSON.stringify(app.st));redo.length=0;load(r.st);store.set('st',app.st);if(r.body){Object.assign(app.body,r.body);store.set('body',app.body);scheduleBody()}app.docId=r.id;app.docName=r.name;store.set('docId',r.id);store.set('docName',r.name)}location.hash='#work'};
 /* ファイルのタブ（イラレと同じ）：開いている型紙をタブで切り替える。取り消し（⌘Z）の履歴はファイルごと */
 {const DOCS={},UM={};let tabs=store.get('tabs',null);if(!Array.isArray(tabs))tabs=[];{const ok=new Set(recents().map(r=>r.id));tabs=tabs.filter(id=>ok.has(id)||id===app.docId)}
@@ -2015,7 +2015,7 @@ app.openRecent=id=>{const r=recents().find(x=>x.id===id);if(!r)return;if(id!==ap
       el.addEventListener('click',e=>{const x=e.target.closest('[data-tx]');if(x){e.stopPropagation();app.closeTab(x.dataset.tx);return}const t=e.target.closest('[data-tab]');if(t){app.switchTab(t.dataset.tab);return}if(e.target.closest('[data-tnew]'))app.newFrom('empty')});
       el.addEventListener('auxclick',e=>{const t=e.target.closest('[data-tab]');if(t&&e.button===1)app.closeTab(t.dataset.tab)})}
     cv.classList.add('dt');const k=JSON.stringify([tabs,app.docId,tabs.map(nameOf)]);if(el.dataset.k===k)return;el.dataset.k=k;
-    el.innerHTML=tabs.map(id=>`<div class="doctab${id===app.docId?' on':''}" data-tab="${id}" title="${esc(nameOf(id))}"><span class="dtn">${esc(nameOf(id))}</span><button class="dtx" data-tx="${id}" title="閉じる" aria-label="閉じる">×</button></div>`).join('')+`<button class="dtnew" data-tnew="1" title="新規ファイル" aria-label="新規ファイル">＋</button>`}
+    el.innerHTML=tabs.map(id=>`<div class="doctab${id===app.docId?' on':''}" data-tab="${id}" title="${esc(nameOf(id))}"><span class="dtn">${id===app.docId&&app.dirty?'● ':''}${esc(nameOf(id))}</span><button class="dtx" data-tx="${id}" title="閉じる" aria-label="閉じる">×</button></div>`).join('')+`<button class="dtnew" data-tnew="1" title="新規ファイル" aria-label="新規ファイル">＋</button>`}
   app.renderTabs=renderTabs;setInterval(()=>{if(!document.hidden)renderTabs()},1000);setTimeout(renderTabs,300)}
 const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'たった今':s<3600?Math.floor(s/60)+'分前':s<86400?Math.floor(s/3600)+'時間前':s<86400*7?Math.floor(s/86400)+'日前':new Date(t).toLocaleDateString('ja-JP')};
 const PTH={};

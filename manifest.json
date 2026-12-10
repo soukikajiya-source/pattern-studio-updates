@@ -1,7 +1,7 @@
 {
- "version": "0.13.23",
+ "version": "0.13.24",
  "minShell": "0.5.0",
- "notes": "型紙チェック・文章で直す・パーツ名の自動ラベル・写真トレース・2本指ダブルタップで取り消し",
+ "notes": "エラー回復・クラッシュ復元・エラーの記録・エラーバッジ・未保存●・完了通知",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "c899f5767c26506c7bcbcaafc06b52b5edcbe06975fa6d2d83f5427e9c4d3c6a"
+   "sha256": "a8e6bf83d7ff85207571dfc85d4ec3729b8316a86cdb6cb3634a06782351820f"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "91a370c8729414660e39e41b9c0537ca66ad2346d4e70aacbb87a23f0f978feb"
+   "sha256": "fbb35892854eda7d49f4c43b66f76819ab584873d3647742cbea8c9c18a6b450"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d8fc33a9614874cbe54d541de2fae54d90fb98742815d0d0bfcf51b349afbb7f"
+   "sha256": "5a847a71e158b3304a2c3b1bd22a1a4ee056ece75074ebfa8cb7f9bec8764899"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "f4c30c53e91fe3e4168556a9d4d813f5eb9aa51b114edbdd370285fbacdde7b7"
+   "sha256": "5de7ab6906a36c4cd48819200768e3884e778c67e6b5125fa10dfa8b5547ae81"
   },
   {
    "path": "js/mhage.js",
@@ -126,6 +126,10 @@
   {
    "path": "js/roles.js",
    "sha256": "3895046ab6bdb81490189474da6ac90b18ed2af8b1d21d58b9ae156a10c3b165"
+  },
+  {
+   "path": "js/safety.js",
+   "sha256": "ab06eb1f6608e5b68ceb737e31f9684620efcf69f777cba17f17ac782759d082"
   },
   {
    "path": "js/seamfin.js",
