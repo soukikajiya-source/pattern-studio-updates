@@ -1,7 +1,7 @@
 {
- "version": "0.13.47",
+ "version": "0.13.48",
  "minShell": "0.5.0",
- "notes": "はじめてガイド・サステナビリティ",
+ "notes": "入れ子グループのレイヤー表示",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "ac72f2d831431090ca0b1ed73d8522b6cdd21c35e5a8a30c14b0c9c11f176fb4"
+   "sha256": "c209cdb6615da10e19fbde196bb11299c4a8dd61b0ff726a0ddce727a32c3ba4"
   },
   {
    "path": "js/ai.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "fa63488163a4943e34a6c4406539b64a66fece1a7bcc375c8d68d5d60b348541"
+   "sha256": "2af5d058f45b4b43f138f210297dfe7b8b4e0e503a97599ea6d4742064824cef"
   },
   {
    "path": "js/cloth.js",
