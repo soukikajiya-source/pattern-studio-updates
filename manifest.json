@@ -1,7 +1,7 @@
 {
- "version": "0.13.3",
+ "version": "0.13.4",
  "minShell": "0.5.0",
- "notes": "⇧⌘M移動ダイアログ、縫い目をいちばんなめらかに合わせる、靴を作り直し",
+ "notes": "アバターの目・肌・髪をリアルに",
  "files": [
   {
    "path": "index.html",
@@ -13,7 +13,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "97668c9ea2aad91d8e09123f1195c9e0083b78f26ad95ceed01c7784892bf713"
+   "sha256": "ecd0d6b2c2ee9709fcbb0eec6454cd558d944b93edb598866cb396059f552641"
   },
   {
    "path": "js/body.js",
@@ -21,11 +21,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "a065fdead371cb912224a1d19cb29e216d6a32c3825e2483ad7fa38a389499bd"
+   "sha256": "3c8328b52386b63a27ce67ae7c064c8add4c3ba862492f64944adb51155c531f"
   },
   {
    "path": "js/changes.js",
-   "sha256": "b4c90dd80d42eee1293dce93f35c564c42a43410f4e63332ce824049f8130f0d"
+   "sha256": "acf93bbe56fe77ef3d20d2ef61f47b56c8e6dbd42ba425a91174d5f89e405f9f"
   },
   {
    "path": "js/cloth.js",

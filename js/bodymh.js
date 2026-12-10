@@ -418,6 +418,6 @@ function hairStrands(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2
   if(st==='bun'){const g=[],gi=[],gu=[],Rb=.034,c=[TP[0],TP[1]+.012,TP[2]-.01],NA2=28,NB2=18;for(let i=0;i<=NB2;i++){const ph=i/NB2*Math.PI;for(let j=0;j<=NA2;j++){const an=j/NA2*2*Math.PI,w=1+.04*Math.sin(an*5+ph*3);g.push(c[0]+Math.sin(ph)*Math.cos(an)*Rb*w,c[1]+Math.cos(ph)*Rb*.82,c[2]+Math.sin(ph)*Math.sin(an)*Rb*.88*w);gu.push(j/NA2*8+i*.3,i/NB2*3)}}
     for(let i=0;i<NB2;i++)for(let j=0;j<NA2;j++){const v=i*(NA2+1)+j,w=v+NA2+1;gi.push(v,w,v+1,v+1,w,w+1)}const nv=pos.length/3,P2=new Float32Array(pos.length+g.length);P2.set(pos);P2.set(g,pos.length);const I2=new Uint32Array(idx.length+gi.length);I2.set(idx);for(let k=0;k<gi.length;k++)I2[idx.length+k]=gi[k]+nv;const U2=new Float32Array(uv.length+gu.length);U2.set(uv);U2.set(gu,uv.length);pos=P2;idx=I2;uv=U2}
   return{pos,nrm:normals(pos,idx,pos.length/3),idx,uv,shell:true,cards}}
-function hairMesh(F){if(!F.mh)return null;const st=F.M.o.hair||(F.M.o.form==='m'?'twoblock':'bob');if(st==='none')return null;if(STRAND[st]&&!PS.oldHair){try{return hairStrands(F,st)}catch(e){console.error(e)}}return hairShell(F,st)}
+function hairMesh(F){if(!F.mh)return null;const st=F.M.o.hair||(F.M.o.form==='m'?'twoblock':'bun');if(st==='none')return null;if(STRAND[st]&&!PS.oldHair){try{return hairStrands(F,st)}catch(e){console.error(e)}}return hairShell(F,st)}
 Object.assign(PS.body,{bake,mesh,hairMesh,real:true,preview:o=>{o=Object.assign({},PS.body.DEF,o);if(o.model==='simple')return null;const R=build(o);return{mh:R,M:R.M}}});
 })();
