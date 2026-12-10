@@ -306,5 +306,11 @@ function pressure(S,F,E,out,tmp){const {n,x,y,z,ca,cb,cr,ck}=S;tmp.fill(0);const
   const acc=new Float32Array(n);for(let it=0;it<3;it++){tmp.set(out);acc.fill(0);cnt.fill(0);for(let c=0;c<ca.length;c++){if(ck[c]<.7)continue;const a=ca[c],b=cb[c];if(tmp[a]<0||tmp[b]<0)continue;acc[a]+=tmp[b];acc[b]+=tmp[a];cnt[a]++;cnt[b]++}
     for(let i=0;i<n;i++)if(cnt[i]&&tmp[i]>=0)out[i]=tmp[i]*.5+acc[i]/cnt[i]*.5}
   return out}
-PS.cloth={setFold,build,step,strain,pressure,FAB,SLOTS,bary};
+/* 平面に戻す時の置き場所：最後に体のまわりに配置した場所（配置の中心と向き）に、平らな板のまま置くための t3f を作る */
+function arrT3f(pc,F){const bb=G.bbox(G.flat(pc.pts)),A=withT3(placer({...pc,flat3:false},F),{...pc,flat3:false},bb),B=placer({...pc,flat3:true},F);
+  const nrm=f=>{const p=f(bb.cx,bb.cy),a=f(bb.cx+1,bb.cy),b=f(bb.cx,bb.cy+1),u=[a[0]-p[0],a[1]-p[1],a[2]-p[2]],v=[b[0]-p[0],b[1]-p[1],b[2]-p[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];return{p,n}};
+  const a=nrm(A),b=nrm(B);/* 外向きにそろえる（体の中心から外へ） */const out=(q)=>{let nx=q.n[0],nz=q.n[2];if(nx*q.p[0]+nz*q.p[2]<0){nx=-nx;nz=-nz}const l=Math.hypot(nx,nz)||1;return[nx/l,nz/l]};
+  const na=out(a),nb=out(b),ry=Math.atan2(nb[1]*na[0]-nb[0]*na[1],nb[0]*na[0]+nb[1]*na[1])*180/Math.PI;
+  /* 体に刺さらないよう、配置した場所から少し外へ浮かせる */const off=.03,t={x:+((a.p[0]+na[0]*off-b.p[0])*100).toFixed(2),y:+((a.p[1]-b.p[1])*100).toFixed(2),z:+((a.p[2]+na[1]*off-b.p[2])*100).toFixed(2),rx:0,ry:+(((ry+540)%360)-180).toFixed(1),rz:0};return t}
+PS.cloth={setFold,build,step,strain,pressure,FAB,SLOTS,bary,arrT3f};
 })();

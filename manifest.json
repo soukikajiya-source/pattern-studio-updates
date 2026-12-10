@@ -1,7 +1,7 @@
 {
- "version": "0.13.5",
+ "version": "0.13.6",
  "minShell": "0.5.0",
- "notes": "iPadのタッチ操作、何もしてない時は3Dを描き直さず軽く",
+ "notes": "ギズモを触りやすく、平面に戻すと最後に配置した場所へ",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "3a46df9fc67a2a5e9e300cd64b9a676611801d45771e41ddafd0c120db1a050d"
+   "sha256": "835debafb39985a13b95124faaadc789b7dd3f2f429d9956c0dda515709e6b12"
   },
   {
    "path": "js/body.js",
@@ -41,11 +41,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "bfb8317c4a21057b910801f84c8ff8b19757376a884e2907a0f1607a98ae712e"
+   "sha256": "835094989744c108e256bbdd6bca9579d7ddfc66631b733558138f6c6b03a87a"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "33a5d030f6cca34b28218638ffd7c3d7a5b71403f8218f13d8c79cbdb83728d8"
+   "sha256": "cb3cf3d473b47854d05be4b4b189d7a053b94cafb9081ef13c629741a58c1818"
   },
   {
    "path": "js/cursor.js",
