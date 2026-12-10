@@ -1,7 +1,7 @@
 {
- "version": "0.13.44",
+ "version": "0.13.45",
  "minShell": "0.5.0",
- "notes": "ルックブック",
+ "notes": "特殊素材・グレード操作",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "a3e0bcba300f34149e58a2521287df8034fde4b6c3c179b7042e1e04a0cdb4a8"
+   "sha256": "131029530451d58280e3aeb13caeb5c47679dc8a206c792068b037807251f2ca"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "ddc7d1ad6ee24f751d10243bd7663a6c9ea611579d3c415aff3086a478d20c7f"
+   "sha256": "c89e67edda0ce082f4693d58b2b277c57846da1372244fedae153c7a08034c41"
   },
   {
    "path": "js/cloth.js",
