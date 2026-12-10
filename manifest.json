@@ -1,7 +1,7 @@
 {
- "version": "0.13.27",
+ "version": "0.13.28",
  "minShell": "0.5.0",
- "notes": "選択ツール・ダイレクト選択の強化",
+ "notes": "ペン・はさみ・ナイフ・縫い代ツールの強化",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "05fc0c47f0ec110ad44c06a7810281d57249f1c2b6371009a74d19370108d849"
+   "sha256": "2d630ef85d77c144f7639b728ee03e1a7ca218322d60a93a4ae6a37b4574f301"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "54bb8c36e16578bdf9cc7651cde043a4e4c103e68d9af41c97c224747f8fa11f"
+   "sha256": "70672d0246aec2b6d99743666f3ac03bf84dd674214473e1bd8a842efc40ef73"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "3863ea0010cad50d37e81b947e57a84779e5f15fc2ed2d43d7685e3009961861"
+   "sha256": "6227ee003703898cdcf0dc462302ba9c063ae671a2ec4a0191ae06edb6e1406d"
   },
   {
    "path": "js/cloth.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "62af48aa6e3760df866c487ba3654adb3116877bb521e1978aff3528c688ac86"
+   "sha256": "1ce1f1e94889c5fa9c2ac2f119512097e46c52b8d4a6f3243da934b917db0f49"
   },
   {
    "path": "js/fit.js",
@@ -73,7 +73,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "df8c1444c144ea96d1af126187909f706f67608135b3c766c97d1874bd059873"
+   "sha256": "897098325e00e0b54f9951235365fa12bb4f8c39bb1e71f11a1d06728fe04c83"
   },
   {
    "path": "js/help.js",
@@ -85,7 +85,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "a1c7643384a0a6256bc50c27146429824bbc16dc777578daa9b0cc984bb4f697"
+   "sha256": "baa8dcffa8c3016cf1d0b89f245dfa2e541e233f5c163474f68aab53d36e5080"
   },
   {
    "path": "js/library.js",

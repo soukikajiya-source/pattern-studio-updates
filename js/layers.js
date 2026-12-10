@@ -218,12 +218,16 @@ function wireLayers(){const el=$('#layers');if(!el||el.dataset.w)return;el.datas
   el.addEventListener('dblclick',e=>{e.preventDefault()});
   /* 縫製の行：右クリックか「…」で 編集・向きの反転・縫い直し・隠す・ロック・削除（マーベラスの縫製リストと同じ使い方） */
   {const sT=$('#seamsTab');if(sT){const open=(id,x,y)=>{const app=A(),st=app.st,m=st.seams.find(q=>q.id===id);if(!m)return;app.select({type:'seam',s:m.id});document.querySelector('.lymenu')?.remove();const k=st.seams.indexOf(m)+1;
-      const items=[['edit','プロパティで編集'],['fin','縫い代の始末を編集…'],['frec','おすすめの始末にする'],['fnone','始末を処理なしに戻す'],0,['flip','縫う向きを反転'],['swap','A側とB側を入れ替え'],['redo','選び直す（消してもう一度縫う）'],0,['hide',m.hidden?'表示':'隠す'],['lock',m.locked?'ロックを解除':'ロック'],0,['del',`縫製 ${k} を削除`]];
+      const items=[['edit','プロパティで編集'],['fin','縫い代の始末を編集…'],['frec','おすすめの始末にする'],['fnone','始末を処理なしに戻す'],0,['hl','このペアを2Dでハイライト（ズーム）'],['sa','縫い代の設定を開く…'],['cp','この縫い目の設定をコピー'],...(PS._seamClip?[['ps','コピーした設定を貼り付け']]:[]),0,['flip','縫う向きを反転'],['swap','A側とB側を入れ替え'],['redo','選び直す（消してもう一度縫う）'],0,['hide',m.hidden?'表示':'隠す'],['lock',m.locked?'ロックを解除':'ロック'],0,['del',`縫製 ${k} を削除`]];
       const M=document.createElement('div');M.className='lymenu';M.innerHTML=items.map(x=>x?`<button data-m="${x[0]}"${x[0]==='del'?' class="danger"':''}>${esc(x[1])}</button>`:'<hr>').join('');document.body.appendChild(M);M.style.top=Math.min(innerHeight-M.offsetHeight-6,y)+'px';M.style.left=Math.min(innerWidth-M.offsetWidth-6,x)+'px';
       const close=()=>{M.remove();document.removeEventListener('pointerdown',out,true)},out=q=>{if(!M.contains(q.target))close()};setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
       M.onclick=q=>{const b=q.target.closest('[data-m]');if(!b)return;const c=b.dataset.m;close();
         if(c==='fin'){app.select({type:'seam',s:m.id});document.querySelector('#dtabs [data-t=panel]')?.click();setTimeout(()=>{const f=document.getElementById('f-sm.press');if(f){f.scrollIntoView({block:'center'});f.focus()}},80);return}
         if(c==='frec'||c==='fnone'){app.apply(()=>{if(c==='frec')PS.seamfin.applyRec([m]);else PS.seamfin.clear([m]);return true});X().toast(c==='frec'?`縫製 ${k} をおすすめの始末にしました：${PS.seamfin.label(m)||'—'}`:`縫製 ${k} を処理なしに戻しました`)}
+        if(c==='hl'){const ids=[...new Set([m.a,m.b].flatMap(x=>x?G().parts(x).map(q=>q.p):[]))];app.select({type:'seam',s:m.id});try{const E=PS.editor,sv=app.sel;app.sel={type:'piece',p:ids[0],multi:ids.slice(1)};E.fitSel();app.sel=sv;E.render()}catch(e){}const svg=document.getElementById('svg');let k2=0;const tm=setInterval(()=>{svg.classList.toggle('seamPulse');if(++k2>5){clearInterval(tm);svg.classList.remove('seamPulse')}},260);X().toast(`縫製 ${k} のペアを表示しています`);return}
+        if(c==='sa'){const ids=[...new Set([m.a,m.b].flatMap(x=>x?G().parts(x).map(q=>q.p):[]))];app.select({type:'piece',p:ids[0],multi:ids.slice(1)});app.saDlg&&app.saDlg(ids[0]);return}
+        if(c==='cp'){const o=JSON.parse(JSON.stringify(m));for(const k3 of ['id','a','b','hidden','locked'])delete o[k3];PS._seamClip=o;X().toast(`縫製 ${k} の設定をコピーしました（ほかの縫い目の右クリック→貼り付け）`);return}
+        if(c==='ps'&&PS._seamClip){app.apply(()=>{Object.assign(m,JSON.parse(JSON.stringify(PS._seamClip)));return true});X().toast(`縫製 ${k} に設定を貼り付けました`)}
         if(c==='edit'){app.select({type:'seam',s:m.id});document.querySelector('#dtabs [data-t=panel]')?.click();return}
         if(c==='flip'){app.apply(()=>{const r=m.rev!=null?m.rev:!!m._rev;m.rev=!r;return true});X().toast(`縫製 ${k} の向きを反転しました`)}
         if(c==='swap')app.apply(()=>{const t=m.a;m.a=m.b;m.b=t;return true});
