@@ -1,7 +1,7 @@
 {
- "version": "0.13.21",
+ "version": "0.13.22",
  "minShell": "0.5.0",
- "notes": "ドキュメント情報・コスト計算と見積書・ライブラリのタグと版・ZIP 書き出し",
+ "notes": "見やすさ（英語表示・大きさ・ハイコントラスト・タッチ用）・型紙ごとの単位・前面/背面のオブジェクト選択",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "39a45d0fda3e4a9368a4988c4b62e34db7cf7d542dcddea4127688917c9a7553"
+   "sha256": "2700a095e09a8ac7be93b9a23bfe9228e4a7dd3275950540280e6d2bdf1011cb"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "a93584fa373ddcd931ed33e9c9353299e7ebee4d65cb901d15897bf557712eb5"
+   "sha256": "8fbaf6f2c01b1748e5f2b30121a26a9df45f5fefdc8101ce9accdff5f9c58fd8"
   },
   {
    "path": "js/biz.js",
@@ -45,7 +45,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c099d44020a61ca773d771f0c071be45a2ba1a893f3de141019dda1df63bd183"
+   "sha256": "c1a601b12af9f7bb8749235c6fc719a97a141bb56511efe36789b6f8cb0541fb"
   },
   {
    "path": "js/cloth.js",
@@ -72,6 +72,10 @@
    "sha256": "dadc44ad18629e048fc40de7115756c86d27304ad1308b2dcfe479204fc93f1b"
   },
   {
+   "path": "js/i18n.js",
+   "sha256": "826079648363349cf296e499da376cd77ece99b3058e2a710779acfd394c9c54"
+  },
+  {
    "path": "js/layers.js",
    "sha256": "a1c7643384a0a6256bc50c27146429824bbc16dc777578daa9b0cc984bb4f697"
   },
@@ -81,7 +85,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "889c0eba2fbd653a042cccd9429266fec7bfab33aa132a86842c196484310fb5"
+   "sha256": "94a89ac3ca6101d2e7dc0c1379dd2101cd60b1037a2366d5c2b78ddc7ba80251"
   },
   {
    "path": "js/mhage.js",
