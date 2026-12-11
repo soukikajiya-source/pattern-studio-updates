@@ -30,7 +30,7 @@ function skirt(){
 function at(P,x,y){return P.pts.find(p=>Math.abs(p.x-x)<.01&&Math.abs(p.y-y)<.01)}
 function span(P,a,b){const n=P.pts.length,i=P.pts.indexOf(at(P,...a)),j=P.pts.indexOf(at(P,...b)),fw=(j-i+n)%n,bw=(i-j+n)%n;return fw<=bw?{p:P.id,from:P.pts[i].id,to:P.pts[j].id}:{p:P.id,from:P.pts[j].id,to:P.pts[i].id}}
 function pants(){
-  const c='#3b4250',FLc=[[0,0],[16.5,0],[23,18],[21.5,58],[20,96],[0,96],[-1,58],[-4.5,26],[-1.5,20.5],[0,14]],BRc=[[0,-2.5],[17.5,0],[25,19],[23,58],[22,96],[-2,96],[-3,58],[-9.5,28],[-3,22],[-.5,15]];
+  const c='#3b4250',FLc=[[0,0],[16.5,0],[23,18],[21.5,58],[20,96],[0,96],[-1,58],[-4.5,26],[-1.5,20.5],[0,14]],BRc=[[0,-2.5],[17.5,0],[25,19],[23,58],[22,96],[-2,96],[-3,58],[-9.5,26.5],[-3,22],[-.5,15]];
   const mir=a=>a.map(([x,y])=>[-x,y]).reverse();
   const o={top:1.045,ax:0,color:c,fabric:'denim'};
   const FL=piece('前パンツ（左）',FLc,{...o,ox:-26,slot:'front'}),FR=piece('前パンツ（右）',mir(FLc),{...o,ox:-58,slot:'front'});
@@ -39,10 +39,10 @@ function pants(){
   const seams=[
     S(span(FL,[16.5,0],[20,96]),span(BL,m(17.5,0),m(22,96))),   /* 脇（左） */
     S(span(FR,m(16.5,0),m(20,96)),span(BR,[17.5,0],[22,96])),   /* 脇（右） */
-    S(span(FL,[0,96],[-4.5,26]),span(BL,m(-2,96),m(-9.5,28))),  /* 股下（左） */
-    S(span(FR,m(0,96),m(-4.5,26)),span(BR,[-2,96],[-9.5,28])),  /* 股下（右） */
+    S(span(FL,[0,96],[-4.5,26]),span(BL,m(-2,96),m(-9.5,26.5))),  /* 股下（左） */
+    S(span(FR,m(0,96),m(-4.5,26)),span(BR,[-2,96],[-9.5,26.5])),  /* 股下（右） */
     S(span(FL,[-4.5,26],[0,0]),span(FR,m(-4.5,26),m(0,0))),       /* 前股上 */
-    S(span(BL,m(-9.5,28),m(0,-2.5)),span(BR,[-9.5,28],[0,-2.5]))  /* 後ろ股上 */
+    S(span(BL,m(-9.5,26.5),m(0,-2.5)),span(BR,[-9.5,26.5],[0,-2.5]))  /* 後ろ股上 */
   ];
   return{pieces:[FR,FL,BL,BR],seams};
 }

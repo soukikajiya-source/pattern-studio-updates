@@ -27,6 +27,8 @@ function notify(msg){T(msg);if(document.hasFocus()||!('Notification' in window))
 /* 着せ付け（シミュレーション）が落ち着いたら */{let was=true,since=0;setInterval(()=>{const S=X()&&X().S;if(!S)return;const now=!!S.settled;if(now&&!was&&performance.now()-since>4000&&!document.hasFocus())notify('着せ付けが終わりました');if(!now&&was)since=performance.now();was=now},700)}
 /* ---------- 型紙のエラーを赤いバッジで（2D の左上。押すとチェックの一覧） ---------- */
 let bt=0;function badgeSoon(){clearTimeout(bt);bt=setTimeout(badge,1200)}
+/* 取り消し・やり直し・タブ切り替え・ファイルを開いた時など、どんな直し方でもバッジが追いつくように、形が変わったかを軽く見張る */
+let bsig='';setInterval(()=>{const a=A();if(!a||!a.st||document.hidden)return;let h=a.st.pieces.length*7919+a.st.seams.length*31;for(const P of a.st.pieces){h+=(P.ox||0)*3+(P.oy||0)*5+(+P.sa||0)*11+(+P.grain||0)*13+(P.hidden?17:0)+(P.open?19:0);for(const q of P.pts)h+=q.x*1.3+q.y*1.7+(q.hi?q.hi.x+q.hi.y:0)+(q.ho?q.ho.x*.7+q.ho.y*.9:0);if(P.saE)h+=JSON.stringify(P.saE).length}for(const m of a.st.seams)h+=(+m.ease||0)*23+(+m.pucker||0)*29+JSON.stringify(m.a).length+JSON.stringify(m.b).length;const sg=h.toFixed(3)+'|'+(a.opt.seamTol??.3);if(sg!==bsig){bsig=sg;badge()}},1500);
 function badge(){const a=A();if(!a||!PS.assist||!a.st)return;const cv=document.getElementById('cv');if(!cv)return;let el=document.getElementById('errBadge');if(!el){el=document.createElement('button');el.id='errBadge';el.className='errb';el.onclick=()=>PS.assist.checkDlg();cv.appendChild(el)}
   if(a.st.pieces.length>150){el.hidden=true;return}let R=[];try{R=PS.assist.checks()}catch(e){}const e2=R.filter(r=>r.lv===2).length,e1=R.filter(r=>r.lv===1).length;el.hidden=!(e2||e1);el.classList.toggle('warn',!e2);el.textContent=`⚠ ${e2||e1}`;el.title=`型紙のチェック：エラー ${e2}・注意 ${e1}（押すと一覧）`}
 /* ---------- ファイルに保存していない変更：タブとウィンドウのタイトルに ● ---------- */

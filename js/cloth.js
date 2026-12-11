@@ -120,7 +120,7 @@ function build(st,F,opt){
     const add=(a,b,k)=>{if(a<0||b<0)return;ca.push(a);cb.push(b);cr.push(Math.hypot((PX[a]-PX[b])*shX,(PY[a]-PY[b])*shY)/100);ck.push(k)};
     const tris=[];
     /* 縦地（たて）と横地（よこ）で伸びにくさを分ける：地の目が横向きなら入れ替え */
-    const ph=pc.phys||{},ps=pc.fuse?fab.stretch:ph.stretch;let kX=ph.stretchX??ps??fab.stretchX??fab.stretch,kY=ph.stretchY??ps??fab.stretchY??fab.stretch;if(Math.abs(sg)>.7)[kX,kY]=[kY,kX];let bX=pc.fuse||pc.strong?fab.bend:(ph.bendX??ph.bend??fab.bend),bY=pc.fuse||pc.strong?fab.bend:(ph.bendY??ph.bend??fab.bend);if(Math.abs(sg)>.7)[bX,bY]=[bY,bX];
+    const ph=pc.phys||{},ps=pc.fuse?fab.stretch:ph.stretch;let kX=ph.stretchX??ps??fab.stretchX??fab.stretch,kY=ph.stretchY??ps??fab.stretchY??fab.stretch;if(Math.abs(sg)>.7)[kX,kY]=[kY,kX];const TB=(PS.cloth.TUNE||{}).bend||1;let bX=Math.min(1,(pc.fuse||pc.strong?fab.bend:(ph.bendX??ph.bend??fab.bend))*TB),bY=Math.min(1,(pc.fuse||pc.strong?fab.bend:(ph.bendY??ph.bend??fab.bend))*TB);if(Math.abs(sg)>.7)[bX,bY]=[bY,bX];
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=Gi(i,j),b=Gi(i+1,j),c=Gi(i,j+1),d=Gi(i+1,j+1);
       if(a>=0){add(a,b,kX);add(a,c,kY);add(a,d,fab.shear);add(a,Gi(i-1,j+1),fab.shear);add(a,Gi(i+2,j),bX);add(a,Gi(i,j+2),bY);
         if(fab.limit)for(const q of [3,7,15]){let o1=1,o2=1;for(let r=1;r<=q;r++){if(Gi(i+r,j)<0)o1=0;if(Gi(i,j+r)<0)o2=0}if(o1)add(a,Gi(i+q,j),-1);if(o2)add(a,Gi(i,j+q),-1)}
@@ -129,7 +129,7 @@ function build(st,F,opt){
       if(n===4){T(a,c,b);T(b,c,d)}else if(n===3){if(d<0)T(a,c,b);else if(a<0)T(b,c,d);else if(b<0)T(a,c,d);else T(a,d,b)}}
     /* 曲げの硬さ（曲率の上限）：生地ごとの「自然に折れる最小の半径 rmin」より急に曲がらないよう、離れた2点の間が縮みすぎないようにする。
        硬いデニムやレザーは大きな太いしわ、サテンやシフォンは細かくとろっと落ちる */
-    {const R=(fab.rmin??(.3+fab.bend*5))*(pc.fuse?1.8:1)*(pc.strong?3:1);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=Gi(i,j);if(a<0)continue;
+    {const R=(fab.rmin??(.3+fab.bend*5))*(pc.fuse?1.8:1)*(pc.strong?3:1)*((PS.cloth.TUNE||{}).rmin||1);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=Gi(i,j);if(a<0)continue;
       for(const s of [2,3,5])for(const [di,dj] of [[1,0],[0,1],[1,1],[1,-1]]){const b=Gi(i+di*s,j+dj*s),m=Gi(i+Math.round(di*s/2),j+Math.round(dj*s/2));if(b<0||m<0)continue;
         const L=Math.hypot(PX[a]-PX[b],PY[a]-PY[b]),th=L/(2*R),ratio=th>=Math.PI/2?2*R/L:Math.sin(th)/th;if(ratio<.55)continue;BA.push(a);BB.push(b);BMIN.push(L/100*ratio);BK.push(Math.min(1,.25+R*.12))}}}
     pieces.push({pc,start,end:X.length,tris,uv,sig});

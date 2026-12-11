@@ -1,7 +1,7 @@
 {
- "version": "0.13.56",
+ "version": "0.13.57",
  "minShell": "0.5.0",
- "notes": "ロゴと強調の色を前のままに",
+ "notes": "3D ツールバー追加・畳む矢印・左ドラッグで移動・細いギズモ・2D の整理・注意バッジの更新・しわを大きいしわだけに",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "a82e868495ca7c8ce049ebd1b44505c30c44dfb5878cf957d5200bcaf68bf0b5"
+   "sha256": "5a94c52d9741a91ccacb9a08efa25936446e435148232bb2463f094e25b80b16"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "50b84586e80cd545153c4154713125dbcb6e1d07f38b277795692399970271fa"
+   "sha256": "8ed901570135bcf9ec0de7761765bc3debbb0f7e0945242ff9af45efa9826e43"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "01935c87823734f95073125745ca2fce5a9d8d5914a553ff7be71f20b3dc00b0"
+   "sha256": "1174c41f7385e8f3c728a62b4df8e17b80c832ce454f1e5d1ef5ef0f860e3986"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "ce0a8fa96295cf58fa6e357dfc1dbab871515a295faee9462293499d4bf20b8f"
+   "sha256": "0b7bc45deeba14b724c1f9b393363127be862a76453e01750e64e257fc05c35b"
   },
   {
    "path": "js/cursor.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "bb506c1cf7ea8d1100e3933e3bb45ecd50c64c92a5d7b79de402ca20792e8f8e"
+   "sha256": "e4d6a9f54b196825950fe2544eb3ad9afa0fca06bb5974abc247220eb2f236fe"
   },
   {
    "path": "js/filecollab.js",
@@ -125,11 +125,11 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "276b9540ce2774d2f7b4215380324228785ca70dd721a28776a97432a46e0f0a"
+   "sha256": "5ad403f9b54071d7a9ab197e2774f981f1a5d80eb05eb0945f7fc4276a2c54ba"
   },
   {
    "path": "js/pro.js",
-   "sha256": "e806af6157e20d8c379b82635092a6f42e75c0259dbe739813cd11df59ac3a1e"
+   "sha256": "205a51ab8f47941c8a0956438cd69f81ad40a5f699cdd08a654557445ee8ed5b"
   },
   {
    "path": "js/roles.js",
@@ -137,7 +137,7 @@
   },
   {
    "path": "js/safety.js",
-   "sha256": "ab06eb1f6608e5b68ceb737e31f9684620efcf69f777cba17f17ac782759d082"
+   "sha256": "a09a190d21eb35dd4953abf4ae2b3fa97e5e874f2575d0b8c599c6df33ff80bb"
   },
   {
    "path": "js/seamfin.js",
