@@ -1,7 +1,7 @@
 {
- "version": "0.13.52",
+ "version": "0.13.53",
  "minShell": "0.5.0",
- "notes": "QR は仕様書ページへのリンク・バックアップは iCloud おすすめ・カクつき防止",
+ "notes": "見た目をプロ用ソフトらしく（第1弾）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "c145295f8e61c9786108a39fa75d0aaa004a5375a394f49c92d8dce1093e86be"
+   "sha256": "cb7f06fe96c5aebec9ccd24ef8fa6e35971d03f43b7b8f9255f9c924e1148db0"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "5c69411431bab7d3db5fad8dc78b87b00f913d5e8673fc3a52d45e34d8e8147f"
+   "sha256": "26e6f9732762e1b6eb02ccfeb1df8bb0e01ab3bb6dab226bbc1c9853b4743e86"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d6ad112d83fe1d8c5bf8ceb2608fe3bf56ede79540f7843d547107f19a74ef87"
+   "sha256": "a7135ce52e8ed0d29f51524eeaf247815791d78a46f56d1c3cf371b160082993"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/filecollab.js",
-   "sha256": "9b633c0d085ad241d709cdbcb849a61f0ab1dd694894dd640437bd83d46bcb6a"
+   "sha256": "13c626c74702bb5836c071df21bac6bf877afa50ae2c93ab7de869b6be92f5d8"
   },
   {
    "path": "js/fit.js",
@@ -149,7 +149,7 @@
   },
   {
    "path": "js/theme.js",
-   "sha256": "cb69aa99b7767edcbba6c58f0a9a76b88836e14adabcb4cba7f60eb2e8829d3d"
+   "sha256": "11c4ed33a9b615b890610684277d26831674f380ec0302c9c8532e75c31cda12"
   },
   {
    "path": "js/touch.js",
