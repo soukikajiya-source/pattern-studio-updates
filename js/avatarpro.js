@@ -85,17 +85,17 @@ function sharpenNormals(nr,adj,n,k,iters){if(!adj)return nr;let A=nr.slice(),B=n
 /* ---------- 髪：束にまとめる ----------
    strands: [{pts:[[x,y,z]...],w,br,hu}]。毛根の近い毛を芯の毛（ガイド）に寄せる。毛先ほど強く（とがった毛束）。
    さらに毛ごとに「内側ほど暗い」値（頭からの距離）を持たせる */
-function clump(strands,o){const S=o.S,grad=o.grad,rnd=o.rnd;if(!strands.length)return;
-  const R=o.sh||o.tb?.0065:o.tied?.007:.0095;/* 束の太さ（毛根の間隔） */const cell=R,H=new Map(),key=(x,y,z)=>Math.floor(x/cell)+','+Math.floor(y/cell)+','+Math.floor(z/cell);
+function clump(strands,o){const T0=performance.now();const S=o.S,grad=o.grad,rnd=o.rnd;if(!strands.length)return;
+  const R=o.sh||o.tb?.0065:o.tied?.007:.0095;/* 束の太さ（毛根の間隔） */const cell=R,H=new Map(),kk3=(a,b,c)=>((a+512)*1024+(b+512))*1024+(c+512),key=(x,y,z)=>kk3(Math.floor(x/cell),Math.floor(y/cell),Math.floor(z/cell));
   /* 芯の毛を間引いて選ぶ（ポアソン円盤のように重ならない） */const guides=[];
   const order=strands.map((_,i)=>i).sort(()=>rnd()-.5);
   for(const i of order){const p=strands[i].pts[0];let ok=true;const cx=Math.floor(p[0]/cell),cy=Math.floor(p[1]/cell),cz=Math.floor(p[2]/cell);
-    for(let a=-1;a<=1&&ok;a++)for(let b=-1;b<=1&&ok;b++)for(let c=-1;c<=1&&ok;c++){const L=H.get((cx+a)+','+(cy+b)+','+(cz+c));if(!L)continue;for(const g of L){const q=strands[g].pts[0];if(Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<R){ok=false;break}}}
+    for(let a=-1;a<=1&&ok;a++)for(let b=-1;b<=1&&ok;b++)for(let c=-1;c<=1&&ok;c++){const L=H.get(kk3(cx+a,cy+b,cz+c));if(!L)continue;for(const g of L){const q=strands[g].pts[0];if(Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<R){ok=false;break}}}
     if(ok){guides.push(i);const k=key(p[0],p[1],p[2]);(H.get(k)||H.set(k,[]).get(k)).push(i)}}
   const gset=new Set(guides);
   /* 毛ごとに一番近い芯へ */
   for(let i=0;i<strands.length;i++){const sd=strands[i],p=sd.pts[0];if(gset.has(i)){sd.g=i;continue}let best=-1,bd=1e9;const cx=Math.floor(p[0]/cell),cy=Math.floor(p[1]/cell),cz=Math.floor(p[2]/cell);
-    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const L=H.get((cx+a)+','+(cy+b)+','+(cz+c));if(!L)continue;for(const g of L){const q=strands[g].pts[0],d=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);if(d<bd){bd=d;best=g}}}
+    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const L=H.get(kk3(cx+a,cy+b,cz+c));if(!L)continue;for(const g of L){const q=strands[g].pts[0],d=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);if(d<bd){bd=d;best=g}}}
     sd.g=best}
   /* 芯ごとの集まり具合（束ごとに少し違う）と、毛先の「ほつれ」 */const amt=new Map();for(const g of guides)amt.set(g,(o.tied?.55:o.sh||o.tb?.6:.82)*(.75+.35*rnd()));
   const tmp=[0,0,0];
@@ -111,7 +111,7 @@ function clump(strands,o){const S=o.S,grad=o.grad,rnd=o.rnd;if(!strands.length)r
   /* めり込み戻しと、内側ほど暗い値 */
   for(const sd of strands){const P=sd.pts,m=P.length,ao=new Float32Array(m);for(let k=0;k<m;k++){const q=P[k];let d=S(q[0],q[1],q[2]);if(k>0&&d<o.offMin){const g=grad(q),e=o.offMin-d;q[0]+=g[0]*e;q[1]+=g[1]*e;q[2]+=g[2]*e;d=o.offMin}
       ao[k]=.42+.58*ss(.002,.012,d)}sd.ao=ao}
-}
+  PS.avp.lastClumpMs=performance.now()-T0}
 /* ---------- 髪のシェーダー（毛束カード用） ----------
    毛の向き（tng）を使ったツヤ：R＝白い主ツヤ（根元寄り）、TRT＝髪色の副ツヤ（毛先寄り・ちらつく）、TT＝逆光で透ける髪色。
    内側の毛（頂点の色の緑＝暗さ）ほど陰になり、ツヤも弱い */
@@ -131,7 +131,7 @@ float kk(vec3 T,vec3 H,float e){float d=dot(T,H);return pow(sqrt(max(0.,1.-d*d))
       float TRT=kk(T2,Hh,24.)*(.75+.5*hH(floor(vHW.xy*1400.)));
       float TT=pow(clamp(dot(-Ll,Vv),0.,1.),6.)*.6;
       outgoingLight*=mix(.55,1.,ao)*(.85+.15*kd);
-      outgoingLight+=(vec3(1.,.97,.93)*R+uHC*(TRT*1.1+TT))*sh0*m*(.15+.85*ao*ao);}
+      float tipF=1.-.75*smoothstep(.8,1.,vUv.y);outgoingLight+=(vec3(1.,.97,.93)*R+uHC*(TRT*1.1+TT))*sh0*m*(.15+.85*ao*ao)*tipF;}
 #include <output_fragment>`)}
 /* ---------- 髪の下地（頭皮にぴったりの面）：短い毛が点々と生えた頭皮に見せる ----------
    細かい点（毛穴から出た毛）の間から、少しだけ肌が見える。刈り上げ・分け目・つむじで自然に見える */
