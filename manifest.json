@@ -1,7 +1,7 @@
 {
- "version": "0.13.54",
+ "version": "0.13.55",
  "minShell": "0.5.0",
- "notes": "パーツ一覧の検索・並べ替え・表示/ロック・名前変更、選んだ行まで自動スクロール",
+ "notes": "見た目をプロ用ソフトらしく（第2弾）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "16166773f5f1728ef0088fabd11be0f33de67554bfe0020dc7912f4c5a75318a"
+   "sha256": "76ac26f7a076c664854ad145315669d9294642aae981b2b7fe0706543eba1359"
   },
   {
    "path": "js/ai.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "88f275cb162c6c1f3e0aa0575593f5af0539cf91b3fb78db7f04cba39a56a56f"
+   "sha256": "1cc883f973c96948f7654e8a6a412fecb5f2f9d606cc7c5a36e0fa56f54ae285"
   },
   {
    "path": "js/cloth.js",
