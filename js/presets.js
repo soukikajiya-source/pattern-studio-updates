@@ -44,6 +44,7 @@ function pants(){
     S(span(FL,[-4.5,26],[0,0]),span(FR,m(-4.5,26),m(0,0))),       /* 前股上 */
     S(span(BL,m(-9.5,26.5),m(0,-2.5)),span(BR,[-9.5,26.5],[0,-2.5]))  /* 後ろ股上 */
   ];
+  /* ウエストを少しだけ締めて（ゴム 92%）、ずり落ちて膝にたまらないように */for(const P of [FL,BR])P.elastic={[P.pts[0].id]:92};for(const P of [FR,BL])P.elastic={[P.pts[P.pts.length-2].id]:92};
   return{pieces:[FR,FL,BL,BR],seams};
 }
 /* 原型（身頃）：アバターの寸法から前後身頃の基本形を作る（ゆとり 8cm・袖なし） */

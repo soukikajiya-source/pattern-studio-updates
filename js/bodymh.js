@@ -127,7 +127,7 @@ function pose(o,M,Y,J,hs){
     const ex=[-ud[1]/ul,ud[0]/ul,0];const t1=rotAbout([E[0]+ud[0],E[1]+ud[1],E[2]],E,ex,.1);const ax=t1[2]>E[2]?ex:[-ex[0],-ex[1],0];
     for(let i=0;i<N;i++){const wa=WG['a'+s][i],ws=WG['s'+s][i]*.5,we=WG['e'+s][i];if(wa+ws<.003)continue;let p=[Y[i*3],Y[i*3+1],Y[i*3+2]];
       if(we>0&&(eb||ein)){let q=p;if(ein)q=rotAbout(q,E,ax1,ein);if(eb)q=rotAbout(q,E,ax,eb);p=[p[0]+(q[0]-p[0])*we,p[1]+(q[1]-p[1])*we,p[2]+(q[2]-p[2])*we]}
-      let q=rotAbout(p,S,ax1,da);if(fw)q=rotAbout(q,S,axX,fw);const w=Math.min(1,wa+ws);Y[i*3]=p[0]+(q[0]-p[0])*w;Y[i*3+1]=p[1]+(q[1]-p[1])*w;Y[i*3+2]=p[2]+(q[2]-p[2])*w}
+      /* 角度を重みで割り振って回す（位置を混ぜると脇の下がふくらむ・つぶれるので） */const w=Math.min(1,wa+ws);if(PS.body.lerpArm){let q=rotAbout(p,S,ax1,da);if(fw)q=rotAbout(q,S,axX,fw);Y[i*3]=p[0]+(q[0]-p[0])*w;Y[i*3+1]=p[1]+(q[1]-p[1])*w;Y[i*3+2]=p[2]+(q[2]-p[2])*w}else{let q=rotAbout(p,S,ax1,da*w);if(fw)q=rotAbout(q,S,axX,fw*w);Y[i*3]=q[0];Y[i*3+1]=q[1];Y[i*3+2]=q[2]}}
     const fr=p=>fw?rotAbout(p,S,axX,fw):p,Wp=fr(rotAbout(rotAbout(ein?rotAbout(Wr,E,ax1,ein):Wr,E,ax,eb),S,ax1,da)),Ep=fr(rotAbout(E,S,ax1,da)),Hd=[Wp[0]+(Wp[0]-Ep[0])*.6,Wp[1]+(Wp[1]-Ep[1])*.6,Wp[2]+(Wp[2]-Ep[2])*.6];
     const Er=rotAbout(E,S,ax1,da),dl=Math.hypot(Er[0]-S[0],Er[1]-S[1]);arms.push({s:sg,S,Sw:S,E:Ep,W:Wp,Hd,dw:[(Er[0]-S[0])/dl,(Er[1]-S[1])/dl,0],fwd:fw})}
   /* 脚を開く（股関節まわりの回転）→ 足の裏を床にそろえ直す */
@@ -137,8 +137,10 @@ function pose(o,M,Y,J,hs){
     for(let i=0;i<N;i++){const wl=WG['l'+s][i];if(wl<.003)continue;let p=[Y[i*3],Y[i*3+1],Y[i*3+2]];
       if(kn){const wk=wl*ss(kY+.035,kY-.035,p[1]);if(wk>0){const q=rotAbout(p,K,axX,kn);p=[p[0]+(q[0]-p[0])*wk,p[1]+(q[1]-p[1])*wk,p[2]+(q[2]-p[2])*wk]}}
       if(lf){const q=rotAbout(p,Hp,axX,-lf);p=[p[0]+(q[0]-p[0])*wl,p[1]+(q[1]-p[1])*wl,p[2]+(q[2]-p[2])*wl]}Y[i*3]=p[0];Y[i*3+1]=p[1];Y[i*3+2]=p[2]}}
-  const legPose=o.legSpread||['kneeL','kneeR','legFwdL','legFwdR'].some(k=>o[k]);
-  if(legPose){const la=(o.legSpread||0)*Math.PI/180;if(la)for(const s of ['L','R']){const sg=s==='L'?1:-1,Hp=J['hp'+s];
+  /* 自然な立ち方：脚を少しだけ外へ開いて、つま先と膝を外向きに（内股に見えないように） */const LO=(PS.body.legOut??8)*Math.PI/180,LS=(PS.body.legBase??1.2);
+  if(LO)for(const s of ['L','R']){const sg=s==='L'?1:-1,Hp=J['hp'+s];for(let i=0;i<N;i++){const wl=WG['l'+s][i];if(wl<.003)continue;const p=[Y[i*3],Y[i*3+1],Y[i*3+2]],q=rotAbout(p,Hp,[0,1,0],sg*LO*(PS.body.legOutSg??1));Y[i*3]=p[0]+(q[0]-p[0])*wl;Y[i*3+2]=p[2]+(q[2]-p[2])*wl}}
+  const legPose=true;
+  if(legPose){const la=((o.legSpread||0)+LS)*Math.PI/180;if(la)for(const s of ['L','R']){const sg=s==='L'?1:-1,Hp=J['hp'+s];
       for(let i=0;i<N;i++){const wl=WG['l'+s][i];if(wl<.003)continue;const p=[Y[i*3],Y[i*3+1],Y[i*3+2]],q=rotAbout(p,Hp,[0,0,1],sg*la);Y[i*3]=p[0]+(q[0]-p[0])*wl;Y[i*3+1]=p[1]+(q[1]-p[1])*wl;Y[i*3+2]=p[2]+(q[2]-p[2])*wl}}
     let mn=1e9;for(let i=0;i<NB;i++)mn=Math.min(mn,Y[i*3+1]);for(let i=0;i<N;i++)Y[i*3+1]-=mn;for(const A of arms){for(const k of ['S','E','W','Hd'])if(A[k]!==A.S||k==='S')A[k]=[A[k][0],A[k][1]-mn,A[k][2]];A.Sw=A.S}for(const k in J)J[k]=[J[k][0],J[k][1]-mn,J[k][2]]}
   /* 衝突側のメタ情報（袖の置き場所など）を実際の腕に合わせる */
@@ -390,8 +392,8 @@ function hairStrands(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2
     else if(sh&&Math.abs(R.th)<1.0){/* ショートの前：生え際から上・後ろへ流す（おでこから生えているのが見える） */const bk=nrm(add(W,R.p,-1)),fw=nrm(add(R.p,W,-1)),k=ss(1.0,.55,Math.abs(R.th));flow=nrm(add(fw,add(bk,fw,-1),k*.85))}
     else flow=nrm(add(R.p,W,-1));
     /* 頭皮の接平面へ */let d=nrm(add(flow,n0,-dot(flow,n0)));if(!(Math.abs(d[0])+Math.abs(d[1])+Math.abs(d[2])>1e-6))d=[0,-1,0];
-    const lift=(tied?.05:sh?.35:tb?(R.blk?.6:.42):.22)*(.6+.8*rnd());d=nrm(add(d,n0,lift));
-    const L=tb&&R.blk?.006+.004*rnd():(P.len[0]+(P.len[1]-P.len[0])*rnd())*(tb?mix(1,.45,ss(1.5,2.6,Math.abs(R.th))):1),seg=sh||tb?.004:.006,offT=.0045+P.vol*R.dep*(.75+.5*rnd()),cj=(rnd()-.5)*.008,ph=rnd()*6.3;
+    /* 頭皮に沿わせる（浮かせない） */const lift=(tied?.03:sh?.2:tb?(R.blk?.45:.25):.1)*(.6+.8*rnd());d=nrm(add(d,n0,lift));
+    const L=tb&&R.blk?.006+.004*rnd():(P.len[0]+(P.len[1]-P.len[0])*rnd())*(tb?mix(1,.45,ss(1.5,2.6,Math.abs(R.th))):1),seg=sh||tb?.004:.006,offT=.0028+P.vol*.55*R.dep*(.75+.5*rnd()),cj=(rnd()-.5)*.008,ph=rnd()*6.3;
     let p=add(R.p,n0,.0012),s=0,tied2=false,far=false;const pts=[p];
     while(s<L&&pts.length<160){const gk=P.grav*ss(0,.05,s)*.35;d=nrm(add(d,down,gk));if(tied)d=nrm(add(d,nrm(add(TP,p,-1)),.35));
       if(st==='cpart'&&Math.abs(R.th)<1.3&&p[1]>ey-.06)d=nrm(add(d,[R.p[0]>=0?1:-1,0,-.15],.6));

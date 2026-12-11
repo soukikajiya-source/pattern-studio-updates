@@ -1,7 +1,7 @@
 {
- "version": "0.13.57",
+ "version": "0.13.58",
  "minShell": "0.5.0",
- "notes": "3D ツールバー追加・畳む矢印・左ドラッグで移動・細いギズモ・2D の整理・注意バッジの更新・しわを大きいしわだけに",
+ "notes": "靴・髪が体の動きについていく、髪を頭に沿わせる、脇・内股の修正、着せ直し/再配置の修正",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "8ed901570135bcf9ec0de7761765bc3debbb0f7e0945242ff9af45efa9826e43"
+   "sha256": "66063bf66c6ab9722a9d3658721bab52f389406bb08be1888bf3249b2b4ca03b"
   },
   {
    "path": "js/assist.js",
@@ -45,11 +45,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "3c8328b52386b63a27ce67ae7c064c8add4c3ba862492f64944adb51155c531f"
+   "sha256": "082fd7cdc7164560df25a9079479772a7513932d67931eb055ee721c05e892be"
   },
   {
    "path": "js/changes.js",
-   "sha256": "1174c41f7385e8f3c728a62b4df8e17b80c832ce454f1e5d1ef5ef0f860e3986"
+   "sha256": "06b3cf81c2e0b3e025090ae9a0cc5dc34373c85b759a8c42ca070b57e508c8e3"
   },
   {
    "path": "js/cloth.js",
@@ -125,7 +125,7 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "5ad403f9b54071d7a9ab197e2774f981f1a5d80eb05eb0945f7fc4276a2c54ba"
+   "sha256": "19a72b6e40e1eb9942e7841d1e8455e23223922dda3f4244c7fa2f59221898e8"
   },
   {
    "path": "js/pro.js",

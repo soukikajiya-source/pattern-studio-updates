@@ -1563,11 +1563,27 @@ function buildBody(){setTimeout(()=>{if(app.tool3==='arr')arrDots(true)},0);F=PS
   if(real&&PS.body.hairMesh&&F.M.hair){const hm=PS.body.hairMesh(F);if(hm){try{hairlineTex(hm)}catch(e){}hairMeshObj=new THREE.Mesh(geo(hm),hairMat);hairMeshObj.castShadow=true;if(hm.cards){const cg=geo(hm.cards);if(hm.cards.tng)cg.setAttribute('tng',new THREE.BufferAttribute(hm.cards.tng,3));const cm=new THREE.Mesh(cg,cardMat);cm.onBeforeRender=(r,sc,cam)=>{cardMat.userData.hk.uL.value.copy(key.position).normalize().transformDirection(cam.matrixWorldInverse)};cm.castShadow=true;hairMeshObj.add(cm)}scene.add(hairMeshObj);hairMeshObj.userData.base=F.M.eyes[0].c.slice()}
     const nat=(app.body.faceLook||'natural')==='natural';eyeObjs=F.M.eyes.map(E=>{const o=new THREE.Mesh(new THREE.SphereGeometry(E.r*(nat?1:1.04),32,24),nat?eyeMat:bodyMat);o.position.set(E.c[0],E.c[1],E.c[2]-(nat?.0012:0));o.rotation.set(0,-Math.PI/2,0);o.userData.c=E.c.slice();scene.add(o);return o});
     /* 口：唇のすき間を自然な暗い色でふさぐ */{const E2=F.M.eyes,ey=(E2[0].c[1]+E2[1].c[1])/2,ez=(E2[0].c[2]+E2[1].c[2])/2,sc=Math.abs(E2[0].c[0]-E2[1].c[0])/2/.032,P=m.pos;let zf=-9;for(let k=0;k<P.length;k+=3){const moY=ey+(-.0712+faceU.uMO.value)*sc;if(Math.abs(P[k])<.006*sc&&Math.abs(P[k+1]-moY)<.012*sc&&P[k+2]>ez-.03&&P[k+2]>zf)zf=P[k+2]}
-      if(false&&zf>-9){const mo=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),(()=>{const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#a35d58');gr.addColorStop(.4,'#93504d');gr.addColorStop(.47,'#4a1c1d');gr.addColorStop(.53,'#4a1c1d');gr.addColorStop(.6,'#9a5753');gr.addColorStop(1,'#b26e68');g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;else if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return new THREE.MeshStandardMaterial({map:t,roughness:.55})})());mo.scale.set(.021*sc,.0036*sc,.009*sc);mo.position.set(0,ey+(-.0712+faceU.uMO.value)*sc,zf-.0128*sc);mo.userData.c=[0,ey+(-.0712+faceU.uMO.value)*sc,zf-.0128*sc];scene.add(mo);eyeObjs.push(mo)}}}}
+      if(false&&zf>-9){const mo=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),(()=>{const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#a35d58');gr.addColorStop(.4,'#93504d');gr.addColorStop(.47,'#4a1c1d');gr.addColorStop(.53,'#4a1c1d');gr.addColorStop(.6,'#9a5753');gr.addColorStop(1,'#b26e68');g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;else if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return new THREE.MeshStandardMaterial({map:t,roughness:.55})})());mo.scale.set(.021*sc,.0036*sc,.009*sc);mo.position.set(0,ey+(-.0712+faceU.uMO.value)*sc,zf-.0128*sc);mo.userData.c=[0,ey+(-.0712+faceU.uMO.value)*sc,zf-.0128*sc];scene.add(mo);eyeObjs.push(mo)}}}try{followInit()}catch(e){console.error(e)}}
+/* 体の動き（歩く・ポーズ）に髪・目・靴をぴったりついていかせる：頭と足の点から回転と移動を求めて、そのまま動かす */
+let FOL=[];const _fM3=new THREE.Matrix3(),_fM3b=new THREE.Matrix3(),_fM4=new THREE.Matrix4(),_fM4b=new THREE.Matrix4();
+function mkFollow(objs,A,sel){const id=[],n=A.length/3;for(let i=0;i<n;i++)if(sel(A[i*3],A[i*3+1],A[i*3+2]))id.push(i);if(id.length<8)return null;const st=Math.max(1,Math.floor(id.length/400)),I=id.filter((_,k)=>k%st===0),R=new Float32Array(I.length*3),c=[0,0,0];
+  I.forEach((v,k)=>{for(let d=0;d<3;d++){R[k*3+d]=A[v*3+d];c[d]+=A[v*3+d]/I.length}});for(let k=0;k<I.length;k++)for(let d=0;d<3;d++)R[k*3+d]-=c[d];
+  const os=objs.filter(Boolean).map(o=>{o.updateMatrix();o.matrixAutoUpdate=false;return{o,b:o.matrix.clone()}});return{os,I,R,c}}
+let NPc={k:'',p:null};function neutralPos(){const o={...app.body};let any=false;for(const k of PK){if(o[k])any=true;o[k]=0}if(!any)return null;const key=JSON.stringify(o);if(NPc.k===key)return NPc.p;let p=null;try{const B=PS.body.preview?PS.body.preview(o):null;p=PS.body.mesh(B||PS.body.bake(o)).pos}catch(e){console.error(e)}NPc={k:key,p};return p}
+function followInit(){FOL=[];if(!bodyMesh)return;const A=bodyMesh.geometry.attributes.position.array;const E=F&&F.M&&F.M.eyes;if(E){const ey=(E[0].c[1]+E[1].c[1])/2;const f=mkFollow([hairMeshObj,...eyeObjs],A,(x,y,z)=>y>ey-.05&&Math.abs(x)<.1);if(f)FOL.push(f)}
+  if(shoeObj)for(const g of shoeObj.children){const sd=g.userData.sd;if(!sd)continue;const f=mkFollow([g],g.userData.rest||A,(x,y,z)=>x*sd>.01&&y<.1);if(f){f.dl=g.userData.dl;FOL.push(f)}}
+  if(FOL.length){followUpd(A);const g=bodyMesh.geometry;g.attributes.position.needsUpdate=true;g.computeVertexNormals()}}
+function followUpd(A){for(const f of FOL){const I=f.I,R=f.R,c=[0,0,0],n=I.length;for(const v of I){c[0]+=A[v*3]/n;c[1]+=A[v*3+1]/n;c[2]+=A[v*3+2]/n}
+    const h=[0,0,0,0,0,0,0,0,0];for(let k=0;k<n;k++){const v=I[k],q0=A[v*3]-c[0],q1=A[v*3+1]-c[1],q2=A[v*3+2]-c[2],r0=R[k*3],r1=R[k*3+1],r2=R[k*3+2];h[0]+=q0*r0;h[1]+=q0*r1;h[2]+=q0*r2;h[3]+=q1*r0;h[4]+=q1*r1;h[5]+=q1*r2;h[6]+=q2*r0;h[7]+=q2*r1;h[8]+=q2*r2}
+    /* 極分解で回転だけ取り出す */_fM3.set(...h);const s=Math.abs(_fM3.determinant())**(1/3)||1;_fM3.multiplyScalar(1/s);for(let it=0;it<12;it++){_fM3b.copy(_fM3).invert().transpose();const e=_fM3.elements,b=_fM3b.elements;for(let k=0;k<9;k++)e[k]=(e[k]+b[k])/2}
+    const e=_fM3.elements;_fM4.set(e[0],e[3],e[6],0,e[1],e[4],e[7],0,e[2],e[5],e[8],0,0,0,0,1);_fM4.setPosition(c[0],c[1],c[2]);_fM4b.makeTranslation(-f.c[0],-f.c[1],-f.c[2]);_fM4.multiply(_fM4b);
+    for(const {o,b} of f.os)o.matrix.multiplyMatrices(_fM4,b);
+    /* 靴の中で細くした足の分も、そのまま動きに乗せる */if(f.dl)for(const [v,dx,dy,dz] of f.dl){A[v*3]+=e[0]*dx+e[3]*dy+e[6]*dz;A[v*3+1]+=e[1]*dx+e[4]*dy+e[7]*dz;A[v*3+2]+=e[2]*dx+e[5]*dy+e[8]*dz}}}
+app.followUpd=followUpd;app.bodyMeshRef=()=>bodyMesh;app.folRef=()=>FOL;
 /* ポーズの途中：体の表示だけを作り直す（距離場は最後に1回だけ）＝なめらかに動く */
 function previewBody(){if(!PS.body.preview||!bodyMesh||app.body.model==='simple')return false;const P=PS.body.preview(app.body);if(!P)return false;const m=PS.body.mesh(P),g=bodyMesh.geometry;
   if(g.attributes.position.count*3!==m.pos.length)return false;g.attributes.position.array.set(m.pos);g.attributes.normal.array.set(m.nrm);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();
-  const E=P.mh.eyes;eyeObjs.forEach((o,i)=>{o.position.y=E[i].c[1]});if(hairMeshObj&&hairMeshObj.userData.base)hairMeshObj.position.y=E[0].c[1]-hairMeshObj.userData.base[1];return true}
+  followUpd(g.attributes.position.array);return true}
 /* 服を着せたままポーズを少しずつ変える */
 let posing=false;async function animatePose(to){if(posing)return;
   if(!(app.opt.poseKeep&&S&&page==='work')&&bodyMesh&&app.body.model!=='simple'&&PS.body.preview){posing=true;const from={};PK.forEach(k=>from[k]=app.body[k]||0);const dur=700,t0=performance.now();
@@ -1807,8 +1823,13 @@ function drawPinHot(){if(!pinHot)return;const g=pinHot.geometry,a=g.attributes.p
 function carryPins(old,S){for(const i of old.pins){const op=old.pieces.find(p=>i>=p.start&&i<p.end);if(!op)continue;const np=S.pieces.find(p=>p.pc.id===op.pc.id);if(!np)continue;
   let bj=-1,bd=1e9;for(let j=np.start;j<np.end;j++){const d=(S.PX[j]-old.PX[i])**2+(S.PY[j]-old.PY[i])**2;if(d<bd){bd=d;bj=j}}if(bj<0)continue;
   S.pins.add(bj);S.w[bj]=0;S.x[bj]=S.ox[bj]=old.x[i];S.y[bj]=S.oy[bj]=old.y[i];S.z[bj]=S.oz[bj]=old.z[i]}}
+/* 最後に置いた場所（配置した直後・3Dで動かし終えた時の布の位置）を覚えておく。「着せ直す」はここから */
+function capPlace(){if(!S)return;const M=new Map();for(const p of S.pieces)M.set(p.pc.id,{n:p.end-p.start,x:S.x.slice(p.start,p.end),y:S.y.slice(p.start,p.end),z:S.z.slice(p.start,p.end)});app._pl=M}
+app.capPlace=capPlace;
+setTimeout(()=>canvas.addEventListener('pointerup',()=>{if(S&&(['move3','rot3','scl3'].includes(app.tool3)||(!playing&&app.tool3==='grab'))&&app.sel&&app.sel.type==='piece')setTimeout(capPlace,30)}),0);
+function restorePlace(){if(!S||!app._pl)return 0;let n=0;for(const p of S.pieces){const r=app._pl.get(p.pc.id);if(!r||r.n!==p.end-p.start)continue;S.x.set(r.x,p.start);S.y.set(r.y,p.start);S.z.set(r.z,p.start);S.ox.set(r.x,p.start);S.oy.set(r.y,p.start);S.oz.set(r.z,p.start);n++}S.settled=false;S.t=0;updateMeshes();return n}
 function buildSim(keep){if(!F)buildBody();const old=S;
-  C.TUNE=({big:{bend:1.7,rmin:1.9},norm:{bend:1.25,rmin:1.35},fine:{bend:1,rmin:1}})[app.opt.wrinkle||'big'];S=C.build(simState(),F,{h:Math.min(1.6,app.sim.h||1.6),prev:keep&&old&&old.F===F?old:null});S.F=F;S.self=app.sim.self;if(old&&old.pins&&old.pins.size)carryPins(old,S);
+  C.TUNE=({big:{bend:1.7,rmin:1.9},norm:{bend:1.25,rmin:1.35},fine:{bend:1,rmin:1}})[app.opt.wrinkle||'big'];S=C.build(simState(),F,{h:Math.min(1.6,app.sim.h||1.6),prev:keep&&old&&old.F===F?old:null});S.F=F;S.self=app.sim.self;if(old&&old.pins&&old.pins.size)carryPins(old,S);if(!(keep&&old&&old.F===F)||app._capNext){app._capNext=false;capPlace()}
   clothGroup.children.slice().forEach(o=>{clothGroup.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose()})});
   for(const p of S.pieces){const n=p.end-p.start,g=new THREE.BufferGeometry();
     /* 表示用に三角形を4つに割り、辺の中点を曲面に沿って持ち上げる（しわの輪郭をなめらかに）。布の点（計算）は増やさない */
@@ -1855,7 +1876,7 @@ function pressReport(){const R={};for(let i=0;i<S.n;i++){const v=pressBuf[i];if(
   const lv=k=>k>=3?['きつい','#e5483b']:k>=1.5?['きつめ','#f0b429']:k>=.4?['ちょうど','#34a853']:['ゆったり','#5b8def'];
   $('#pressList').innerHTML=L.length?L.slice(0,5).map(([r,k])=>{const [t,c]=lv(k);return`<div class="prow"><span>${r}</span><b>${k.toFixed(1)} kPa</b><i style="background:${c}">${t}</i></div>`}).join(''):'<div class="prow">体に触れている所がありません</div>'}
 /* しわを減らす：見た目だけ、細かいでこぼこ（計算の粒の跡）をならす。縮まないように行って戻す（Taubin）ので、形とシルエットは変わらない */
-function smooth3(p,g,arr,it){const n=p.end-p.start;if(!p._adj||p._adj.n!==n){const ix=g.index&&g.index.array;if(!ix){p._adj={n,off:null};return}const S2=Array.from({length:n},()=>new Set());for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2];if(a<n&&b<n){S2[a].add(b);S2[b].add(a)}if(b<n&&c<n){S2[b].add(c);S2[c].add(b)}if(a<n&&c<n){S2[a].add(c);S2[c].add(a)}}
+function smooth3(p,g,arr,it){const n=p.end-p.start;if(!p._adj||p._adj.n!==n){const ix=p.tris;if(!ix){p._adj={n,off:null};return}const S2=Array.from({length:n},()=>new Set());for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2];if(a<n&&b<n){S2[a].add(b);S2[b].add(a)}if(b<n&&c<n){S2[b].add(c);S2[c].add(b)}if(a<n&&c<n){S2[a].add(c);S2[c].add(a)}}
     const off=new Uint32Array(n+1);for(let i=0;i<n;i++)off[i+1]=off[i]+S2[i].size;const nb=new Uint32Array(off[n]);for(let i=0;i<n;i++){let k=off[i];for(const j of S2[i])nb[k++]=j}const pin=new Uint8Array(n);for(let i=0;i<n;i++)if(S.pins&&S.pins.has(p.start+i))pin[i]=1;p._adj={n,off,nb,pin,tmp:new Float32Array(n*3)}}
   const A=p._adj;if(!A.off)return;const {off,nb,tmp}=A;const pass=f=>{for(let i=0;i<n;i++){const o=off[i],e=off[i+1];if(e-o<3){tmp[i*3]=arr[i*3];tmp[i*3+1]=arr[i*3+1];tmp[i*3+2]=arr[i*3+2];continue}let x=0,y=0,z=0;for(let k=o;k<e;k++){const j=nb[k]*3;x+=arr[j];y+=arr[j+1];z+=arr[j+2]}const m=1/(e-o),k3=i*3;tmp[k3]=arr[k3]+f*(x*m-arr[k3]);tmp[k3+1]=arr[k3+1]+f*(y*m-arr[k3+1]);tmp[k3+2]=arr[k3+2]+f*(z*m-arr[k3+2])}arr.set(tmp.subarray(0,n*3))};
   for(let r=0;r<it;r++){pass(.5);pass(-.53)}}
@@ -2332,7 +2353,7 @@ app.layout=m=>{lay.mode=lay.mode===m?'both':m;applyLayout()};app.relayout=()=>ap
   const off=ev=>{if(!m.contains(ev.target)&&ev.target!==b){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true))}}
 {const sb=$('#silTog');if(sb){const SEQ=['front','side','back',''],NM={front:'前',side:'横',back:'後ろ'};const up=()=>{const v=app.opt.av2d||'';sb.classList.toggle('on',!!v);sb.textContent=v?`アバターの影：${NM[v]}`:'アバターの影'};sb.onclick=()=>{const v=app.opt.av2d||'';app.sil2d(SEQ[(SEQ.indexOf(v)+1)%SEQ.length]);up();sb.blur()};up();app.__silUp=up}}
 {const T=(id,get,set)=>{const b=$(id);if(!b)return;const up=()=>b.classList.toggle('on',!!get());b.addEventListener('click',()=>{set(!get());up();lastAct=performance.now();renderer.shadowMap.needsUpdate=true});setTimeout(up,0)};
-  {const b1=$('#tResim'),b2=$('#tReArr');if(b1)b1.onclick=()=>{buildSim(false);if(!playing)togglePlay();toast('着せ直しています')};if(b2)b2.onclick=()=>{app.autoArrange();app.setFlat(app.st.pieces.filter(q=>q.flat3).map(q=>q.id),false);clearTimeout(rb);buildSim(false);if(!playing)togglePlay();toast('全部を配置し直して着せています')}}
+  {const b1=$('#tResim'),b2=$('#tReArr');if(b1)b1.onclick=()=>{const pl=app._pl;clearTimeout(rb);buildSim(false);if(pl){app._pl=pl;restorePlace()}if(!playing)togglePlay();toast('最後に置いた場所から着せ直しています')};if(b2)b2.onclick=()=>{if(playing)togglePlay();app.setFlat(null,true);toast('最後に平面で並べた所へ、全部を平面で置き直しました（着せる時は「着せ直す」か「平面で配置」をもう一度）')}}
   T('#tAv',()=>!app.opt.hideAv,v=>{app.opt.hideAv=!v;store.set('opt',app.opt);if(bodyMesh)bodyMesh.visible=v;if(hairMeshObj)hairMeshObj.visible=v;for(const o of eyeObjs)o.visible=v});
   T('#tShd',()=>app.render.shadow!==false,v=>{app.render.shadow=v;store.set('render',app.render);applyLight()});
   T('#tFloor',()=>app.render.floor!==false,v=>{app.render.floor=v;store.set('render',app.render);floor.visible=v})}
@@ -2510,7 +2531,7 @@ async function walkAnim(on,spec,period,label){if(on===undefined)on=!walking;if(!
     const f=((performance.now()-t0)/PER%1)*K,k0=Math.floor(f)%K,k1=(k0+1)%K,u=f-Math.floor(f),A=frames[k0],B=frames[k1];
     for(let i=0;i<tmp.length;i++){tmp[i]=A.pos[i]+(B.pos[i]-A.pos[i])*u;tn[i]=A.nrm[i]+(B.nrm[i]-A.nrm[i])*u}
     g.attributes.position.array.set(tmp);g.attributes.normal.array.set(tn);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();
-    const nf=u<.5?A:B;F=nf.F;if(S){S.F=F;S.settled=false;S.wake=S.t}if(nf.ey){eyeObjs.forEach((o,i)=>{o.position.y=A.ey[i]+(B.ey[i]-A.ey[i])*u});if(hairMeshObj&&base)hairMeshObj.position.y=A.ey[0]+(B.ey[0]-A.ey[0])*u-base[1]}
+    const nf=u<.5?A:B;F=nf.F;if(S){S.F=F;S.settled=false;S.wake=S.t}followUpd(g.attributes.position.array);
     requestAnimationFrame(lp)})()}
 app.walkAnim=walkAnim;
 /* 走るアニメ：腕を曲げて大きく振り、脚を大きく前後に・膝を深く（歩くより速い周期） */app.runAnim=()=>{if(walking){walking.stop=true;return}const K=12,spec=[];for(let k=0;k<K;k++){const ph=k/K*2*Math.PI,s2=Math.sin(ph),c=Math.cos(ph);spec.push({armAngle:14,elbow:0,elbowL:85,elbowR:85,swingL:-32*s2,swingR:32*s2,legFwdL:28*s2,legFwdR:-28*s2,kneeL:10+42*Math.max(0,c),kneeR:12+48*Math.max(0,-c)})}walkAnim(true,spec,720,'走るアニメ')};
@@ -2555,14 +2576,14 @@ app.sil2d=v=>{if(v!==undefined){app.opt.av2d=v;store.set('opt',app.opt)}sil2d();
 /* ---------- 靴：足の形をもとに少し膨らませた靴を作り、底・ヒールの分だけ床を下げる ---------- */
 let shoeObj=null;app.floorY=0;
 function buildShoes(m){if(shoeObj){scene.remove(shoeObj);shoeObj.traverse(o=>o.geometry&&o.geometry.dispose());shoeObj=null}const T=SHOES[app.body.shoes];app.floorY=T?-T.hb:0;floor.position.y=app.floorY;if(S)S.floorY=app.floorY;if(!T||!m||!m.pos)return;
-  const P=m.pos,n=P.length/3,c1=new THREE.Color(T.c).convertSRGBToLinear(),c2=new THREE.Color(T.sole).convertSRGBToLinear(),grp=new THREE.Group();
+  /* 靴は脚をそろえた立ち姿で作り、いまのポーズへ動かす（足を上げたポーズでも形がくずれない） */const NP=neutralPos(),P=NP&&NP.length===m.pos.length?NP:m.pos,n=P.length/3,c1=new THREE.Color(T.c).convertSRGBToLinear(),c2=new THREE.Color(T.sole).convertSRGBToLinear(),grp=new THREE.Group();
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:app.body.shoes==='sneaker'?.8:.38,metalness:0,side:THREE.DoubleSide});
-  const mk=(pos,col,idx)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.castShadow=true;grp.add(o)};
+  const mk=(pos,col,idx)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.castShadow=true;cur.add(o)};let cur=grp;
   /* 輪をつないだ筒（rings: [[x,y,z]...] の配列） */const loft=(R,colF,capA,capB,inv)=>{const pos=[],col=[],idx=[],K=R[0].length;R.forEach((r,i)=>r.forEach((q,j)=>{pos.push(...q);const c=colF(q,i,j);col.push(c.r,c.g,c.b)}));
     for(let i=0;i<R.length-1;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;if(inv)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d)}
     for(const [ci,flip] of [[0,capA],[R.length-1,capB]]){if(flip==null)continue;let cx=0,cy=0,cz=0;for(const q of R[ci]){cx+=q[0];cy+=q[1];cz+=q[2]}const c0=pos.length/3;pos.push(cx/K,cy/K,cz/K);const cc=colF([cx/K,cy/K,cz/K],ci,0);col.push(cc.r,cc.g,cc.b);for(let j=0;j<K;j++){const a=ci*K+j,b=ci*K+(j+1)%K;if(!!flip!==!!inv)idx.push(c0,a,b);else idx.push(c0,b,a)}}
     mk(pos,col,idx)};
-  for(const sd of [-1,1]){const V=[];for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(x*sd>.01&&y<.12)V.push([x,y,z])}if(V.length<20)continue;
+  for(const sd of [-1,1]){cur=new THREE.Group();cur.userData.sd=sd;cur.userData.dl=[];grp.add(cur);const V=[];for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(x*sd>.01&&y<.12)V.push([x,y,z])}if(V.length<20)continue;
     /* 足の裏の範囲（かかと→つま先） */let z0=1e9,z1=-1e9;for(const q of V)if(q[1]<.035){z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2])}if(!(z1>z0))continue;
     /* 足の形を前後に細かく測り、測れない所は前後から補い、なめらかにならす（でっぱり・穴が出ないように） */
     const NZ=40,K=36,e=.008,ZA=z0-.008,ZB=z1+.014,dz=(ZB-ZA)/NZ,X0=[],X1=[],YT=[];
@@ -2576,8 +2597,8 @@ function buildShoes(m){if(shoeObj){scene.remove(shoeObj);shoeObj.traverse(o=>o.g
       /* 甲の高さ：つま先は低く、かかと側は履き口の高さまで */let yt=YT[i]+e;{/* 履き口（かかと側）は一定の高さでなめらかに。甲へ向けてゆるやかにつなぐ */const col=Math.max(.05,Math.min(T.top,.075)),w=Math.min(1,Math.max(0,(t-.4)/.2));yt=col*(1-w)+Math.max(yt,col*.9)*w*(t<.6?1:0)+(t>=.6?yt:0)}yt=Math.max(yt,t>.75?.028:.04);const ytop=yb+(yt-yb)*(.5+.5*Math.min(toe,1));
       const ring=[],rs=[];for(let j=0;j<K;j++){const an=j/K*2*Math.PI,c=Math.cos(an),s2=Math.sin(an),sx=Math.sign(c)*Math.pow(Math.abs(c),s2<0?.35:.75),sy=s2<0?-Math.pow(-s2,.3):Math.pow(s2,.9),ym=yb,hh=s2<0?0:ytop-yb;
         ring.push([cx+sx*hw,ym+sy*(s2<0?.0001:hh),z]);rs.push([cx+sx*(hw+.0035*end+.001),yb+(s2<0?-.0005:soleH*Math.max(0,sy)),z])}R.push(ring);RS.push(rs)}
-    /* 靴の中に入る足は少し細く低くして、靴から肌が突き抜けないようにする */if(bodyMesh&&bodyMesh.geometry){const BA=bodyMesh.geometry.attributes.position,ar=BA.array;let ch=0;for(let v=0;v<BA.count;v++){const x=ar[v*3],y=ar[v*3+1],z=ar[v*3+2];if(x*sd<=.01||y>.115||z<ZA||z>ZB)continue;const k=Math.max(0,Math.min(NZ,Math.round((z-ZA)/(ZB-ZA)*NZ))),top=R[k][Math.round(K/4)][1],cx=(X0[k]+X1[k])/2,hw=(R[k][0][0]-cx);if(y>top-.004)continue;
-        const nx=cx+(x-cx)*.8,lim=Math.abs(hw)-.004;ar[v*3]=Math.abs(nx-cx)>lim?cx+Math.sign(nx-cx)*lim:nx;ar[v*3+1]=Math.min(y,top-.006);ch=1}if(ch){BA.needsUpdate=true;bodyMesh.geometry.computeVertexNormals()}}
+    /* 靴の中に入る足は少し細く低くして、靴から肌が突き抜けないようにする */{cur.userData.rest=P;const ar=P.slice();let ch=0;for(let v=0;v<n;v++){const x=ar[v*3],y=ar[v*3+1],z=ar[v*3+2];if(x*sd<=.01||y>.115||z<ZA||z>ZB)continue;const k=Math.max(0,Math.min(NZ,Math.round((z-ZA)/(ZB-ZA)*NZ))),top=R[k][Math.round(K/4)][1],cx=(X0[k]+X1[k])/2,hw=(R[k][0][0]-cx);if(y>top-.004)continue;
+        const nx=cx+(x-cx)*.8,lim=Math.abs(hw)-.004;ar[v*3]=Math.abs(nx-cx)>lim?cx+Math.sign(nx-cx)*lim:nx;ar[v*3+1]=Math.min(y,top-.006);cur.userData.dl.push([v,ar[v*3]-x,ar[v*3+1]-y,0]);ch=1}}
     /* 甲（アッパー）と底（ソール：少し外に張り出す） */loft(R,q=>q[1]<-T.h+soleH-.001?c2:c1,false,true,true);loft(RS,()=>c2,true,true,true);
     if(app.body.shoes==='sneaker'){/* 靴ひも：甲の上に細い横線 */const pos=[],col=[],idx=[],lc=new THREE.Color(0x9a9a9a).convertSRGBToLinear();for(let k=0;k<5;k++){const t=.52+k*.055,i=Math.round(t*NZ),z=ZA+(ZB-ZA)*t,cx=(X0[i]+X1[i])/2,w=(X1[i]-X0[i])*.22,y=R[i][Math.round(K/4)][1]+.0015,b0=pos.length/3;
         for(const [dx,dzz] of [[-w,-.003],[w,-.003],[w,.003],[-w,.003]]){pos.push(cx+dx,y,z+dzz);col.push(lc.r,lc.g,lc.b)}idx.push(b0,b0+2,b0+1,b0,b0+3,b0+2)}mk(pos,col,idx)}
