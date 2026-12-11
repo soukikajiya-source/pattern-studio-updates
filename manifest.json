@@ -1,7 +1,7 @@
 {
- "version": "0.13.53",
+ "version": "0.13.54",
  "minShell": "0.5.0",
- "notes": "見た目をプロ用ソフトらしく（第1弾）",
+ "notes": "パーツ一覧の検索・並べ替え・表示/ロック・名前変更、選んだ行まで自動スクロール",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "cb7f06fe96c5aebec9ccd24ef8fa6e35971d03f43b7b8f9255f9c924e1148db0"
+   "sha256": "16166773f5f1728ef0088fabd11be0f33de67554bfe0020dc7912f4c5a75318a"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "26e6f9732762e1b6eb02ccfeb1df8bb0e01ab3bb6dab226bbc1c9853b4743e86"
+   "sha256": "bdb747edc159086d20d7d7a5da9bbaf807444c6f28dd0eb6c2ecc01f8e7c813d"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a7135ce52e8ed0d29f51524eeaf247815791d78a46f56d1c3cf371b160082993"
+   "sha256": "88f275cb162c6c1f3e0aa0575593f5af0539cf91b3fb78db7f04cba39a56a56f"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "e5b2dfddf113c97ff938507146645bb0840a262c4b3365f97988681527bc9ff0"
+   "sha256": "1de9f4180d688525b79316c5ebfb9bd143e142c51dea3e5a56b4d002e51a34b8"
   },
   {
    "path": "js/library.js",
