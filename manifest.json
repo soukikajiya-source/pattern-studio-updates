@@ -1,7 +1,7 @@
 {
- "version": "0.13.48",
+ "version": "0.13.49",
  "minShell": "0.5.0",
- "notes": "入れ子グループのレイヤー表示",
+ "notes": "版の履歴・見るだけのページ・自動バックアップ・QR コード・プロッター（HPGL）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "c209cdb6615da10e19fbde196bb11299c4a8dd61b0ff726a0ddce727a32c3ba4"
+   "sha256": "4bbd050c3201e7bb96095405473732d495bb1a0b4f92ea198dcc5e01bf021262"
   },
   {
    "path": "js/ai.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "2af5d058f45b4b43f138f210297dfe7b8b4e0e503a97599ea6d4742064824cef"
+   "sha256": "4c43f0f87d6dfcfcb254fe24d3c55a62bcbf20d6c5d8f6fc4f72e8fed8872d40"
   },
   {
    "path": "js/cloth.js",
@@ -66,6 +66,10 @@
   {
    "path": "js/editor2d.js",
    "sha256": "bb506c1cf7ea8d1100e3933e3bb45ecd50c64c92a5d7b79de402ca20792e8f8e"
+  },
+  {
+   "path": "js/filecollab.js",
+   "sha256": "8fbe30ca20237cd8a078486db22a51c202a68688749c25b4d95d2a9ed2ef3f0a"
   },
   {
    "path": "js/fit.js",
@@ -93,7 +97,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "4baf077aec0612479d39896d9caa4b9e5b9f90a3166806ba477c7df35395915a"
+   "sha256": "85cbdaed2fb80505e9fbb0151b9587411b5320210d1b3a74e8ef2caf9e0852c6"
   },
   {
    "path": "js/mhage.js",
@@ -125,7 +129,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "f18a3e818ac3e3818a6cd6bd011c6b79cb331eb8c689ce1512e38a51f87b34ae"
+   "sha256": "e806af6157e20d8c379b82635092a6f42e75c0259dbe739813cd11df59ac3a1e"
   },
   {
    "path": "js/roles.js",
