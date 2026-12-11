@@ -1,7 +1,7 @@
 {
- "version": "0.13.55",
+ "version": "0.13.56",
  "minShell": "0.5.0",
- "notes": "見た目をプロ用ソフトらしく（第2弾）",
+ "notes": "ロゴと強調の色を前のままに",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "76ac26f7a076c664854ad145315669d9294642aae981b2b7fe0706543eba1359"
+   "sha256": "a82e868495ca7c8ce049ebd1b44505c30c44dfb5878cf957d5200bcaf68bf0b5"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "bdb747edc159086d20d7d7a5da9bbaf807444c6f28dd0eb6c2ecc01f8e7c813d"
+   "sha256": "50b84586e80cd545153c4154713125dbcb6e1d07f38b277795692399970271fa"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "1cc883f973c96948f7654e8a6a412fecb5f2f9d606cc7c5a36e0fa56f54ae285"
+   "sha256": "01935c87823734f95073125745ca2fce5a9d8d5914a553ff7be71f20b3dc00b0"
   },
   {
    "path": "js/cloth.js",
@@ -149,7 +149,7 @@
   },
   {
    "path": "js/theme.js",
-   "sha256": "11c4ed33a9b615b890610684277d26831674f380ec0302c9c8532e75c31cda12"
+   "sha256": "4224532a62aac3314da6952190c632dcb6c3ea82d14101d93a4b1a2a16786c82"
   },
   {
    "path": "js/touch.js",
