@@ -1,7 +1,7 @@
 {
- "version": "0.13.58",
+ "version": "0.13.59",
  "minShell": "0.5.0",
- "notes": "靴・髪が体の動きについていく、髪を頭に沿わせる、脇・内股の修正、着せ直し/再配置の修正",
+ "notes": "縫い目の隙間表示を修正",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "66063bf66c6ab9722a9d3658721bab52f389406bb08be1888bf3249b2b4ca03b"
+   "sha256": "2923f0dea620765290686836c97b8244b98e0d5eb157103f9130b5d7f8356660"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "06b3cf81c2e0b3e025090ae9a0cc5dc34373c85b759a8c42ca070b57e508c8e3"
+   "sha256": "cb5c9441b9716bac88a20dcf3e2eb5d7073905f71687f28963d7752ff263fe43"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "0b7bc45deeba14b724c1f9b393363127be862a76453e01750e64e257fc05c35b"
+   "sha256": "55c73db16e884228a54bc8db8491054bc3c609e7ce6bd2748d2aab94dd62cbf5"
   },
   {
    "path": "js/cursor.js",
