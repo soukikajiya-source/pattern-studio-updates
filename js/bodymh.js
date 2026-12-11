@@ -213,9 +213,11 @@ function bake(o){
 function mesh(F){if(!F.mh)return old.mesh(F);const P=F.mh.X.slice(0,NB*3),E=F.mh.eyes,yN=(E[0].c[1]+E[1].c[1])/2-.13;
   /* 体の表示面をほんの少し内側に下げる（服のすき間から体が透けないように）。顔・手先はそのまま */
   const Nn=normals(P,IB,NB);const ar=F.mh.arms.map(A=>{const d=[A.W[0]-A.E[0],A.W[1]-A.E[1],A.W[2]-A.E[2]],l=Math.hypot(...d);return{W:A.W,u:d.map(v=>v/l)}});
-  for(let i=0;i<NB;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y>yN||y<.09)continue;let k=Math.min(1,(yN-y)/.04);for(const A of ar){const t=(x-A.W[0])*A.u[0]+(y-A.W[1])*A.u[1]+(z-A.W[2])*A.u[2];if(t>-.06&&Math.hypot(x-A.W[0],y-A.W[1],z-A.W[2])<.25)k=Math.min(k,Math.max(0,(-.03-t)/.03))}
+  for(let i=0;i<NB;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y>yN||y<.06)continue;let k=Math.min(1,(yN-y)/.04)*Math.min(1,(y-.06)/.05);/* 足首で急に段にならないよう、少しずつ下げる */for(const A of ar){const t=(x-A.W[0])*A.u[0]+(y-A.W[1])*A.u[1]+(z-A.W[2])*A.u[2];if(t>-.06&&Math.hypot(x-A.W[0],y-A.W[1],z-A.W[2])<.25)k=Math.min(k,Math.max(0,(-.03-t)/.03))}
     const d=.004*k;P[i*3]-=Nn[i*3]*d;P[i*3+1]-=Nn[i*3+1]*d;P[i*3+2]-=Nn[i*3+2]*d}
-  const nr=normals(P,IB,NB);
+  let nr=normals(P,IB,NB);
+  /* 筋肉・鎖骨・肋骨・ひざのお皿などの起伏を、形は変えずに陰影だけ強める（頭と手先は控えめ） */
+  if(PS.avp&&!PS.avp.noSharpen){const yH=yN+.02;nr=PS.avp.sharpenNormals(nr,ADJ,NB,i=>{const y=P[i*3+1];return y>yH?.35:y<.09?.5:2.2},7)}
   /* 肌の画像を貼るため、UV の縫い目で頂点を分けた表示用の網目にする（法線は分ける前に計算して縫い目で段が出ないように） */
   if(UVX){const n=UVX.n,p2=new Float32Array(n*3),n2=new Float32Array(n*3);for(let r=0;r<n;r++){const v=UVX.rv[r]*3;p2[r*3]=P[v];p2[r*3+1]=P[v+1];p2[r*3+2]=P[v+2];n2[r*3]=nr[v];n2[r*3+1]=nr[v+1];n2[r*3+2]=nr[v+2]}return{pos:p2,nrm:n2,uv:UVX.uv,idx:UVX.tri,rv:UVX.rv}}
   return{pos:P,nrm:nr,idx:new Uint32Array(IB)}}
@@ -348,7 +350,8 @@ function hairShell(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;
   let nv=0,ni=0;for(const q of parts){nv+=q.pos.length/3;ni+=q.idx.length}const P=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);let ov=0,oi=0;
   for(const q of parts){P.set(q.pos,ov*3);U.set(q.uv,ov*2);for(let i=0;i<q.idx.length;i++)I[oi+i]=q.idx[i]+ov;ov+=q.pos.length/3;oi+=q.idx.length}
   const NM=normals(P,I,nv);/* 後ろの継ぎ目（一周のつなぎ目）で線が見えないよう、法線をそろえる */for(let k=0;k<=NR;k++){const i0=k*3,i1=(NT*(NR+1)+k)*3;let x=NM[i0]+NM[i1],y=NM[i0+1]+NM[i1+1],z=NM[i0+2]+NM[i1+2];const l=Math.hypot(x,y,z)||1;NM[i0]=NM[i1]=x/l;NM[i0+1]=NM[i1+1]=y/l;NM[i0+2]=NM[i1+2]=z/l}
-  return{pos:P,nrm:NM,idx:I,uv:U,shell:true,cards:hairCards(parts,specs)}}
+  /* 生え際（面の下のふち）ほど毛がまばらになるよう、ふちからの近さを持たせる（表示で点々に抜く） */const CUT=new Float32Array(nv);for(let v=0;v<R.length;v++){const t=(v%(NR+1))/NR;CUT[v]=ss(bz?.8:.86,1,t)}
+  return{pos:P,nrm:NM,idx:I,uv:U,cut:CUT,shell:true,cards:hairCards(parts,specs)}}
 /* ===== 頭皮から1本ずつ生やす髪（マーベラスなどと同じ考え方）=====
    1) 頭皮の上に毛根を置く（生え際：おでこ・もみあげ・耳の上と後ろ・うなじ。耳はよける）
    2) つむじから流れる向き（分け目・結ぶ髪型は別の流れ）に毛を伸ばす
@@ -402,24 +405,30 @@ function hairStrands(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2
       const q=add(p,d,seg);let dist=S(q[0],q[1],q[2]);const g=grad(q);
       if(dist<offT){const k=offT-dist;q[0]+=g[0]*k;q[1]+=g[1]*k;q[2]+=g[2]*k;/* 肩に乗った毛は前か後ろへすべり落ちる */if(q[1]<ey-.14&&g[1]>.45){const zb=q[2]<zc+.03?-1:1;d=nrm(add(d,[0,0,zb],.9))}}
       else if(q[1]>ey-.03&&dist<offT+.03){const k=(dist-offT)*.55;q[0]-=g[0]*k;q[1]-=g[1]*k;q[2]-=g[2]*k}
+      else if(q[1]<ey-.12&&dist>offT+.03&&Math.abs(g[2])>.6){/* 肩より下：背中・胸から大きく離れた毛だけ、前後方向に体へ寄せる（横には広げない） */const k=Math.min(seg*.6,(dist-offT-.03)*.3);q[2]-=g[2]*k}
       d=nrm(add(q,p,-1));p=q;pts.push(p);s+=seg;
-      if(cut&&p[1]<cutY(thOf(p))+cj)break;if(sh&&p[1]<HL(thOf(p))-.01+cj*.5)break;if(!tied&&S(p[0],p[1],p[2])>.04){far=true;break}if(tied&&Math.hypot(p[0]-TP[0],p[1]-TP[1],p[2]-TP[2])<.014){tied2=true;break}}
+      if(cut&&p[1]<cutY(thOf(p))+cj)break;if(sh&&p[1]<HL(thOf(p))-.01+cj*.5)break;if(!tied&&S(p[0],p[1],p[2])>(p[1]>ey+.02?.04:.13)){far=true;break}/* 頭の上で浮いた毛だけ捨てる（背中・肩へ垂れる長い毛は残す） */if(tied&&Math.hypot(p[0]-TP[0],p[1]-TP[1],p[2]-TP[2])<.014){tied2=true;break}}
     /* ポニーテール：結び目から下へ束になって落ちる */
     if(tied2&&st==='pony'){const an=rnd()*6.283,rr=Math.sqrt(rnd()),Lt=.24+.08*rnd();for(let u=.03;u<=1;u+=.035){const y=TP[1]-u*Lt,rad=.02*(1-.55*u)*(.6+.4*Math.min(1,u*6));let z=TP[2]-.012-.035*Math.sin(Math.min(1,u*1.6)*Math.PI*.5)+.012*u;
         const c=[Math.cos(an)*rad*rr,y,z+Math.sin(an)*rad*rr*.8];for(let w=0;w<20&&S(c[0],c[1],c[2])<.012;w++)c[2]-=.003;pts.push(c)}}
-    if(far)continue;if(pts.length>=3)strands.push({pts,w:P.w*(.75+.5*rnd()),br:.78+.32*rnd(),hu:(rnd()-.5)*.06})}
+    if(far||R.blk)continue;/* 刈り上げ部分は下地（短い毛の色）だけで見せる：短い板が灰色のうろこに見えないように */if(pts.length>=3)strands.push({pts,w:P.w*(.75+.5*rnd()),br:.78+.32*rnd(),hu:(rnd()-.5)*.06})}
+  /* 束にまとめる（マーベラスなどの「クランプ」と同じ考え）：近くの毛根の毛を1本の「芯」の毛に寄せ、毛先ほど強く集める → 毛束がはっきり見える。
+     そのあと頭にめり込んだ所は外へ戻す */
+  if(PS.avp&&PS.avp.clump)PS.avp.clump(strands,{S,grad,st,tied,sh,tb,offMin:.0025,rnd});
   /* 毛のリボン（毛束カード）にする */const Pp=[],Nn=[],Uu=[],Cc=[],Ii=[],Tt=[];
   for(const sd of strands){const pts=sd.pts,m=pts.length,base=Pp.length/3;
-    for(let i=0;i<m;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(m-1,i+1)],t=nrm(add(b,a,-1)),o=nrm(add(pts[i],C,-1)),sv=nrm(cross(t,o)),nn=nrm(cross(sv,t)),f=i/(m-1),hw=sd.w*(1-.65*Math.pow(f,1.4))*(.45+.55*Math.min(1,f*5))/2;
+    for(let i=0;i<m;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(m-1,i+1)],t=nrm(add(b,a,-1)),o=nrm(add(pts[i],C,-1)),sv=nrm(cross(t,o)),nn=nrm(cross(sv,t)),f=i/(m-1),hw=sd.w*(1-(sd.ao?.88:.65)*Math.pow(f,1.4))*(.45+.55*Math.min(1,f*5))/2;
       for(const sg of [-1,1]){Pp.push(pts[i][0]+sv[0]*hw*sg,pts[i][1]+sv[1]*hw*sg,pts[i][2]+sv[2]*hw*sg);Nn.push(nn[0],nn[1],nn[2]);Tt.push(t[0],t[1],t[2]);Uu.push(sg<0?0:1,f);
-        const sh2=sd.br*(.5+.5*Math.min(1,f*3.5));Cc.push(sh2*(1+sd.hu),sh2,sh2*(1-sd.hu*.8))}}
+        const sh2=sd.br*(.5+.5*Math.min(1,f*3.5))*(sd.ao?sd.ao[i]:1);Cc.push(sh2*(1+sd.hu),sh2,sh2*(1-sd.hu*.8))}}
     for(let i=0;i<m-1;i++){const v=base+i*2;Ii.push(v,v+2,v+1,v+1,v+2,v+3)}}
   const cards={pos:new Float32Array(Pp),nrm:new Float32Array(Nn),uv:new Float32Array(Uu),col:new Float32Array(Cc),idx:new Uint32Array(Ii),tng:new Float32Array(Tt)};
   /* 下地：頭皮にぴったりの暗い面（すき間から肌が見えないように）＋おだんご */
   const cap=hairShell(F,'buzz');let pos=cap.pos,idx=cap.idx,uv=cap.uv;
+  /* 下地は頭皮すれすれに（毛より内側に置いて、毛が下地に埋もれて見えなくならないように） */for(let v=0;v<pos.length;v+=3){const q=[pos[v],pos[v+1],pos[v+2]],d=S(q[0],q[1],q[2]),want=.0016;if(d>want){const g=grad(q);pos[v]-=g[0]*(d-want);pos[v+1]-=g[1]*(d-want);pos[v+2]-=g[2]*(d-want)}}
   if(st==='bun'){const g=[],gi=[],gu=[],Rb=.034,c=[TP[0],TP[1]+.012,TP[2]-.01],NA2=28,NB2=18;for(let i=0;i<=NB2;i++){const ph=i/NB2*Math.PI;for(let j=0;j<=NA2;j++){const an=j/NA2*2*Math.PI,w=1+.04*Math.sin(an*5+ph*3);g.push(c[0]+Math.sin(ph)*Math.cos(an)*Rb*w,c[1]+Math.cos(ph)*Rb*.82,c[2]+Math.sin(ph)*Math.sin(an)*Rb*.88*w);gu.push(j/NA2*8+i*.3,i/NB2*3)}}
     for(let i=0;i<NB2;i++)for(let j=0;j<NA2;j++){const v=i*(NA2+1)+j,w=v+NA2+1;gi.push(v,w,v+1,v+1,w,w+1)}const nv=pos.length/3,P2=new Float32Array(pos.length+g.length);P2.set(pos);P2.set(g,pos.length);const I2=new Uint32Array(idx.length+gi.length);I2.set(idx);for(let k=0;k<gi.length;k++)I2[idx.length+k]=gi[k]+nv;const U2=new Float32Array(uv.length+gu.length);U2.set(uv);U2.set(gu,uv.length);pos=P2;idx=I2;uv=U2}
-  return{pos,nrm:normals(pos,idx,pos.length/3),idx,uv,shell:true,cards}}
+  const CUT=new Float32Array(pos.length/3);CUT.set(cap.cut.subarray(0,Math.min(cap.cut.length,CUT.length)));
+  return{pos,nrm:normals(pos,idx,pos.length/3),idx,uv,cut:CUT,shell:true,cards}}
 function hairMesh(F){if(!F.mh)return null;const st=F.M.o.hair||(F.M.o.form==='m'?'twoblock':'bun');if(st==='none')return null;if(STRAND[st]&&!PS.oldHair){try{return hairStrands(F,st)}catch(e){console.error(e)}}return hairShell(F,st)}
 Object.assign(PS.body,{bake,mesh,hairMesh,real:true,preview:o=>{o=Object.assign({},PS.body.DEF,o);if(o.model==='simple')return null;const R=build(o);return{mh:R,M:R.M}}});
 })();
