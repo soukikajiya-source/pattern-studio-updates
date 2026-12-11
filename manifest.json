@@ -1,7 +1,7 @@
 {
- "version": "0.13.49",
+ "version": "0.13.50",
  "minShell": "0.5.0",
- "notes": "版の履歴・見るだけのページ・自動バックアップ・QR コード・プロッター（HPGL）",
+ "notes": "縫い目の伸縮率・シミュの細かさ切り替え・脱いだ／着た比較・パーツだけ読み込み",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "4bbd050c3201e7bb96095405473732d495bb1a0b4f92ea198dcc5e01bf021262"
+   "sha256": "c145295f8e61c9786108a39fa75d0aaa004a5375a394f49c92d8dce1093e86be"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "61b3250cb76a38f6aa22b79607b24c26218b89d6154e41a257b1467ec72c69aa"
+   "sha256": "d9466af8db179f4aff847a15d7b7465c31ce4dcb63da3247ee8cb3cf8ed73c06"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "4c43f0f87d6dfcfcb254fe24d3c55a62bcbf20d6c5d8f6fc4f72e8fed8872d40"
+   "sha256": "9d65c83a78992453f0149d79d934e30c0d23a92d8c0e0e5ecfe0eb1bd632e78a"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/filecollab.js",
-   "sha256": "8fbe30ca20237cd8a078486db22a51c202a68688749c25b4d95d2a9ed2ef3f0a"
+   "sha256": "b51fc95c5ff5cc2aa0d16daa4269f78cd74ce27e7ed5a4e1ec4c7d52689b6086"
   },
   {
    "path": "js/fit.js",
@@ -97,7 +97,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "85cbdaed2fb80505e9fbb0151b9587411b5320210d1b3a74e8ef2caf9e0852c6"
+   "sha256": "fd3c4088ddb207dc9763b1c0a11023086fe631d8bcbb172374da61ce099d843f"
   },
   {
    "path": "js/mhage.js",

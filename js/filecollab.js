@@ -138,5 +138,21 @@ function hpgl(o){const a=A(),g=G(),ps=a.st.pieces.filter(P=>!P.hidden&&!(g.isLin
       out.push('SP2;',`PU${C({x:b.cx-b.w*.25,y:b.cy-b.h*.15})};`,'SI0.4,0.6;',`LB${'P'+(i+1)+(asc(P.name)?' '+asc(P.name):'')}${String.fromCharCode(3)}`,'PU;')}});
   out.push('SP0;');const txt=out.join('\n');if(o.noSave)return txt;dl(fsafe(a.docName||'pattern')+'.plt',txt,'application/vnd.hp-HPGL');toast(`HPGL（.plt）を書き出しました（${ps.length} パーツ・1cm＝400 単位）。パーツ名は P1・P2… の番号で描きます`);return txt}
 
-PS.fcollab={verDlg,verSave,verRestore,viewPage,bkDlg,bkNow,qrDlg,qrText,qrSVG,qrMatrix,qrCanvas,hpglDlg,hpgl,_bk:BK,_snapOf:snapOf,_unsnap:unsnap};
+
+/* ================= ほかのファイルからパーツだけ選んで読み込む ================= */
+function partsFromDlg(d,fname){const ps=(d.pieces||[]).filter(P=>P&&P.pts&&P.pts.length);if(!ps.length){toast('このファイルにはパーツがありません');return}
+  const on=new Set(ps.map(P=>P.id));document.querySelector('.pfdlg')?.remove();const w=document.createElement('div');w.className='dlg pfdlg';
+  const one=P=>thumb(JSON.stringify({pieces:[{...P,ox:0,oy:0,hidden:false}]}),72,60);
+  const draw=()=>{const sm=(d.seams||[]).filter(sm=>{const L=[...G().parts(sm.a),...G().parts(sm.b)];return L.length&&L.every(q=>on.has(q.p))}).length;
+    w.innerHTML=`<form style="width:600px;max-width:96vw"><h3>パーツだけ読み込む（${esc(fname)}）</h3><p class="note">読み込むパーツを選んでください。選んだパーツどうしの縫い目も一緒に入ります（${sm} 本）。</p>
+    <div class="pfg">${ps.map(P=>`<label class="pfi${on.has(P.id)?' on':''}"><input type="checkbox" data-pid="${esc(P.id)}"${on.has(P.id)?' checked':''}><span class="pfth">${one(P)}</span><span>${esc(P.name||'パーツ')}</span></label>`).join('')}</div>
+    <div class="btns"><button class="btn" type="button" data-all>全部</button><button class="btn" type="button" data-none>なし</button><span style="flex:1"></span><button class="btn" type="button" data-x>キャンセル</button><button class="btn primary" type="button" data-go${on.size?'':' disabled'}>${on.size} 枚を読み込む</button></div></form>`};
+  draw();document.body.appendChild(w);
+  w.addEventListener('change',e=>{const id=e.target.dataset.pid;if(id==null)return;e.target.checked?on.add(id):on.delete(id);draw()});
+  w.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-x]')){w.remove();return}if(t.closest('[data-all]')){ps.forEach(P=>on.add(P.id));draw();return}if(t.closest('[data-none]')){on.clear();draw();return}
+    if(t.closest('[data-go]')&&on.size){const g=G(),d2=JSON.parse(JSON.stringify(d));d2.pieces=d2.pieces.filter(P=>on.has(P.id));d2.seams=(d2.seams||[]).filter(sm=>{const L=[...g.parts(sm.a),...g.parts(sm.b)];return L.length&&L.every(q=>on.has(q.p))});
+      if(d2.texts)d2.texts=d2.texts.filter(T=>!T.p||on.has(T.p));delete d2.versions;delete d2.comments;const a=A();a.combine([d2],a.st&&a.st.pieces.length?'add':'open',[fname]);w.remove();toast(`${on.size} 枚のパーツを読み込みました`)}});
+  w.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();w.remove()}})}
+function partsFrom(){const inp=document.createElement('input');inp.type='file';inp.accept='.pspattern,.json,.psshare';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){toast('読めないファイルです');return}if(d.doc&&d.doc.pieces&&!d.pieces)d=d.doc;partsFromDlg(d,f.name.replace(/\.[^.]+$/,''))};inp.click()}
+PS.fcollab={partsFrom,partsFromDlg,verDlg,verSave,verRestore,viewPage,bkDlg,bkNow,qrDlg,qrText,qrSVG,qrMatrix,qrCanvas,hpglDlg,hpgl,_bk:BK,_snapOf:snapOf,_unsnap:unsnap};
 })();
