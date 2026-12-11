@@ -461,13 +461,17 @@ app.parseL=str=>{if(isExpr(str)){const v=app.evalExpr(str,(n,u)=>{if(!u)u=app.un
 const unitize=root=>{if(!root)return;const u=app.unit(),L=UL[u];for(const inp of root.querySelectorAll('input[type=number],input[data-num]')){if(inp.dataset.u)continue;
   const row=inp.closest('.row'),lab=row&&row.querySelector('label'),sp=inp.parentNode.querySelector(':scope>span');
   const byLab=lab&&/\(cm\)|（cm）/.test(lab.textContent),bySp=sp&&sp.textContent.trim()==='cm';if(!byLab&&!bySp)continue;
-  const v=+inp.value;inp.type='text';inp.inputMode='decimal';inp.dataset.u='1';inp.value=app.fmtN(v,1);inp.title=`${L} で入力（5mm・2cm・1in のように単位を付けても入力できます）`;
+  const v=inp.value===''?null:+inp.value;inp.type='text';inp.inputMode='decimal';inp.dataset.u='1';inp.value=v==null?'':app.fmtN(v,1);inp.title=`${L} で入力（5mm・2cm・1in のように単位を付けても入力できます）`;
   if(byLab)lab.textContent=lab.textContent.replace(/\(cm\)|（cm）/,`(${L})`);if(bySp)sp.textContent=L}};
 app.unitize=unitize;
 const rng=(k,label,min,max,step,val,unit)=>`<div class="row"><label for="f-${k}">${label}</label><div class="nu nur"><input type="range" class="nr" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+val).toFixed(3)}" aria-label="${label}" tabindex="-1"><input type="number" id="f-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+val).toFixed(3)}"><span>${unit.trim()}</span></div></div>`;
 const num=(k,label,val,step)=>`<div class="row"><label for="f-${k}">${label}</label><input type="number" id="f-${k}" data-k="${k}" step="${step||.1}" value="${(+val).toFixed(1)}"></div>`;
 const AHS={none:'なし',arrow:'矢印',tri:'三角（細）',circle:'丸',square:'四角',bar:'線'};
 const sel=(k,label,opts,val)=>`<div class="row"><label for="f-${k}">${label}</label><select id="f-${k}" data-k="${k}">${Object.entries(opts).map(([v,t])=>`<option value="${v}"${v===val?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+/* 複数選んだパーツで値がちがう欄は空欄（イラレと同じ）。入れた値は選んだ全部に入る */
+function mixMark(){const L=selIds().map(piece).filter(Boolean);if(L.length<2)return;const get=(Q,k)=>k.startsWith('ph.')?(Q.phys||{})[k.slice(3)]:Q[k];
+  for(const el of document.querySelectorAll('#panel [data-k]')){const k=el.dataset.k;if(!/^(ph\.)?[a-zA-Z0-9]+$/.test(k)||k==='name'||el.type==='range')continue;const v0=get(L[0],k);if(L.every(Q=>JSON.stringify(get(Q,k))===JSON.stringify(v0)))continue;
+    if(el.tagName==='SELECT'){const o=document.createElement('option');o.value='';o.textContent='—（いろいろ）';o.disabled=true;el.prepend(o);el.value=''}else if(el.type==='checkbox')el.indeterminate=true;else if(el.type!=='color'){el.value='';el.placeholder='いろいろ'}el.classList.add('mix');el.title=(el.title?el.title+'・':'')+`選んだ ${L.length} 枚で値がちがいます。入れると全部に入ります`}}
 app.panel=()=>{
   if(!app.st)return;const s=app.sel,st=app.st;let h='';
     if(['curve','direct','pen','aconv'].includes(app.tool))h+=`<h3>アンカーとハンドル</h3>`+rng('o.ancSize','アンカーの大きさ',3,10,.5,+app.opt.ancSize||5,' px')+`<div class="row"><label for="f-o.hdSym">ハンドルを等しい長さで動かす（反対側も一緒に）</label><input type="checkbox" id="f-o.hdSym" data-k="o.hdSym"${app.opt.hdSym||app.tool==='curve'?' checked':''}${app.tool==='curve'?' disabled':''}></div>`+(app.tool==='curve'?'<p class="note">曲線ペンでは、なめらかな点のハンドルはいつも両側が同じ長さで動きます。点をダブルクリックで角⇔なめらか、Delete で点だけ消して線はつないだまま。</p>':'')
@@ -596,7 +600,7 @@ app.panel=()=>{
         +num('lfold','折り目の角度 (°)',LP.fold||0,1)+`<div class="row"><label for="f-lno3d">3Dに反映する</label><input type="checkbox" id="f-lno3d" data-k="lno3d"${!LP.no3d?' checked':''}></div>`+(LP.fold?num('lfoldK','折り目の強さ (0〜100)',LP.foldK??50,5):'')+`<p class="note">線はパーツ（布）にはなりません。下にあるパーツの内部線（折り目など）として3Dに反映されます。</p>`
         +`<div class="btns"><button class="btn" data-a="lclose">${LP.open?'パスを閉じる':'パスを開く'}</button><button class="btn" data-a="lsel2p">線からパーツを作る</button></div>`)}
     h=head+PS2.map((c,i)=>({c,i,k:key(c)})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>x.c).join('')}
-  $('#panel').innerHTML=h;if(!app._gxW){app._gxW=1;$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-ctx],[data-a="gd.turn"]');if(!b)return;const c=b.dataset.ctx;if(c==='gmir')E.xRefl(false);else if(c==='gflv')E.xRefl(true);else if(c==='gr90')E.xRot(-90);else if(c==='gdup')E.xMove(2,2,true);else if(b.dataset.a==='gd.turn'){const s=app.sel,g=(app.st.guides||[]).find(x=>x.id===s.g);if(g&&(g.k==='h'||g.k==='v'))app.apply(()=>{g.k=g.k==='h'?'v':'h';return true})}})}if(!app._refW){app._refW=1;$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-refpt]');if(!b)return;app.opt.refPt=+b.dataset.refpt;store.set('opt',app.opt);app.panel()})}
+  $('#panel').innerHTML=h;mixMark();if(!app._gxW){app._gxW=1;$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-ctx],[data-a="gd.turn"]');if(!b)return;const c=b.dataset.ctx;if(c==='gmir')E.xRefl(false);else if(c==='gflv')E.xRefl(true);else if(c==='gr90')E.xRot(-90);else if(c==='gdup')E.xMove(2,2,true);else if(b.dataset.a==='gd.turn'){const s=app.sel,g=(app.st.guides||[]).find(x=>x.id===s.g);if(g&&(g.k==='h'||g.k==='v'))app.apply(()=>{g.k=g.k==='h'?'v':'h';return true})}})}if(!app._refW){app._refW=1;$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-refpt]');if(!b)return;app.opt.refPt=+b.dataset.refpt;store.set('opt',app.opt);app.panel()})}
   const gr=st.grading,ss=$('#sizeSel');ss.hidden=!gr;if(gr){ss.innerHTML=gr.sizes.map(z=>`<option${z===gr.active?' selected':''}>${esc(z)}</option>`).join('')}
 };
 /* ---------- ツールごとのマウスカーソル（イラレ式：ツールの形＋正確な照準点） ---------- */
@@ -771,6 +775,7 @@ function onPanel(e,final){
     if(k==='edge.off'){if(!v)return false;return G.segOffset(P,s.i,+v)}
     if(k==='edge.div'){app.opt.segDiv=Math.max(2,Math.min(50,Math.round(+v)||2));return false}
     /* 外観（生地・柄・色など）は選んでいるパーツ全部に入れる（範囲選択した全部に柄が入る） */if(['fabric','print','color','texCm','nrmCm','nrmK','grain','backColor','prS','prA','gloss','op3'].includes(k)){for(const Q of selIds().map(piece).filter(Boolean))Q[k]=v;return true}
+    if(k!=='name'){for(const Q of selIds().map(piece).filter(Boolean))Q[k]=v;return true}
     P[k]=v;return true});
   if(k==='color'||k==='print'||k==='grain'||k==='fabric'||k==='texCm'||k==='nrmCm'||k==='nrmK'||k==='prS'||k==='prA'||k==='gloss'||k==='op3')refreshMats();
 }

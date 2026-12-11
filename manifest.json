@@ -1,7 +1,7 @@
 {
- "version": "0.13.50",
+ "version": "0.13.51",
  "minShell": "0.5.0",
- "notes": "縫い目の伸縮率・シミュの細かさ切り替え・脱いだ／着た比較・パーツだけ読み込み",
+ "notes": "複数パーツの一括入力（値がちがう欄は「いろいろ」）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d9466af8db179f4aff847a15d7b7465c31ce4dcb63da3247ee8cb3cf8ed73c06"
+   "sha256": "5ccf3a446e8687e91f7824d96a57cfc27752cfefb941f1e3b92a50b73257a0cb"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "9d65c83a78992453f0149d79d934e30c0d23a92d8c0e0e5ecfe0eb1bd632e78a"
+   "sha256": "6f6d3f5f12dec185f393c64d4b9335cec4003606e189b14a5ab2b72faa6a8a3f"
   },
   {
    "path": "js/cloth.js",
