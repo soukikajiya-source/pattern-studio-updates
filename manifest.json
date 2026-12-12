@@ -1,7 +1,7 @@
 {
- "version": "0.13.59",
+ "version": "0.13.60",
  "minShell": "0.5.0",
- "notes": "縫い目の隙間表示を修正",
+ "notes": "にせのシワ（縦スジ）解消・360度視点",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2923f0dea620765290686836c97b8244b98e0d5eb157103f9130b5d7f8356660"
+   "sha256": "d8b2105da823798900769c4a0b255222c133eaa822ead8e0745dd162f548e730"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "cb5c9441b9716bac88a20dcf3e2eb5d7073905f71687f28963d7752ff263fe43"
+   "sha256": "27ee10376058ef831d24c33a58ebf643be4e7b8df5293ab6c684c618489a33f6"
   },
   {
    "path": "js/cloth.js",
