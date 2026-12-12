@@ -1,7 +1,7 @@
 {
- "version": "0.13.60",
+ "version": "0.13.61",
  "minShell": "0.5.0",
- "notes": "にせのシワ（縦スジ）解消・360度視点",
+ "notes": "画面をすっきり（道具を細い帯に）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "5a94c52d9741a91ccacb9a08efa25936446e435148232bb2463f094e25b80b16"
+   "sha256": "c8d7e1c18ff609b3be4dad2fa163944305a21cad3a5edb547ffe563d44c63b28"
   },
   {
    "path": "js/ai.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "27ee10376058ef831d24c33a58ebf643be4e7b8df5293ab6c684c618489a33f6"
+   "sha256": "124b69f70befc92dd343cdd687171c7bdc89638d693ad945973e1ed983fae059"
   },
   {
    "path": "js/cloth.js",
