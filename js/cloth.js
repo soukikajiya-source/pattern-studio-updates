@@ -130,7 +130,7 @@ function build(st,F,opt){
     /* 曲げの硬さ（曲率の上限）：生地ごとの「自然に折れる最小の半径 rmin」より急に曲がらないよう、離れた2点の間が縮みすぎないようにする。
        硬いデニムやレザーは大きな太いしわ、サテンやシフォンは細かくとろっと落ちる */
     {const R=(fab.rmin??(.3+fab.bend*5))*(pc.fuse?1.8:1)*(pc.strong?3:1)*((PS.cloth.TUNE||{}).rmin||1);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=Gi(i,j);if(a<0)continue;
-      for(const s of [2,3,5])for(const [di,dj] of [[1,0],[0,1],[1,1],[1,-1]]){const b=Gi(i+di*s,j+dj*s),m=Gi(i+Math.round(di*s/2),j+Math.round(dj*s/2));if(b<0||m<0)continue;
+      for(const s of (globalThis.__SPANS||[2,3,5]))for(const [di,dj] of [[1,0],[0,1],[1,1],[1,-1]]){const b=Gi(i+di*s,j+dj*s),m=Gi(i+Math.round(di*s/2),j+Math.round(dj*s/2));if(b<0||m<0)continue;
         const L=Math.hypot(PX[a]-PX[b],PY[a]-PY[b]),th=L/(2*R),ratio=th>=Math.PI/2?2*R/L:Math.sin(th)/th;if(ratio<.55)continue;BA.push(a);BB.push(b);BMIN.push(L/100*ratio);BK.push(Math.min(1,.25+R*.12))}}}
     pieces.push({pc,start,end:X.length,tris,uv,sig});
   }

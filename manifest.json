@@ -1,7 +1,7 @@
 {
- "version": "0.13.61",
+ "version": "0.13.62",
  "minShell": "0.5.0",
- "notes": "画面をすっきり（道具を細い帯に）",
+ "notes": "ポコポコ解消・再起動で着たまま",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d8b2105da823798900769c4a0b255222c133eaa822ead8e0745dd162f548e730"
+   "sha256": "56fd65bcd51193aa5455a8b0c5a9401bb3fc732d0655b72d6c9b3fa699839ff4"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "124b69f70befc92dd343cdd687171c7bdc89638d693ad945973e1ed983fae059"
+   "sha256": "a93e297292590339e277bc3670e581a6c0b5d31e804ca84cad86316b1afc654e"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "55c73db16e884228a54bc8db8491054bc3c609e7ce6bd2748d2aab94dd62cbf5"
+   "sha256": "51edb3dec616580662743684c56620160ebccfa4679e09a30a94e811793f0da8"
   },
   {
    "path": "js/cursor.js",
