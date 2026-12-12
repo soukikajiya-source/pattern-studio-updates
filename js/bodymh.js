@@ -27,6 +27,8 @@ function rotAbout(p,c,ax,ang){/* ロドリゲスの回転 */const x=p[0]-c[0],y=
 /* 顔の形（MakeHuman CC0 のターゲット）：疎な差分を足す */
 const FD=(()=>{const F=PS.mhface;if(!F)return null;const o={};for(const k in F)o[k]={i:b64(F[k].i,Uint16Array),d:b64(F[k].d,Int16Array)};return o})();
 function addFace(X,o){if(!FD)return;const add=(k,w)=>{const T=FD[k];if(!w||!T)return;const I=T.i,Dd=T.d;for(let n=0;n<I.length;n++){const v=I[n]*3;X[v]+=Dd[n*3]*1e-4*w;X[v+1]+=Dd[n*3+1]*1e-4*w;X[v+2]+=Dd[n*3+2]*1e-4*w}};
+  /* 何も選んでいない時の顔：CLO のモデルのような、卵形で鼻と顎がすっきりした若い顔（女性） */
+  if(!o.faceShape&&!o.faceEth&&o.form!=='m'){add('h_oval',.7);for(const [k,v] of Object.entries({nose_w:-.35,nose_l:-.1,chin_w:-.3,chin_p:.2,cheek:.3,lips:.25,mouth_w:-.08}))add(k,v)}
   if(o.faceShape)add('h_'+o.faceShape,o.faceShapeK??.8);const FP={sharp:{h_oval:.5,nose_w:-.5,nose_l:.25,chin_p:.5,chin_w:-.3,cheek:.5,lips:-.08,mouth_w:-.1}}[o.faceEth];if(FP)for(const k in FP)add(k,FP[k]*(o.faceEthK??1));
   for(const [k,f] of [['noseW','nose_w'],['noseL','nose_l'],['mouthW','mouth_w'],['lips','lips'],['chinW','chin_w'],['chinP','chin_p'],['cheek','cheek']])add(f,(+o[k]||0)*.5)}
 /* ポーズに関係する値（これ以外が同じなら、ポーズの前までの形を使い回す＝ポーズの切り替えがなめらか） */
@@ -114,6 +116,13 @@ function shape(o,M){
           for(let i=0;i<NB;i++){const x=Y[i*3]-cx,fx=Math.abs(x/sc)/.0255;if(fx>1.1)continue;const d=Y[i*3+1]-my2;if(Math.abs(d)>.011*sc)continue;const z=Y[i*3+2],zf=zc[col(x)*2+(d>0?1:0)];if(zf<-8||z<ez-.07*sc)continue;
             const back=zf-z;if(back<.003*sc)continue;const k=Math.min(1,(back-.003*sc)/(.003*sc))*(1-Math.max(0,(fx-.85)/.25));Y[i*3+1]=my2+d*(1-.97*k)}}}}
   }
+  /* 頭を少し小さく（CLO のモデルのような8頭身）：あごから上を首の付け根を中心に縮め、縮めた分は胴を縦に伸ばして身長は変えない */
+  {const hk=Math.max(.8,Math.min(1.05,o.headK??.9));if(hk!==1&&J.eyL){const ey=J.eyL[1],pv=ey-.1*Ht/1.65,zp=J.eyL[2]-.085*hs,L=(Ht-pv)*(1-hk),y0=ins+.05,str=(pv-y0+L)/(pv-y0);
+    const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+    const tf=(p,xw)=>{let [x,y,z]=p;const w=sm(pv-.035,pv,y)*(xw?sm(.12,.075,Math.abs(x)):1),k=1-(1-hk)*w;x*=k;z=zp+(z-zp)*k;y=y>pv?pv+(y-pv)*hk:y-(1-hk)*0;
+      /* 胴を伸ばす（股から上） */if(y>y0)y=y<=pv?y0+(y-y0)*str:y+L*0+ (pv-y0)*(str-1);return[x,y,z]};
+    for(let i=0;i<N;i++){const q=tf([Y[i*3],Y[i*3+1],Y[i*3+2]],true);Y[i*3]=q[0];Y[i*3+1]=q[1];Y[i*3+2]=q[2]}
+    for(const k in J){if(!Array.isArray(J[k]))continue;const q=tf(J[k],k.startsWith('ey')||k.startsWith('et'));J[k][0]=q[0];J[k][1]=q[1];J[k][2]=q[2]}}}
   return{Y,J,hs}}
 function pose(o,M,Y,J,hs){
   const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -217,8 +226,11 @@ function mesh(F){if(!F.mh)return old.mesh(F);const P=F.mh.X.slice(0,NB*3),E=F.mh
     const d=.004*k;P[i*3]-=Nn[i*3]*d;P[i*3+1]-=Nn[i*3+1]*d;P[i*3+2]-=Nn[i*3+2]*d}
   let nr=normals(P,IB,NB);
   /* 筋肉・鎖骨・肋骨・ひざのお皿などの起伏を、形は変えずに陰影だけ強める（頭と手先は控えめ） */
-  if(PS.avp&&!PS.avp.noSharpen){const yH=yN+.02;nr=PS.avp.sharpenNormals(nr,ADJ,NB,i=>{const y=P[i*3+1];return y>yH?.35:y<.09?.5:2.2},7)}
+  if(PS.avp&&!PS.avp.noSharpen){const yH=yN+.02;/* 胴の細い折れ線（形の継ぎ目）を先にぼかしてから、筋肉の起伏を強める */nr=PS.avp.sharpenNormals(nr,ADJ,NB,i=>{const y=P[i*3+1];return y>yH||y<.09?0:-1},3);nr=PS.avp.sharpenNormals(nr,ADJ,NB,i=>{const y=P[i*3+1];return y>yH?.3:y<.09?.4:1.1},7)}
   /* 肌の画像を貼るため、UV の縫い目で頂点を分けた表示用の網目にする（法線は分ける前に計算して縫い目で段が出ないように） */
+  /* 同じ位置に重なった頂点（網目の継ぎ目）は法線をそろえる：背中や首に出る細い横線を消す */
+  {const m=new Map(),grp=[];for(let i=0;i<NB;i++){const k=Math.round(P[i*3]*2e4)+','+Math.round(P[i*3+1]*2e4)+','+Math.round(P[i*3+2]*2e4);const g=m.get(k);if(g===undefined)m.set(k,grp.push([i])-1);else grp[g].push(i)}
+    for(const g of grp){if(g.length<2)continue;let x=0,y=0,z=0;for(const i of g){x+=nr[i*3];y+=nr[i*3+1];z+=nr[i*3+2]}const l=Math.hypot(x,y,z)||1;for(const i of g){nr[i*3]=x/l;nr[i*3+1]=y/l;nr[i*3+2]=z/l}}}
   if(UVX){const n=UVX.n,p2=new Float32Array(n*3),n2=new Float32Array(n*3);for(let r=0;r<n;r++){const v=UVX.rv[r]*3;p2[r*3]=P[v];p2[r*3+1]=P[v+1];p2[r*3+2]=P[v+2];n2[r*3]=nr[v];n2[r*3+1]=nr[v+1];n2[r*3+2]=nr[v+2]}return{pos:p2,nrm:n2,uv:UVX.uv,idx:UVX.tri,rv:UVX.rv}}
   return{pos:P,nrm:nr,idx:new Uint32Array(IB)}}
 const UVX=(()=>{const U=PS.mhuv;if(!U)return null;const dec=(s,T)=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new T(a.buffer)};const rv=dec(U.rv,Uint16Array),uq=dec(U.uv,Uint16Array),tri=dec(U.tri,Uint16Array),uv=new Float32Array(uq.length);for(let i=0;i<uq.length;i++)uv[i]=uq[i]/65535;return{n:U.n,rv,uv,tri:new Uint32Array(tri)}})();
@@ -407,7 +419,7 @@ function hairStrands(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2
       else if(q[1]>ey-.03&&dist<offT+.03){const k=(dist-offT)*.55;q[0]-=g[0]*k;q[1]-=g[1]*k;q[2]-=g[2]*k}
       else if(q[1]<ey-.12&&dist>offT+.03&&Math.abs(g[2])>.6){/* 肩より下：背中・胸から大きく離れた毛だけ、前後方向に体へ寄せる（横には広げない） */const k=Math.min(seg*.6,(dist-offT-.03)*.3);q[2]-=g[2]*k}
       d=nrm(add(q,p,-1));p=q;pts.push(p);s+=seg;
-      if(cut&&p[1]<cutY(thOf(p))+cj)break;if(sh&&p[1]<HL(thOf(p))-.01+cj*.5)break;if(!tied&&S(p[0],p[1],p[2])>(p[1]>ey+.02?.04:.13)){far=true;break}/* 頭の上で浮いた毛だけ捨てる（背中・肩へ垂れる長い毛は残す） */if(tied&&Math.hypot(p[0]-TP[0],p[1]-TP[1],p[2]-TP[2])<.014){tied2=true;break}}
+      if(cut&&p[1]<cutY(thOf(p))+cj)break;if(sh&&p[1]<HL(thOf(p))-.01+cj*.5)break;if(!tied&&S(p[0],p[1],p[2])>(p[1]>ey-.07?.035:.13)){far=true;break}/* 頭の上で浮いた毛だけ捨てる（背中・肩へ垂れる長い毛は残す） */if(tied&&Math.hypot(p[0]-TP[0],p[1]-TP[1],p[2]-TP[2])<.014){tied2=true;break}}
     /* ポニーテール：結び目から下へ束になって落ちる */
     if(tied2&&st==='pony'){const an=rnd()*6.283,rr=Math.sqrt(rnd()),Lt=.24+.08*rnd();for(let u=.03;u<=1;u+=.035){const y=TP[1]-u*Lt,rad=.02*(1-.55*u)*(.6+.4*Math.min(1,u*6));let z=TP[2]-.012-.035*Math.sin(Math.min(1,u*1.6)*Math.PI*.5)+.012*u;
         const c=[Math.cos(an)*rad*rr,y,z+Math.sin(an)*rad*rr*.8];for(let w=0;w<20&&S(c[0],c[1],c[2])<.012;w++)c[2]-=.003;pts.push(c)}}
@@ -429,6 +441,17 @@ function hairStrands(F,st){const X=F.mh.X,E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2
     for(let i=0;i<NB2;i++)for(let j=0;j<NA2;j++){const v=i*(NA2+1)+j,w=v+NA2+1;gi.push(v,w,v+1,v+1,w,w+1)}const nv=pos.length/3,P2=new Float32Array(pos.length+g.length);P2.set(pos);P2.set(g,pos.length);const I2=new Uint32Array(idx.length+gi.length);I2.set(idx);for(let k=0;k<gi.length;k++)I2[idx.length+k]=gi[k]+nv;const U2=new Float32Array(uv.length+gu.length);U2.set(uv);U2.set(gu,uv.length);pos=P2;idx=I2;uv=U2}
   const CUT=new Float32Array(pos.length/3);CUT.set(cap.cut.subarray(0,Math.min(cap.cut.length,CUT.length)));
   return{pos,nrm:normals(pos,idx,pos.length/3),idx,uv,cut:CUT,shell:true,cards}}
-function hairMesh(F){if(!F.mh)return null;const st=F.M.o.hair||(F.M.o.form==='m'?'twoblock':'bun');if(st==='none')return null;if(STRAND[st]&&!PS.oldHair){try{return hairStrands(F,st)}catch(e){console.error(e)}}return hairShell(F,st)}
+function hairMesh(F){if(!F.mh)return null;const st=F.M.o.hair||(F.M.o.form==='m'?'twoblock':'bun');if(st==='none')return null;
+  /* CLO のような髪：なめらかな髪の面（形はくずれない）に、毛の筋とツヤを描く。毛先は櫛状に抜いて軽く見せる */
+  if(PS.avp&&PS.avp.shellMode&&['bob','long','perm','mash','cpart'].includes(st)){try{const h=hairShell(F,st);h.cards=null;h.shellOnly=true;const n=h.pos.length/3,T=new Float32Array(n*3),P=h.pos,NR=80,NT=144,G=(NT+1)*(NR+1);
+      /* 頭頂の段（粗いマスで押し出した跡）をならす：上の部分だけ格子でなめらかにし、頭にめり込んだら外へ戻す */
+      {const E=F.mh.eyes,ey=(E[0].c[1]+E[1].c[1])/2;let cz=0,cn=0;for(let v=0;v<G;v++)if(P[v*3+1]>ey){cz+=P[v*3+2];cn++}cz/=cn||1;const Q=new Float32Array(G*3),wt=v=>{const y=P[v*3+1];const t=Math.max(0,Math.min(1,(y-(ey-.05))/.12));return t*t*(3-2*t)};
+        for(let it=0;it<36;it++){for(let a=0;a<=NT;a++)for(let k=0;k<=NR;k++){const v=a*(NR+1)+k,w=wt(v);if(!w||k===0){Q[v*3]=P[v*3];Q[v*3+1]=P[v*3+1];Q[v*3+2]=P[v*3+2];continue}const am=((a-1+NT)%NT)*(NR+1)+k,ap=((a+1)%NT)*(NR+1)+k,km=v-1,kp=k<NR?v+1:v;
+            for(let c=0;c<3;c++){const m=(P[am*3+c]+P[ap*3+c]+P[km*3+c]+P[kp*3+c])/4;Q[v*3+c]=P[v*3+c]+(m-P[v*3+c])*.6*w}}
+          for(let a=0;a<=NT;a++)for(let k=0;k<=NR;k++){const v=a*(NR+1)+k,s=(a===NT?0:a)*(NR+1)+k;P[v*3]=Q[s*3];P[v*3+1]=Q[s*3+1];P[v*3+2]=Q[s*3+2]}
+          if(it%6===5)for(let v=0;v<G;v++){if(P[v*3+1]<ey)continue;let x=P[v*3],y=P[v*3+1],z=P[v*3+2];const dx=x,dy=y-(ey-.01),dz=z-cz,l=Math.hypot(dx,dy,dz)||1,need=.007*Math.min(1,(y-ey)/.07);for(let q=0;q<12&&F.sample(x,y,z)<need;q++){x+=dx/l*.002;y+=dy/l*.002;z+=dz/l*.002}P[v*3]=x;P[v*3+1]=y;P[v*3+2]=z}}
+        h.nrm=normals(P,h.idx,n)}
+      for(let v=0;v<n;v++){let tx=0,ty=-1,tz=0;if(v<G){const k=v%(NR+1),a=v+(k<NR?1:0),b=v-(k>0?1:0);tx=P[a*3]-P[b*3];ty=P[a*3+1]-P[b*3+1];tz=P[a*3+2]-P[b*3+2];const l=Math.hypot(tx,ty,tz)||1;tx/=l;ty/=l;tz/=l}T[v*3]=tx;T[v*3+1]=ty;T[v*3+2]=tz}
+      h.tng=T;return h}catch(e){console.error(e)}}if(STRAND[st]&&!PS.oldHair){try{return hairStrands(F,st)}catch(e){console.error(e)}}return hairShell(F,st)}
 Object.assign(PS.body,{bake,mesh,hairMesh,real:true,preview:o=>{o=Object.assign({},PS.body.DEF,o);if(o.model==='simple')return null;const R=build(o);return{mh:R,M:R.M}}});
 })();

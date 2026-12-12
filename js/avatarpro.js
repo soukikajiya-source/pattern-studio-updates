@@ -28,7 +28,7 @@ function bodyShade(F,m){if(!F||!F.sample||!m||!m.pos)return null;const P=m.pos,N
   return out}
 
 /* ---------- 肌のシェーダー：bodyMat の onBeforeCompile の最後に呼ぶ ---------- */
-const U={uSSS:{value:1},uPore:{value:1},uAOk:{value:1},uDbg:{value:0}};
+const U={uSSS:{value:.65},uPore:{value:1},uAOk:{value:.7},uDbg:{value:0}};
 function skin(sh){Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aSk;attribute vec3 aRest;varying vec3 vSk;varying vec3 vRest;')
     .replace('#include <begin_vertex>','#include <begin_vertex>\nvSk=aSk;vRest=aRest;');
@@ -52,7 +52,7 @@ float avPH(vec3 x){float p=avPore(x);return smoothstep(.0,.16,p)*.8+.2*avN(x*3.7
   f=f.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 {float m1=avFbm(vRest*9.),m2=avFbm(vRest*31.+3.);
  diffuseColor.rgb*=1.+(m1-.5)*vec3(.07,.1,.12)*-1.+(m2-.5)*vec3(.05,.035,.03);
- float ao=1.-vSk.x*uAOk;diffuseColor.rgb*=mix(vec3(.86,.68,.62),vec3(1.),smoothstep(.15,.95,ao));}`);
+ float ao=1.-vSk.x*uAOk;diffuseColor.rgb*=mix(vec3(.93,.85,.82),vec3(1.),smoothstep(.15,.95,ao));}`);
   /* 毛穴と細かいしわ：残る頂点の位置（ポーズで動かない座標）で作るので歩いても模様が泳がない。遠くでは消してちらつかせない */
   f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec3 q=vRest*900.;float fw=length(fwidth(q));float fade=(1.-smoothstep(.35,.9,fw))*uPore;
@@ -72,7 +72,7 @@ float avPH(vec3 x){float p=avPore(x);return smoothstep(.0,.16,p)*.8+.2*avN(x*3.7
   f=f.replace('#include <lights_fragment_begin>','{vec3 nW=normalize(vNormal);avCurv=clamp(length(fwidth(nW))/max(length(fwidth(vFW)),1e-5)*.012,0.,1.);}\n#include <lights_fragment_begin>');
   /* くぼみ：環境光と映り込みを暗く（色つき）、直接光も少しだけ */
   f=f.replace('#include <aomap_fragment>',`#include <aomap_fragment>
-{float ao=1.-vSk.x*uAOk;vec3 aoc=pow(vec3(ao),vec3(.8,1.15,1.3));reflectedLight.indirectDiffuse*=aoc;reflectedLight.directDiffuse*=mix(vec3(1.),aoc,.55);reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directSpecular*=mix(1.,ao,.6);}`);
+{float ao=1.-vSk.x*uAOk;vec3 aoc=pow(vec3(ao),vec3(.75,.95,1.05));reflectedLight.indirectDiffuse*=aoc;reflectedLight.directDiffuse*=mix(vec3(1.),aoc,.3);reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directSpecular*=mix(1.,ao,.6);}`);
   f=f.replace('#include <dithering_fragment>','#include <dithering_fragment>\nif(uDbg>.5)gl_FragColor=vec4(uDbg>1.5?vec3(vSk.y):vec3(1.-vSk.x),1.);');
   sh.fragmentShader=f}
 
@@ -218,5 +218,27 @@ function shoe(o){const sm=(A0,it,keepMax)=>{let A=A0.slice();for(let k=0;k<it;k+
       push(pos,uv,idx,'lace')}
     /* はと目（金属の小さな輪の代わりに少し濃い円盤） */{const pos=[],uv=[],idx=[];for(const pr of pts)for(const p of pr){const base=pos.length/3;pos.push(p[0],p[1]+.0004,p[2]);uv.push(.25,.5);for(let j=0;j<10;j++){const an=j/10*Math.PI*2;pos.push(p[0]+Math.cos(an)*.0032,p[1]-.0004,p[2]+Math.sin(an)*.0032);uv.push(.25,.5)}for(let j=0;j<10;j++)idx.push(base,base+1+(j+1)%10,base+1+j)}push(pos,uv,idx,'rim')}}
   return out}
-PS.avp={shoe,shoeTex,cap,hair,clump,bodyShade,skin,skinU:U,sharpenNormals,ss};
+/* ---------- CLO のような髪（なめらかな髪の面に描く） ----------
+   uv.x＝頭のまわり、uv.y＝根元→毛先。tng＝毛の流れ。細い筋（明るさのむら＋筋に沿った凹凸）、白い主ツヤと髪色の副ツヤ、
+   毛先（aCut）は束ごとに長さを変えて櫛状に抜く。裏側は暗く */
+function shellHair(sh){
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 tng;attribute float aCut;varying vec3 vT;varying vec2 vHU;varying float vCut;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=normalize(normalMatrix*tng);vHU=uv;vCut=aCut;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vT;varying vec2 vHU;varying float vCut;uniform vec3 uL;uniform vec3 uHC;
+float sH1(float x){return fract(sin(x*127.1)*43758.5453);}
+float sN1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(sH1(i),sH1(i+1.),f);}
+float strands(float u){return sN1(u*9.)*.4+sN1(u*26.+3.)*.35+sN1(u*80.+7.)*.25;}
+float kk(vec3 T,vec3 H,float e){float d=dot(T,H);return pow(sqrt(max(0.,1.-d*d)),e);}`)
+  .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+  if(vCut>.001){float u=vHU.x;float cl=sN1(u*4.)*.6+sN1(u*14.+2.)*.3+sH1(floor(u*60.))*.1;if(vCut>.05+cl*.95)discard;}`)
+  .replace('#include <color_fragment>',`#include <color_fragment>
+  float sv=strands(vHU.x+sN1(vHU.y*3.)*.02);diffuseColor.rgb*=.55+.8*sv;if(!gl_FrontFacing)diffuseColor.rgb*=.45;`)
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  {float e=.0015;float d=strands(vHU.x+e)-strands(vHU.x-e);vec3 B=normalize(cross(normal,normalize(vT)));normal=normalize(normal+B*d*.35);}`)
+  .replace('#include <output_fragment>',`{vec3 Vv=normalize(vViewPosition);vec3 Nn=normalize(normal);vec3 Tt=normalize(vT);vec3 Ll=normalize(uL);vec3 Hh=normalize(Ll+Vv);
+    float jit=sN1(vHU.x*30.)-.5;vec3 T1=normalize(Tt+Nn*(.08+.12*jit)),T2=normalize(Tt-Nn*(.2+.1*jit));
+    float nl=clamp(dot(Nn,Ll)*.5+.5,0.,1.);float R=kk(T1,Hh,70.)*.5;float TRT=kk(T2,Hh,18.)*(.5+.7*sN1(vHU.x*20.));
+    float bk=gl_FrontFacing?1.:.25;outgoingLight+=(vec3(1.,.97,.93)*R+uHC*TRT*.9)*mix(.3,1.,nl)*(.55+.45*sv)*bk;}
+#include <output_fragment>`)}
+PS.avp={shellHair,shellMode:true,shoe,shoeTex,cap,hair,clump,bodyShade,skin,skinU:U,sharpenNormals,ss};
 })();
