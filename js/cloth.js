@@ -288,7 +288,7 @@ function step(S,F){
       if(ea)tieSeams(S,sk);
       if(it%4===3)collide(S,F,0)}
     if(age>1.2&&S.self!==false)selfCollide(S);
-    collideEdges(S,F);collide(S,F,.9);
+    collideEdges(S,F);collide(S,F,globalThis.__FRIC??.9);
     /* 着せ始め（3秒）は最初に置いた高さより 6cm 以上は上がらない：服が上へ飛ぶのを防ぐ */if(age<3&&!S.grab){if(!S.yCap)S.yCap=Float32Array.from(y,v=>v+.06);const yc=S.yCap;for(let i=0;i<n;i++)if(y[i]>yc[i]){y[i]=yc[i];if(oy[i]>y[i])oy[i]=y[i]}}
     if(S.stopP){const sp=S.stopP,sy=S.stopY;for(let i=0;i<n;i++){if(!sp[i]||w[i]===0)continue;if(sy[i]!==sy[i]){if(age>1.6&&(F.sample(x[i],y[i],z[i])<.014||age>3.2))sy[i]=y[i];continue}
       if(y[i]<sy[i]){y[i]=sy[i];if(oy[i]<y[i])oy[i]=y[i]}}}

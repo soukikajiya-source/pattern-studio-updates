@@ -1,5 +1,5 @@
 {
- "version": "0.13.63",
+ "version": "0.13.64",
  "minShell": "0.5.0",
  "notes": "2D操作をイラレ・マーベラスと同じに（範囲選択・アンカー・連結・回転・縫い代・レイヤー・文字）",
  "files": [
@@ -21,15 +21,15 @@
   },
   {
    "path": "index.html",
-   "sha256": "5c9c86d217ce1ac9ac70c950a043c2544bd15a1a6f742a0c527240699b61dcdb"
+   "sha256": "82a774ab4dc157595b2cf36e04c0ae5d922bac35330a5b68b14588b8af0ae988"
   },
   {
    "path": "js/ai.js",
-   "sha256": "1531c8b318a53b908a79ea8010f74f52d3456a097008ad9954b1b53f8ce9f10c"
+   "sha256": "4991613e72e6d8487e5ccfacea5d0919fb49067f507bebe2f70c9655aadbcbca"
   },
   {
    "path": "js/app.js",
-   "sha256": "04afdc996684fb1eb121dabf08a092230031fc6790c3010e30ca97779bce023b"
+   "sha256": "c82b27c4261a9e4776dae58e1f90fee54c56e4452ee2329383f02fbaa8c6cbac"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d604132311f89d7f05764a2f887c506f6ed58e5a9561e7f764d82959fece3ac0"
+   "sha256": "b46ebacd59eb3a95c0be611d41272ad53f9cf8ba00795b5b67a983f3ea8fda2b"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "51edb3dec616580662743684c56620160ebccfa4679e09a30a94e811793f0da8"
+   "sha256": "d82aa493cddba099714ea87ef2bb159ff458a42a50deb7a1a41fce00610c2681"
   },
   {
    "path": "js/cursor.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "a4a8d977b1880221b5b247b4b5cb61d0f4a7b4b3481f89f2d92545c3ee4e9367"
+   "sha256": "177d09333cf17887be2511d7f9fd5ffdd5b049e670c819121950d6f6313e9cbe"
   },
   {
    "path": "js/filecollab.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "cce8c598d92ebe43bdfd7f533f4d977a30664ef8be3751ce4c1f870fca59d68e"
+   "sha256": "309cbdf1e7e74fb68cf037e5c271d49208b02ddc288138268317d7e856416b61"
   },
   {
    "path": "js/library.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "205a51ab8f47941c8a0956438cd69f81ad40a5f699cdd08a654557445ee8ed5b"
+   "sha256": "0ca27a76de93abd37db0ad58cdc35920bc56f784d82214d98819cf219767f664"
   },
   {
    "path": "js/roles.js",
