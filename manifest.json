@@ -1,7 +1,7 @@
 {
- "version": "0.13.62",
+ "version": "0.13.63",
  "minShell": "0.5.0",
- "notes": "ポコポコ解消・再起動で着たまま",
+ "notes": "2D操作をイラレ・マーベラスと同じに（範囲選択・アンカー・連結・回転・縫い代・レイヤー・文字）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "c8d7e1c18ff609b3be4dad2fa163944305a21cad3a5edb547ffe563d44c63b28"
+   "sha256": "5c9c86d217ce1ac9ac70c950a043c2544bd15a1a6f742a0c527240699b61dcdb"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "56fd65bcd51193aa5455a8b0c5a9401bb3fc732d0655b72d6c9b3fa699839ff4"
+   "sha256": "04afdc996684fb1eb121dabf08a092230031fc6790c3010e30ca97779bce023b"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a93e297292590339e277bc3670e581a6c0b5d31e804ca84cad86316b1afc654e"
+   "sha256": "d604132311f89d7f05764a2f887c506f6ed58e5a9561e7f764d82959fece3ac0"
   },
   {
    "path": "js/cloth.js",
@@ -61,11 +61,11 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "67f0cc1bd8f429f3e760ba9343c219e79d1ad90c8c4a226093382f341baaf956"
+   "sha256": "d5e5ed25b91b2345de69274c150ad598c7717fb77531e98e334e8686bf1f5264"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "e4d6a9f54b196825950fe2544eb3ad9afa0fca06bb5974abc247220eb2f236fe"
+   "sha256": "a4a8d977b1880221b5b247b4b5cb61d0f4a7b4b3481f89f2d92545c3ee4e9367"
   },
   {
    "path": "js/filecollab.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "5dc55a1dab2091ff9e4ce1edcf6be3de5f496fb03b2c6fdc3588b866c156e27e"
+   "sha256": "1737bf044d41e5a249ab269ba53990988191692e0be2785bd740c3db169a753b"
   },
   {
    "path": "js/help.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "1de9f4180d688525b79316c5ebfb9bd143e142c51dea3e5a56b4d002e51a34b8"
+   "sha256": "cce8c598d92ebe43bdfd7f533f4d977a30664ef8be3751ce4c1f870fca59d68e"
   },
   {
    "path": "js/library.js",
