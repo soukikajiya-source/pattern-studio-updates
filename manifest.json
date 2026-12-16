@@ -1,7 +1,7 @@
 {
- "version": "0.13.62",
+ "version": "0.13.63",
  "minShell": "0.5.0",
- "notes": "ポコポコ解消・再起動で着たまま",
+ "notes": "3Dペン・ダーツ/タック・複数縫製・アイロン・縫い線・貫通の改善",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "c8d7e1c18ff609b3be4dad2fa163944305a21cad3a5edb547ffe563d44c63b28"
+   "sha256": "fcf1bfb7c8516ac002ee93091165db595c3e75d8694ce77b8e2a26d80cebf030"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "56fd65bcd51193aa5455a8b0c5a9401bb3fc732d0655b72d6c9b3fa699839ff4"
+   "sha256": "3168c5a144ceb5597486fdc8ada3b6889ff8003e79326397c4d586f3ac6a853a"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a93e297292590339e277bc3670e581a6c0b5d31e804ca84cad86316b1afc654e"
+   "sha256": "d42fc29847ed7266cd6a444f44920296a07b290041ee471441f7dd6e0eb7a9ea"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "51edb3dec616580662743684c56620160ebccfa4679e09a30a94e811793f0da8"
+   "sha256": "c36d36cdd48dd02fa720ad70aa11beeeb2a8852806ec99c561e71a3d8c4e444c"
   },
   {
    "path": "js/cursor.js",

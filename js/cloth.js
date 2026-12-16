@@ -98,9 +98,20 @@ function build(st,F,opt){
     const g=new Int32Array(NX*NY).fill(-1),start=X.length,gr=(pc.grain||0)*Math.PI/180,cg=Math.cos(gr),sg=Math.sin(gr),uv=[];
     const cuts=(pc.shapes||[]).filter(q=>q.cut).map(q=>{const cx=q.x+q.w/2,cy=q.y+q.h/2;if(q.k==='rect')return(x,y)=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h;if(q.k==='ell')return(x,y)=>((x-cx)/(q.w/2))**2+((y-cy)/(q.h/2))**2<1;
       const n=q.n||6,P=[];for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n;P.push({x:cx+q.w/2*Math.cos(a),y:cy+q.h/2*Math.sin(a)})}return(x,y)=>G.inside(P,x,y)});
-    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let x=x0+i*h,y=y0+j*h;
-      if(!G.inside(poly,x,y)){const q=G.nearestEdge(poly,x,y);if(q.d>h*.55)continue;x=q.x;y=q.y}
+    /* 格子の点を決める：内側はそのまま、外側で縁に近い点は縁の上へ。そのあと縁のとなりに残った内側の点も縁へ寄せ、型紙の角には点を置く。
+       縁の点が縁から最大で網目半分ずれていた（ガタガタの縁・角の欠け）のを、2Dの形どおりの縁にする */
+    const GX=new Float64Array(NX*NY),GY=new Float64Array(NX*NY),ON=new Uint8Array(NX*NY);/* ON: 0=なし 1=内側 2=縁の上 */
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let x=x0+i*h,y=y0+j*h,on=1;
+      if(!G.inside(poly,x,y)){const q=G.nearestEdge(poly,x,y);if(q.d>h*.55)continue;x=q.x;y=q.y;on=2}
       if(cuts.length&&cuts.some(f=>f(x,y)))continue;
+      const k=j*NX+i;GX[k]=x;GY[k]=y;ON[k]=on}
+    {const near=(k0,x,y,r)=>{const i0=k0%NX,j0=(k0-i0)/NX;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const ii=i0+di,jj=j0+dj;if(ii<0||jj<0||ii>=NX||jj>=NY)continue;const k=jj*NX+ii;if(k===k0||!ON[k])continue;if((GX[k]-x)**2+(GY[k]-y)**2<r*r)return true}return false};
+      const edgeNb=k=>{const i=k%NX,j=(k-i)/NX;return [[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>{const ii=i+p,jj=j+q;return ii<0||jj<0||ii>=NX||jj>=NY||!ON[jj*NX+ii]})};
+      for(let k=0;k<NX*NY;k++){if(ON[k]!==1||!edgeNb(k))continue;const q=G.nearestEdge(poly,GX[k],GY[k]);if(q.d>h*.62||q.d<1e-6)continue;if(cuts.length&&cuts.some(f=>f(q.x,q.y)))continue;if(near(k,q.x,q.y,h*.38))continue;GX[k]=q.x;GY[k]=q.y;ON[k]=2}
+      /* 角（アンカー）：いちばん近い縁の点をアンカーの位置へ */
+      for(const a of pc.pts){let bk=-1,bd=(h*.8)**2;const ci=Math.round((a.x-x0)/h),cj=Math.round((a.y-y0)/h);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=ci+di,jj=cj+dj;if(ii<0||jj<0||ii>=NX||jj>=NY)continue;const k=jj*NX+ii;if(!ON[k]||(ON[k]===1&&!edgeNb(k)))continue;const d=(GX[k]-a.x)**2+(GY[k]-a.y)**2;if(d<bd){bd=d;bk=k}}
+        if(bk>=0&&!near(bk,a.x,a.y,h*.3)){GX[bk]=a.x;GY[bk]=a.y;ON[bk]=2}}}
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k0=j*NX+i;if(!ON[k0])continue;const x=GX[k0],y=GY[k0];
       g[j*NX+i]=X.length;PX.push(x);PY.push(y);const w=place(x,y),lay=(pc.layer||0)*.012;if(lay){const r=Math.hypot(w[0],w[2])||1;w[0]*=(r+lay)/r;w[2]*=(r+lay)/r}X.push(w[0]);LAY.push(pc.layer||0);Y.push(w[1]);Z.push(w[2]);DAMP.push(fab.damp);GM.push(Math.max(.5,Math.min(1.6,Math.sqrt((fab.weight||150)/150))));FR.push(fab.friction??1);TH.push((fab.thick??.5)/1000);PID.push(pieces.length);uv.push((x-bb.x0)/(bb.w||1),1-(y-bb.y0)/(bb.h||1))}
     /* 2D編集後も3Dの状態を引き継ぐ：同じパーツ・同じ配置なら、型紙上でいちばん近い旧粒子の位置をコピー */
     const sig=[pc.slot,pc.top,pc.shift,pc.ax,pc.yref,pc.aroundBack,JSON.stringify(pc.t3||0),JSON.stringify(pc.flat3&&pc.t3f||0),pc.rf||0,pc.flat3?1:0,pc.layer||0,JSON.stringify((pc.shapes||[]).filter(q=>q.cut))].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
@@ -207,7 +218,7 @@ function build(st,F,opt){
   S.btn=BTN;
   /* タック止め：2点を縫い止める（st.tacks=[{a:{p,x,y},b:{p,x,y}}]） */
   const nearPt=(pid,x,y)=>{const pp=pieces.find(q=>q.pc.id===pid);if(!pp)return -1;let bi=-1,bd=1e9;for(let i=pp.start;i<pp.end;i++){const d=(PX[i]-x)**2+(PY[i]-y)**2;if(d<bd){bd=d;bi=i}}return bi};
-  for(const t of st.tacks||[]){const a=nearPt(t.a.p,t.a.x,t.a.y),b=nearPt(t.b.p,t.b.x,t.b.y);if(a<0||b<0||a===b)continue;sa.push(a);sb.push(b);S.seamOf.push(t.id||'tack');S.partner.add(a<b?a*1e6+b:b*1e6+a)}
+  const sid=new Set(st.seams.map(m=>m.id));for(const t of st.tacks||[]){/* タックの倒す向きの縫い止め：タックを消したら使わない */if(t.tuck&&!sid.has(t.tuck))continue;const a=nearPt(t.a.p,t.a.x,t.a.y),b=nearPt(t.b.p,t.b.x,t.b.y);if(a<0||b<0||a===b)continue;sa.push(a);sb.push(b);S.seamOf.push(t.id||'tack');S.partner.add(a<b?a*1e6+b:b*1e6+a)}
   S.lay=Float32Array.from(LAY);S.gm=Float32Array.from(GM);/* 付属品の重さ：ボタン・スナップなどの重さ（g）をその点に足す（重いほど下に引っぱられ、動きにくくなる） */
   {const DW={button:.6,shank:1.2,hole:0,snap:1.4,hook:1,toggle:4,rivet:1.5},MW={metal:2,horn:1.3,wood:.9,shell:1.1};for(const B of BTN){if(B.kind==='hole')continue;const pc=pieces[B.pi]&&pieces[B.pi].pc,fb={...(FAB[pc&&pc.fabric]||FAB.cotton),...((pc&&pc.phys)||{})},mp=Math.max(.02,(fb.weight||150)*((h||1)/100)**2);
     const wt=B.wt!=null?+B.wt:(DW[B.kind||'button']??.6)*(MW[B.mat]||1)*Math.max(.5,((B.d||1.15)/1.15)**2);/* 1点に集めるとそこだけ尖って垂れるので、ボタンの大きさ（最低でも網目1つ分）の範囲に分けて持たせる */const pp=pieces[B.pi],R=Math.max(h*1.25,(B.d||1.15)/2),ids=[];for(let i=pp.start;i<pp.end;i++)if((PX[i]-PX[B.i])**2+(PY[i]-PY[B.i])**2<=R*R)ids.push(i);if(!ids.length)ids.push(B.i);const k=Math.min(6,1+wt/ids.length/mp);for(const i of ids){S.gm[i]*=k;S.w[i]=Math.max(.15,S.w[i]/k)}B.wt3=+wt.toFixed(2)}}S.fr=Float32Array.from(FR);S.th=Float32Array.from(TH);
@@ -215,6 +226,14 @@ function build(st,F,opt){
   /* フリーズしたパーツは動かさない */
   S.flatP=new Uint8Array(S.n);for(const pp of pieces){if(pp.pc.frozen||pp.pc.flat3)for(let i=pp.start;i<pp.end;i++)S.w[i]=0;if(pp.pc.flat3)S.flatP.fill(1,pp.start,pp.end)}
   if(STOP.some(v=>v)){S.stopP=STOP;S.stopY=new Float32Array(S.n).fill(NaN)}
+  /* 重ね着の順番：縫い目でつながったパーツを1着とみなし、上（肩）から着る服ほど外側。パーツの「重ね順（layer）」を指定していればそれを優先。
+     外側の服は内側の服より体から離れているようにして、トップスの下からパンツが透けて（突き抜けて）見えないようにする */
+  {const par=pieces.map((_,k)=>k),root=k=>{while(par[k]!==k)k=par[k]=par[par[k]];return k},ix=new Map(pieces.map((pp,k)=>[pp.pc.id,k]));
+    for(const sm of st.seams){const ks=[...G.parts(sm.a),...G.parts(sm.b)].map(q=>ix.get(q.p)).filter(k=>k!=null);for(let k=1;k<ks.length;k++){const a=root(ks[0]),b=root(ks[k]);if(a!==b)par[b]=a}}
+    const top=new Map();pieces.forEach((pp,k)=>{const r=root(k);let m=-1e9;for(let i=pp.start;i<pp.end;i++)if(Y[i]>m)m=Y[i];top.set(r,Math.max(top.get(r)??-1e9,m))});
+    const rs=[...top.entries()].sort((a,b)=>a[1]-b[1]),rank=new Map();let r=0;rs.forEach(([k,t],q)=>{if(q&&t-rs[q-1][1]>.08)r++;rank.set(k,r)});
+    const LR=new Float32Array(n);pieces.forEach((pp,k)=>{const v=(pp.pc.layer||0)*100+(rank.get(root(k))||0);LR.fill(v,pp.start,pp.end)});
+    if(LR.some(v=>v!==LR[0]))S.layR=LR}
   /* 続きから計算する時でも、新しく縫った（まだ離れている）縫い目があれば、重力をかける前に縫い目を閉じる時間を取り直す。
      そうしないと縫い合わせる前に布が落ちてしまう（パンツが床に落ちる原因） */
   if(reused){let open=0;const sa2=S.sa,sb2=S.sb;for(let c=0;c<sa2.length;c++){const a=sa2[c],b=sb2[c],d=Math.hypot(S.x[a]-S.x[b],S.y[a]-S.y[b],S.z[a]-S.z[b]);if(d>.03)open++}
@@ -263,6 +282,25 @@ function selfCollide(S){
         const ws=w[i]+w[j];if(ws===0)continue;const d=Math.sqrt(d2),f=(r-d)/d/ws;
         x[i]-=dx*f*w[i];y[i]-=dy*f*w[i];z[i]-=dz*f*w[i];x[j]+=dx*f*w[j];y[j]+=dy*f*w[j];z[j]+=dz*f*w[j]}}}
 }
+/* 服どうしの重なり：重ね順が違う布の点が近づいたら、外側の服の点が内側の服の点より体から（すき間＋厚み）だけ離れるよう押し出す。
+   粒どうしの押し合いだけでは網目のすき間をすり抜けるので、体からの距離で前後を決める（すり抜けた後でも外側へ戻る） */
+function layerCollide(S,F){const {n,x,y,z,w}=S,L=S.layR,R=Math.max(.008,S.h*.9/100),R2=R*R,g=F.g;
+  if(!S.lcD){S.lcD=new Float32Array(n);S.lcG=new Float32Array(n*3);S.lcM=new Int32Array(n);S.lcN=0;S.lcK=0}
+  /* 近くにある「重ね順の違う点の組」を時々まとめて探し（空間ハッシュ）、あいだは組の一覧だけを見る（軽くするため） */
+  if(!S.lcP||S.lcK++%8===0){const RB=R*1.8,inv=1/RB,T=8191,cs=new Int32Array(T+2),ce=new Int32Array(n),hc=new Int32Array(n),H=(a,b,c)=>(((a*92837111)^(b*689287499)^(c*283923481))>>>0)%T,out=[];
+    for(let i=0;i<n;i++){const k=H(Math.floor(x[i]*inv),Math.floor(y[i]*inv),Math.floor(z[i]*inv));hc[i]=k;cs[k+1]++}
+    for(let k=1;k<=T+1;k++)cs[k]+=cs[k-1];const fp=cs.slice(0,T+1);for(let i=0;i<n;i++)ce[fp[hc[i]]++]=i;
+    for(let i=0;i<n;i++){const ix=Math.floor(x[i]*inv),iy=Math.floor(y[i]*inv),iz=Math.floor(z[i]*inv),li=L[i];
+      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const k=H(ix+a,iy+b,iz+c);
+        for(let q=cs[k];q<cs[k+1];q++){const j=ce[q];if(j<=i||L[j]===li)continue;const dx=x[j]-x[i],dy=y[j]-y[i],dz=z[j]-z[i];if(dx*dx+dy*dy+dz*dz<RB*RB)out.push(li>L[j]?i:j,li>L[j]?j:i)}}}
+    S.lcP=Int32Array.from(out)}
+  const P=S.lcP,D=S.lcD,GR=S.lcG,M=S.lcM,st=++S.lcN;
+  /* 体からの距離は、組になっている点だけ求める */const dd=i=>{if(M[i]!==st){M[i]=st;D[i]=F.sample(x[i],y[i],z[i]);GR[i*3]=g[0];GR[i*3+1]=g[1];GR[i*3+2]=g[2]}};
+  for(let q=0;q<P.length;q+=2){const o=P[q],m=P[q+1],dx=x[m]-x[o],dy=y[m]-y[o],dz=z[m]-z[o];if(dx*dx+dy*dy+dz*dz>=R2)continue;dd(o);dd(m);
+    const gap=.003+(S.th?S.th[o]+S.th[m]:.001),need0=D[m]+gap-D[o];if(need0<=0||D[m]>.3||D[o]>.3)continue;const need=Math.min(need0,.012),wo=w[o],wm=w[m];if(wo+wm===0)continue;
+    /* 外側を多めに動かす（内側の服は体に沿ったまま） */const ko=wm?(wo?.75:0):1,km=wo?(wm?.25:0):1;
+    if(ko){const s=need*ko;x[o]+=GR[o*3]*s;y[o]+=GR[o*3+1]*s;z[o]+=GR[o*3+2]*s;D[o]+=s}
+    if(km){const s=need*km;x[m]-=GR[m*3]*s;y[m]-=GR[m*3+1]*s;z[m]-=GR[m*3+2]*s;D[m]-=s}}}
 /* ストレイン（布の伸び率）：粒子ごとに縦横の拘束の最大伸び */
 function strain(S,out){out.fill(0);const {ca,cb,cr,ck,x,y,z}=S;for(let c=0;c<ca.length;c++){if(ck[c]<.7)continue;const a=ca[c],b=cb[c],L=Math.hypot(x[b]-x[a],y[b]-y[a],z[b]-z[a]),e=L/cr[c]-1;if(e>out[a])out[a]=e;if(e>out[b])out[b]=e}return out}
 function step(S,F){
@@ -286,9 +324,10 @@ function step(S,F){
       for(let c=0;c<sa.length;c++){if(po&&!po[c])continue;const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
         x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
       if(ea)tieSeams(S,sk);
-      if(it%4===3)collide(S,F,0)}
+      if(it%4===3)collide(S,F,0);if(it%7===6&&S.layR&&age>1.2)layerCollide(S,F)}
     if(age>1.2&&S.self!==false)selfCollide(S);
-    collideEdges(S,F);collide(S,F,.9);
+    if(age>1.2&&S.layR)layerCollide(S,F);
+    collideEdges(S,F);collide(S,F,.9);if(age>1.2&&S.layR)layerCollide(S,F);
     /* 着せ始め（3秒）は最初に置いた高さより 6cm 以上は上がらない：服が上へ飛ぶのを防ぐ */if(age<3&&!S.grab){if(!S.yCap)S.yCap=Float32Array.from(y,v=>v+.06);const yc=S.yCap;for(let i=0;i<n;i++)if(y[i]>yc[i]){y[i]=yc[i];if(oy[i]>y[i])oy[i]=y[i]}}
     if(S.stopP){const sp=S.stopP,sy=S.stopY;for(let i=0;i<n;i++){if(!sp[i]||w[i]===0)continue;if(sy[i]!==sy[i]){if(age>1.6&&(F.sample(x[i],y[i],z[i])<.014||age>3.2))sy[i]=y[i];continue}
       if(y[i]<sy[i]){y[i]=sy[i];if(oy[i]<y[i])oy[i]=y[i]}}}
