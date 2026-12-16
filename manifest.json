@@ -1,7 +1,7 @@
 {
- "version": "0.13.64",
+ "version": "0.13.66",
  "minShell": "0.5.0",
- "notes": "2D操作をイラレ・マーベラスと同じに（範囲選択・アンカー・連結・回転・縫い代・レイヤー・文字）",
+ "notes": "3Dペン・ダーツ/タック・複数縫製・アイロン・縫い線の改善／着たまま再起動・重ね着の通り抜け防止・パンツを脚ごとに・画像トレース",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "82a774ab4dc157595b2cf36e04c0ae5d922bac35330a5b68b14588b8af0ae988"
+   "sha256": "0170b94d34e6751943e3f85ba39253fd64a750b43f1425661bbc8aebf0058ba9"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "b753475af2f58315f9a10a4cfaed1ffd9d996967b1dfbf95c139d858b943eeef"
+   "sha256": "695af9712aa6001afe375daa3dce31bcc82baf567b51a023ff6d1c36ce462e60"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "38a86f2063bd49dd965cea2417570039cfb892965baea96d2b5825de77fc8a0e"
+   "sha256": "6a8bf2593c82fc39ff1861ad7e420bf300fe891ddcaab9fd7035ea7c4071749c"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "d82aa493cddba099714ea87ef2bb159ff458a42a50deb7a1a41fce00610c2681"
+   "sha256": "8cc1bd90602f60a24f0f180d51dd5dedeab02730db1f43c6f89035963b303208"
   },
   {
    "path": "js/cursor.js",
@@ -88,6 +88,10 @@
    "sha256": "826079648363349cf296e499da376cd77ece99b3058e2a710779acfd394c9c54"
   },
   {
+   "path": "js/imgtrace.js",
+   "sha256": "eac1f7697a1fa5c75f92728c5ab90b3fbc5d8e7b09ba3f5af0282a820fc28ccf"
+  },
+  {
    "path": "js/layers.js",
    "sha256": "309cbdf1e7e74fb68cf037e5c271d49208b02ddc288138268317d7e856416b61"
   },
@@ -97,7 +101,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "fd3c4088ddb207dc9763b1c0a11023086fe631d8bcbb172374da61ce099d843f"
+   "sha256": "9438404f3296c96f36d6af62b82fd60f58c09878717f7966bd809e732dba8047"
   },
   {
    "path": "js/mhage.js",
@@ -125,7 +129,7 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "19a72b6e40e1eb9942e7841d1e8455e23223922dda3f4244c7fa2f59221898e8"
+   "sha256": "79223a7a4c506c9aae31c7ce841ae31368656be7a75fa71b5f30765e8a071231"
   },
   {
    "path": "js/pro.js",
