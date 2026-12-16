@@ -1,5 +1,5 @@
 {
- "version": "0.13.63",
+ "version": "0.13.64",
  "minShell": "0.5.0",
  "notes": "3Dペン・ダーツ/タック・複数縫製・アイロン・縫い線・貫通の改善",
  "files": [
@@ -21,15 +21,15 @@
   },
   {
    "path": "index.html",
-   "sha256": "fcf1bfb7c8516ac002ee93091165db595c3e75d8694ce77b8e2a26d80cebf030"
+   "sha256": "0cf64ac9011013c3c22d4f238e4f52772183613dda9edc4eaf7b4c48362d8fc6"
   },
   {
    "path": "js/ai.js",
-   "sha256": "1531c8b318a53b908a79ea8010f74f52d3456a097008ad9954b1b53f8ce9f10c"
+   "sha256": "4991613e72e6d8487e5ccfacea5d0919fb49067f507bebe2f70c9655aadbcbca"
   },
   {
    "path": "js/app.js",
-   "sha256": "3168c5a144ceb5597486fdc8ada3b6889ff8003e79326397c4d586f3ac6a853a"
+   "sha256": "d2bd9d6d25341a0a12926ee84fb886cd56a75607a6c71041dd4eea0b081e33e4"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d42fc29847ed7266cd6a444f44920296a07b290041ee471441f7dd6e0eb7a9ea"
+   "sha256": "1acedcd9310ffc1339b7175a66087dcd02186e7e98e956d64c9599bb5edc1dcb"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "c36d36cdd48dd02fa720ad70aa11beeeb2a8852806ec99c561e71a3d8c4e444c"
+   "sha256": "b20c7868d16ecaacf505336c2c6b109fa0984fb3ea3a3d6b3ee004653c7624af"
   },
   {
    "path": "js/cursor.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "e4d6a9f54b196825950fe2544eb3ad9afa0fca06bb5974abc247220eb2f236fe"
+   "sha256": "9c05117ca57c0ac46935db610a67ba148e8f671255d1954ab9d7f06c0d93a0cb"
   },
   {
    "path": "js/filecollab.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "1de9f4180d688525b79316c5ebfb9bd143e142c51dea3e5a56b4d002e51a34b8"
+   "sha256": "2b2fde606da2a9bcfe6b9d706136a699a19a1dad836229d2faf6dc1119e86d45"
   },
   {
    "path": "js/library.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "205a51ab8f47941c8a0956438cd69f81ad40a5f699cdd08a654557445ee8ed5b"
+   "sha256": "0ca27a76de93abd37db0ad58cdc35920bc56f784d82214d98819cf219767f664"
   },
   {
    "path": "js/roles.js",
