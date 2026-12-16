@@ -389,7 +389,7 @@ async function openLink(){if(!window.showOpenFilePicker){toast('この環境で�
   clearInterval(LK.timer);LK.timer=setInterval(()=>LK.ro?pollRO():pollLink(),1500);linkUI();toast('連携を始めました。イラストレーターで保存するたびに反映されます')}
 async function pollRO(){if(!LK.h||LK.busy)return;const f=await LK.h.getFile();if(f.lastModified>LK.last+1){LK.busy=true;LK.last=f.lastModified;try{const r=applyLinked(build(await fromPDF(await f.arrayBuffer())));toast(`イラストレーターの変更を反映しました（更新 ${r.upd}・追加 ${r.add}）`)}catch(e){toast(String(e))}LK.busy=false}}
 function stopLink(){clearInterval(LK.timer);LK.h=null;linkUI();toast('連携を止めました')}
-function linkUI(){const b=document.getElementById('aiLink');if(b){b.classList.toggle('on',!!LK.h);b.textContent=LK.h?'イラレ連携中':'イラレ連携';b.title=LK.h?`連携中：${LK.h.name}（クリックで止める）`:'イラストレーターと自動で連携する'}}
+function linkUI(){const b=document.getElementById('aiLink');if(b){b.classList.toggle('on',!!LK.h);b.textContent=LK.h?'イラレ ●':'イラレ';b.title=LK.h?`連携中：${LK.h.name}（クリックで止める）`:'イラストレーターと自動で連携する'}}
 function linkMenu(btn){if(LK.h){stopLink();return}document.querySelectorAll('.ctx').forEach(m=>m.remove());const m=document.createElement('div');m.className='ctx';
   m.innerHTML=`<div class="ch">イラストレーターと連携</div><button data-k="new">今の型紙から連携ファイルを作る…</button><button data-k="open">イラレのファイルと連携する…（SVG・.ai）</button><hr><button data-k="imp">イラレのファイルを読み込む…</button><button data-k="ai">.ai で保存（PDF互換）</button><button data-k="svg">SVG で保存（レイヤー付き）</button>`;
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-6,r.left)+'px';m.style.top=r.bottom+4+'px';

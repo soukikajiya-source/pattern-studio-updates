@@ -1,7 +1,7 @@
 {
- "version": "0.13.62",
+ "version": "0.13.63",
  "minShell": "0.5.0",
- "notes": "ポコポコ解消・再起動で着たまま",
+ "notes": "文字を短く・ガイドの濃さ・四角で複数移動",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,15 +21,15 @@
   },
   {
    "path": "index.html",
-   "sha256": "c8d7e1c18ff609b3be4dad2fa163944305a21cad3a5edb547ffe563d44c63b28"
+   "sha256": "823b98e0e0bd53c3f4d578e969427c71a5b814667583cc10dba3181dfad2aaae"
   },
   {
    "path": "js/ai.js",
-   "sha256": "1531c8b318a53b908a79ea8010f74f52d3456a097008ad9954b1b53f8ce9f10c"
+   "sha256": "4991613e72e6d8487e5ccfacea5d0919fb49067f507bebe2f70c9655aadbcbca"
   },
   {
    "path": "js/app.js",
-   "sha256": "56fd65bcd51193aa5455a8b0c5a9401bb3fc732d0655b72d6c9b3fa699839ff4"
+   "sha256": "5244489e22358d866d928da1733f5fe8525927f211d30910355a76995a2c0130"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a93e297292590339e277bc3670e581a6c0b5d31e804ca84cad86316b1afc654e"
+   "sha256": "84c40b40dd72f8ad9eb700d9eff447e78736fbfce952c28c9d488350a2ea3cf7"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "51edb3dec616580662743684c56620160ebccfa4679e09a30a94e811793f0da8"
+   "sha256": "d82aa493cddba099714ea87ef2bb159ff458a42a50deb7a1a41fce00610c2681"
   },
   {
    "path": "js/cursor.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "e4d6a9f54b196825950fe2544eb3ad9afa0fca06bb5974abc247220eb2f236fe"
+   "sha256": "9c05117ca57c0ac46935db610a67ba148e8f671255d1954ab9d7f06c0d93a0cb"
   },
   {
    "path": "js/filecollab.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "1de9f4180d688525b79316c5ebfb9bd143e142c51dea3e5a56b4d002e51a34b8"
+   "sha256": "2b2fde606da2a9bcfe6b9d706136a699a19a1dad836229d2faf6dc1119e86d45"
   },
   {
    "path": "js/library.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "205a51ab8f47941c8a0956438cd69f81ad40a5f699cdd08a654557445ee8ed5b"
+   "sha256": "0ca27a76de93abd37db0ad58cdc35920bc56f784d82214d98819cf219767f664"
   },
   {
    "path": "js/roles.js",
