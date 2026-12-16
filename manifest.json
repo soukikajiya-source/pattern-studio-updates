@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "c82b27c4261a9e4776dae58e1f90fee54c56e4452ee2329383f02fbaa8c6cbac"
+   "sha256": "b753475af2f58315f9a10a4cfaed1ffd9d996967b1dfbf95c139d858b943eeef"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b46ebacd59eb3a95c0be611d41272ad53f9cf8ba00795b5b67a983f3ea8fda2b"
+   "sha256": "38a86f2063bd49dd965cea2417570039cfb892965baea96d2b5825de77fc8a0e"
   },
   {
    "path": "js/cloth.js",
