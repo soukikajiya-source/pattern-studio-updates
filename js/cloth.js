@@ -100,7 +100,8 @@ function legAxis(F,which){F._leg=F._leg||{};if(F._leg[which]!==undefined)return 
   return F._leg[which]=r}
 function isBottom(pc){return !pc.flat3&&pc.slot!=='armL'&&pc.slot!=='armR'&&(pc.top??1.6)<1.25}
 function autoLayers(st){const M=new Map(),L=st.pieces.filter(pc=>!pc.simOff);const bot=L.filter(isBottom),topP=L.filter(pc=>!isBottom(pc));const mix=bot.length&&topP.length;
-  for(const pc of L)M.set(pc,pc.layer!=null&&pc.layer!==''?+pc.layer||0:(mix&&!isBottom(pc)?1:0));return M}
+  const ex=pc=>pc.layer!=null&&pc.layer!=='',bmax=Math.max(0,...bot.map(pc=>ex(pc)?+pc.layer||0:0));
+  for(const pc of L)M.set(pc,ex(pc)?+pc.layer||0:(mix&&!isBottom(pc)?bmax+1:0));return M}
 function build(st,F,opt){
   /* 重ね着の順番：レイヤーを決めていないパーツは、パンツ・スカート（ウエストから下）を内側、トップス・袖を外側にする（トップスの中からパンツが透けて出てこないように） */
   const LV=autoLayers(st);
@@ -246,7 +247,7 @@ function setFold(S,lid,deg,K){const r=S.foldRec&&S.foldRec[lid];if(!r)return fal
   for(const q of r){if(!deg){S.cr[q.c]=q.r0;S.ck[q.c]=q.k0;continue}S.cr[q.c]=Math.sqrt(q.da*q.da+q.db*q.db-2*q.da*q.db*Math.cos(Math.PI-th))/100||q.r0*Math.cos(th/2);S.ck[q.c]=Math.max(q.k0,fk)}S.settled=false;S.wake=S.t;return true}
 function collide(S,F,fric){
   const {n,x,y,z,ox,oy,oz,w}=S,m0=.006,g=F.g,LY=S.lay,FY=S.floorY||0;
-  for(let i=0;i<n;i++){if(w[i]===0)continue;let px=x[i],py=y[i],pz=z[i];const d=F.sample(px,py,pz);let hit=false;const m=(LY?m0+LY[i]*.004:m0)+(S.th?Math.max(0,S.th[i]-.0005):0);
+  for(let i=0;i<n;i++){if(w[i]===0)continue;let px=x[i],py=y[i],pz=z[i];const d=F.sample(px,py,pz);let hit=false;const m=(LY?m0+LY[i]*.006:m0)+(S.th?Math.max(0,S.th[i]-.0005):0);
     if(d<m){const vx=px-ox[i],vy=py-oy[i],vz=pz-oz[i];
       /* 細い腕や脚を突き抜けた（内側で外向きに進んでいる）ときは、来た側へ戻す */
       if(d<-.004&&g[0]*vx+g[1]*vy+g[2]*vz>0){const gx=g[0],gy=g[1],gz=g[2],od=F.sample(ox[i],oy[i],oz[i]);if(od>d){px=ox[i];py=oy[i];pz=oz[i];const d2=F.sample(px,py,pz);if(d2<m){const k=m-d2;px+=g[0]*k;py+=g[1]*k;pz+=g[2]*k}}else{const k=m-d;px+=gx*k;py+=gy*k;pz+=gz*k}}
@@ -318,7 +319,7 @@ function step(S,F){
       for(let c=0;c<sa.length;c++){if(po&&!po[c])continue;const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
         x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
       if(ea)tieSeams(S,sk);
-      if(it%4===3)collide(S,F,0)}
+      if(it%4===3){collide(S,F,0);if(S.multiLay&&age>.6&&it>=7)layerCollide(S,F)}}
     if(age>1.2&&S.self!==false)selfCollide(S);if(age>.6&&S.multiLay)layerCollide(S,F);
     collideEdges(S,F);collide(S,F,globalThis.__FRIC??.9);
     /* 着せ始め（3秒）は最初に置いた高さより 6cm 以上は上がらない：服が上へ飛ぶのを防ぐ */if(age<3&&!S.grab){if(!S.yCap)S.yCap=Float32Array.from(y,v=>v+.06);const yc=S.yCap;for(let i=0;i<n;i++)if(y[i]>yc[i]){y[i]=yc[i];if(oy[i]>y[i])oy[i]=y[i]}}

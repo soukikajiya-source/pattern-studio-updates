@@ -1,7 +1,7 @@
 {
- "version": "0.13.63",
+ "version": "0.13.64",
  "minShell": "0.5.0",
- "notes": "文字を短く・ガイドの濃さ・四角で複数移動",
+ "notes": "着たまま再起動・服どうし通り抜けない・パンツを脚ごとに・画像トレース",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "823b98e0e0bd53c3f4d578e969427c71a5b814667583cc10dba3181dfad2aaae"
+   "sha256": "d01258ffd4683b8d10ce21bbf20263d279124260f20072a4895b60b3204c23f7"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "5244489e22358d866d928da1733f5fe8525927f211d30910355a76995a2c0130"
+   "sha256": "afa81899707e50e753a1ac0ecf489604c469fd7e26b3c08431f2f11abbb1f1a9"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "84c40b40dd72f8ad9eb700d9eff447e78736fbfce952c28c9d488350a2ea3cf7"
+   "sha256": "bb6d822b341882a60fbb211d8745ed9923d19cb7d8471ccf67b8286cbdcce841"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "d82aa493cddba099714ea87ef2bb159ff458a42a50deb7a1a41fce00610c2681"
+   "sha256": "eef54e5a31071698b5df0b1df75afbd2e1f054ec4f04442d63eda18f78250c3a"
   },
   {
    "path": "js/cursor.js",
@@ -88,6 +88,10 @@
    "sha256": "826079648363349cf296e499da376cd77ece99b3058e2a710779acfd394c9c54"
   },
   {
+   "path": "js/imgtrace.js",
+   "sha256": "eac1f7697a1fa5c75f92728c5ab90b3fbc5d8e7b09ba3f5af0282a820fc28ccf"
+  },
+  {
    "path": "js/layers.js",
    "sha256": "2b2fde606da2a9bcfe6b9d706136a699a19a1dad836229d2faf6dc1119e86d45"
   },
@@ -97,7 +101,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "fd3c4088ddb207dc9763b1c0a11023086fe631d8bcbb172374da61ce099d843f"
+   "sha256": "9438404f3296c96f36d6af62b82fd60f58c09878717f7966bd809e732dba8047"
   },
   {
    "path": "js/mhage.js",
@@ -125,7 +129,7 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "19a72b6e40e1eb9942e7841d1e8455e23223922dda3f4244c7fa2f59221898e8"
+   "sha256": "79223a7a4c506c9aae31c7ce841ae31368656be7a75fa71b5f30765e8a071231"
   },
   {
    "path": "js/pro.js",

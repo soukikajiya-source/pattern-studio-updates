@@ -66,7 +66,7 @@ function open(fromUnder){const app=A();if(!app)return;document.querySelectorAll(
   const S={img:null,W:0,H:0,g:null,res:null,mode:'auto',th:null,tol:.25,minCm:15,pts:[],len:null,cmPerPx:null,src:null,fromUnder:false};
   const d=document.createElement('div');d.className='dlg itdlg';
   d.innerHTML=`<form style="width:min(980px,96vw);max-height:94vh;overflow:auto">
-  <h3>画像から型紙を読み取る</h3>
+  <h3>画像トレース（実寸で型紙に）</h3>
   <p class="note" style="margin:0 0 8px">写真やスキャンした型紙の輪郭を自動で見つけて、実寸のパーツにします。<b>真上から</b>撮った画像を使い、定規や方眼が一緒に写っていると正確です。</p>
   <div class="btns" style="margin-bottom:8px"><label class="btn" style="cursor:pointer">画像を選ぶ…<input type="file" accept="image/*" data-it="file" hidden></label>${U&&U.src?'<button type="button" class="btn" data-it="under">敷いてある下絵を使う</button>':''}</div>
   <div style="display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;align-items:start">
