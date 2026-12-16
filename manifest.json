@@ -1,7 +1,7 @@
 {
- "version": "0.13.66",
+ "version": "0.13.67",
  "minShell": "0.5.0",
- "notes": "3Dペン・ダーツ/タック・複数縫製・アイロン・縫い線の改善／着たまま再起動・重ね着の通り抜け防止・パンツを脚ごとに・画像トレース",
+ "notes": "3D はマーベラス、2D はイラレと同じキーに（⌘A・F フォーカス・⇧A/⇧X・⌥1〜5 ほか）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "0170b94d34e6751943e3f85ba39253fd64a750b43f1425661bbc8aebf0058ba9"
+   "sha256": "546fab4bae4d6c1af7deb19467fb0ce6fe726e937fa27d0e0005d9be18d99cb1"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "695af9712aa6001afe375daa3dce31bcc82baf567b51a023ff6d1c36ce462e60"
+   "sha256": "2824b22299f95fd6f62d625793ccae47a30740de545d59c1101c8afb140387c2"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6a8bf2593c82fc39ff1861ad7e420bf300fe891ddcaab9fd7035ea7c4071749c"
+   "sha256": "70b197c88b0f0bba5f324d655064db7746655b39dd7ef4363a5e7e3deddd75df"
   },
   {
    "path": "js/cloth.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "9438404f3296c96f36d6af62b82fd60f58c09878717f7966bd809e732dba8047"
+   "sha256": "f81dd6b8b5b09bb2105e0c0b37d8744a6a6798350ded94b74d910777485b6b0a"
   },
   {
    "path": "js/mhage.js",
