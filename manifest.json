@@ -1,7 +1,7 @@
 {
- "version": "0.13.66",
+ "version": "0.13.67",
  "minShell": "0.5.0",
- "notes": "3Dペン・ダーツ/タック・複数縫製・アイロン・縫い線の改善／着たまま再起動・重ね着の通り抜け防止・パンツを脚ごとに・画像トレース",
+ "notes": "カクカク（ギザギザ）をなくした：2Dの曲線をどれだけ拡大してもなめらかに・ひな形の袖ぐり／襟ぐりを本物の曲線に・3Dはいつも2倍以上の細かさで描く",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "0170b94d34e6751943e3f85ba39253fd64a750b43f1425661bbc8aebf0058ba9"
+   "sha256": "3e49495d664875f2a8dd73a903cb9bf2c475cb4abc89a7880e412d9add5e683d"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "695af9712aa6001afe375daa3dce31bcc82baf567b51a023ff6d1c36ce462e60"
+   "sha256": "883697a3bcc74e2d584ff654d9a3a8b9dfa7ee5acbe0e47e84813221cd411697"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6a8bf2593c82fc39ff1861ad7e420bf300fe891ddcaab9fd7035ea7c4071749c"
+   "sha256": "6acddef1e42ea448ba48ba51c89f0a5267c2f99e896cc385a016b843542bc63d"
   },
   {
    "path": "js/cloth.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "177d09333cf17887be2511d7f9fd5ffdd5b049e670c819121950d6f6313e9cbe"
+   "sha256": "4791788b4696168b855828c55fea964d8bd6aa9ae097dd36758837510c8f86c2"
   },
   {
    "path": "js/filecollab.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "1737bf044d41e5a249ab269ba53990988191692e0be2785bd740c3db169a753b"
+   "sha256": "867c71260aa5616eeceed21e2e17fb99f1e61e18629bbb486248f00af0277a26"
   },
   {
    "path": "js/help.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "79223a7a4c506c9aae31c7ce841ae31368656be7a75fa71b5f30765e8a071231"
+   "sha256": "e36b8c751349a62b92340dfde3c54d48670af8e614cb33931cb243f0c9426f5d"
   },
   {
    "path": "js/pro.js",

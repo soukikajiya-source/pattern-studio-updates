@@ -205,7 +205,7 @@ G.bez=(c,t)=>{const u=1-t;return{x:u*u*u*c[0].x+3*u*u*t*c[1].x+3*u*t*t*c[2].x+t*
 G.bezD=(c,t)=>{const u=1-t;return{x:3*u*u*(c[1].x-c[0].x)+6*u*t*(c[2].x-c[1].x)+3*t*t*(c[3].x-c[2].x),y:3*u*u*(c[1].y-c[0].y)+6*u*t*(c[2].y-c[1].y)+3*t*t*(c[3].y-c[2].y)}};
 /* 辺 e を折れ線に（終点は含まない） */
 G.segPts=(pts,e)=>{const n=pts.length,a=pts[e],b=pts[(e+1)%n],c=G.curve(a,b);if(!c)return[{x:a.x,y:a.y,e,t:0}];
-  const L=G.dist(a,c[1])+G.dist(c[1],c[2])+G.dist(c[2],b),k=Math.max(4,Math.min(64,Math.ceil(L/1.2))),out=[];for(let i=0;i<k;i++){const q=G.bez(c,i/k);q.e=e;q.t=i/k;out.push(q)}return out};
+  const L=G.dist(a,c[1])+G.dist(c[1],c[2])+G.dist(c[2],b);let k=Math.max(4,Math.min(64,Math.ceil(L/1.2)));/* 画面に描く時だけ（G.fineTol＝許せるズレ[cm]）：曲がり具合から必要な細かさを計算して（Wang の式）、どれだけ拡大しても折れ線のカクカクが見えないようにする */if(G.fineTol>0){const M=Math.max(Math.hypot(a.x-2*c[1].x+c[2].x,a.y-2*c[1].y+c[2].y),Math.hypot(c[1].x-2*c[2].x+b.x,c[1].y-2*c[2].y+b.y));k=Math.max(k,Math.min(1024,Math.ceil(Math.sqrt(.75*M/G.fineTol))))}const out=[];for(let i=0;i<k;i++){const q=G.bez(c,i/k);q.e=e;q.t=i/k;out.push(q)}return out};
 G.flat=(pts,open)=>{const out=[];const m=open?pts.length-1:pts.length;for(let e=0;e<m;e++)out.push(...G.segPts(pts,e));if(open&&pts.length){const q=pts[pts.length-1];out.push({x:q.x,y:q.y,e:pts.length-1,t:0})}return out};
 /* 開いたパス（内部線）はパーツ（布）にならない線 */G.fl=P=>G.flat(P.pts,P.open);G.isLine=P=>!!(P&&P.kind==='line');
 G.hasCurve=pts=>pts.some(p=>p.hi||p.ho);

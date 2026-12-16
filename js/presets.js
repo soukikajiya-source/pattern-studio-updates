@@ -8,19 +8,23 @@ const dressify=a=>[[-34,100],[-24.5,52],[-22,40],...a.slice(1,-1),[22,40],[24.5,
 const SK=[[-19,0],[19,0],[23.5,14],[31,58],[-31,58],[-23.5,14]];
 const COL={tshirt:'#2f4a7a',skirt:'#7a2f3c',dress:'#3f6b5a'};
 function piece(name,coords,o){return Object.assign({id:G.uid('pc'),name,pts:coords.map(([x,y])=>G.P(x,y)),lines:[],ox:0,oy:0,slot:'front',top:1.6,shift:0,fabric:'cotton',color:'#2f4a7a',print:'plain',grain:0,sa:1},o)}
+/* カクカク防止：袖ぐり・襟ぐり・袖山・ヒップなど本来カーブの所は、折れ線ではなく本物の曲線（なめらかな自動カーブ点）にする */
+function sm(P,idx){const n=P.pts.length;for(const i of idx){const p=P.pts[(i+n)%n],a=P.pts[(i-1+n)%n],b=P.pts[(i+1)%n];if(!p)continue;let dx=b.x-a.x,dy=b.y-a.y;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const la=Math.hypot(p.x-a.x,p.y-a.y)/3,lb=Math.hypot(b.x-p.x,b.y-p.y)/3;p.hi={x:-dx*la,y:-dy*la};p.ho={x:dx*lb,y:dy*lb};p.smooth=true;p.auto=true}return P}
+const TOP_SM=[2,3,6,7,8,11,12];
 function seam(pa,a0,a1,pb,b0,b1){return{id:G.uid('s'),a:{p:pa.id,from:pa.pts[a0].id,to:pa.pts[a1].id},b:{p:pb.id,from:pb.pts[b0].id,to:pb.pts[b1].id},rev:null}}
 function top(kind){
   const d=kind==='dress',f=d?dressify(TOP_FRONT):TOP_FRONT,b=d?dressify(TOP_BACK):TOP_BACK,o=d?2:0,c=COL[kind];
   const F=piece('前身頃',f,{ox:-42,oy:0,slot:'front',color:c}),B=piece('後ろ身頃',b,{ox:42,oy:0,slot:'back',color:c});
   const SL=piece('左袖',SLEEVE,{ox:-28,oy:d?112:80,slot:'armL',color:c}),SR=piece('右袖',SLEEVE,{ox:28,oy:d?112:80,slot:'armR',color:c});
   const n=f.length-1,iU=1+o,iSh=4+o,iN=5+o,iN2=9+o,iSh2=10+o,iU2=13+o;
+  {const ix=TOP_SM.map(i=>i+o).concat(d?[1,2,n-2,n-1]:[]);sm(F,ix);sm(B,ix);sm(SL,[2,3,4,5,6]);sm(SR,[2,3,4,5,6])}
   const s=[seam(F,0,iU,B,iU2,n),seam(F,iU2,n,B,0,iU),seam(F,iSh,iN,B,iN2,iSh2),seam(F,iN2,iSh2,B,iSh,iN),
     seam(SL,0,1,SL,7,8),seam(SR,0,1,SR,7,8),
     seam(F,iSh2,iU2,SL,4,7),seam(B,iU,iSh,SL,1,4),seam(F,iU,iSh,SR,4,7),seam(B,iSh2,iU2,SR,1,4)];
   return{pieces:[F,B,SL,SR],seams:s};
 }
 function skirt(){
-  const c=COL.skirt,F=piece('前スカート',SK,{ox:-38,oy:0,slot:'front',top:1.045,color:c}),B=piece('後ろスカート',SK,{ox:38,oy:0,slot:'back',top:1.045,color:c});
+  const c=COL.skirt,F=piece('前スカート',SK,{ox:-38,oy:0,slot:'front',top:1.045,color:c}),B=piece('後ろスカート',SK,{ox:38,oy:0,slot:'back',top:1.045,color:c});sm(F,[2,5]);sm(B,[2,5]);
   const seams=[seam(F,1,3,B,4,0),seam(F,4,0,B,1,3)];
   /* ウエストダーツ：前後に2本ずつ（ウエストの辺は 0→1） */
   for(const P of [F,B]){const depth=P===F?8:11;for(const xd of [9,-9]){const n=P.pts.length,e=P.pts.findIndex((p,i)=>{const q=P.pts[(i+1)%n];return p.y===0&&q.y===0&&p.x<xd&&q.x>xd});if(e<0)continue;const a=P.pts[e],b=P.pts[(e+1)%n];const d=G.dart(P,e,(xd-a.x)/(b.x-a.x),2,depth);if(d)seams.push(d)}}
@@ -35,6 +39,7 @@ function pants(){
   const o={top:1.045,ax:0,color:c,fabric:'denim'};
   const FL=piece('前パンツ（左）',FLc,{...o,ox:-26,slot:'front',leg:'L'}),FR=piece('前パンツ（右）',mir(FLc),{...o,ox:-58,slot:'front',leg:'R'});
   const BR=piece('後ろパンツ（右）',BRc,{...o,ox:58,slot:'back',leg:'R'}),BL=piece('後ろパンツ（左）',mir(BRc),{...o,ox:26,slot:'back',leg:'L'});
+  for(const P of [FL,BR])sm(P,[2,3,6,8,9]);for(const P of [FR,BL])sm(P,[7,6,3,1,0]);
   const m=(x,y)=>[-x,y],S=(a,b)=>({id:G.uid('s'),a,b,rev:null});
   const seams=[
     S(span(FL,[16.5,0],[20,96]),span(BL,m(17.5,0),m(22,96))),   /* 脇（左） */
@@ -54,7 +59,7 @@ function block(){const bd=(window.__ps&&window.__ps.app&&window.__ps.app.body)||
     return[[-hw,len],[-hb,ad],[-(hb-1.2),ad-3.2],[-cw,ad*.58],[-sw,sd],[-nw,0],[-nw*(back?.55:.72),back?nd*.85:nd*.62],[0,nd]].map(([x,y])=>[r(x),r(y)])};
   const full=h=>[...h,...h.slice(0,-1).reverse().map(([x,y])=>[-x,y])];
   const c='#8a7f6a',F=piece('前身頃（原型）',full(half(false)),{ox:-30,slot:'front',color:c}),Bk=piece('後ろ身頃（原型）',full(half(true)),{ox:30,slot:'back',color:c});
-  const s=[seam(F,0,1,Bk,13,14),seam(F,13,14,Bk,0,1),seam(F,4,5,Bk,9,10),seam(F,9,10,Bk,4,5)];return{pieces:[F,Bk],seams:s}}
+  sm(F,TOP_SM);sm(Bk,TOP_SM);const s=[seam(F,0,1,Bk,13,14),seam(F,13,14,Bk,0,1),seam(F,4,5,Bk,9,10),seam(F,9,10,Bk,4,5)];return{pieces:[F,Bk],seams:s}}
 /* ---------- アイテムの自動生成（アバターの寸法から）：スカート・トップス・小物 ---------- */
 const BD=()=>{const bd=(window.__ps&&window.__ps.app&&window.__ps.app.body)||{};return{B:bd.B||bd.bust||84,W:bd.W||bd.waist||66,Hp:bd.H||bd.hip||92,ht:bd.height||160,head:bd.head||57}};
 const R1=v=>+v.toFixed(2);
@@ -63,6 +68,7 @@ function sector(r,R,th,ni,no){const P=[];for(let i=0;i<ni;i++){const a=-th/2+th*
 /* フレアスカート（frac：1＝円・.5＝半円・.25＝1/4円）。前後2枚・脇で縫う */
 function flare(frac){const {W,ht}=BD(),L=R1(ht*.36),th=Math.PI*frac,r=(W+1)/(2*th),c='#6a3b5a',ni=9,no=17;
   const pts=sector(r,r+L,th,ni,no),o={top:1.045,color:c,fabric:'rayon'};const F=piece('前スカート',pts,{...o,ox:-(r+L)*Math.sin(Math.min(th/2,Math.PI/2))-6,slot:'front'}),B=piece('後ろスカート',pts,{...o,ox:(r+L)*Math.sin(Math.min(th/2,Math.PI/2))+6,slot:'back'});
+  {const ix=[];for(let i=1;i<ni-1;i++)ix.push(i);for(let i=ni+1;i<ni+no-1;i++)ix.push(i);sm(F,ix);sm(B,ix)}
   /* ウエストは少しだけ縮めて（ゴム 90%）、裾の重さでずり落ちないように */for(const P of [F,B]){P.elastic={};for(let i=0;i<ni-1;i++)P.elastic[P.pts[i].id]=90}
   return{pieces:[F,B],seams:[seam(F,ni-1,ni,B,ni+no-1,0),seam(F,ni+no-1,0,B,ni-1,ni)]}}
 /* ギャザースカート：長方形2枚をウエストでゴム（縮める）にして寄せる */
@@ -74,10 +80,10 @@ function gather(){const {W,ht}=BD(),k=1.8,w=R1(W*k/2),L=R1(ht*.38),c='#4b6a3b',p
 function tank(){const {B,ht}=BD(),sx=(B+20)/104,sy=ht/160,sc=a=>a.map(([x,y])=>[R1(x*sx),R1(y*sy)]);
   const f=sc([[-26,66],[-25,24],[-21,21],[-17.5,14],[-15,3],[-8,0],[-6,7],[0,11],[6,7],[8,0],[15,3],[17.5,14],[21,21],[25,24],[26,66]]),b=sc([[-26,66],[-25,24],[-21.5,19],[-18,12],[-15,3],[-8,0],[-5,2],[0,2.5],[5,2],[8,0],[15,3],[18,12],[21.5,19],[25,24],[26,66]]);
   const c='#a0522d',F=piece('前身頃（タンクトップ）',f,{ox:-32,slot:'front',color:c,fabric:'jersey'}),Bk=piece('後ろ身頃（タンクトップ）',b,{ox:32,slot:'back',color:c,fabric:'jersey'});
-  return{pieces:[F,Bk],seams:[seam(F,0,1,Bk,13,14),seam(F,13,14,Bk,0,1),seam(F,4,5,Bk,9,10),seam(F,9,10,Bk,4,5)]}}
+  sm(F,TOP_SM);sm(Bk,TOP_SM);return{pieces:[F,Bk],seams:[seam(F,0,1,Bk,13,14),seam(F,13,14,Bk,0,1),seam(F,4,5,Bk,9,10),seam(F,9,10,Bk,4,5)]}}
 /* パーカー：Tシャツ＋フード（フードは平らに置いておき、首まわりに合わせてから着せる） */
 function hoodie(){const T=top('tshirt');const hc=[[0,34],[25,34],[27.5,22],[26,9],[19,1.5],[9,0],[2,3],[0,12]],mir=a=>a.map(([x,y])=>[-x,y]).reverse();
-  const c='#556070',HL=piece('フード（左）',hc,{ox:-30,oy:-50,color:c,flat3:true,shift:-95,top:1.75}),HR=piece('フード（右）',mir(hc),{ox:30,oy:-50,color:c,flat3:true,shift:-60,top:1.75});
+  const c='#556070',HL=piece('フード（左）',hc,{ox:-30,oy:-50,color:c,flat3:true,shift:-95,top:1.75}),HR=piece('フード（右）',mir(hc),{ox:30,oy:-50,color:c,flat3:true,shift:-60,top:1.75});sm(HL,[2,3,4,5,6]);sm(HR,[1,2,3,4,5]);
   const m=(x,y)=>[-x,y];T.seams.push({id:G.uid('s'),a:span(HL,[25,34],[2,3]),b:span(HR,m(25,34),m(2,3)),rev:null});for(const P of T.pieces)P.color=c;
   return{pieces:[...T.pieces,HL,HR],seams:T.seams}}
 /* トートバッグ：前・後ろ・マチ（底と脇）・持ち手2本。小物は体に着せず、平らに置いておく */
@@ -95,6 +101,7 @@ function bucket(){const C=BD().head,rc=C/(2*Math.PI),n=24,c='#8a8f6a',o={color:c
   const bh=7,band=[[0,0],[R1(C/2),0],[R1(C),0],[R1(C),bh],[R1(C/2),bh],[0,bh]];
   const Rin=12,Rout=18,th=C/Rin,ni=13,no=19,brim=sector(Rin,Rout,th,ni,no);
   const Cr=piece('トップ',crown,{...o,ox:-C/2-rc-8,oy:0}),Bd=piece('サイド',band,{...o,ox:-C/2,oy:rc+6}),Br=piece('ブリム（つば）',brim,{...o,ox:C/2+Rout+6,oy:0});
+  sm(Cr,crown.map((_,i)=>i));{const ix=[];for(let i=1;i<ni-1;i++)ix.push(i);for(let i=ni+1;i<ni+no-1;i++)ix.push(i);sm(Br,ix)}
   const seams=[S2(span(Bd,[0,0],[0,bh]),span(Bd,[R1(C),0],[R1(C),bh])),
     S2({p:Br.id,from:Br.pts[ni-1].id,to:Br.pts[ni].id},{p:Br.id,from:Br.pts[ni+no-1].id,to:Br.pts[0].id}),
     S2({p:Cr.id,from:Cr.pts[0].id,to:Cr.pts[n/2].id},span(Bd,[0,0],[R1(C/2),0])),S2({p:Cr.id,from:Cr.pts[n/2].id,to:Cr.pts[0].id},span(Bd,[R1(C/2),0],[R1(C),0])),
