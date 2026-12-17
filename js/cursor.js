@@ -22,7 +22,11 @@ const C={
   cross:url(cross,16,16,'crosshair'),
   pen:url(penBody(o('M18 18l7 7M25 18l-7 7','none',1.3)),2,2,'crosshair'),penDraw:url(penBody(),2,2,'crosshair'),
   text:url(o('M11 5h3.5M17.5 5H21M16 5v22M11 27h3.5M17.5 27H21','none',1.4),16,16,'text'),
-  hand:'grab',handDown:'grabbing',
+  /* 手のひら（イラレと同じく自分で描いた手の形） */hand:url(o('M10 17V8.5a1.5 1.5 0 0 1 3 0V15M13 14V6.5a1.5 1.5 0 0 1 3 0V14M16 14V7.5a1.5 1.5 0 0 1 3 0V15M19 15v-4.5a1.5 1.5 0 0 1 3 0V19c0 4.5-3 8-7.5 8-3.2 0-4.8-1.6-6.6-4.3L5 17.6a1.6 1.6 0 0 1 2.6-1.8L10 18','#fff',1.2),15,15,'grab'),handDown:url(o('M9 16.5V13a1.5 1.5 0 0 1 3 0M12 13v-1a1.5 1.5 0 0 1 3 0v1M15 12.5a1.5 1.5 0 0 1 3 0v1M18 13.5a1.5 1.5 0 0 1 3 0V19c0 4.5-3 8-7.5 8-3.2 0-4.8-1.6-6.6-4.3L6 19.5c-.6-1.2.4-2.6 1.7-2.3L9 17.5','#fff',1.2),15,15,'grabbing'),
+  /* 文字ツール：閉じた形のふち＝エリア内文字（かっこ付き）、線の上＝パス上文字（波線付き）、何もない所＝点線の四角付き */
+  textArea:url(o('M11 5h3.5M17.5 5H21M16 5v22M11 27h3.5M17.5 27H21','none',1.4)+o('M8 10c-3 3-3 9 0 12M24 10c3 3 3 9 0 12','none',1.1),16,16,'text'),
+  textPath:url(o('M11 5h3.5M17.5 5H21M16 5v22M11 27h3.5M17.5 27H21','none',1.4)+o('M3 30c3-3 5 3 8 0s5-3 8 0','none',1.1),16,16,'text'),
+  textNew:url(o('M11 5h3.5M17.5 5H21M16 5v22M11 27h3.5M17.5 27H21','none',1.4)+`<rect x="6" y="11" width="20" height="11" fill="none" stroke="${K}" stroke-width="1" stroke-dasharray="2 2"/>`,16,16,'text'),
   zoomIn:url(`<circle cx="12" cy="12" r="7.5" fill="rgba(255,255,255,.75)" stroke="${W}" stroke-width="3.6"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="${K}" stroke-width="1.5"/>${o('M17.6 17.6L26 26','none',2.4)}${o('M12 8.5v7M8.5 12h7','none',1.4)}`,12,12,'zoom-in'),
   zoomOut:url(`<circle cx="12" cy="12" r="7.5" fill="rgba(255,255,255,.75)" stroke="${W}" stroke-width="3.6"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="${K}" stroke-width="1.5"/>${o('M17.6 17.6L26 26','none',2.4)}${o('M8.5 12h7','none',1.4)}`,12,12,'zoom-out'),
   eyedrop:url(o('M4 28l2-5L18 11l3 3L9 26zM18 11l3-3a2.1 2.1 0 0 1 3 3l-3 3','#fff',1.2),4,28,'crosshair'),
@@ -39,16 +43,18 @@ const TT={lentool:'x_measure',lenlab:'x_measure',arealab:'x_measure',dim:'x_meas
 const GT2={grect:'grect',gell:'gell'};let alt=false,down=false,last=null;
 const pick=(t)=>{const app=window.__ps&&window.__ps.app,E=PS.editor;if(!app||!E)return null;const tool=GT2[app.toolRaw]||app.tool,dk=E.dragK&&E.dragK();
   if(E.isSpace&&E.isSpace())return down?C.handDown:C.hand;
-  if(dk){if(dk==='xbb'||dk==='bbs')return RS[resize(E.dragHk()||'e')];if(dk==='rot'||dk==='xrot')return C.rot;if(dk==='marq')return tool==='direct'?C.arrowW:tool==='select'?C.arrowB:null;if(['move','mix','pts','pt','guide','btn','lmove','sadrag'].includes(dk))return tool==='direct'?(alt?C.arrowWdup:C.arrowW):(alt?C.arrowBdup:C.arrowB)}
+  if(dk){if(dk==='xbb'||dk==='bbs')return RS[resize(E.dragHk()||'e')];if(dk==='rot'||dk==='xrot'||dk==='mrot'||dk==='rotate')return C.rot;if(dk==='scl'||dk==='txscl')return C.scaleT;if(dk==='refl')return C.reflT;if(dk==='marq')return tool==='direct'?C.arrowW:tool==='select'?C.arrowB:null;if(['move','mix','pts','pt','guide','btn','lmove','sadrag'].includes(dk))return tool==='direct'?(alt?C.arrowWdup:C.arrowW):(alt?C.arrowBdup:C.arrowB)}
   const c=x=>t&&t.closest&&t.closest(x);
   if(tool==='select'||tool==='direct'||tool==='ptrans'){const bh=c('.bbh');if(bh)return RS[resize(bh.dataset.h)];if(c('.bbr'))return C.rot;
     if(tool==='select'){if(c('.pt,.hd,.ctr,.ctr2'))return alt?C.arrowBdup:C.arrowBpt;if(c('.pc,.eh,.ilh,.ish,.glh,.gl,.memo,.bth,.prh,.sth,.nth,.smh,.sm'))return alt?C.arrowBdup:C.arrowBobj;return C.arrowB}
     if(c('.pt,.hd,.ctr,.ctr2'))return alt?C.arrowWdup:C.arrowWpt;if(c('.eh,.ilh,.glh,.pc,.ish'))return alt?C.arrowWdup:C.arrowWpath;return C.arrowW}
   if(tool==='pen')return E.isPen&&E.isPen()?C.penDraw:C.pen;
+  if(tool==='text'){if(c('.memo'))return C.text;const ep=lastQ&&E.txEdgeAt?E.txEdgeAt(lastQ):null;if(ep)return ep.P.kind==='line'&&ep.P.open?C.textPath:C.textArea;return C.textNew}
+  /* イラレと同じ：回転・拡大縮小・リフレクトはふだん細い十字、ドラッグ中だけ形が変わる */if(['rotate','scale','reflect','slant'].includes(tool))return C.cross;
   if(tool==='zoom')return alt?C.zoomOut:C.zoomIn;if(tool==='hand')return down?C.handDown:C.hand;
   const k=TT[tool];return k?C[k]:C.cross};
 const apply=t=>{if(svg.dataset.pc){svg.classList.remove('cz');return}const cur=pick(t);if(!cur){svg.classList.remove('cz');return}if(cur!==last){last=cur;svg.style.setProperty('--cur',cur)}svg.classList.add('cz')};
-let lt=null;svg.addEventListener('pointermove',e=>{alt=e.altKey;lt=e.target;apply(e.target)});svg.addEventListener('pointerdown',e=>{down=true;alt=e.altKey;setTimeout(()=>apply(lt||e.target))});addEventListener('pointerup',()=>{down=false;setTimeout(()=>apply(lt))});
+let lt=null,lastQ=null;svg.addEventListener('pointermove',e=>{alt=e.altKey;lt=e.target;const E=PS.editor,v=E&&E.view,r=svg.getBoundingClientRect();if(v&&r.width)lastQ={x:v.x+(e.clientX-r.left)/r.width*v.w,y:v.y+(e.clientY-r.top)/r.height*v.h};apply(e.target)});svg.addEventListener('pointerdown',e=>{down=true;alt=e.altKey;setTimeout(()=>apply(lt||e.target))});addEventListener('pointerup',()=>{down=false;setTimeout(()=>apply(lt))});
 addEventListener('keydown',e=>{if(e.key==='Alt'){alt=true;apply(lt)}if(e.key===' ')setTimeout(()=>apply(lt))});addEventListener('keyup',e=>{if(e.key==='Alt'){alt=false;apply(lt)}if(e.key===' ')setTimeout(()=>apply(lt))});
 svg.addEventListener('pointerleave',()=>{lt=null});
 PS.cursorFor=()=>pick(lt);PS.cursorCatalog=C;

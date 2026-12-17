@@ -1,7 +1,7 @@
 {
- "version": "0.13.72",
+ "version": "0.13.73",
  "minShell": "0.5.0",
- "notes": "数値欄・プロパティの並び・アピアランス・整列パネル・カラーピッカーをイラレに合わせる",
+ "notes": "カーソル・等間隔のスマートガイド・定規からのガイド・ドラッグの遊びをイラレに合わせる",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "14a12865c8f7c3e1062d961d87c2b08fa70783eb203402d2adb7f5952d5fc3cb"
+   "sha256": "04c872b343cf8e8cdba28127e8934bae4425ee6bda0017190fd74c8635884955"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "5a01697e4bdfdf1684012c18808915eb660e9a2925b8c19825ff9a45a4ab9cbc"
+   "sha256": "c86f3be307d1a16c3a45930431a018302e2c1a3fa6d64ee1ba2cd98b854e7d2b"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "aad992de0b0103a6b63d2a3d4254695861b38441227d27f905b00bbb9a643724"
+   "sha256": "76f210f670cb3c22b23c9433541648cf9d0d7d9057bf7ede6897cad68fa07688"
   },
   {
    "path": "js/cloth.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/cursor.js",
-   "sha256": "ad10b5de33903d53386584e8fc051074ea8db4bd71e1e20ee3f8185c90e68068"
+   "sha256": "913dd4e8cea6cc60656a0d1939317d97036b2475e385d98a1b739364ed1b4f16"
   },
   {
    "path": "js/drafting.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "bc68881542ad8c4644d1ed1c72f90dab742dcf8619830bf88afd1c320ca71889"
+   "sha256": "3676e5ac6ad45d3d762ed7948ee7387422c8e9a9540c07f85acd7e62da4d21dd"
   },
   {
    "path": "js/filecollab.js",
