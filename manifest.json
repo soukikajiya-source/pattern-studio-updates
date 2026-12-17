@@ -1,7 +1,7 @@
 {
- "version": "0.13.77",
+ "version": "0.13.78",
  "minShell": "0.5.0",
- "notes": "女性アバターの顔を本物のスキャン顔に（Microsoft Rocketbox・MIT）、首と肌の色も合わせました",
+ "notes": "顔の種類を増やしました（スキャン顔：女性5人・男性3人）。顔の陰影を強めて立体的に",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "eea6304b39df8125813cfc15a2a680bc502252f9667423f4c42cd4ca47d1bed2"
+   "sha256": "69251bba8992f67efeb64210033d7277080d20afaa1e30fba159eb2b14f2470a"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6ced9bc1bea7ddf6e36d0f5d83b12d8e24e92543ac9731d80479212530037176"
+   "sha256": "838814a07a92d2a04a2a25787d099d71979bd0ccbb9d8baf97636cef9c68abef"
   },
   {
    "path": "js/cloth.js",
@@ -189,31 +189,135 @@
   },
   {
    "path": "js/rbhead.js",
-   "sha256": "31c0e6c7cb9aa49f536d5721e9b6647d5baa760e6d0e820e393b163842699d37"
+   "sha256": "206f7ff49caef6c77af708294fbfa31202723ec17ab2fd40babea6b34d96a03e"
   },
   {
    "path": "js/avatarpro.js",
    "sha256": "0b28425546b75a6ad49db205dedf5c4e9e827c45a3648fde06f5b2cf2b80627c"
   },
   {
-   "path": "vendor/rb_f011_head.jpg",
-   "sha256": "168e1979fb5b7d3ba28ca085dcc843b1510c35c0cf87b18e546e2e512d29bc9e"
+   "path": "vendor/rocketbox-LICENSE.txt",
+   "sha256": "52cd89ac692af84c778a69e180aafb6bbed603d37cce2bbbda7e4d8302cba92c"
   },
   {
-   "path": "vendor/rb_f011_head_n.jpg",
-   "sha256": "f115d4cc93dfc8ae45cd6b7dd97377a609822b3989d602f60959817f64d0773e"
+   "path": "vendor/rb_f001_hair.jpg",
+   "sha256": "d35f6cee691330fba437243eeb5fab73254b9514f737b6ab52ee7de9ace5591e"
+  },
+  {
+   "path": "vendor/rb_f001_hair_a.png",
+   "sha256": "470fd7b741da8d23ac1decd1c10df992f17b347ee7074f4f068afb33b1d9422c"
+  },
+  {
+   "path": "vendor/rb_f001_head.jpg",
+   "sha256": "4de3331519381691504ec76d30568cb724dc51cef0b92c39966f80a086dd8e7c"
+  },
+  {
+   "path": "vendor/rb_f001_head_n.jpg",
+   "sha256": "e8c8080b8245655817bb70753854c2128659f47d92f86721dc0743a17261b723"
+  },
+  {
+   "path": "vendor/rb_f003_hair.jpg",
+   "sha256": "8a93814326cd6bc6d3ae167624679d23ed7ad1015deef74c45e1d93e930bbc33"
+  },
+  {
+   "path": "vendor/rb_f003_hair_a.png",
+   "sha256": "29c5a1e98da6129fa819ed554d59b3206b9e63633559f0daa6dbd06b02541cd8"
+  },
+  {
+   "path": "vendor/rb_f003_head.jpg",
+   "sha256": "50a1d629bf4cf24a7529442463bb6f2bd32005f400d76c20449e97f80f2f9c95"
+  },
+  {
+   "path": "vendor/rb_f003_head_n.jpg",
+   "sha256": "f21a58dc86a3a2b27ec243a143ea775137f13d67853306606388ec142bcf8f19"
+  },
+  {
+   "path": "vendor/rb_f005_hair.jpg",
+   "sha256": "e7f4d6109f5d1d9ca08d5791860107b8d75eb406cc1962321c056d1b2d8b6e75"
+  },
+  {
+   "path": "vendor/rb_f005_hair_a.png",
+   "sha256": "57588ed7eddc8c9b4b84a632f4773fcce261831cf2f7dc2529c2b9340eda3004"
+  },
+  {
+   "path": "vendor/rb_f005_head.jpg",
+   "sha256": "c70df38b4d9421f5b56eb4c4bc7926206eeffbf36bfa0a0ead74b9b55fbe42d9"
+  },
+  {
+   "path": "vendor/rb_f005_head_n.jpg",
+   "sha256": "a9ee6d42e33d016f90d988c1225bb6c79f4f23c7f7338e623b11bdeb3acdb404"
   },
   {
    "path": "vendor/rb_f011_hair.jpg",
-   "sha256": "1fadf6b1e2fa2553f646c0826a8bd52e44e0b58a4a3a3612c29f32f43ec1e1be"
+   "sha256": "e54f04d86a5ab1a80ca0ab8b1f9bb745d2e93e6d66e2cd1025862ed728041973"
   },
   {
    "path": "vendor/rb_f011_hair_a.png",
-   "sha256": "a1e2bafce189fc48edd182f0675d502293d507145f2562b4a686425cb0aa5576"
+   "sha256": "2889aff72900b46f838867cff3e4fc7fe41d5fbd7de7a0dc78e49f8528ef259c"
   },
   {
-   "path": "vendor/rocketbox-LICENSE.txt",
-   "sha256": "6abcb3c4b354f633b751ecbdbf6343b014b68645f9ca6fed529ab748d4f64857"
+   "path": "vendor/rb_f011_head.jpg",
+   "sha256": "10af630d91bf993fd82ffd14e59c83c9264ca15bf930ddae35e3eda388800baa"
+  },
+  {
+   "path": "vendor/rb_f011_head_n.jpg",
+   "sha256": "2bca0b6ee9701c9e16c584706e33e6bb270e4e39b95acf3b1522b6eaff14b1fa"
+  },
+  {
+   "path": "vendor/rb_f012_hair.jpg",
+   "sha256": "92c49bca06aacb0dd2f08fc8f98b5ea41321f91c1ccbefe92d9000f5e60f684a"
+  },
+  {
+   "path": "vendor/rb_f012_hair_a.png",
+   "sha256": "8bcb1bf10b1c66ced5a00e898d1e5d1f8b40a7a4b68cbf5ddb0870753f3dcde0"
+  },
+  {
+   "path": "vendor/rb_f012_head.jpg",
+   "sha256": "bb3bcb87e8a6331792e0132cf174057dd4125f6704911af3b8f79be82d0e9f3c"
+  },
+  {
+   "path": "vendor/rb_f012_head_n.jpg",
+   "sha256": "f2bb96aa4ffa0a8b1df936ca092771f1508539d85d938ccf4c2b516f3ac65f96"
+  },
+  {
+   "path": "vendor/rb_m001_head.jpg",
+   "sha256": "b51fa82def5be445e1c6f2f8f45cc1525d2a27c872c12943d2b64bcff4e91a04"
+  },
+  {
+   "path": "vendor/rb_m001_head_n.jpg",
+   "sha256": "c6cf3022dfe8d4f4816d617322f350dc8aa81c91cd5e4452cfbb4cf41075cfeb"
+  },
+  {
+   "path": "vendor/rb_m017_hair.jpg",
+   "sha256": "cc1093b3ae2ad7606010328a06ae53d694ff1308ff2f7d83bd524303cfe1c648"
+  },
+  {
+   "path": "vendor/rb_m017_hair_a.png",
+   "sha256": "15be8047dc4022aefe347a83f4ad963dd1c947cc85db75712e70710344e56b8f"
+  },
+  {
+   "path": "vendor/rb_m017_head.jpg",
+   "sha256": "dc6ab4bb1d961290f4aba5b20a95d0dbc5bf35824d6038233ec7dd90bbc7d4a4"
+  },
+  {
+   "path": "vendor/rb_m017_head_n.jpg",
+   "sha256": "6a5453aff0d40c11ab03d145f0704e39511aff3e20577d76964e660d180d6f06"
+  },
+  {
+   "path": "vendor/rb_m024_hair.jpg",
+   "sha256": "c40005204110a5f9ecd227d043edc3ec2ac538ebd674fd832ee32bcd7143c069"
+  },
+  {
+   "path": "vendor/rb_m024_hair_a.png",
+   "sha256": "1934ca1dc68a1cc9bcf0756b3586af56fd675f9cc04d9cd3f0f3f4d47e45c96c"
+  },
+  {
+   "path": "vendor/rb_m024_head.jpg",
+   "sha256": "64439e06e27d5b9ffb7eff16425b9b016a74d5e8a8827cf70c24ad34baa01275"
+  },
+  {
+   "path": "vendor/rb_m024_head_n.jpg",
+   "sha256": "0398df50152b54f5161e83377d2cbb50cbcbbddf8bc93dab9c9a4d9b5c9dce0a"
   }
  ]
 }

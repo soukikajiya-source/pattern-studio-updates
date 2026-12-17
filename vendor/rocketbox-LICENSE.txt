@@ -1,7 +1,7 @@
-The scanned head (face, hair, eyelashes) (vendor/rb_f011_*) and js/rbhead.js comes from
-Microsoft Rocketbox Avatar Library, avatar Female_Adult_11
+The scanned head (face, hair, eyelashes) (vendor/rb_*) and js/rbhead.js comes from
+Microsoft Rocketbox Avatar Library, avatars Female_Adult_01, 03, 05, 11, 12 and Male_Adult_09, 10, 11
 https://github.com/microsoft/Microsoft-Rocketbox
-(modified: converted to the app's format, hair tie recoloured, hair texture edges filled)
+(modified: converted to the app's format, textures resized, hair tie recoloured)
 
 MIT License
 
