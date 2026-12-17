@@ -1,7 +1,7 @@
 {
- "version": "0.13.69",
+ "version": "0.13.70",
  "minShell": "0.5.0",
- "notes": "ツールの仲間分け・1列/2列・切り離し・コピー&ペースト・ホイール・ドラッグ中の数字などをイラレと同じに",
+ "notes": "メニューをイラレと同じ並び・サブメニューに・使えない項目は灰色・右クリックの並び",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "9c91dbfc1871b3c8437a55cd682f12f045fbaaf7ba9128364ac93e2b7a98122a"
+   "sha256": "950d14bb7637220b661d7250f2a33902f6d3937d905afb9a2e0843bc52d5e20e"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "6ee79fef53835d7c9a0474bd03836695ef1e9df13462fff94b413da1fb9d16a4"
+   "sha256": "fbec239ac48ebc919402e995178f4561d991a739beb28bce5007a97127fd8a53"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "63da1959cfde90a0a21e077ae3b94b25baba36d1946f75c126bd4709e9a7a481"
+   "sha256": "77b738183015e335e34e3febc351e54aa42708609848efafc46b6aaaa905fda8"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/keys.js",
-   "sha256": "f661723598ba7c2328a47170441a831069245b38ccf3630127c30077a3462fa8"
+   "sha256": "5803960dca59fb33f92ec6df0106033bbbd29c8481644cbe1945098b0be1eae3"
   },
   {
    "path": "js/layers.js",
@@ -105,7 +105,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "b9c35454b0297e4aee6cd9b3a1f3cef5ac704bc5e5b310d3159ba7ffeb630738"
+   "sha256": "9c7ca13506aa3b14a7b06f4ea9305ff618dbc76feb6a248a7b114115602c2c5c"
   },
   {
    "path": "js/mhage.js",

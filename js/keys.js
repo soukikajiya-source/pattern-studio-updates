@@ -45,10 +45,10 @@ const build=()=>{const a=app();if(!a||!a.keyTools)return null;const {TL,TL3,DEFK
   for(const t of TL)L.push({id:'2:'+t[0],label:t[1],group:'2Dツール',def:norm(DEFK['2:'+t[0]]),scope:'2',tool:t[0]});
   for(const t of TL3)L.push({id:'3:'+t[0],label:t[1],group:'3Dツール',def:norm(DEFK['3:'+t[0]]),scope:'3',tool:t[0]});
   const seen=new Set();
-  for(const [mn,items] of (PS.menuAll?PS.menuAll():[]))for(const x of items){if(!x)continue;const d=typeof x[1]==='string'?x[1]:'',f=typeof x[1]==='function'?x[1]:x[2];if(!f)continue;if(/^[A-Z]$/.test(d))continue;/* 「なげなわツール Q」などはツールの方で変える */
-    const id='m:'+mn+'/'+x[0];if(seen.has(id))continue;seen.add(id);L.push({id,label:x[0],group:'メニュー：'+mn,def:norm(d),raw:d,scope:'c',run:f,menu:1})}
+  for(const [mn,sub,x] of (PS.menuFlat?PS.menuFlat():[])){const d=typeof x[1]==='string'?x[1]:'',f=typeof x[1]==='function'?x[1]:x[2];if(!f)continue;if(/^[A-Z]$/.test(d))continue;/* 「なげなわツール Q」などはツールの方で変える */
+    const id='m:'+mn+'/'+(sub?sub+'/':'')+x[0];if(seen.has(id))continue;seen.add(id);L.push({id,label:x[0],group:'メニュー：'+mn+(sub?' ▶ '+sub.replace(/\//g,' ▶ '):''),def:norm(d),raw:d,scope:'c',run:f,menu:1})}
   for(const [id,label,d,f] of XTRA)if(!d||!L.some(y=>y.menu&&y.def===norm(d)))L.push({id,label,group:'そのほかの操作',def:norm(d),raw:d,scope:'c',run:f});
-  /* 消去は Mac の delete（⌫）でも */const del=L.find(x=>x.id==='m:編集/消去');if(del)del.def2='⌫';
+  /* 消去は delete（⌫）でも ⌦ でも */const del=L.find(x=>x.id==='m:編集/消去');if(del)del.def2='⌦';
   return L};
 const all=()=>ALL||(ALL=build())||[];
 const K=()=>{const a=app();return(a&&a.opt&&a.opt.keys)||{}};
@@ -114,8 +114,10 @@ const mount=el=>{box=el;if(!box)return;ALL=null;rebuild();
     if(e.target.closest('[data-kresetall]')){a.opt.keys={};save();ps().toast('ショートカットをすべて初期設定に戻しました');return}});
   draw()};
 /* メニュー・コマンド検索に出すキー */
-const menuKey=(mn,x)=>{const d=typeof x[1]==='string'?x[1]:'';if(/^[A-Z]$/.test(d)){const a=app(),t=a&&a.keyTools&&a.keyTools().TL.find(t=>t[1]&&x[0].startsWith(t[1]));return t?t[2]:d}
-  const y=all().find(z=>z.id==='m:'+mn+'/'+x[0]);if(!y)return d;const c=eff(y);return c===y.def?d:disp(c)};
+const menuKey=(mn,x,sub)=>{const d=typeof x[1]==='string'?x[1]:'';if(/^[A-Z]$/.test(d)){const a=app(),t=a&&a.keyTools&&a.keyTools().TL.find(t=>t[1]&&x[0].startsWith(t[1]));return t?t[2]:d}
+  const y=all().find(z=>z.id==='m:'+mn+'/'+(sub?sub+'/':'')+x[0]);if(!y)return d;const c=eff(y);return c===y.def?d:disp(c)};
 const keyOf=id=>{const x=all().find(y=>y.id===id);return x?disp(eff(x)):''};
-PS.keys={html,mount,menuKey,keyOf,norm,comboOf,reset:()=>{ALL=null;MAP=null}};
+/* キーの書き方を Mac 式にそろえる（⌃⌥⇧⌘ の順・delete は ⌫）。キーでない文字（「ダブルクリック」など）はそのまま */
+const pretty=s=>{if(!s)return'';s=String(s).replace(/−/g,'-');const m=/^([⌃⌥⇧⌘]*)(.+)$/.exec(s);if(!m)return s;const k=m[2];if(!/^([A-Za-z0-9]|F\d{1,2}|[\[\];'",.\/\\`=+\-~]|Delete|Del|Backspace|⌫|⌦|Tab|Space|Esc|Enter|Return|[↑↓←→]|Num.)$/.test(k))return s;let n=norm(s.replace(/(Backspace|Delete|Del)$/,'⌫'));if(k==='+')n=n.replace(/=$/,'+');return n};
+PS.keys={html,mount,menuKey,keyOf,norm,comboOf,pretty,reset:()=>{ALL=null;MAP=null}};
 })();
