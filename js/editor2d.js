@@ -120,6 +120,7 @@ E.seamColor=i=>SEAMC[i%SEAMC.length];
 E.center=()=>({x:E.view.x+E.view.w/2,y:E.view.y+E.view.h/2});
 E.zoom=(k,c)=>{c=c||E.center();const v=E.view,w=Math.max(5,Math.min(3000,v.w*k)),r=w/v.w;E.view={x:c.x-(c.x-v.x)*r,y:c.y-(c.y-v.y)*r,w,h:v.h*r};E.render()};
 /* イラレの ⌘0：アートボード（用紙）を全体表示。用紙がない時は全体 */E.fitBoard=()=>{const D=app.st.doc;if(!(D&&D.w>0&&D.h>0)||!svg.clientWidth){E.fit();return}const r=svg.clientWidth/Math.max(1,svg.clientHeight),pad=Math.max(D.w,D.h)*.04;let w=D.w+2*pad,h=D.h+2*pad;if(w/h<r)w=h*r;else h=w/r;E.view={x:D.w/2-w/2,y:D.h/2-h/2,w,h}};
+E.boardBox=()=>{const D=app.st.doc;return D&&D.w>0&&D.h>0?{x0:0,y0:0,x1:D.w,y1:D.h,w:D.w,h:D.h}:null};
 E.fit=()=>{const ps=app.st.pieces;if(!ps.length||!svg.clientWidth){E.view={x:-110,y:-20,w:220,h:150};return}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const P of ps){const b=G.bbox(G.flat(P.pts));x0=Math.min(x0,b.x0+P.ox);y0=Math.min(y0,b.y0+P.oy);x1=Math.max(x1,b.x1+P.ox);y1=Math.max(y1,b.y1+P.oy)}
   const r=svg.clientWidth/Math.max(1,svg.clientHeight),pad=12;let w=x1-x0+2*pad,h=y1-y0+2*pad;if(w/h<r)w=h*r;else h=w/r;E.view={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}};

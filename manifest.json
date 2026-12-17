@@ -1,7 +1,7 @@
 {
- "version": "0.13.71",
+ "version": "0.13.72",
  "minShell": "0.5.0",
- "notes": "文字ツールをイラレと同じ操作に（改行・パス上文字・エリア内文字・全フォント・段落・一部の文字の色やサイズ・アウトライン作成）",
+ "notes": "数値欄・プロパティの並び・アピアランス・整列パネル・カラーピッカーをイラレに合わせる",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "49b2f1c39d7ad6c03fa2231ebd80cf86ed1cd4bcfaf32767f53807f3051b3fa5"
+   "sha256": "14a12865c8f7c3e1062d961d87c2b08fa70783eb203402d2adb7f5952d5fc3cb"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "b4301f3b8abba76a6be963a49a843a70c73465036d933ef04bb305b03ad8c791"
+   "sha256": "5a01697e4bdfdf1684012c18808915eb660e9a2925b8c19825ff9a45a4ab9cbc"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,15 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b97c32e60ab52f64abe44d4f4c6c5b2c6723961668dc60cf8debe06a7b7991af"
+   "sha256": "aad992de0b0103a6b63d2a3d4254695861b38441227d27f905b00bbb9a643724"
   },
   {
    "path": "js/cloth.js",
    "sha256": "8cc1bd90602f60a24f0f180d51dd5dedeab02730db1f43c6f89035963b303208"
+  },
+  {
+   "path": "js/color.js",
+   "sha256": "9c279e0caec5bebc3dce4298d41502b2950dc6899edb17e38c6ef47a1d74df68"
   },
   {
    "path": "js/cursor.js",
@@ -65,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "de8fcb13284518001bad7dd1af582d17dc3716d173d0bf42cf8d5b5dc9811fbb"
+   "sha256": "bc68881542ad8c4644d1ed1c72f90dab742dcf8619830bf88afd1c320ca71889"
   },
   {
    "path": "js/filecollab.js",
@@ -161,7 +165,7 @@
   },
   {
    "path": "js/theme.js",
-   "sha256": "4224532a62aac3314da6952190c632dcb6c3ea82d14101d93a4b1a2a16786c82"
+   "sha256": "44356c1b9d9e8d40cc990cb4a8b9aabc7b78c444a9dbc753309449bcba610692"
   },
   {
    "path": "js/touch.js",
