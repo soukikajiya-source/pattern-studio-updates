@@ -28,13 +28,14 @@ function bodyShade(F,m){if(!F||!F.sample||!m||!m.pos)return null;const P=m.pos,N
   return out}
 
 /* ---------- 肌のシェーダー：bodyMat の onBeforeCompile の最後に呼ぶ ---------- */
-const U={uSSS:{value:.4},uPore:{value:1},uAOk:{value:.7},uDbg:{value:0}};
+const U={uSSS:{value:.4},uPore:{value:1},uAOk:{value:.7},uDbg:{value:0},uHC:{value:99}};
 function skin(sh){Object.assign(sh.uniforms,U);
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aSk;attribute vec3 aRest;varying vec3 vSk;varying vec3 vRest;')
-    .replace('#include <begin_vertex>','#include <begin_vertex>\nvSk=aSk;vRest=aRest;');
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aSk;attribute vec3 aRest;attribute vec2 aHC;varying vec3 vSk;varying vec3 vRest;varying vec2 vHC;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nvSk=aSk;vRest=aRest;vHC=aHC;');
   let f=sh.fragmentShader;
+  /* スキャン顔をのせる時は、体の頭を首の所から上だけ消す */f=f.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vHC.y>uHC&&abs(vHC.x)<.13)discard;');
   f=f.replace('#include <common>',`#include <common>
-varying vec3 vSk;varying vec3 vRest;uniform float uSSS,uPore,uAOk,uDbg;
+varying vec3 vSk;varying vec3 vRest;varying vec2 vHC;uniform float uSSS,uPore,uAOk,uDbg,uHC;
 float avH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 vec3 avH3(vec3 p){return vec3(avH(p),avH(p+17.13),avH(p+41.7));}
 /* 毛穴：細胞模様（いちばん近い点までの距離）でくぼみを作る */

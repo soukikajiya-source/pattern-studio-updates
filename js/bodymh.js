@@ -100,7 +100,7 @@ function shape(o,M){
       if(y>ey-.14&&y<ey+.05&&z>ez-.06)wf[i]=Math.min(1,(z-(ez-.06))/.03)*Math.min(1,(ey+.05-y)/.03)}
     /* 胸の先・股：形は残して細かい突起だけ消す */
     const wn=new Float32Array(NB),yb=M.map(1.21);for(let i=0;i<NB;i++){const x=Math.abs(Y[i*3]),y=Y[i*3+1],z=Y[i*3+2];if(Math.abs(y-yb)<.08&&x>.02&&x<.17&&z>0)wn[i]=Math.min(1,(.08-Math.abs(y-yb))/.03);if(Math.abs(y-ins)<.07&&x<.06&&z>-.05)wn[i]=Math.min(1,(.07-Math.abs(y-ins))/.03)}
-    taubin(Y,w,Number(PS.body.smoothN??3));taubin(Y,wf,{mannequin:10,soft:5,natural:2}[o.faceLook]??Number(PS.body.faceN??10),true);taubin(Y,wn,30)
+    taubin(Y,w,Number(PS.body.smoothN??3));taubin(Y,wf,{mannequin:10,soft:5,natural:2,scan:2}[o.faceLook]??Number(PS.body.faceN??10),true);taubin(Y,wn,30)
     /* 口：唇のすき間を閉じる（男性の形などで口が開いて見えるのを防ぐ） */
     {const cx=(J.eyL[0]+J.eyR[0])/2,sc=Math.abs(J.eyL[0]-J.eyR[0])/2/.032,y0=-.096,Nb=20,has=new Uint8Array(Nb);
       for(let i=0;i<NB;i++){const fx=(Y[i*3]-cx)/sc,fy=(Y[i*3+1]-ey)/sc;if(Math.abs(fx)<.004&&fy>=y0&&fy<y0+Nb*.002&&Y[i*3+2]>ez-.06*sc)has[Math.floor((fy-y0)/.002)]=1}
