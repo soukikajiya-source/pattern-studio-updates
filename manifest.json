@@ -1,7 +1,7 @@
 {
- "version": "0.13.74",
+ "version": "0.13.77",
  "minShell": "0.5.0",
- "notes": "アバターの顔と髪をリール（CLO）に合わせて作り直し、3D画面をくっきり表示",
+ "notes": "女性アバターの顔を本物のスキャン顔に（Microsoft Rocketbox・MIT）、首と肌の色も合わせました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "e14c2f66f4786aaf9e9de2f79031517c8252df43c318fe14dfb5a30ae584a1ef"
+   "sha256": "3664b6a3b31426c96113d3a7f84522cace88c41af86de7ddfb213f0debca02e6"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "bdd4d1676211a2666cb58722c9d1bb6286e8ce9a18b5327af4ed4667bb7f27cf"
+   "sha256": "eea6304b39df8125813cfc15a2a680bc502252f9667423f4c42cd4ca47d1bed2"
   },
   {
    "path": "js/assist.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/biz.js",
-   "sha256": "3b65fd2950c223b0920085c860a0c8a970c704218a8658bb2dd352ecf58454e2"
+   "sha256": "d90d9ba2d8768b312113e3d896083440255bd6565afcc777bcf7f9d18c9e45d6"
   },
   {
    "path": "js/body.js",
@@ -45,15 +45,15 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "c1583def33a44b5ffa45f5645f2539ff7dda90a7ba756e28c094b08b3deacf88"
+   "sha256": "c4da9594ecaa3c0db5451809e72a53c2a2bbe98434718ee676589ac2a015a48a"
   },
   {
    "path": "js/changes.js",
-   "sha256": "192fef5f5fd5e081d23c4c12262ddcce48919853fffcb4dc18fc19f9bd889a67"
+   "sha256": "6ced9bc1bea7ddf6e36d0f5d83b12d8e24e92543ac9731d80479212530037176"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "8cc1bd90602f60a24f0f180d51dd5dedeab02730db1f43c6f89035963b303208"
+   "sha256": "6eef2c23139b8bf94e58f59160a5230854787ffe277aad5dd1207b21215cd2cf"
   },
   {
    "path": "js/color.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "3676e5ac6ad45d3d762ed7948ee7387422c8e9a9540c07f85acd7e62da4d21dd"
+   "sha256": "eee2f38cda5ee04202adb92f14c37a3b82858ae2789b65aa8b5ca4df10b92929"
   },
   {
    "path": "js/filecollab.js",
@@ -97,19 +97,19 @@
   },
   {
    "path": "js/keys.js",
-   "sha256": "5803960dca59fb33f92ec6df0106033bbbd29c8481644cbe1945098b0be1eae3"
+   "sha256": "8f22583645e1e7b6db9ef5f801ead643d6c3c3cc65dcdeb322a4735754dc638e"
   },
   {
    "path": "js/layers.js",
-   "sha256": "0ff8d08f5b97a69dc50861faaa734e07af298e50260a908d2cb7ac6b1857a09b"
+   "sha256": "c1ad05b80b59824a7fed4c28531d204f87487c8cb329ccb2484adbf7768b0959"
   },
   {
    "path": "js/library.js",
-   "sha256": "42fea720afb9b836636769999d1ce469e17dbf0fce220034319d3a670612aa0f"
+   "sha256": "75854a69f26d3fb6538987d8ddd44287b9bbf10306ad1893fea8eaa39b81ccd5"
   },
   {
    "path": "js/menu.js",
-   "sha256": "8c41bea11c94377ce312854ca70eb6b888eea74fc121ccd290a91933b787b294"
+   "sha256": "4251cc5ef0c3267cc6e6822d31d4b5e206bbcc2a38cb170862afaa5c5497120b"
   },
   {
    "path": "js/mhage.js",
@@ -134,6 +134,10 @@
   {
    "path": "js/mhuv.js",
    "sha256": "ea61e873b8ceec595feae6cb07e15a8844b48ad70c98e61e1804ffe3936c8789"
+  },
+  {
+   "path": "js/plugins.js",
+   "sha256": "6264d459510c74ebb92e050b13c052783bb3dd990b9d93fd818fef9a97104ebf"
   },
   {
    "path": "js/presets.js",
@@ -184,8 +188,32 @@
    "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
   },
   {
+   "path": "js/rbhead.js",
+   "sha256": "31c0e6c7cb9aa49f536d5721e9b6647d5baa760e6d0e820e393b163842699d37"
+  },
+  {
    "path": "js/avatarpro.js",
-   "sha256": "bbbc78e2382a175deff8ad527d419aa5621fa8a14c93d78090678d70093662f6"
+   "sha256": "0b28425546b75a6ad49db205dedf5c4e9e827c45a3648fde06f5b2cf2b80627c"
+  },
+  {
+   "path": "vendor/rb_f011_head.jpg",
+   "sha256": "168e1979fb5b7d3ba28ca085dcc843b1510c35c0cf87b18e546e2e512d29bc9e"
+  },
+  {
+   "path": "vendor/rb_f011_head_n.jpg",
+   "sha256": "f115d4cc93dfc8ae45cd6b7dd97377a609822b3989d602f60959817f64d0773e"
+  },
+  {
+   "path": "vendor/rb_f011_hair.jpg",
+   "sha256": "1fadf6b1e2fa2553f646c0826a8bd52e44e0b58a4a3a3612c29f32f43ec1e1be"
+  },
+  {
+   "path": "vendor/rb_f011_hair_a.png",
+   "sha256": "a1e2bafce189fc48edd182f0675d502293d507145f2562b4a686425cb0aa5576"
+  },
+  {
+   "path": "vendor/rocketbox-LICENSE.txt",
+   "sha256": "6abcb3c4b354f633b751ecbdbf6343b014b68645f9ca6fed529ab748d4f64857"
   }
  ]
 }

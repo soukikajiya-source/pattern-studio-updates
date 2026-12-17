@@ -69,7 +69,7 @@ const setKey=(id,c)=>{const a=app();if(!a)return;const x=all().find(y=>y.id===id
   if(c===x.def)delete k[id];else k[id]=c;
   for(const y of moved)if(y.def===''&&k[y.id]==='')delete k[y.id];
   save();if(moved.length)ps().toast(`「${disp(c)}」を「${moved.map(y=>y.label).join('」「')}」から外して、「${x.label}」に割り当てました`)};
-const save=()=>{const a=app();ps().store.set('opt',a.opt);rebuild();a.keysChanged&&a.keysChanged();draw()};
+const save=()=>{const a=app();ps().store.set('opt',a.opt);ps().store.set('keys',a.opt.keys||{});/* 保存できたか読み直して確かめる */try{const chk=JSON.parse(localStorage.getItem('ps2.opt')||'{}');if(JSON.stringify(chk.keys||{})!==JSON.stringify(a.opt.keys||{}))ps().toast('ショートカットを保存できませんでした');else ps().toast('ショートカットを保存しました')}catch(e){}rebuild();a.keysChanged&&a.keysChanged();draw()};
 addEventListener('keydown',e=>{
   if(REC){if(!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();
     if(isModKey(e)){REC.btn.textContent=(comboOf(e).replace(/[^⌃⌥⇧⌘]/g,'')||'')+'…';return}
