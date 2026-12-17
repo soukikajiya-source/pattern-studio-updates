@@ -1,5 +1,5 @@
 {
- "version": "0.13.73",
+ "version": "0.13.74",
  "minShell": "0.5.0",
  "notes": "アバターの顔と髪をリール（CLO）に合わせて作り直し、3D画面をくっきり表示",
  "files": [
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "6870f024d31717af7d709c9cf33b16283787eba4faee9e7665dfd01847e4eb5f"
+   "sha256": "e14c2f66f4786aaf9e9de2f79031517c8252df43c318fe14dfb5a30ae584a1ef"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "53b41f11cde3446cd8e66b1eb6ace67cd57978d8aa4f2667daf97de154e09d36"
+   "sha256": "bdd4d1676211a2666cb58722c9d1bb6286e8ce9a18b5327af4ed4667bb7f27cf"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "50f9453d096c124664aef609b1d6263458354398b3bf317dd455dc74b84348c2"
+   "sha256": "192fef5f5fd5e081d23c4c12262ddcce48919853fffcb4dc18fc19f9bd889a67"
   },
   {
    "path": "js/cloth.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/cursor.js",
-   "sha256": "ad10b5de33903d53386584e8fc051074ea8db4bd71e1e20ee3f8185c90e68068"
+   "sha256": "913dd4e8cea6cc60656a0d1939317d97036b2475e385d98a1b739364ed1b4f16"
   },
   {
    "path": "js/drafting.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "bc68881542ad8c4644d1ed1c72f90dab742dcf8619830bf88afd1c320ca71889"
+   "sha256": "3676e5ac6ad45d3d762ed7948ee7387422c8e9a9540c07f85acd7e62da4d21dd"
   },
   {
    "path": "js/filecollab.js",
