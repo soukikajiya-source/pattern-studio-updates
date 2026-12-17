@@ -334,13 +334,30 @@ function tabs(){const dock=$('#dock');if(!dock||$('#dtabs'))return;
   const render=()=>{for(let gi=0;gi<2;gi++){const g=GR[gi],tb=g.querySelector('.gtabs'),bd=g.querySelector('.gbody'),L=C.g[gi];if(L.length&&!L.includes(C.act[gi]))C.act[gi]=L[0];
       const nd=!t.querySelector('.ndot').hidden;tb.innerHTML=L.map(k=>`<button data-t="${k}" draggable="true" class="${C.act[gi]===k?'on':''}" title="${NM[k]}（ドラッグで上下の段へ移動・右クリックでメニュー）">${NM[k]}${k==='changes'&&nd?'<i class="ndot"></i>':''}</button>`).join('');
       for(const k of L){if(EL[k].parentNode!==bd)bd.appendChild(EL[k]);EL[k].hidden=C.act[gi]!==k}g.hidden=!L.length}
-    for(const k in EL)if(where(k)<0){EL[k].hidden=true;if(EL[k].parentNode!==GR[0].querySelector('.gbody'))GR[0].querySelector('.gbody').appendChild(EL[k])}
+    floats();for(const k in EL)if(where(k)<0&&!FL(k)){EL[k].hidden=true;if(EL[k].parentNode!==GR[0].querySelector('.gbody'))GR[0].querySelector('.gbody').appendChild(EL[k])}
     const both=C.g[0].length&&C.g[1].length;SP.hidden=!both;G0.style.flex=both?`${C.sp} 1 0`:'1 1 0';G1.style.flex=both?`${1-C.sp} 1 0`:'1 1 0';
     bar.querySelector('.dkic').innerHTML=[...C.g[0],...C.g[1]].map(k=>`<button data-t="${k}" title="${NM[k]}">${IC[k]}</button>`).join('');
     for(const k of [C.act[0],C.act[1]]){if(!k||EL[k].hidden)continue;if(k==='hist'&&PS.histInto){if(EL.hist.__draw)EL.hist.__draw();else PS.histInto(EL.hist)}if(k==='changes'){changes();t.querySelector('.ndot').hidden=true;if(PS.changes)X().store.set('seenVer',PS.changes.done[0].v)}}
     PS.dockDraw();layers()};
-  const show=k=>{if(!NM[k])return;let gi=where(k);if(gi<0){gi=k==='layers'?1:0;C.g[gi].push(k)}C.act[gi]=k;if(dock.classList.contains('off')&&dt)dt.click();save();X().store.set('dtab',k);render()};
-  PS.showPanel=show;PS.closePanel=k=>{const gi=where(k);if(gi<0)return;C.g[gi]=C.g[gi].filter(x=>x!==k);save();render()};PS.panelOpen=k=>where(k)>=0&&!EL[k].hidden;
+  /* イラレと同じ：パネルを切り離して（フローティング）好きな所に置ける。見出しをドラッグで移動、⇲ でドックに戻す */
+  const FL=k=>C.fl&&C.fl[k];const FW={};
+  function floats(){C.fl=C.fl||{};for(const k in FW)if(!FL(k)){FW[k].remove();delete FW[k]}
+    for(const k in C.fl){if(!NM[k]){delete C.fl[k];continue}let w=FW[k];const P=C.fl[k];if(!w){w=FW[k]=document.createElement('div');w.className='pfloat';w.dataset.k=k;w.innerHTML=`<div class="pfh"><span>${NM[k]}</span><button class="pfb" data-pf="dock" title="ドックに戻す">⇲</button><button class="pfb" data-pf="x" title="閉じる">×</button></div><div class="pfbody"></div>`;document.body.appendChild(w);
+        const hd=w.querySelector('.pfh');let dn=null;hd.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=w.getBoundingClientRect();dn={x:e.clientX-r.left,y:e.clientY-r.top};hd.setPointerCapture(e.pointerId);front(w);e.preventDefault()});
+        hd.addEventListener('pointermove',e=>{if(!dn)return;P.x=Math.max(0,Math.min(innerWidth-60,e.clientX-dn.x));P.y=Math.max(0,Math.min(innerHeight-30,e.clientY-dn.y));w.style.left=P.x+'px';w.style.top=P.y+'px'});hd.addEventListener('pointerup',()=>{if(dn){dn=null;save()}});
+        hd.addEventListener('dblclick',e=>{if(!e.target.closest('button'))dockBack(k)});
+        w.addEventListener('pointerdown',()=>front(w));w.querySelector('[data-pf=dock]').onclick=()=>dockBack(k);w.querySelector('[data-pf=x]').onclick=()=>{delete C.fl[k];save();render()};
+        new ResizeObserver(()=>{if(!w.isConnected)return;const r=w.getBoundingClientRect();if(r.width&&(Math.abs(r.width-P.w)>1||Math.abs(r.height-P.h)>1)){P.w=r.width;P.h=r.height;save()}}).observe(w)}
+      Object.assign(w.style,{left:P.x+'px',top:P.y+'px',width:(P.w||260)+'px',height:(P.h||340)+'px'});const bd=w.querySelector('.pfbody');if(EL[k].parentNode!==bd)bd.appendChild(EL[k]);EL[k].hidden=false;if(k==='hist'&&PS.histInto){if(EL.hist.__draw)EL.hist.__draw();else PS.histInto(EL.hist)}}}
+  let ZF=60;const front=w=>{w.style.zIndex=++ZF};
+  const dockBack=k=>{delete C.fl[k];const gi=k==='layers'?1:0;if(where(k)<0)C.g[gi].push(k);C.act[where(k)]=k;save();render()};
+  const floatOut=(k,x,y)=>{const gi=where(k);if(gi>=0)C.g[gi]=C.g[gi].filter(q=>q!==k);C.fl=C.fl||{};const r=EL[k].getBoundingClientRect();C.fl[k]={x:Math.max(0,Math.min(innerWidth-280,x??(innerWidth/2-140))),y:Math.max(0,Math.min(innerHeight-200,y??120)),w:Math.max(220,r.width||260),h:Math.min(innerHeight-80,Math.max(240,r.height||360))};save();render();FW[k]&&front(FW[k])};
+  PS.floatPanel=floatOut;PS.dockPanel=dockBack;
+  /* タブをドックの外へドラッグして放すと切り離す（イラレと同じ） */
+  document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('text/x-ptab')&&!e.target.closest?.('#dock,.dgrp'))e.preventDefault()});
+  document.addEventListener('drop',e=>{const k=e.dataTransfer&&e.dataTransfer.getData('text/x-ptab');if(!k||e.target.closest?.('#dock,.dgrp'))return;e.preventDefault();floatOut(k,e.clientX-40,e.clientY-12)});
+  const show=k=>{if(!NM[k])return;if(FL(k)){render();FW[k]&&front(FW[k]);return}let gi=where(k);if(gi<0){gi=k==='layers'?1:0;C.g[gi].push(k)}C.act[gi]=k;if(dock.classList.contains('off')&&dt)dt.click();save();X().store.set('dtab',k);render()};
+  PS.showPanel=show;PS.closePanel=k=>{if(FL(k)){delete C.fl[k];save();render();return}const gi=where(k);if(gi<0)return;C.g[gi]=C.g[gi].filter(x=>x!==k);save();render()};PS.panelOpen=k=>(where(k)>=0||!!FL(k))&&!EL[k].hidden;
   PS.dockReset=()=>{C=JSON.parse(JSON.stringify(DEF));save();render()};
   t.onclick=e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)};
   bar.addEventListener('click',e=>{const b=e.target.closest('.dkic [data-t]');if(b)show(b.dataset.t)});
@@ -349,9 +366,9 @@ function tabs(){const dock=$('#dock');if(!dock||$('#dtabs'))return;
     tb.addEventListener('dragstart',e=>{const b=e.target.closest('[data-t]');if(!b)return;e.dataTransfer.setData('text/x-ptab',b.dataset.t);e.dataTransfer.effectAllowed='move'});
     g.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('text/x-ptab')){e.preventDefault();g.classList.add('dtov')}});g.addEventListener('dragleave',e=>{if(!g.contains(e.relatedTarget))g.classList.remove('dtov')});
     g.addEventListener('drop',e=>{const k=e.dataTransfer.getData('text/x-ptab');g.classList.remove('dtov');if(!k)return;e.preventDefault();const gi=+g.dataset.g,from=where(k);C.g[from]=C.g[from].filter(x=>x!==k);const ob=e.target.closest('.gtabs [data-t]');const L=C.g[gi];const at=ob?L.indexOf(ob.dataset.t):L.length;L.splice(at<0?L.length:at,0,k);C.act[gi]=k;save();render()});
-    tb.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-t]');if(!b)return;e.preventDefault();const k=b.dataset.t,gi=where(k);document.querySelector('.lymenu')?.remove();const M=document.createElement('div');M.className='lymenu';M.innerHTML=`<button data-m="mv">${gi?'上の段へ移動':'下の段へ移動'}</button><button data-m="close">「${NM[k]}」を閉じる</button><hr><button data-m="reset">パネルの配置を元に戻す</button>`;document.body.appendChild(M);M.style.left=Math.min(innerWidth-M.offsetWidth-6,e.clientX)+'px';M.style.top=Math.min(innerHeight-M.offsetHeight-6,e.clientY)+'px';
+    tb.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-t]');if(!b)return;e.preventDefault();const k=b.dataset.t,gi=where(k);document.querySelector('.lymenu')?.remove();const M=document.createElement('div');M.className='lymenu';M.innerHTML=`<button data-m="mv">${gi?'上の段へ移動':'下の段へ移動'}</button><button data-m="fl">「${NM[k]}」を切り離す（別ウィンドウ）</button><button data-m="close">「${NM[k]}」を閉じる</button><hr><button data-m="reset">パネルの配置を元に戻す</button>`;document.body.appendChild(M);M.style.left=Math.min(innerWidth-M.offsetWidth-6,e.clientX)+'px';M.style.top=Math.min(innerHeight-M.offsetHeight-6,e.clientY)+'px';
       const close=()=>{M.remove();document.removeEventListener('pointerdown',out,true)},out=q=>{if(!M.contains(q.target))close()};setTimeout(()=>document.addEventListener('pointerdown',out,true));
-      M.onclick=q=>{const c=q.target.closest('[data-m]');if(!c)return;close();if(c.dataset.m==='mv'){C.g[gi]=C.g[gi].filter(x=>x!==k);C.g[1-gi].push(k);C.act[1-gi]=k;save();render()}if(c.dataset.m==='close')PS.closePanel(k);if(c.dataset.m==='reset')PS.dockReset()}})}
+      M.onclick=q=>{const c=q.target.closest('[data-m]');if(!c)return;close();if(c.dataset.m==='mv'){C.g[gi]=C.g[gi].filter(x=>x!==k);C.g[1-gi].push(k);C.act[1-gi]=k;save();render()}if(c.dataset.m==='close')PS.closePanel(k);if(c.dataset.m==='fl')floatOut(k,e.clientX-60,e.clientY+10);if(c.dataset.m==='reset')PS.dockReset()}})}
   /* 上下の境目をドラッグで大きさを変える */
   {let dn=null;SP.addEventListener('pointerdown',e=>{dn={y:e.clientY,sp:C.sp};SP.setPointerCapture(e.pointerId)});SP.addEventListener('pointermove',e=>{if(!dn)return;const H=G0.offsetHeight+G1.offsetHeight||1;C.sp=Math.max(.12,Math.min(.88,dn.sp+(e.clientY-dn.y)/H));G0.style.flex=`${C.sp} 1 0`;G1.style.flex=`${1-C.sp} 1 0`});SP.addEventListener('pointerup',()=>{if(dn){dn=null;save()}})}
   wirePanels(DRAW,EL);

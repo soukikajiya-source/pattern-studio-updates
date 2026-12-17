@@ -1,7 +1,7 @@
 {
- "version": "0.13.75",
+ "version": "0.13.76",
  "minShell": "0.5.0",
- "notes": "曲率ツール・長さ変更の起点・ずり落ち防止・3D正投影カメラ",
+ "notes": "厚み（衝突/レンダリング）・ファイルの処理の設定・保存ダイアログ・パネル切り離し・ライブラリ別ウィンドウ・プラグイン・ヘルプ",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "db21a48fac8bcf7f60704c259c3536b080308058f5821fccd90ea3907aca041a"
+   "sha256": "afe8884140c03b82b1b391668b4de7005a7cf74ee96e9932157ca3cc7d34b0c8"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d4accd9c1899e7385dab8dd6807ae8fec592031b7724ded8a776236492ec6c25"
+   "sha256": "83690cc90ce547bbc0539d6c64a27758b47d5bec0367ace576c1a5f176a0f9bd"
   },
   {
    "path": "js/assist.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/biz.js",
-   "sha256": "3b65fd2950c223b0920085c860a0c8a970c704218a8658bb2dd352ecf58454e2"
+   "sha256": "d90d9ba2d8768b312113e3d896083440255bd6565afcc777bcf7f9d18c9e45d6"
   },
   {
    "path": "js/body.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "0194d0ec2392fded3da6ed7f6e92ec671d7f0e522e5f088a475a00a20d3ef97b"
+   "sha256": "335baf887259266b0844619f851db35d2fd51240237b69520eda67dd293b6aaa"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "c62916cdbd8e912f4de5b64cecbfe8d76378e138d377b25a87ed5ff74dec1a5a"
+   "sha256": "6eef2c23139b8bf94e58f59160a5230854787ffe277aad5dd1207b21215cd2cf"
   },
   {
    "path": "js/color.js",
@@ -101,15 +101,15 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "1ee0b15e9f6509b72032d3eccc52104c338708ef772c4a4bced0be23a30d1ddc"
+   "sha256": "c1ad05b80b59824a7fed4c28531d204f87487c8cb329ccb2484adbf7768b0959"
   },
   {
    "path": "js/library.js",
-   "sha256": "42fea720afb9b836636769999d1ce469e17dbf0fce220034319d3a670612aa0f"
+   "sha256": "75854a69f26d3fb6538987d8ddd44287b9bbf10306ad1893fea8eaa39b81ccd5"
   },
   {
    "path": "js/menu.js",
-   "sha256": "8c41bea11c94377ce312854ca70eb6b888eea74fc121ccd290a91933b787b294"
+   "sha256": "4251cc5ef0c3267cc6e6822d31d4b5e206bbcc2a38cb170862afaa5c5497120b"
   },
   {
    "path": "js/mhage.js",
@@ -134,6 +134,10 @@
   {
    "path": "js/mhuv.js",
    "sha256": "ea61e873b8ceec595feae6cb07e15a8844b48ad70c98e61e1804ffe3936c8789"
+  },
+  {
+   "path": "js/plugins.js",
+   "sha256": "6264d459510c74ebb92e050b13c052783bb3dd990b9d93fd818fef9a97104ebf"
   },
   {
    "path": "js/presets.js",

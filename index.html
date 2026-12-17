@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Pattern Studio"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Pattern Studio</title>
 <style>
@@ -203,6 +203,8 @@ html:not(.showHint) #hint{display:none!important}
 .hpcur{color:var(--sel);font-size:12px;padding:4px 8px;font-weight:600}
 .schk{display:block;font-size:12px;padding:8px 10px;margin:6px 0;border:1px solid rgba(255,90,90,.55);border-left:4px solid #ff5a5a;border-radius:6px;background:rgba(255,90,90,.08)}.schh{display:flex;align-items:center;gap:6px;margin-bottom:4px}.schh i{width:10px;height:10px;border-radius:50%;flex:none}.schn{flex:1;font-size:13px;color:inherit!important}.schd{background:#ff5a5a;color:#fff;font-weight:700;padding:2px 8px;border-radius:10px;font-size:12px}.schl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}.schl b{font-size:13px}.schb{display:flex;flex-wrap:wrap;gap:4px}.schb .btn{font-size:11px;padding:3px 8px}.schw{background:#ff5a5a;color:#fff;font-weight:700;padding:6px 10px;border-radius:6px;font-size:12.5px}html.light .schk{background:#fff1f1}
 .libwrap{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:30}
+.pfloat{position:fixed;z-index:60;display:flex;flex-direction:column;background:var(--pane);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.35);resize:both;overflow:hidden;min-width:200px;min-height:140px}.pfh{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;cursor:move;font-size:12px;font-weight:600;border-bottom:1px solid var(--line);user-select:none}.pfh span{flex:1}.pfb{background:none;border:0;color:inherit;cursor:pointer;font-size:13px;padding:0 4px;opacity:.75}.pfb:hover{opacity:1}.pfbody{flex:1;overflow:auto;position:relative}.pfbody>.panel{position:static!important;display:block;height:100%;width:100%;max-height:none}
+.libwrap.libwin{inset:auto;left:0;top:0;width:0;height:0;background:none;display:block;z-index:28}.libwin .libbox{position:fixed;resize:both;min-width:320px;min-height:260px}.libwin .lib-head{cursor:move}.libwbtn{display:inline-flex;gap:4px}
 .libbox{width:min(1100px,94vw);height:min(760px,90vh);background:var(--pane);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .lib-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}.lib-head h2{margin:0 8px 0 0;font-size:17px}
 .lib-save{display:flex;gap:6px;flex:1;min-width:360px}.lib-save input{flex:1}.lib-head select{height:30px;background:var(--pane2);color:var(--ink);border:1px solid var(--line);border-radius:6px}
@@ -211,7 +213,7 @@ html:not(.showHint) #hint{display:none!important}
 .lf{display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--ink);text-align:left;padding:7px 9px;border-radius:6px;cursor:pointer;font-size:13px}
 .lf span{color:var(--mute);font-size:11px}.lf:hover{background:var(--pane2)}.lf.on{background:var(--pane2);box-shadow:inset 3px 0 0 var(--sel)}.lf.add{color:var(--mute);font-size:12px}.lf.danger{color:#f0776c}
 .lib-main{flex:1;overflow:auto;padding:12px 16px}.lib-tip{color:var(--mute);font-size:12px;margin:0 0 10px}
-.lib-multi{display:flex;align-items:center;gap:8px;background:var(--pane2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:10px;font-size:13px}
+.lib-multi[hidden]{display:none}.lib-multi{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--pane2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:10px;font-size:13px}
 .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .lc{position:relative;background:var(--pane2);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px}.lc.on{border-color:var(--sel)}
 .lck{position:absolute;left:8px;top:8px;z-index:1}.lth{height:130px;display:grid;place-items:center;background:var(--bg);border-radius:6px;overflow:hidden}.lth img{max-width:92%;max-height:92%}.lth span{color:var(--mute);font-size:12px}
@@ -606,6 +608,6 @@ html:is(.light,:not(.light)) #help3{font-size:10px!important;opacity:.55;backgro
 <script src="js/ai.js"></script>
 <script src="js/app.js"></script>
 <script src="js/imgtrace.js"></script><script src="js/touch.js"></script><script src="js/tpl.js"></script><script src="js/biz.js"></script><script src="js/i18n.js"></script><script src="js/assist.js"></script><script src="js/safety.js"></script><script src="js/fit.js"></script>
-<script src="js/changes.js"></script><script src="js/layers.js"></script><script src="js/menu.js"></script><script src="js/keys.js"></script><script src="js/color.js"></script><script src="js/help.js"></script><script src="js/filecollab.js"></script><script src="js/spec.js"></script>
+<script src="js/changes.js"></script><script src="js/layers.js"></script><script src="js/menu.js"></script><script src="js/plugins.js"></script><script src="js/keys.js"></script><script src="js/color.js"></script><script src="js/help.js"></script><script src="js/filecollab.js"></script><script src="js/spec.js"></script>
 </body>
 </html>
