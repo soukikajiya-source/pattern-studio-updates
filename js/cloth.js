@@ -266,7 +266,7 @@ function collide(S,F,fric){
     if(py<FY+.002){py=FY+.002;hit=true}
     if(!hit)continue;
     if(fric){const dx=px-x[i],dy=py-y[i],dz=pz-z[i],dl=Math.sqrt(dx*dx+dy*dy+dz*dz);
-      if(dl>1e-7){const nx=dx/dl,ny=dy/dl,nz=dz/dl,vx=px-ox[i],vy=py-oy[i],vz=pz-oz[i],vn=vx*nx+vy*ny+vz*nz,tx=vx-vn*nx,ty=vy-vn*ny,tz=vz-vn*nz,tl=Math.sqrt(tx*tx+ty*ty+tz*tz),fr=S.fr?S.fr[i]:1,lim=fric*fr*(dl+.00022*fr),s=tl<=lim?1:lim/tl;
+      if(dl>1e-7){const nx=dx/dl,ny=dy/dl,nz=dz/dl,vx=px-ox[i],vy=py-oy[i],vz=pz-oz[i],vn=vx*nx+vy*ny+vz*nz,tx=vx-vn*nx,ty=vy-vn*ny,tz=vz-vn*nz,tl=Math.sqrt(tx*tx+ty*ty+tz*tz),fr=S.fr?S.fr[i]:1,lim=fric*fr*(dl+.00022*fr)+(globalThis.__STICK??.00028)*fr,s=tl<=lim?1:lim/tl;/* 静止摩擦（マーベラスと同じく体に密着した所はずり落ちない）：ゆっくりした滑りは止める */
         ox[i]+=tx*s;oy[i]+=ty*s;oz[i]+=tz*s}}
     x[i]=px;y[i]=py;z[i]=pz}
 }

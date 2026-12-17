@@ -1,7 +1,7 @@
 {
- "version": "0.13.74",
+ "version": "0.13.75",
  "minShell": "0.5.0",
- "notes": "ガイドの編集・レイヤーの四角での移動・A の辺ドラッグ・3D の ⇧S とダブルクリック",
+ "notes": "曲率ツール・長さ変更の起点・ずり落ち防止・3D正投影カメラ",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2b6c07c95acd2814cc6cb87a19ef3123fded1f5f27ff28b137a92146389380fa"
+   "sha256": "d4accd9c1899e7385dab8dd6807ae8fec592031b7724ded8a776236492ec6c25"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "e9df0212379897c00586c530560f01593a323253e20de54222294a312730f707"
+   "sha256": "0194d0ec2392fded3da6ed7f6e92ec671d7f0e522e5f088a475a00a20d3ef97b"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "8cc1bd90602f60a24f0f180d51dd5dedeab02730db1f43c6f89035963b303208"
+   "sha256": "c62916cdbd8e912f4de5b64cecbfe8d76378e138d377b25a87ed5ff74dec1a5a"
   },
   {
    "path": "js/color.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "8d0a59ffb86959830748eb0ca5e0176a85a1344e62a9e0d64e388626c09d7677"
+   "sha256": "eee2f38cda5ee04202adb92f14c37a3b82858ae2789b65aa8b5ca4df10b92929"
   },
   {
    "path": "js/filecollab.js",

@@ -18,10 +18,11 @@ const autoH=(pts,i,closed)=>{const n=pts.length,p=pts[i];if(!p||!p.auto)return;c
   let dx=b.x-a.x,dy=b.y-a.y;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const la=Math.hypot(p.x-a.x,p.y-a.y)/3,lb=Math.hypot(b.x-p.x,b.y-p.y)/3;p.hi={x:-dx*la,y:-dy*la};p.ho={x:dx*lb,y:dy*lb};p.smooth=true};
 const autoAround=(P,i)=>{const n=P.pts.length;for(const j of [i-1,i,i+1])autoH(P.pts,(j+n)%n,true)};
 /* 描いている途中の ⌘Z：1つ前の点に戻る（イラレと同じ。描いたパスはそのまま） */E.drawUndo=()=>{if(pen&&pen.pts.length){pen.pts.pop();if(!pen.pts.length)pen=null;app.hint&&app.hint(pen?`点を1つ戻しました（残り ${pen.pts.length}）`:'描き始めに戻りました');render();return true}if(cdraft&&cdraft.pts.length){cdraft.pts.pop();if(!cdraft.pts.length)cdraft=null;render();return true}if(pre&&pre.k==='line'&&pre.click){pre=null;render();return true}return false};
-E.curveDone=()=>{if(!cdraft)return false;const d=cdraft;cdraft=null;if(d.pts.length<3){render();app.hint('点が3つ以上必要です');return true}
-  const pts=d.pts.map(p=>({x:p.x,y:p.y,auto:!p.corner}));pts.forEach((p,i)=>autoH(pts,i,true));const b=G.bbox(G.flat(pts));
-  app.apply(()=>{const P=PS.newPiece('パーツ'+(app.st.pieces.length+1),[],{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45});P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.auto){q.smooth=true;q.auto=true}return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});
-  app.hint('カーブでパーツを作りました。点をドラッグすると曲線がなめらかについてきます');return true};
+/* 曲率ツール（イラレと同じ）：最初の点をクリックで閉じたパーツ、Enter・Esc・ほかのツールでは開いたパス（線）のまま終わる */
+E.curveDone=(closed)=>{if(!cdraft)return false;const d=cdraft;cdraft=null;closed=closed===true;if(d.pts.length<(closed?3:2)){render();app.hint(closed?'点が3つ以上必要です':'点が2つ以上必要です');return true}
+  const pts=d.pts.map(p=>({x:p.x,y:p.y,auto:!p.corner}));pts.forEach((p,i)=>autoH(pts,i,closed));const b=G.bbox(G.flat(pts));
+  app.apply(()=>{const P=PS.newPiece((closed?'パーツ':'パス')+(app.st.pieces.length+1),[],closed?{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45}:{ox:b.x0,oy:b.y0,kind:'line',fabric:null,color:'none'});if(!closed){delete P.lines;P.open=true;P.no3d=true}P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.auto){q.smooth=true;q.auto=true}return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});
+  app.hint(closed?'曲率ツールで閉じたパーツを作りました':'曲率ツールで線（開いたパス）を作りました。最初の点をクリックすると閉じたパーツになります');return true};
 /* 辺をドラッグして曲げる（イラストレーターのセグメントのドラッグと同じ）：つかんだ位置 t の点がカーソルに来るよう両端のハンドルを動かす */
 const bendStart=(P,i,q,e)=>{const n=P.pts.length,a=P.pts[i],b=P.pts[(i+1)%n],l=local(P,q),c=G.curve(a,b)||[a,{x:a.x+(b.x-a.x)/3,y:a.y+(b.y-a.y)/3},{x:b.x+(a.x-b.x)/3,y:b.y+(a.y-b.y)/3},b];
   let bt=.5,bd=1e9;for(let k=1;k<40;k++){const t=k/40,u=1-t,x=u*u*u*c[0].x+3*u*u*t*c[1].x+3*u*t*t*c[2].x+t*t*t*c[3].x,y=u*u*u*c[0].y+3*u*u*t*c[1].y+3*u*t*t*c[2].y+t*t*t*c[3].y,d=(x-l.x)**2+(y-l.y)**2;if(d<bd){bd=d;bt=t}}
@@ -559,7 +560,7 @@ function down(e){
   if(tool==='adel'){if(!h.pt){drag={k:'marq',a:q,add:e.shiftKey};return}const P=pc(h.pt.dataset.p),i=+h.pt.dataset.i,id=P.pts[i].id;if(P.pts.length<=3){app.hint('3点より少なくはできません');return}
     /* イラレと同じ：縫い合わせ・ステッチの端になってる点でも消せる。端は近い隣の点へ付け替える */E.delAnchor(P,i);return}
   if(tool==='curve'){
-    if(cdraft){const f=cdraft.pts[0];if(cdraft.pts.length>=3&&Math.hypot(q.x-f.x,q.y-f.y)<9*px()){E.curveDone();return}
+    if(cdraft){const f=cdraft.pts[0];if(cdraft.pts.length>=3&&Math.hypot(q.x-f.x,q.y-f.y)<9*px()){E.curveDone(true);return}
       const p=snapPt(q,e);cdraft.pts.push({x:p.x,y:p.y,corner:e.altKey});drag={k:'cnew',i:cdraft.pts.length-1};render();return}
     if(h.hd){const P=pc(h.hd.dataset.p),i=+h.hd.dataset.i;delete P.pts[i].auto;drag={k:'hd',P,i,hk:h.hd.dataset.h,snap:JSON.stringify(app.st)};return}
     if(h.pt){const P=pc(h.pt.dataset.p),i=+h.pt.dataset.i,p=P.pts[i];if(P.locked){app.hint('このパーツはロックされています');return}
@@ -1118,7 +1119,7 @@ function closePen(open){const pen0=pen,pts=pen.pts;pen=null;
   if(open){if(pts.length<2){render();return}app.apply(()=>{const host=pieceAt(pts[0]);const O=PS.newPiece('線',[],{kind:'line',open:true,fabric:null,color:'none',lyr:host?host.lyr:undefined});delete O.lines;O.pts=pts.map(p=>{const q=G.P(p.x,p.y);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});app.hint('線（オープンパス）を作成しました');return}
   if(pts.length<3){render();return}const b=G.bbox(G.flat(pts));
   app.apply(()=>{const P=PS.newPiece('パーツ'+(app.st.pieces.length+1),[],{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45});P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});app.hint('パーツを作成しました')}
-E.chaining=()=>!!(pre&&pre.chain);E.isoEnd=()=>{const t=E.isoTool;E.isoTool=null;E.iso=null;if(t&&app.tool==='direct')app.setTool(t)};E.cancel=()=>{if(E.iso){E.isoEnd();app.hint('編集モードを終わりました')}else if(E.isoG&&app.grpIsoExit)app.grpIsoExit();app.connecting=null;pre=null;if(pen&&pen.pts.length>=2){closePen(true)}pen=null;cdraft=null;E.pivot=null;app.pending=null;app.multi=null;E.render()};
+E.chaining=()=>!!(pre&&pre.chain);E.isoEnd=()=>{const t=E.isoTool;E.isoTool=null;E.iso=null;if(t&&app.tool==='direct')app.setTool(t)};E.cancel=()=>{if(E.iso){E.isoEnd();app.hint('編集モードを終わりました')}else if(E.isoG&&app.grpIsoExit)app.grpIsoExit();app.connecting=null;pre=null;if(pen&&pen.pts.length>=2){closePen(true)}pen=null;if(cdraft&&cdraft.pts.length>=2)E.curveDone(false);cdraft=null;E.pivot=null;app.pending=null;app.multi=null;E.render()};
 E.nearNotch=q=>{const u=px();let bd=7*u,best=null;for(const Q of app.st.pieces){if(Q.hidden)continue;for(const N of Q.notches||[]){const g=G.atDist(Q,N.a,N.d);if(!g)continue;const d=Math.hypot(g.x+Q.ox-q.x,g.y+Q.oy-q.y);if(d<bd){bd=d;best={Q,N}}}}return best};E.zoomPct=(p,c)=>{const sv=document.getElementById('svg');if(!sv||!sv.clientWidth)return;const w=sv.clientWidth/(96/2.54)*100/p;E.zoom(w/E.view.w,c);render()};E.wrapT=wrapT;E.finishPen=()=>{if(pen)closePen(true)};E.penKey=e=>{if(!pen||!pen.pts.length||e.metaKey||e.ctrlKey||e.altKey)return false;const k=e.key;
   if(/^[0-9.]$/.test(k)){pen.typed=(pen.typed||'')+k;app.hint(`長さ ${pen.typed} cm（Enter で今の向きに点を置く・Backspace で消す）`);render();return true}
   if(k==='Backspace'&&pen.typed){pen.typed=pen.typed.slice(0,-1);render();return true}
