@@ -1,7 +1,7 @@
 {
- "version": "0.13.67",
+ "version": "0.13.68",
  "minShell": "0.5.0",
- "notes": "数値欄の計算式をイラレと同じに（全角・相対入力「/2」・単位まじり）",
+ "notes": "ショートカットを全部自分で設定できるように・ツールバーに塗りと線",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "0170b94d34e6751943e3f85ba39253fd64a750b43f1425661bbc8aebf0058ba9"
+   "sha256": "d120bb22d7d9b38d7184cd60665cf3b48e2ad511f240765c628a5e2dfe68f817"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "ab8e3cd9b68d6ac1685eb9af74ab161e2c364df3585d3c4ec436c1259d68dc7c"
+   "sha256": "c550445f1e658bb1e72d81c52c9dac59e42892d5dbc254a8b4443f79fd939dd5"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "41c69b4544897076a42d4c5477bb4f1c78b984dda92dfc3ca2a23cab481fe78d"
+   "sha256": "5bdc5ead337ad5130d16b5dd406a4764985772a218f3d0b2338174af23564756"
   },
   {
    "path": "js/cloth.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "177d09333cf17887be2511d7f9fd5ffdd5b049e670c819121950d6f6313e9cbe"
+   "sha256": "6762d565043324d3640a41e9777462b86ca97dda20cedc6852a4988ad485c670"
   },
   {
    "path": "js/filecollab.js",
@@ -92,6 +92,10 @@
    "sha256": "eac1f7697a1fa5c75f92728c5ab90b3fbc5d8e7b09ba3f5af0282a820fc28ccf"
   },
   {
+   "path": "js/keys.js",
+   "sha256": "f661723598ba7c2328a47170441a831069245b38ccf3630127c30077a3462fa8"
+  },
+  {
    "path": "js/layers.js",
    "sha256": "309cbdf1e7e74fb68cf037e5c271d49208b02ddc288138268317d7e856416b61"
   },
@@ -101,7 +105,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "9438404f3296c96f36d6af62b82fd60f58c09878717f7966bd809e732dba8047"
+   "sha256": "b9c35454b0297e4aee6cd9b3a1f3cef5ac704bc5e5b310d3159ba7ffeb630738"
   },
   {
    "path": "js/mhage.js",
