@@ -1,7 +1,7 @@
 {
- "version": "0.13.78",
+ "version": "0.13.79",
  "minShell": "0.5.0",
- "notes": "顔の種類を増やしました（スキャン顔：女性5人・男性3人）。顔の陰影を強めて立体的に",
+ "notes": "ガイド長方形の数値入力の不具合修正、基準点9マス、カーブで長さ合わせ、縮小表示でのスナップ、パーツなしで内部の形",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "69251bba8992f67efeb64210033d7277080d20afaa1e30fba159eb2b14f2470a"
+   "sha256": "37b5c442212139af1f397704d17af154b4b6a516aa600a4aa020228d91f14145"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "838814a07a92d2a04a2a25787d099d71979bd0ccbb9d8baf97636cef9c68abef"
+   "sha256": "0cf4410814a37385838cf5b8d510234c005d94547e90797c05f9db739369b0be"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "eee2f38cda5ee04202adb92f14c37a3b82858ae2789b65aa8b5ca4df10b92929"
+   "sha256": "bbca51409d940e1d3a910809bbda4e99109e6acb8e5beaa16273c79780d5cf62"
   },
   {
    "path": "js/filecollab.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "c1ad05b80b59824a7fed4c28531d204f87487c8cb329ccb2484adbf7768b0959"
+   "sha256": "96ef7a04597a09606abd83f877808b8cebdc2b3abcded714cfc4602685f62792"
   },
   {
    "path": "js/library.js",

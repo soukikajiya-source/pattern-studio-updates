@@ -73,7 +73,7 @@ const shPts=(Sh,P)=>{const cx=Sh.x+Sh.w/2+P.ox,cy=Sh.y+Sh.h/2+P.oy,rx=Sh.w/2,ry=
   else if(Sh.k==='ell'){for(const [sx,sy] of [[0,-1],[1,0],[0,1],[-1,0]])o.push({x:cx+sx*rx,y:cy+sy*ry,l:'アンカー',k:'m'})}else{const n=Sh.n||6,V=[];for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n;V.push({x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)})}V.forEach((v,k)=>{o.push({...v,l:'アンカー',k:'a'});const w=V[(k+1)%n];o.push({x:(v.x+w.x)/2,y:(v.y+w.y)/2,l:'中点',k:'m'})})}
   o.push({x:cx,y:cy,l:'中心',k:'c'});return o};E.shPts=shPts;
 function snapPt(q,e,skip,skipP){E.snapHit=null;E.alignG=null;/* イラレと同じ：Alt（複製）でも吸い付きは外さない */
-  const r=(+app.opt.snapTol||7)*px(),hit=(x,y,label)=>{E.snapHit={x,y,label};return{x,y,snapped:true}};
+  const ppc=1/Math.max(1e-6,px()),zb=ppc<8?Math.min(1.8,1+(8-ppc)/8):1,r=(+app.opt.snapTol||7)*zb*px(),hit=(x,y,label)=>{E.snapHit={x,y,label};return{x,y,snapped:true}};/* 縮小表示（1cm が 8px より小さい）では吸い付く範囲を最大 1.8 倍に広げて、小さく見ていてもしっかりスナップする */
   if(pen&&pen.pts.length>2){const f=pen.pts[0];if(Math.abs(f.x-q.x)<r&&Math.abs(f.y-q.y)<r)return{x:f.x,y:f.y,snapped:true,first:true}}
   if(app.opt.snap_pt!==false){let best=null;const tr=(x,y,l)=>{const d=Math.hypot(x-q.x,y-q.y);if(d<r&&(!best||d<best.d))best={x,y,l,d}};
     for(const P of app.st.pieces){if(P.hidden||P===skipP)continue;for(const p of P.pts){if(skip&&skip===p)continue;tr(p.x+P.ox,p.y+P.oy,'アンカー')}
@@ -1029,7 +1029,7 @@ function up(e){
   if(d.k==='scl'&&!d.moved){const P=d.P;app.dialog('拡大縮小',[['sx','横 (%)',100],['sy','縦 (%)',100]],v=>{const b=G.bbox(G.flat(P.pts));app.apply(()=>{scalePiece(P,JSON.parse(JSON.stringify(P)),{x:b.cx,y:b.cy},v.sx/100,v.sy/100);return true})})}
   if((d.k==='pt'||d.k==='pts'||d.k==='hd'||d.k==='cpt')&&d.moved)app.commit(d.snap,true);
   if(d.k==='penclose'){closePen();return}
-  if(d.k==='shape'&&pre.ish){const r=pre.r,tool=pre.ish;pre=null;const add=(x,y,w,h)=>{const c={x:x+w/2,y:y+h/2},hc=pieceAt(c),P=(hc&&canEdit(hc)?hc:null)||selP()||hc||nearestPiece(c);if(!P){app.hint('パーツがありません');return}
+  if(d.k==='shape'&&pre.ish){const r=pre.r,tool=pre.ish;pre=null;const add=(x,y,w,h)=>{const c={x:x+w/2,y:y+h/2},hc=pieceAt(c),P0=hc,P=P0&&!G.isLine(P0)?P0:null;/* パーツの中なら、そのパーツの内部の形。外なら布にならない線のオブジェクト */if(!P){/* パーツがなくても内部線（布にならない線のオブジェクト）として描ける */const k=tool==='irect'?'rect':tool==='iell'?'ell':'poly';let pts;if(k==='rect')pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(([a,b])=>G.P(a,b));else{const n=k==='ell'?8:(app.opt.polyN||6);pts=[];for(let i=0;i<n;i++){const an=-Math.PI/2+i*2*Math.PI/n;const q=G.P(c.x+w/2*Math.cos(an),c.y+h/2*Math.sin(an));if(k==='ell')q.auto=true;pts.push(q)}if(k==='ell')pts.forEach((q,i)=>autoH(pts,i,true))}app.apply(()=>{const O=PS.newPiece(k==='rect'?'内部の長方形':k==='ell'?'内部の楕円':'内部の多角形',[],{kind:'line',open:false,fabric:null,color:'none'});delete O.lines;O.pts=pts;O.open=false;app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});return}
       app.apply(()=>{const Sh={id:G.uid('is'),k:tool==='irect'?'rect':tool==='iell'?'ell':'poly',x:+(x-P.ox).toFixed(2),y:+(y-P.oy).toFixed(2),w:+w.toFixed(2),h:+h.toFixed(2)};if(Sh.k==='poly')Sh.n=app.opt.polyN||6;(P.shapes||(P.shapes=[])).push(Sh);app.select({type:'ishape',p:P.id,s:Sh.id});return true})};
     if(r.w<1&&r.h<1){app.dialog(tool==='irect'?'内部の長方形':tool==='iell'?'内部の楕円':'内部の多角形',[['w','幅 (cm)',10],['h','高さ (cm)',tool==='irect'?12:10]],v=>add(r.x-v.w/2,r.y-v.h/2,+v.w,+v.h));render();return}
     add(r.x,r.y,r.w,r.h);render();return}
