@@ -28,7 +28,7 @@ function bodyShade(F,m){if(!F||!F.sample||!m||!m.pos)return null;const P=m.pos,N
   return out}
 
 /* ---------- 肌のシェーダー：bodyMat の onBeforeCompile の最後に呼ぶ ---------- */
-const U={uSSS:{value:.65},uPore:{value:1},uAOk:{value:.7},uDbg:{value:0}};
+const U={uSSS:{value:.4},uPore:{value:1},uAOk:{value:.7},uDbg:{value:0}};
 function skin(sh){Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aSk;attribute vec3 aRest;varying vec3 vSk;varying vec3 vRest;')
     .replace('#include <begin_vertex>','#include <begin_vertex>\nvSk=aSk;vRest=aRest;');
@@ -240,5 +240,5 @@ float kk(vec3 T,vec3 H,float e){float d=dot(T,H);return pow(sqrt(max(0.,1.-d*d))
     float nl=clamp(dot(Nn,Ll)*.5+.5,0.,1.);float R=kk(T1,Hh,70.)*.5;float TRT=kk(T2,Hh,18.)*(.5+.7*sN1(vHU.x*20.));
     float bk=gl_FrontFacing?1.:.25;outgoingLight+=(vec3(1.,.97,.93)*R+uHC*TRT*.9)*mix(.3,1.,nl)*(.55+.45*sv)*bk;}
 #include <output_fragment>`)}
-PS.avp={shellHair,shellMode:true,shoe,shoeTex,cap,hair,clump,bodyShade,skin,skinU:U,sharpenNormals,ss};
+PS.avp={shellHair,shoe,shoeTex,cap,hair,clump,bodyShade,skin,skinU:U,sharpenNormals,ss};
 })();
