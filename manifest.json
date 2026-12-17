@@ -1,7 +1,7 @@
 {
- "version": "0.13.66",
+ "version": "0.13.67",
  "minShell": "0.5.0",
- "notes": "3Dペン・ダーツ/タック・複数縫製・アイロン・縫い線の改善／着たまま再起動・重ね着の通り抜け防止・パンツを脚ごとに・画像トレース",
+ "notes": "数値欄の計算式をイラレと同じに（全角・相対入力「/2」・単位まじり）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "695af9712aa6001afe375daa3dce31bcc82baf567b51a023ff6d1c36ce462e60"
+   "sha256": "ab8e3cd9b68d6ac1685eb9af74ab161e2c364df3585d3c4ec436c1259d68dc7c"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6a8bf2593c82fc39ff1861ad7e420bf300fe891ddcaab9fd7035ea7c4071749c"
+   "sha256": "41c69b4544897076a42d4c5477bb4f1c78b984dda92dfc3ca2a23cab481fe78d"
   },
   {
    "path": "js/cloth.js",

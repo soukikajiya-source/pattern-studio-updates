@@ -451,23 +451,33 @@ app.toolList=()=>TL.slice();/* 定規の原点（イラレと同じ：定規の�
 /* 見やすさ：言語・大きさ・ハイコントラスト・タッチ用の大きいボタン */app.a11y=()=>{const o=app.opt,h=document.documentElement,z=+o.uiScale||1;h.classList.toggle('hc',!!o.hc);h.classList.toggle('bigui',!!o.bigUI);if(window.desktop&&window.desktop.setZoom)window.desktop.setZoom(z);else h.style.zoom=z===1?'':z;if(PS.i18n)PS.i18n.set(o.lang||'ja')};setTimeout(()=>app.a11y(),500);app.uLabel=()=>UL[app.unit()];
 app.fmtN=(cm,extra)=>{const u=app.unit(),d=UD[u]+(extra||0);return (+(cm*UF[u]).toFixed(d)).toString()};
 app.fmtL=(cm,extra)=>app.fmtN(cm,extra)+' '+app.uLabel();
-/* 数値欄の計算式（イラレと同じ）：50+2・120/4・30*2・(10+5)*2。単位つきの数（5mm＋2cm）も混ぜられる。tok(n,単位) で各数を換算 */
-app.evalExpr=(str,tok)=>{const src=String(str).replace(/[×＊]/g,'*').replace(/[÷／]/g,'/').replace(/[＋]/g,'+').replace(/[－−ー]/g,'-').replace(/,/g,'.').replace(/\s+/g,'');let i=0;
+/* 数値欄の計算式（イラレと同じ）：50+2・120/4・30*2・(10+5)*2。単位つきの数（5mm＋2cm）も混ぜられる。tok(n,単位) で各数を換算
+   全角の数字・記号（５０／２・（１０＋５）×２）や x（30x2）、演算子の前後のスペースもそのまま使える */
+const exprNorm=str=>String(str).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[×＊✕]/g,'*').replace(/[÷／]/g,'/').replace(/＋/g,'+').replace(/[－−ー–—]/g,'-').replace(/（/g,'(').replace(/）/g,')').replace(/[．。]/g,'.').replace(/[，、]/g,',').replace(/(\d)\s*,\s*(?=\d)/g,'$1.').replace(/([\d.)])\s*[xX]\s*(?=[\d.(])/g,'$1*').replace(/\s+/g,'');
+app.evalExpr=(str,tok)=>{const src=exprNorm(str);let i=0;
   const num=()=>{const m=src.slice(i).match(/^(\d*\.?\d+)(cm|mm|m|inch|in|"|px|pt)?/i);if(!m)throw 0;i+=m[0].length;return tok?tok(+m[1],(m[2]||'').toLowerCase()):+m[1]};
   const atom=()=>{if(src[i]==='-'){i++;return-atom()}if(src[i]==='+'){i++;return atom()}if(src[i]==='('){i++;const v=add();if(src[i]!==')')throw 0;i++;return v}return num()};
   const mul=()=>{let v=atom();while(src[i]==='*'||src[i]==='/'){const o=src[i++],r=atom();v=o==='*'?v*r:v/r}return v};
   const add=()=>{let v=mul();while(src[i]==='+'||src[i]==='-'){const o=src[i++],r=mul();v=o==='+'?v+r:v-r}return v};
-  try{const v=add();if(i!==src.length||!isFinite(v))return null;return v}catch(e){return null}};
-const isExpr=v=>/\d\s*[-+*/×÷＋－＊／]\s*[\d(.]|^\(/.test(String(v).trim());
+  try{if(!src)return null;const v=add();if(i!==src.length||!isFinite(v))return null;return v}catch(e){return null}};
+/* 式かどうか：演算子が2つの値の間にある・かっこで始まる・全角の数字や記号が入っている・「*2」「/2」「+5」のように演算子で始まる（今の値に対して計算） */
+const isExpr=v=>{const s=exprNorm(v);return /[\d.)a-z"]\s*[-+*/]\s*[-+\d(.]/i.test(s)||/^\(/.test(s)||/^[*/+]/.test(s)||s!==String(v).trim()};
+/* イラレと同じ相対入力：「*2」「/2」「+5」と打つと、欄に入っていた値に対して計算（-5 はふつうのマイナスの数） */
+const exprRel=(inp,str)=>{const s=exprNorm(str);if(!/^[*/+]/.test(s))return str;const pv=inp.dataset.prev;if(pv==null||pv===''||isExpr(pv)&&!/^-?[\d.]+\s*[a-z"]*$/i.test(pv.trim()))return str;return '('+pv+')'+s};
 /* すべての数値欄を計算式が打てる欄にする（↑↓で増減も残す） */
 function exprInputs(root){for(const inp of (root||document).querySelectorAll('input[type=number]')){inp.type='text';inp.inputMode='decimal';inp.dataset.num='1'}}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=number]'))exprInputs(n.parentNode);else if(n.querySelector&&n.querySelector('input[type=number]'))exprInputs(n)}}).observe(document.documentElement,{childList:true,subtree:true});
 setTimeout(()=>exprInputs(document),0);
-const exprFix=inp=>{if(!inp||inp.tagName!=='INPUT'||(inp.type!=='text'&&inp.type!=='number')||!isExpr(inp.value))return;if(inp.dataset.u){const v=app.parseL(inp.value);if(v!=null)inp.value=app.fmtN(v,2);return}
-  if(!inp.dataset.num&&!inp.closest('.row,.cbar,.dlg,.nu'))return;const v=app.evalExpr(inp.value);if(v!=null)inp.value=+v.toFixed(4)};
+const exprIn=inp=>inp&&inp.tagName==='INPUT'&&(inp.type==='text'||inp.type==='number')&&(inp.dataset.num||inp.dataset.u||inp.inputMode==='decimal'||inp.inputMode==='numeric'||(inp.closest('.row,.cbar,.dlg,.nu')&&/^\s*-?\d*\.?\d+\s*$/.test(inp.dataset.prev||'')));/* 名前やメモの欄（「2-1」など）は計算しない */
+/* 欄に入ったときの値を覚えておく（相対入力と、式がまちがっていたときに戻す用） */
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&(t.type==='text'||t.type==='number'))t.dataset.prev=t.value},true);
+const exprFix=inp=>{if(!exprIn(inp))return;const raw=inp.value;if(!isExpr(raw))return;const str=exprRel(inp,raw);
+  if(inp.dataset.u){const v=app.parseL(str);if(v!=null){inp.value=app.fmtN(v,2);inp.dataset.prev=inp.value}else toast('計算できない式です：例 50+2・120/4・5mm+2cm');return}
+  const v=app.evalExpr(str);if(v!=null){inp.value=+v.toFixed(4);inp.dataset.prev=inp.value}else if(inp.dataset.num)toast('計算できない式です：例 50+2・120/4・(10+5)*2')};
+app.exprFix=exprFix;
 document.addEventListener('change',e=>exprFix(e.target),true);
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter')exprFix(t);if(t&&t.dataset&&t.dataset.num&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!isNaN(+t.value)){e.preventDefault();const st=+(t.getAttribute('step'))||1,k=e.shiftKey?10:1,mn=t.getAttribute('min'),mx=t.getAttribute('max');let v=+t.value+(e.key==='ArrowUp'?st:-st)*k;if(mn!=null&&mn!=='')v=Math.max(+mn,v);if(mx!=null&&mx!=='')v=Math.min(+mx,v);t.value=+v.toFixed(4);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}},true);
-app.parseL=str=>{if(isExpr(str)){const v=app.evalExpr(str,(n,u)=>{if(!u)u=app.unit();if(u==='m')return n*100;if(u==='inch'||u==='"')u='in';return n/UF[u]});return v}const m=String(str).trim().replace(/,/g,'.').match(/^(-?\d*\.?\d+)\s*(cm|mm|m|inch|in|"|px|pt)?$/i);if(!m)return null;const n=+m[1];let u=(m[2]||'').toLowerCase();
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.isComposing)exprFix(t);if(t&&t.dataset&&t.dataset.num&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!e.isComposing){exprFix(t);if(t.value.trim()===''||isNaN(+t.value))return;e.preventDefault();const st=+(t.getAttribute('step'))||1,k=e.shiftKey?10:1,mn=t.getAttribute('min'),mx=t.getAttribute('max');let v=+t.value+(e.key==='ArrowUp'?st:-st)*k;if(mn!=null&&mn!=='')v=Math.max(+mn,v);if(mx!=null&&mx!=='')v=Math.min(+mx,v);t.value=+v.toFixed(4);t.dataset.prev=t.value;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}},true);
+app.parseL=str=>{if(str==null)return null;if(isExpr(str)){const v=app.evalExpr(str,(n,u)=>{if(!u)u=app.unit();if(u==='m')return n*100;if(u==='inch'||u==='"')u='in';return n/UF[u]});return v}const m=exprNorm(str).match(/^(-?\d*\.?\d+)(cm|mm|m|inch|in|"|px|pt)?$/i);if(!m)return null;const n=+m[1];let u=(m[2]||'').toLowerCase();
   if(!u)u=app.unit();if(u==='m')return n*100;if(u==='inch'||u==='"')u='in';return n/UF[u]};
 const unitize=root=>{if(!root)return;const u=app.unit(),L=UL[u];for(const inp of root.querySelectorAll('input[type=number],input[data-num]')){if(inp.dataset.u)continue;
   const row=inp.closest('.row'),lab=row&&row.querySelector('label'),sp=inp.parentNode.querySelector(':scope>span');
@@ -716,7 +726,7 @@ app.avPanel=()=>{let h=`<h2>アバター編集</h2><p class="note">寸法を変�
   $('#avpanel').innerHTML=h};
 /* スライダーと数字の欄を連動（スライダーは動かしている間は数字だけ、離したら反映） */document.addEventListener('input',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('nr')){const n=t.parentNode.querySelector('input[type=number]');if(n)n.value=t.value}else if(t.type==='number'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('nur')){const r=t.parentNode.querySelector('.nr');if(r&&t.value!=='')r.value=t.value}},true);
 function onPanel(e,final){
-  const t=e.target,k=t.dataset.k;if(!k||!final)return;if(t.type==='number'&&(t.value===''||isNaN(+t.value)))return;if(t.dataset.u&&app.parseL(t.value)==null){toast('数字（と単位）を入れてください：例 5mm');return}const v=t.dataset.u?+app.parseL(t.value).toFixed(4):t.type==='checkbox'?t.checked:t.type==='range'||t.type==='number'?+t.value:t.value;
+  const t=e.target,k=t.dataset.k;if(!k||!final)return;const isN=t.type==='number'||(t.dataset.num&&!t.dataset.u);if(isN&&(t.value.trim()===''||isNaN(+t.value))){if(t.dataset.prev!=null&&!isNaN(+t.dataset.prev))t.value=t.dataset.prev;return}if(t.dataset.u&&app.parseL(t.value)==null){toast('数字（と単位）を入れてください：例 5mm');return}const v=t.dataset.u?+app.parseL(t.value).toFixed(4):t.type==='checkbox'?t.checked:t.type==='range'||isN?+t.value:t.value;
   if(t.type==='range'){const o=t.parentNode.querySelector('output');if(o)o.textContent=(+v).toFixed(+t.step<1?(+t.step<.1?2:1):0)+o.textContent.replace(/^[-\d.]+/,'')}
   if(k==='doc.style'){app.apply(()=>{app.st.doc=app.st.doc||{};app.st.doc.style=String(v).trim();if(!app.st.doc.style)delete app.st.doc.style;return true});return}
   if(k.startsWith('tf.')){const P=piece(app.sel.p);if(!P||P.locked)return;const kk=k.slice(3),b=G.bbox(G.flat(P.pts)),val=+v;
