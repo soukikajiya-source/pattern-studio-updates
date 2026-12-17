@@ -1,7 +1,7 @@
 {
- "version": "0.13.62",
+ "version": "0.13.73",
  "minShell": "0.5.0",
- "notes": "アバターを1から作り直し（CLO風の髪・肌の色合わせ・8頭身）、3D画面をくっきり表示",
+ "notes": "アバターの顔と髪をリール（CLO）に合わせて作り直し、3D画面をくっきり表示",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,15 +21,15 @@
   },
   {
    "path": "index.html",
-   "sha256": "59424458b1ab7d6f7f653665058e00506a1a667c1e1af7b3cc4d7053dd173fdb"
+   "sha256": "6870f024d31717af7d709c9cf33b16283787eba4faee9e7665dfd01847e4eb5f"
   },
   {
    "path": "js/ai.js",
-   "sha256": "1531c8b318a53b908a79ea8010f74f52d3456a097008ad9954b1b53f8ce9f10c"
+   "sha256": "4991613e72e6d8487e5ccfacea5d0919fb49067f507bebe2f70c9655aadbcbca"
   },
   {
    "path": "js/app.js",
-   "sha256": "1ae338ffb7f08c3fc4297b3209c513e4e4bbe3228151ef433137478fa4cdf146"
+   "sha256": "53b41f11cde3446cd8e66b1eb6ace67cd57978d8aa4f2667daf97de154e09d36"
   },
   {
    "path": "js/assist.js",
@@ -45,15 +45,19 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "0a06c8bc0b1ca8a5d5c83c93d59c28eaefb7a90294c91a6535e6a9f797d8d175"
+   "sha256": "c1583def33a44b5ffa45f5645f2539ff7dda90a7ba756e28c094b08b3deacf88"
   },
   {
    "path": "js/changes.js",
-   "sha256": "e8f56dd22db71112e96af44c15a831e14de7dfffdeb82679f28e4bcfd724e546"
+   "sha256": "50f9453d096c124664aef609b1d6263458354398b3bf317dd455dc74b84348c2"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "55c73db16e884228a54bc8db8491054bc3c609e7ce6bd2748d2aab94dd62cbf5"
+   "sha256": "8cc1bd90602f60a24f0f180d51dd5dedeab02730db1f43c6f89035963b303208"
+  },
+  {
+   "path": "js/color.js",
+   "sha256": "9c279e0caec5bebc3dce4298d41502b2950dc6899edb17e38c6ef47a1d74df68"
   },
   {
    "path": "js/cursor.js",
@@ -61,11 +65,11 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "67f0cc1bd8f429f3e760ba9343c219e79d1ad90c8c4a226093382f341baaf956"
+   "sha256": "d5e5ed25b91b2345de69274c150ad598c7717fb77531e98e334e8686bf1f5264"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "e4d6a9f54b196825950fe2544eb3ad9afa0fca06bb5974abc247220eb2f236fe"
+   "sha256": "bc68881542ad8c4644d1ed1c72f90dab742dcf8619830bf88afd1c320ca71889"
   },
   {
    "path": "js/filecollab.js",
@@ -77,7 +81,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "5dc55a1dab2091ff9e4ce1edcf6be3de5f496fb03b2c6fdc3588b866c156e27e"
+   "sha256": "1737bf044d41e5a249ab269ba53990988191692e0be2785bd740c3db169a753b"
   },
   {
    "path": "js/help.js",
@@ -88,8 +92,16 @@
    "sha256": "826079648363349cf296e499da376cd77ece99b3058e2a710779acfd394c9c54"
   },
   {
+   "path": "js/imgtrace.js",
+   "sha256": "eac1f7697a1fa5c75f92728c5ab90b3fbc5d8e7b09ba3f5af0282a820fc28ccf"
+  },
+  {
+   "path": "js/keys.js",
+   "sha256": "5803960dca59fb33f92ec6df0106033bbbd29c8481644cbe1945098b0be1eae3"
+  },
+  {
    "path": "js/layers.js",
-   "sha256": "1de9f4180d688525b79316c5ebfb9bd143e142c51dea3e5a56b4d002e51a34b8"
+   "sha256": "0ff8d08f5b97a69dc50861faaa734e07af298e50260a908d2cb7ac6b1857a09b"
   },
   {
    "path": "js/library.js",
@@ -97,7 +109,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "fd3c4088ddb207dc9763b1c0a11023086fe631d8bcbb172374da61ce099d843f"
+   "sha256": "8c41bea11c94377ce312854ca70eb6b888eea74fc121ccd290a91933b787b294"
   },
   {
    "path": "js/mhage.js",
@@ -125,11 +137,11 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "19a72b6e40e1eb9942e7841d1e8455e23223922dda3f4244c7fa2f59221898e8"
+   "sha256": "79223a7a4c506c9aae31c7ce841ae31368656be7a75fa71b5f30765e8a071231"
   },
   {
    "path": "js/pro.js",
-   "sha256": "205a51ab8f47941c8a0956438cd69f81ad40a5f699cdd08a654557445ee8ed5b"
+   "sha256": "0ca27a76de93abd37db0ad58cdc35920bc56f784d82214d98819cf219767f664"
   },
   {
    "path": "js/roles.js",
@@ -148,8 +160,12 @@
    "sha256": "74ebf8892eb9da0a339b0f5384a2d431752eee0a9aed6360ebe2cdd3e030a565"
   },
   {
+   "path": "js/text.js",
+   "sha256": "87250c40811fc86dcf60ff70b549b6022c30fad6998b874fbd6bd5ff323f6852"
+  },
+  {
    "path": "js/theme.js",
-   "sha256": "4224532a62aac3314da6952190c632dcb6c3ea82d14101d93a4b1a2a16786c82"
+   "sha256": "44356c1b9d9e8d40cc990cb4a8b9aabc7b78c444a9dbc753309449bcba610692"
   },
   {
    "path": "js/touch.js",
@@ -169,7 +185,7 @@
   },
   {
    "path": "js/avatarpro.js",
-   "sha256": "2f44b158f1b33127d763a4323fd6dbe1dde1cb9c96e42f877d96a85164dd0dde"
+   "sha256": "bbbc78e2382a175deff8ad527d419aa5621fa8a14c93d78090678d70093662f6"
   }
  ]
 }

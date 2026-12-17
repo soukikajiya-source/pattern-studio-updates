@@ -33,8 +33,8 @@ function pants(){
   const c='#3b4250',FLc=[[0,0],[16.5,0],[23,18],[21.5,58],[20,96],[0,96],[-1,58],[-4.5,26],[-1.5,20.5],[0,14]],BRc=[[0,-2.5],[17.5,0],[25,19],[23,58],[22,96],[-2,96],[-3,58],[-9.5,26.5],[-3,22],[-.5,15]];
   const mir=a=>a.map(([x,y])=>[-x,y]).reverse();
   const o={top:1.045,ax:0,color:c,fabric:'denim'};
-  const FL=piece('前パンツ（左）',FLc,{...o,ox:-26,slot:'front'}),FR=piece('前パンツ（右）',mir(FLc),{...o,ox:-58,slot:'front'});
-  const BR=piece('後ろパンツ（右）',BRc,{...o,ox:58,slot:'back'}),BL=piece('後ろパンツ（左）',mir(BRc),{...o,ox:26,slot:'back'});
+  const FL=piece('前パンツ（左）',FLc,{...o,ox:-26,slot:'front',leg:'L'}),FR=piece('前パンツ（右）',mir(FLc),{...o,ox:-58,slot:'front',leg:'R'});
+  const BR=piece('後ろパンツ（右）',BRc,{...o,ox:58,slot:'back',leg:'R'}),BL=piece('後ろパンツ（左）',mir(BRc),{...o,ox:26,slot:'back',leg:'L'});
   const m=(x,y)=>[-x,y],S=(a,b)=>({id:G.uid('s'),a,b,rev:null});
   const seams=[
     S(span(FL,[16.5,0],[20,96]),span(BL,m(17.5,0),m(22,96))),   /* 脇（左） */
