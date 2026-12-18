@@ -1,5 +1,5 @@
 {
- "version": "0.13.88",
+ "version": "0.13.89",
  "minShell": "0.5.0",
  "notes": "首のつなぎ目を自然に、太ももの外側の盛り上がりをなめらかに",
  "files": [
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "073c21802a442466be2ad8eb28c600537d765e49fb18236fa1f50ecb3046b7b8"
+   "sha256": "973576000a69289856052aed50790c2bf6c8eafe0987421c528293682633bf3a"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "e76319b88f1906d5696330254e4aaf0cce83a9d005831f64fe044dc9436dab35"
+   "sha256": "3119459298f1c515bacf9a10f2a39d718ccdb04b003e4280d1d593ff052f657b"
   },
   {
    "path": "js/cloth.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "b4054a6abaf907ace15514f94bb0b1b283ab18396420b374520559b500f5e243"
+   "sha256": "12154906469c283a3bb33aae58360325ab967786e4b47bd02c2c83f4db7e8c96"
   },
   {
    "path": "js/library.js",
