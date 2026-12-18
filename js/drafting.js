@@ -86,7 +86,7 @@ const snapW=(q,e)=>{const na=I().nearAnchor(q,9);if(na){const P=na.P,p=P.pts[na.
   /* 内部線の端 */const r=9*px();for(const P of st().pieces){if(!vis(P))continue;for(const L of P.lines||[])for(const k of ['a','b']){const w=W(P,L[k]);if(Math.hypot(w.x-q.x,w.y-q.y)<r)return{x:w.x,y:w.y,ref:{p:P.id,l:L.id,e:k,x:w.x,y:w.y}}}}
   const s=I().snapPt?I().snapPt(q,e||{}):q;return{x:s.x,y:s.y,ref:{x:+s.x.toFixed(3),y:+s.y.toFixed(3)}}};
 /* ===== ヒント ===== */
-const HINT={pjoin:'パターン修正（突き合わせ）：1本目の辺をクリック → くっつけたい相手の辺をクリック。2本目のパーツが回って辺どうしがくっつきます',lentool:'レングス：辺か内部線をクリックで長さを表示・数字で変更（形はそのまま伸び縮み・Altで終点側を固定）',
+const HINT={pjoin:'パターン修正（突き合わせ）：くっつける辺をクリック（同じパーツの辺は続けてクリックで足す）→ Enter → 相手の辺をクリック → Enter。1本ずつなら辺→相手の辺のクリックだけですぐくっつきます。くっつけた後 Enter で元の位置に戻す',lentool:'レングス：辺か内部線をクリックで長さを表示・数字で変更（形はそのまま伸び縮み・Altで終点側を固定）',
   notchN:'数値で合印：辺をクリック → 始点／終点／真ん中からの距離と本数を入力',
   notch:'合印：辺の上でクリック（端・真ん中に吸い付く・Shiftで1cm刻み）・プロパティで形（T・V など）を変更',
   hline:'ハンドルライン：ハンドルのあるアンカーをクリックでハンドルの向きに内部線を引く（Altで反対向きにも）',
@@ -168,14 +168,22 @@ function svg(c){const A=app(),S=st(),u=c.u,sw=c.sw,fs=c.fs;let s=pjSvg(c);const 
 
 /* ===== パターン修正（突き合わせ）：1本目の辺→2本目の辺をクリックすると、2本目のパーツが回って1本目の辺にくっつく。
    くっついたまま縫い目をまたぐ線を直して、Enter で元の位置へ戻す（直した形はそのまま）・Esc でこのまま置く ===== */
-let PJ=null,PJdone=null;
-const pjEnds=s=>{const P=s.P,n=P.pts.length,a=P.pts[s.i],b=P.pts[(s.i+1)%n];return[W(P,a),W(P,b)]};
+let PJ=null,PJ2=null,PJdone=null;
+/* 辺のリスト（同じパーツの続いた辺）の両端。1本なら辺の両端 */
+const pjEnds=s=>{const P=s.P,n=P.pts.length,ids=s.ids||[s.i];let a0=ids[0],a1=ids[0];if(ids.length>1){const S=new Set(ids);a0=ids.find(i=>!S.has((i-1+n)%n));if(a0==null)a0=Math.min(...ids);let k=a0;while(S.has((k+1)%n)&&(k+1)%n!==a0)k=(k+1)%n;a1=k}return[W(P,P.pts[a0]),W(P,P.pts[(a1+1)%n])]};
 const pjCen=P=>{const b=G.bbox(G.flat(P.pts));return{x:b.cx+P.ox,y:b.cy+P.oy}};
+/* 使い方：①くっつける側の辺をクリック（同じパーツの辺を続けてクリックで何本でも）→ Enter ②相手の辺をクリック（何本でも）→ Enter でくっつく。
+   1本ずつでよければ、1本目→相手の辺をクリックですぐくっつく（今までどおり）。くっつけた後に Enter で元の位置へ戻す */
 function pjDown(e,q){const A=app(),s=findSeg(q,{noLine:true});
-  if(!s){A.hint(PJ?'2本目：くっつけたい相手の辺をクリック（Escでやめる）':HINT.pjoin);return true}
-  if(!PJ){PJdone=null;PJ={P:s.P,i:s.i};A.hint(`1本目「${s.P.name}」の辺を選びました。次にくっつけたい相手の辺をクリック`);I().render();return true}
-  if(s.P===PJ.P){A.hint('別のパーツの辺をクリックしてください');return true}
-  const [A0,A1]=pjEnds(PJ),[B0,B1]=pjEnds(s),PB=s.P,ca=pjCen(PJ.P);
+  if(!s){A.hint(PJ2?'相手の辺をクリック（続けてクリックで足す）→ Enter でくっつける':PJ&&PJ.ok?'相手の辺をクリック（続けてクリックで足す）→ Enter でくっつける':PJ?'同じパーツの辺を足す／Enter で決定（相手の辺を直接クリックでもすぐくっつきます）':HINT.pjoin);return true}
+  if(!PJ){PJdone=null;PJ={P:s.P,ids:[s.i]};A.hint(`「${s.P.name}」の辺を選びました。同じパーツの辺をクリックで足す → Enter で決定（相手の辺を直接クリックでもすぐくっつきます）`);I().render();return true}
+  if(!PJ.ok){if(s.P===PJ.P){const k=PJ.ids.indexOf(s.i);if(k>=0){if(PJ.ids.length>1)PJ.ids.splice(k,1)}else PJ.ids.push(s.i);A.hint(`「${s.P.name}」の辺 ${PJ.ids.length} 本を選んでいます。Enter で決定`);I().render();return true}
+    PJ2={P:s.P,ids:[s.i]};return pjJoin(q)}
+  if(s.P===PJ.P){A.hint('相手は別のパーツの辺をクリックしてください');return true}
+  if(!PJ2||PJ2.P!==s.P){PJ2={P:s.P,ids:[s.i]}}else{const k=PJ2.ids.indexOf(s.i);if(k>=0){if(PJ2.ids.length>1)PJ2.ids.splice(k,1)}else PJ2.ids.push(s.i)}
+  PJ2.q=q;A.hint(`相手「${s.P.name}」の辺 ${PJ2.ids.length} 本。Enter でくっつける（Esc でやめる）`);I().render();return true}
+function pjJoin(q){const A=app();if(!PJ||!PJ2)return false;q=q||PJ2.q;const s=PJ2;
+  const [A0,A1]=pjEnds(PJ),[B0,B1]=pjEnds(s),PB=s.P,ca=pjCen(PJ.P);if(!q)q=B0;
   /* クリックに近い方の端を、相手の辺の同じ側の端に合わせる。向きは、2枚が辺をはさんで反対側に来る方 */
   const side=(p)=>Math.sign((A1.x-A0.x)*(p.y-A0.y)-(A1.y-A0.y)*(p.x-A0.x));
   const near=Math.hypot(q.x-B0.x,q.y-B0.y)<=Math.hypot(q.x-B1.x,q.y-B1.y)?0:1;
@@ -183,13 +191,13 @@ function pjDown(e,q){const A=app(),s=findSeg(q,{noLine:true});
     const piv=near?B1:B0,tgt=near?T1:T0;const c=pjCen(PB),co=Math.cos(ang),si=Math.sin(ang);const rc={x:piv.x+(c.x-piv.x)*co-(c.y-piv.y)*si+tgt.x-piv.x,y:piv.y+(c.x-piv.x)*si+(c.y-piv.y)*co+tgt.y-piv.y};
     const ok=side(rc)!==side(ca);if(!best||(ok&&!best.ok))best={deg,piv,tgt,ok}}
   const orig=JSON.parse(JSON.stringify(PB));ap(()=>{I().rotPiece?I().rotPiece(PB,orig,best.piv,best.deg):E.rotPiece(PB,orig,best.piv,best.deg);PB.ox+=best.tgt.x-best.piv.x;PB.oy+=best.tgt.y-best.piv.y;A.select({type:'piece',p:PB.id});return true});
-  PJdone={id:PB.id,deg:best.deg,piv:best.piv,tgt:best.tgt,a:{p:PJ.P.id,i:PJ.i}};PJ=null;
+  PJdone={id:PB.id,deg:best.deg,piv:best.piv,tgt:best.tgt,a:{p:PJ.P.id,i:PJ.ids[0],ids:PJ.ids.slice()}};PJ=null;PJ2=null;
   A.hint(`「${PB.name}」をくっつけました。縫い目をまたぐ線をそのまま直せます。Enter で元の位置に戻す（直した形はそのまま）・Esc でこのまま置く`);I().render();return true}
 function pjBack(){const A=app(),d=PJdone;if(!d)return false;const P=I().pc(d.id);PJdone=null;if(!P)return true;const orig=JSON.parse(JSON.stringify(P));
   ap(()=>{E.rotPiece(P,orig,d.tgt,-d.deg);P.ox-=d.tgt.x-d.piv.x;P.oy-=d.tgt.y-d.piv.y;return true});A.hint('元の位置に戻しました');return true}
-function pjKey(e){if(app().tool!=='pjoin')return false;if(e.key==='Escape'){if(PJ){PJ=null;I().render();app().hint('やめました');return true}if(PJdone){PJdone=null;app().hint('このまま置きました');return true}}
-  if(e.key==='Enter'&&PJdone&&!e.target.matches('input,textarea,select')){e.preventDefault();return pjBack()}return false}
+function pjKey(e){if(app().tool!=='pjoin')return false;if(e.key==='Escape'){if(PJ){PJ=null;PJ2=null;I().render();app().hint('やめました');return true}if(PJdone){PJdone=null;app().hint('このまま置きました');return true}}
+  if(e.key==='Enter'&&!e.target.matches('input,textarea,select')){if(PJ&&!PJ.ok){e.preventDefault();PJ.ok=true;app().hint(`くっつける側の辺 ${PJ.ids.length} 本を決めました。次に相手の辺をクリック（続けてクリックで足す）→ Enter`);I().render();return true}if(PJ&&PJ2){e.preventDefault();return pjJoin()}if(PJdone){e.preventDefault();return pjBack()}}return false}
 function pjSvg(c){if(app().tool!=='pjoin')return'';let s='';const mk=(P,i,col)=>{const [a,b]=pjEnds({P,i});return`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-opacity=".3" stroke-width="${c.sw(9)}" stroke-linecap="round" pointer-events="none"/><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="${c.sw(3)}" stroke-linecap="round" pointer-events="none"/>`};
-  if(PJ){const P=I().pc(PJ.P.id);if(P)s+=mk(P,PJ.i,'#ffb84d')}if(PJdone){const P=I().pc(PJdone.a.p);if(P&&PJdone.a.i<P.pts.length)s+=mk(P,PJdone.a.i,'#5bc0ff')}return s}
-PS.draft={TOOLS,down,move,up,key,svg,notchSvg,NK,fillet,filletDlg,renumber,HINT,labGeo,dimGeo,reset:()=>{D=null;hov=null;pnumN=1}};
+  if(PJ){const P=I().pc(PJ.P.id);if(P)for(const i of PJ.ids)if(i<P.pts.length)s+=mk(P,i,'#ffb84d')}if(PJ2){const P=I().pc(PJ2.P.id);if(P)for(const i of PJ2.ids)if(i<P.pts.length)s+=mk(P,i,'#7dde6b')}if(PJdone){const P=I().pc(PJdone.a.p);if(P)for(const i of PJdone.a.ids||[PJdone.a.i])if(i<P.pts.length)s+=mk(P,i,'#5bc0ff')}return s}
+PS.draft={TOOLS,down,move,up,key,svg,notchSvg,NK,fillet,filletDlg,renumber,HINT,labGeo,dimGeo,reset:()=>{D=null;hov=null;pnumN=1},pjBack:()=>pjBack(),pjHas:()=>!!PJdone,findSeg:(q,o)=>findSeg(q,o)};
 })();
