@@ -1084,7 +1084,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
       +grp('重ね着：上に重ねる',others.length?`<div class="cfab">${others.slice(0,12).map(q=>`<button data-c="sup" data-q="${q.id}">${esc(q.name)}</button>`).join('')}</div>`:'')+it('front','レイヤーを上へ（外側）')+it('back','レイヤーを下へ（内側）')+it('flipN',P.inside?'表裏を元に戻す':'表裏を反転（法線の反転）')+hr
       +it('mv3','移動・回転（ギズモ）','G')+it('arr3','配置点で置く','A')+grp('内部線で折る',(P.lines||[]).length?`<div class="cfab">${P.lines.map((L,k)=>`<button data-c="fold" data-l="${L.id}">線${k+1}</button>`).join('')}</div>`:'')+hr
       +it('dup3','複製','⌘D')+(P.link?'':it('link','対称パターンとして複製（左右連動）'))+it('mirror','左右反転')+hr
-      +(PS.roles?PS.roles.menuHTML(it,grp,P):'')+grp('生地',fabs)+grp('配置のリセット',it('resim','着せ直す','⇧R')+it('autoArr','服を再配置（名前から体に置き直して着せる）'))+hr
+      +(PS.roles?PS.roles.menuHTML(it,grp,P):'')+grp('生地',fabs)+it('ydSel',(app.sel.multi||[]).length?`選んだパターン（${1+(app.sel.multi||[]).length}枚）の用尺…`:'このパターンの用尺…')+grp('配置のリセット',it('resim','着せ直す','⇧R')+it('autoArr','服を再配置（名前から体に置き直して着せる）'))+hr
       +it('del','削除','Del')}
   else if(P&&ex.il){const L=(P.lines||[]).find(q=>q.id===ex.il);app.select({type:'line',p:P.id,l:ex.il});const len=L?Math.hypot(L.b.x-L.a.x,L.b.y-L.a.y):0;
     h+=`<div class="ch">内部線（${app.fmtL(len,1)}）</div>`+it('lLen','長さを変更…')+it('lDiv','等分割…（同じ長さで分ける）')+it('lSplitHere','ここで分割')+it('lSplitLen','始点からの長さで分割…')+it('lMid','中点で分割')+hr
@@ -1228,7 +1228,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(c==='mkCollar'){PS.roles.collarDlg();return}
     if(c==='renum'){const n=PS.draft.renumber();toast(`${n} 枚のパーツに番号を振りました`);return}
     if(c==='fillet')app.askNum('角を丸める半径',2,'cm').then(v=>{if(v>0)app.filletPiece(P,v)});
-    if(c==='flat3'){ap(()=>{P.rf=(P.rf||0)+1});toast(`「${P.name}」を平らな状態から着せ直します`)}
+    if(c==='ydSel'){PS.pro&&PS.pro.yardageDlg();return}if(c==='flat3'){ap(()=>{P.rf=(P.rf||0)+1});toast(`「${P.name}」を平らな状態から着せ直します`)}
     if(c==='sup'){const Q=piece(b.dataset.q);if(Q){ap(()=>{P.slot=Q.slot;if(Q.t3)P.t3={...Q.t3};else delete P.t3;P.shift=Q.shift;P.ax=Q.ax;P.top=Q.top;P.layer=(Q.layer||0)+1;P.rf=(P.rf||0)+1});toast(`「${P.name}」を「${Q.name}」の上に重ねました`)}}
     if(c==='fold')app.fold3(P,b.dataset.l);
     if(c==='join')app.joinPieces();if(c.startsWith('pf-'))app.pathfinder(c.slice(3));

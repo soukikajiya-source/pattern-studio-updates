@@ -1,7 +1,7 @@
 {
- "version": "0.13.84",
+ "version": "0.13.85",
  "minShell": "0.5.0",
- "notes": "首の後ろの穴を修正、体の肌をリアルに（本物の肌の模様・色むら）",
+ "notes": "用尺：選んだパターンで、生地幅に対していちばん短い取り方",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "74acf85b74ded55ab3085169a84b2091fd7ccdd8ede3098e9e2f794a1b74baa1"
+   "sha256": "f721893889aae67189eeca4e2b979cb9cea91b92bebea02b322a27131f00adf5"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f9d51afef4de7a7cdb6c7dcc31003823f8beb0b814b2346feac5251446f80bca"
+   "sha256": "0e26e84ffffacf69a2f84a040a1a654764e021619483d6a7baff3e2c7aa427a4"
   },
   {
    "path": "js/cloth.js",
@@ -145,7 +145,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "063817d9304a6e87e23de2c2b6827d15f89e1afac3c941bdf803c59d6f9c2466"
+   "sha256": "65f94c8a4e325b35370384056b43c34ccf44d23e7ab4fa3d84a8a61949373b65"
   },
   {
    "path": "js/roles.js",
