@@ -65,15 +65,17 @@ function shape(o,M){
   const sect=y=>{const pts=[];let z0=1e9,z1=-1e9;for(let i=0;i<NB;i++){if(aw(i)>.25)continue;const yy=X[i*3+1];if(Math.abs(yy-y)>.008)continue;const p=[X[i*3],X[i*3+2]];pts.push(p);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}return{C:hullLen(pts)*100,zc:(z0+z1)/2}};
   const sb=sect(yB),sw=sect(yW),sh=sect(yH),sc=sect(yC+.02);
   const fB=o.B/sb.C,fW=o.W/sw.C,fH=o.H/sh.C;
-  const keys=[[yC-.10,1,sc.zc],[yC,(fH+1)/2*.6+fH*.4,sc.zc],[yH,fH,sh.zc],[yW,fW,sw.zc],[yB,fB,sb.zc],[yA,(fB+1)/2,sb.zc],[yS+.02,1,sb.zc]];
-  const prof=y=>{if(y<=keys[0][0])return[1,keys[0][2]];if(y>=keys[keys.length-1][0])return[1,keys[keys.length-1][2]];let k=0;while(keys[k+1][0]<y)k++;const A=keys[k],B=keys[k+1],t=(y-A[0])/(B[0]-A[0]),s=t*t*(3-2*t);return[A[1]+(B[1]-A[1])*s,A[2]+(B[2]-A[2])*s]};
+  /* 股から下は太ももの途中までゆっくり戻す（急に戻すと太ももの外側がボコっと出る） */const keys=[[yC-.36,1,sc.zc],[yC-.12,(fH+1)/2*.5+fH*.5,sc.zc],[yC,fH,sc.zc],[yH,fH,sh.zc],[yW,fW,sw.zc],[yB,fB,sb.zc],[yA,(fB+1)/2,sb.zc],[yS+.02,1,sb.zc]];
+  /* 高さごとの伸び率はなめらかな曲線でつなぐ（区間ごとのS字だと、キーの高さで横線のような段ができる） */const KN=keys.length,tg=j=>{const c=[1,2].map(q=>{if(j===0||j===KN-1)return 0;const a=keys[j-1],b=keys[j+1],d0=(keys[j][q]-a[q])/(keys[j][0]-a[0]),d1=(b[q]-keys[j][q])/(b[0]-keys[j][0]);return d0*d1<=0?0:2/(1/d0+1/d1)});return c};
+  const TG=keys.map((_,j)=>tg(j));
+  const prof=y=>{if(y<=keys[0][0])return[1,keys[0][2]];if(y>=keys[KN-1][0])return[1,keys[KN-1][2]];let k=0;while(keys[k+1][0]<y)k++;const A=keys[k],B=keys[k+1],h=B[0]-A[0],t=(y-A[0])/h,t2=t*t,t3=t2*t,h00=2*t3-3*t2+1,h10=t3-2*t2+t,h01=-2*t3+3*t2,h11=t3-t2;return[1,2].map(q=>h00*A[q]+h10*h*TG[k][q-1]+h01*B[q]+h11*h*TG[k+1][q-1])};
   const tdisp=(x,y,z)=>{const [f,zc]=prof(y);return[x*(f-1),0,(z-zc)*(f-1)]};
   /* 肩幅：肩の関節の位置を合わせ、腕ごと動かす */
   const shoulderX=.163*o.shoulder/38*1.02,al=o.arm/53;
   const armShift={};for(const s of ['L','R']){const sg=s==='L'?1:-1,j=J['sh'+s],td=tdisp(j[0],j[1],j[2]);armShift[s]=[sg*shoulderX-j[0]+tdisp(j[0],j[1]-.07,j[2])[0]*.9,0,td[2]]}
   const Y=new Float32Array(X);
   for(let i=0;i<N;i++){const x=X[i*3],y=X[i*3+1],z=X[i*3+2],wa=aw(i),s=WG.aL[i]>=WG.aR[i]?'L':'R',wc=Math.max(WG.sL[i],WG.sR[i],WG.cL[i]*.5,WG.cR[i]*.5),w=Math.min(1,wa+wc);
-    const td=tdisp(x,y,z),as=armShift[(x>=0)?'L':'R'];Y[i*3]=x+td[0]*(1-w)+as[0]*w;Y[i*3+2]=z+td[2]*(1-w)+as[2]*w}
+    /* 脚（股から下）は体の真ん中ではなく、それぞれの脚の中心で太くする：真ん中から広げると太ももが外へ押し出されてボコっとなる */const lk=lw(i)*Math.max(0,Math.min(1,(yC+.08-y)/.14)),hx=Math.abs(J[x>=0?'hpL':'hpR'][0])*(x>=0?1:-1)*(lk*lk*(3-2*lk)),td=tdisp(x-hx,y,z),as=armShift[(x>=0)?'L':'R'];Y[i*3]=x+td[0]*(1-w)+as[0]*w;Y[i*3+2]=z+td[2]*(1-w)+as[2]*w}
   for(const s of ['L','R'])for(const k of ['sh','el','wr']){const j=J[k+s];j[0]+=armShift[s][0];j[2]+=armShift[s][2]}
   /* 腕の太さと長さ、太ももの太さ */
   for(const s of ['L','R']){const S=J['sh'+s],E=J['el'+s],Wr=J['wr'+s],ua=[E[0]-S[0],E[1]-S[1],E[2]-S[2]],ul=Math.hypot(...ua),u=ua.map(v=>v/ul),fa=[Wr[0]-E[0],Wr[1]-E[1],Wr[2]-E[2]],fl=Math.hypot(...fa);
