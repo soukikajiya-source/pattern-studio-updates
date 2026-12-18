@@ -1,5 +1,5 @@
 {
- "version": "0.13.91",
+ "version": "0.13.92",
  "minShell": "0.5.0",
  "notes": "3D はマーベラス、2D はイラレと同じキーに（⌘A・F フォーカス・⇧A/⇧X・⌥1〜5 ほか）",
  "files": [
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "0d8ae7abd7e3bc05634df3c1f81b81b7da18655124188ca71ce2d94a1c0d7f6a"
+   "sha256": "4febfb7d079697949153f893c52d8a222c0b03d4470935fd77db5e72171a908e"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c22a8566073f05d1af8d9a247b5347076c23cfd39a3a78da62dbd9b840c39708"
+   "sha256": "0137f675e33159be9bdc5da624e7774cb85e1afecb63c4ee21e962f6dcbcc0ff"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "8c8c65f347228e89cb16cddf183e1eaa846651be6ba46078536c20b3fc7b68a8"
+   "sha256": "fbb01553d01dbc385c013a9e5c1a4cf62afe708f03bc58313095af3259536f96"
   },
   {
    "path": "js/filecollab.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "867c71260aa5616eeceed21e2e17fb99f1e61e18629bbb486248f00af0277a26"
+   "sha256": "53091bea7a04399549507dc6974637e195b124fac8c3a319ec67ec856cf6390e"
   },
   {
    "path": "js/help.js",
