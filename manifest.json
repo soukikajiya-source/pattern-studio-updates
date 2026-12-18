@@ -1,7 +1,7 @@
 {
- "version": "0.13.87",
+ "version": "0.13.88",
  "minShell": "0.5.0",
- "notes": "計算式が×10になる・小数が四捨五入される不具合を修正",
+ "notes": "首のつなぎ目を自然に、太ももの外側の盛り上がりをなめらかに",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "bd0b928444bd28b2a8e34bc5d0e8c191b734dd31768133cdac3316b036ca0e8a"
+   "sha256": "073c21802a442466be2ad8eb28c600537d765e49fb18236fa1f50ecb3046b7b8"
   },
   {
    "path": "js/assist.js",
@@ -45,11 +45,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "bec1cd07741f48048ae90b45364099b2f7a692c7bfa54404fbdae38cb669c3c4"
+   "sha256": "2d417e78db47b2d40047be935469c9940f4ec278ea54760e2bb56be2e0690c79"
   },
   {
    "path": "js/changes.js",
-   "sha256": "771ce066e8efa4049c05ce0b823326e942cf2dd976c97cacb3349f087ae61cd2"
+   "sha256": "e76319b88f1906d5696330254e4aaf0cce83a9d005831f64fe044dc9436dab35"
   },
   {
    "path": "js/cloth.js",
@@ -193,7 +193,7 @@
   },
   {
    "path": "js/avatarpro.js",
-   "sha256": "819e2181c256f9fa842c29b012f0580cfe1522287a8e8cf14488b1cd2cf0cc65"
+   "sha256": "af1547bf771699c8796b04446ff20b22d647d3bc8d557c4f89edc71d5be7557e"
   },
   {
    "path": "vendor/rocketbox-LICENSE.txt",
