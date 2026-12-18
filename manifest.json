@@ -1,7 +1,7 @@
 {
- "version": "0.13.79",
+ "version": "0.13.80",
  "minShell": "0.5.0",
- "notes": "ガイド長方形の数値入力の不具合修正、基準点9マス、カーブで長さ合わせ、縮小表示でのスナップ、パーツなしで内部の形",
+ "notes": "突き合わせを Enter で決める方式に、ボタンホールツール、ステッチの編集、レイヤーのホバー情報、モデルのサイズ表示",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "37b5c442212139af1f397704d17af154b4b6a516aa600a4aa020228d91f14145"
+   "sha256": "9e3c9c0c8cb71979cd05d8c011f7048c414a1962bdb68712538916993d1dd850"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "0cf4410814a37385838cf5b8d510234c005d94547e90797c05f9db739369b0be"
+   "sha256": "2222ae66e627077489969bf1e9e8394ca8df70773e1da354e035c6b3486698ea"
   },
   {
    "path": "js/cloth.js",
@@ -65,11 +65,11 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "d5e5ed25b91b2345de69274c150ad598c7717fb77531e98e334e8686bf1f5264"
+   "sha256": "bcf1dcff39730f27d42207551a030995d3a4289b6fcf7a079a6e8598cf135444"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "bbca51409d940e1d3a910809bbda4e99109e6acb8e5beaa16273c79780d5cf62"
+   "sha256": "a28cf4c4f359603d223580c608b8a279bc0a54042caf7803cf6da6d1e6b5a16a"
   },
   {
    "path": "js/filecollab.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "96ef7a04597a09606abd83f877808b8cebdc2b3abcded714cfc4602685f62792"
+   "sha256": "b4054a6abaf907ace15514f94bb0b1b283ab18396420b374520559b500f5e243"
   },
   {
    "path": "js/library.js",
