@@ -1,5 +1,5 @@
 {
- "version": "0.13.79",
+ "version": "0.13.82",
  "minShell": "0.5.0",
  "notes": "首の後ろの穴を修正、体の肌をリアルに（本物の肌の模様・色むら）",
  "files": [
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "3664b6a3b31426c96113d3a7f84522cace88c41af86de7ddfb213f0debca02e6"
+   "sha256": "2a8ed08b144ee48fe43cd21a2b9add965a03369ee91f210db69ae2f26c3ab930"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d6987f27c496ccf716f18bf4aad949681ef3fce42068817b678cb9be80264222"
+   "sha256": "049dd1fe34124555b6b79af09b7cb2fcf1761aabd37e88eeccecd170929a8202"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "615654ec39201cf5b76c031bcb279da6ecc751ef5ab7c354e32a1a1aa95d5445"
+   "sha256": "d526060f4f6353cfe263c3efe7d777b94f2f6fc7151a01d7f59c062e2907d6e8"
   },
   {
    "path": "js/cloth.js",
@@ -65,11 +65,11 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "d5e5ed25b91b2345de69274c150ad598c7717fb77531e98e334e8686bf1f5264"
+   "sha256": "bcf1dcff39730f27d42207551a030995d3a4289b6fcf7a079a6e8598cf135444"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "eee2f38cda5ee04202adb92f14c37a3b82858ae2789b65aa8b5ca4df10b92929"
+   "sha256": "a28cf4c4f359603d223580c608b8a279bc0a54042caf7803cf6da6d1e6b5a16a"
   },
   {
    "path": "js/filecollab.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "c1ad05b80b59824a7fed4c28531d204f87487c8cb329ccb2484adbf7768b0959"
+   "sha256": "b4054a6abaf907ace15514f94bb0b1b283ab18396420b374520559b500f5e243"
   },
   {
    "path": "js/library.js",
