@@ -208,7 +208,7 @@ function grid(R,h){const {Dist:Dg,nx,ny,nz,x0,y0,z0}=R,id=(i,j,k)=>i+nx*(j+ny*k)
     const c0=b,c1=b+1,c2=b+sy,c3=b+1+sy,c4=b+sz,c5=b+1+sz,c6=b+sy+sz,c7=b+1+sy+sz,w0=(1-u)*(1-v)*(1-w),w1=u*(1-v)*(1-w),w2=(1-u)*v*(1-w),w3=u*v*(1-w),w4=(1-u)*(1-v)*w,w5=u*(1-v)*w,w6=(1-u)*v*w,w7=u*v*w;
     const d=Dg[c0]*w0+Dg[c1]*w1+Dg[c2]*w2+Dg[c3]*w3+Dg[c4]*w4+Dg[c5]*w5+Dg[c6]*w6+Dg[c7]*w7;
     const gx=GX[c0]*w0+GX[c1]*w1+GX[c2]*w2+GX[c3]*w3+GX[c4]*w4+GX[c5]*w5+GX[c6]*w6+GX[c7]*w7,gy=GY[c0]*w0+GY[c1]*w1+GY[c2]*w2+GY[c3]*w3+GY[c4]*w4+GY[c5]*w5+GY[c6]*w6+GY[c7]*w7,gz=GZ[c0]*w0+GZ[c1]*w1+GZ[c2]*w2+GZ[c3]*w3+GZ[c4]*w4+GZ[c5]*w5+GZ[c6]*w6+GZ[c7]*w7;
-    const l=Math.hypot(gx,gy,gz)||1;out.g[0]=gx/l;out.g[1]=gy/l;out.g[2]=gz/l;return d};
+    const l=Math.sqrt(gx*gx+gy*gy+gz*gz)||1;out.g[0]=gx/l;out.g[1]=gy/l;out.g[2]=gz/l;return d};
   return out}
 function normals(P,I,n){const Nn=new Float32Array(n*3);for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
   for(const q of [a,b,c]){Nn[q]+=x;Nn[q+1]+=y;Nn[q+2]+=z}}for(let i=0;i<n;i++){const l=Math.hypot(Nn[i*3],Nn[i*3+1],Nn[i*3+2])||1;Nn[i*3]/=l;Nn[i*3+1]/=l;Nn[i*3+2]/=l}return Nn}

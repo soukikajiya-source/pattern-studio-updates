@@ -1,7 +1,7 @@
 {
- "version": "0.13.85",
+ "version": "0.13.86",
  "minShell": "0.5.0",
- "notes": "用尺：選んだパターンで、生地幅に対していちばん短い取り方",
+ "notes": "3Dを軽く：パンツ＋トップスを重ねて着せた時のカクカクを修正（布の計算 約4割速く・計算中も画面が止まらない）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "f721893889aae67189eeca4e2b979cb9cea91b92bebea02b322a27131f00adf5"
+   "sha256": "80cf3e99579e3acb85a20eeec2f8d6ecd77a6b4255de8346e9f2951360a212de"
   },
   {
    "path": "js/assist.js",
@@ -45,15 +45,15 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "93b7180eb4add443305138215b182eb46ab00448cffbfadfc539712a7f5a96e1"
+   "sha256": "bec1cd07741f48048ae90b45364099b2f7a692c7bfa54404fbdae38cb669c3c4"
   },
   {
    "path": "js/changes.js",
-   "sha256": "0e26e84ffffacf69a2f84a040a1a654764e021619483d6a7baff3e2c7aa427a4"
+   "sha256": "7351f22a6a7c242baea5dc0ddce272e3e5e342a76e8d63b670280b4a88f1afdf"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "6eef2c23139b8bf94e58f59160a5230854787ffe277aad5dd1207b21215cd2cf"
+   "sha256": "cf42864287f91e15ff8a624dd1301654d4972f135545b343deb6fbbcf062212a"
   },
   {
    "path": "js/color.js",

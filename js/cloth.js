@@ -276,42 +276,49 @@ function collideEdges(S,F){const {x,y,z,w,ca,cb,ck}=S,g=F.g,m=.005;if(!S.eIdx){c
     const k=(m-d)*2/(wa+wb),gx=g[0],gy=g[1],gz=g[2];if(wa){x[a]+=gx*k*wa;y[a]+=gy*k*wa;z[a]+=gz*k*wa}if(wb){x[b]+=gx*k*wb;y[b]+=gy*k*wb;z[b]+=gz*k*wb}}}
 /* 布どうしの衝突：空間ハッシュで近い粒子を押し離す（同じパーツの近傍と縫い合わせ相手は除外） */
 function selfCollide(S){
-  const {n,x,y,z,w,pid,PX,PY}=S,r=S.rad,r2=r*r,inv=1/r,T=8191,skip=(2.2*S.h)**2;
-  if(!S.cs){S.cs=new Int32Array(T+2);S.ce=new Int32Array(n);S.hc=new Int32Array(n)}
-  const cs=S.cs,ce=S.ce,hc=S.hc;cs.fill(0);
+  /* 軽く：升目を当たりの距離の2倍にして、粒子が升目のどちら寄りにいるかで隣の升目を 2×2×2＝8 個だけ見る（前は 3×3×3＝27 個） */
+  const {n,x,y,z,w,pid,PX,PY}=S,r=S.rad,r2=r*r,inv=1/(2*r),T=8191,skip=(2.2*S.h)**2;
+  if(!S.cs){S.cs=new Int32Array(T+2);S.cfp=new Int32Array(T+1);S.ce=new Int32Array(n);S.hc=new Int32Array(n)}
+  const cs=S.cs,ce=S.ce,hc=S.hc,fillp=S.cfp,onS=S.onSeam,part=S.partner;cs.fill(0);
   const H=(a,b,c)=>(((a*92837111)^(b*689287499)^(c*283923481))>>>0)%T;
   for(let i=0;i<n;i++){const k=H(Math.floor(x[i]*inv),Math.floor(y[i]*inv),Math.floor(z[i]*inv));hc[i]=k;cs[k+1]++}
-  for(let k=1;k<=T+1;k++)cs[k]+=cs[k-1];const fillp=cs.slice(0,T+1);for(let i=0;i<n;i++)ce[fillp[hc[i]]++]=i;
-  for(let i=0;i<n;i++){const ix=Math.floor(x[i]*inv),iy=Math.floor(y[i]*inv),iz=Math.floor(z[i]*inv);
-    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const k=H(ix+a,iy+b,iz+c);
+  for(let k=1;k<=T+1;k++)cs[k]+=cs[k-1];fillp.set(cs.subarray(0,T+1));for(let i=0;i<n;i++)ce[fillp[hc[i]]++]=i;
+  for(let i=0;i<n;i++){const fx=x[i]*inv,fy=y[i]*inv,fz=z[i]*inv,ix=Math.floor(fx),iy=Math.floor(fy),iz=Math.floor(fz),sx=fx-ix<.5?-1:1,sy=fy-iy<.5?-1:1,sz=fz-iz<.5?-1:1;
+    for(let m=0;m<8;m++){const k=H(ix+(m&1?sx:0),iy+(m&2?sy:0),iz+(m&4?sz:0));
       for(let q=cs[k];q<cs[k+1];q++){const j=ce[q];if(j<=i)continue;const dx=x[j]-x[i],dy=y[j]-y[i],dz=z[j]-z[i],d2=dx*dx+dy*dy+dz*dz;if(d2>=r2||d2<1e-12)continue;
-        if(pid[i]===pid[j]&&(PX[i]-PX[j])**2+(PY[i]-PY[j])**2<skip)continue;if(S.onSeam[i]&&S.onSeam[j]&&pid[i]!==pid[j])continue;if(S.partner.has(i<j?i*1e6+j:j*1e6+i))continue;
+        if(pid[i]===pid[j]&&(PX[i]-PX[j])**2+(PY[i]-PY[j])**2<skip)continue;if(onS[i]&&onS[j]&&pid[i]!==pid[j])continue;if(part.has(i<j?i*1e6+j:j*1e6+i))continue;
         const ws=w[i]+w[j];if(ws===0)continue;const d=Math.sqrt(d2),f=(r-d)/d/ws;
         x[i]-=dx*f*w[i];y[i]-=dy*f*w[i];z[i]-=dz*f*w[i];x[j]+=dx*f*w[j];y[j]+=dy*f*w[j];z[j]+=dz*f*w[j]}}}
 }
 /* 重ね着の当たり：レイヤーの違う布どうしは、体からの距離で順番を守らせる（外側の布は内側の布より必ず体から遠く）。
    粒子どうしの押し合いだけだと網目のすき間からすり抜けて、トップスの上にパンツが出てきてしまうため */
-function layerCollide(S,F){const {n,x,y,z,w,lay}=S;if(!S.multiLay)return;const c=S.h/100,inv=1/c,T=8191,gap=.007,tl2=(c*1.1)**2;
-  if(!S.lc){S.lc={cs:new Int32Array(T+2),ce:new Int32Array(n),hc:new Int32Array(n),d:new Float32Array(n),g:new Float32Array(n*3),st:new Uint32Array(n),k:0}}
-  const L=S.lc,cs=L.cs,ce=L.ce,hc=L.hc,D=L.d,Gd=L.g,ST=L.st,K=++L.k;cs.fill(0);
+function layerCollide(S,F){const {x,y,z,w,lay}=S;if(!S.multiLay)return;const c=S.h/100,inv=1/c,T=8191,gap=.007,tl2=(c*1.1)**2,c4=4*c*c;
+  /* 軽く：内側の布（いちばん外のレイヤー以外）だけを升目に入れ、外側の布（いちばん内のレイヤー以外）だけが近くを探す。同じレイヤーどうしの組は最初から数えない */
+  if(!S.lc){const n=S.n;let mn=1e9,mx=-1e9;for(let i=0;i<n;i++){if(lay[i]<mn)mn=lay[i];if(lay[i]>mx)mx=lay[i]}const inn=[],out=[];for(let i=0;i<n;i++){if(lay[i]<mx)inn.push(i);if(lay[i]>mn)out.push(i)}
+    S.lc={cs:new Int32Array(T+2),fp:new Int32Array(T+1),inn:Int32Array.from(inn),out:Int32Array.from(out),ce:new Int32Array(inn.length),hc:new Int32Array(inn.length),d:new Float32Array(n),g:new Float32Array(n*3),st:new Uint32Array(n),k:0}}
+  const L=S.lc,cs=L.cs,fp=L.fp,inn=L.inn,out=L.out,ce=L.ce,hc=L.hc,D=L.d,Gd=L.g,ST=L.st,K=++L.k;cs.fill(0);
   const H=(a,b,cc)=>(((a*92837111)^(b*689287499)^(cc*283923481))>>>0)%T;
   const smp=i=>{if(ST[i]!==K){ST[i]=K;D[i]=F.sample(x[i],y[i],z[i]);Gd[i*3]=F.g[0];Gd[i*3+1]=F.g[1];Gd[i*3+2]=F.g[2]}return D[i]};
-  for(let i=0;i<n;i++){const k=H(Math.floor(x[i]*inv),Math.floor(y[i]*inv),Math.floor(z[i]*inv));hc[i]=k;cs[k+1]++}
-  for(let k=1;k<=T+1;k++)cs[k]+=cs[k-1];const fp=cs.slice(0,T+1);for(let i=0;i<n;i++)ce[fp[hc[i]]++]=i;
-  for(let i=0;i<n;i++){if(w[i]===0)continue;const ix=Math.floor(x[i]*inv),iy=Math.floor(y[i]*inv),iz=Math.floor(z[i]*inv),li=lay[i];
+  let X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9,Z0=1e9,Z1=-1e9;for(let q=0;q<inn.length;q++){const i=inn[q],xi=x[i],yi=y[i],zi=z[i],k=H(Math.floor(xi*inv),Math.floor(yi*inv),Math.floor(zi*inv));hc[q]=k;cs[k+1]++;if(xi<X0)X0=xi;if(xi>X1)X1=xi;if(yi<Y0)Y0=yi;if(yi>Y1)Y1=yi;if(zi<Z0)Z0=zi;if(zi>Z1)Z1=zi}
+  /* 内側の布の範囲（＋当たりの距離）の外にある外側の布は調べない（パンツ＋トップスなら重なるのは腰まわりだけ） */const m2=2*c;X0-=m2;X1+=m2;Y0-=m2;Y1+=m2;Z0-=m2;Z1+=m2;
+  for(let k=1;k<=T+1;k++)cs[k]+=cs[k-1];fp.set(cs.subarray(0,T+1));for(let q=0;q<inn.length;q++)ce[fp[hc[q]]++]=inn[q];
+  for(let p=0;p<out.length;p++){const o=out[p],xo=x[o],yo=y[o],zo=z[o];if(xo<X0||xo>X1||yo<Y0||yo>Y1||zo<Z0||zo>Z1)continue;const lo=lay[o],ix=Math.floor(x[o]*inv),iy=Math.floor(y[o]*inv),iz=Math.floor(z[o]*inv);
     for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let cc=-1;cc<=1;cc++){const k=H(ix+a,iy+b,iz+cc);
-      for(let q=cs[k];q<cs[k+1];q++){const j=ce[q];if(j<=i||lay[j]===li)continue;const o=li>lay[j]?i:j,u=o===i?j:i;
-        const dx=x[o]-x[u],dy=y[o]-y[u],dz=z[o]-z[u],d2=dx*dx+dy*dy+dz*dz;if(d2>4*c*c)continue;
+      for(let q=cs[k];q<cs[k+1];q++){const u=ce[q];if(lay[u]>=lo)continue;const ws=w[o]+w[u];if(ws===0)continue;
+        const dx=x[o]-x[u],dy=y[o]-y[u],dz=z[o]-z[u],d2=dx*dx+dy*dy+dz*dz;if(d2>c4)continue;
         const dO=smp(o),dU=smp(u);if(dO>.06&&dU>.06)continue;/* 体から離れた所（すそが広がった所など）は普通の当たりに任せる */
         const gx=Gd[o*3],gy=Gd[o*3+1],gz=Gd[o*3+2],sn=dx*gx+dy*gy+dz*gz,t2=d2-sn*sn;if(t2>tl2)continue;
-        const need=gap+(S.th?(S.th[o]+S.th[u])*.5:0),def=need-(dO-dU);if(def<=0)continue;const ws=w[o]+w[u];if(ws===0)continue;const s=def/ws;
+        const need=gap+(S.th?(S.th[o]+S.th[u])*.5:0),def=need-(dO-dU);if(def<=0)continue;const s=def/ws;
         x[o]+=gx*s*w[o];y[o]+=gy*s*w[o];z[o]+=gz*s*w[o];x[u]-=gx*s*w[u];y[u]-=gy*s*w[u];z[u]-=gz*s*w[u];D[o]+=s*w[o];D[u]-=s*w[u]}}}
 }
 /* ストレイン（布の伸び率）：粒子ごとに縦横の拘束の最大伸び */
 function strain(S,out){out.fill(0);const {ca,cb,cr,ck,x,y,z}=S;for(let c=0;c<ca.length;c++){if(ck[c]<.7)continue;const a=ca[c],b=cb[c],L=Math.hypot(x[b]-x[a],y[b]-y[a],z[b]-z[a]),e=L/cr[c]-1;if(e>out[a])out[a]=e;if(e>out[b])out[b]=e}return out}
-function step(S,F){
-  const {n,x,y,z,ox,oy,oz,w,damp,ca,cb,cr,ck,sa,sb,ea}=S,TS=Math.min(1,S.ts||1),dt=1/60/SUB*TS;let maxV=0;const fp=S.flatP,po=S.ea?S.pairOn:null;
-  for(let s=0;s<SUB;s++){S.t+=dt;const age=S.t;
+/* 1コマ＝SUB 回の小さな計算。sub1 は小さな計算を1回だけ進め、SUB 回たまったら1コマの終わりの判定をする。
+   画面のループは時間の予算内で sub1 を回して途中で描くので、計算が重くても画面が止まらない（前は1コマ分を全部終えるまで描けずカクカクした） */
+function step(S,F){S._sk=0;S._mv=0;for(let s=0;s<SUB;s++)sub1(S,F)}
+function sub1(S,F){
+  const {n,x,y,z,ox,oy,oz,w,damp,ca,cb,cr,ck,sa,sb,ea}=S,TS=Math.min(1,S.ts||1),dt=1/60/SUB*TS;let maxV=S._mv||0;const fp=S.flatP,po=S.ea?S.pairOn:null;
+  {S.t+=dt;const age=S.t;
     const gg=9.8*dt*dt*Math.max(0,Math.min(1,(age-.8)/.8)),early=age<1.6,upC=(S.grab?3:.35)*dt;
     for(let i=0;i<n;i++){if(w[i]===0){ox[i]=x[i];oy[i]=y[i];oz[i]=z[i];continue}const dm=early?.93:damp[i],vx=(x[i]-ox[i])*dm,vz=(z[i]-oz[i])*dm;let vy=(y[i]-oy[i])*dm;/* 上向きの勢いは小さく抑える（縫い縮みや体との当たりで服が上へ飛んでいかないように） */if(vy>upC)vy=upC;
       ox[i]=x[i];oy[i]=y[i];oz[i]=z[i];x[i]+=vx;y[i]+=vy-gg*(S.gm?S.gm[i]:1);z[i]+=vz;const v=Math.abs(vx)+Math.abs(vy)+Math.abs(vz);if(v>maxV)maxV=v}
@@ -323,8 +330,8 @@ function step(S,F){
         x[a]+=dx*wa;y[a]+=dy*wa;z[a]+=dz*wa;x[b]-=dx*wb;y[b]-=dy*wb;z[b]-=dz*wb}
       if(ea)tieSeams(S,sk);
       /* 毎回同じ順で拘束を解くと、その順番のくせで布が片方へねじれて回っていく（パンツが右に回る原因）。行きと帰りを交互にして打ち消す */
-      const rev=(it&1)===1,nC=ca.length;for(let q=0;q<nC;q++){const c=rev?nC-1-q:q,a=ca[c],b=cb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,k0=ck[c];
-        if(k0<0&&L<=cr[c])continue;const f=(L-cr[c])/L*(k0<0?-k0:k0)/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}
+      const rev=(it&1)===1,nC=ca.length,c0=rev?nC-1:0,cd=rev?-1:1;for(let q=0,c=c0;q<nC;q++,c+=cd){const a=ca[c],b=cb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L2=dx*dx+dy*dy+dz*dz,r0=cr[c];let k0=ck[c];
+        /* 伸び止め（k0<0）は伸びていなければ平方根を取らずに飛ばす */if(k0<0){if(L2<=r0*r0)continue;k0=-k0}const L=Math.sqrt(L2)||1e-9,f=(L-r0)/L*k0/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}
       if(S.fa){const {fa,fb,frs,fk}=S;for(let c=0;c<fa.length;c++){const a=fa[c],b=fb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,f=(L-frs[c])/L*fk[c]/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}}
       if(S.ba&&(it&1)===0){const {ba,bb,bmin,bk}=S;for(let c=0;c<ba.length;c++){const a=ba[c],b=bb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0)continue;const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a],L2=dx*dx+dy*dy+dz*dz,mn=bmin[c];if(L2>=mn*mn)continue;const L=Math.sqrt(L2)||1e-9,f=(L-mn)/L*bk[c]/ws;x[a]+=dx*f*wa;y[a]+=dy*f*wa;z[a]+=dz*f*wa;x[b]-=dx*f*wb;y[b]-=dy*f*wb;z[b]-=dz*f*wb}}
       for(let c=0;c<sa.length;c++){if(po&&!po[c])continue;const a=sa[c],b=sb[c],wa=w[a],wb=w[b],ws=wa+wb;if(ws===0||(fp&&(fp[a]||fp[b])))continue;const f=sk/ws,dx=(x[b]-x[a])*f,dy=(y[b]-y[a])*f,dz=(z[b]-z[a])*f;
@@ -337,10 +344,11 @@ function step(S,F){
     if(S.stopP){const sp=S.stopP,sy=S.stopY;for(let i=0;i<n;i++){if(!sp[i]||w[i]===0)continue;if(sy[i]!==sy[i]){if(age>1.6&&(F.sample(x[i],y[i],z[i])<.014||age>3.2))sy[i]=y[i];continue}
       if(y[i]<sy[i]){y[i]=sy[i];if(oy[i]<y[i])oy[i]=y[i]}}}
     /* 最後にもう一度縫い目を閉じる（体との当たりで縫い目が開いたままにならないように） */if(ea&&!globalThis.__NOFINAL){tieSeams(S,sk,0);tieSeams(S,sk,0)}}
+  S._mv=maxV;S._sk=(S._sk||0)+1;if(S._sk<SUB)return false;S._sk=0;S._mv=0;
   if(!S.grab&&S.t-S.wake>4&&maxV<1.2e-4*TS)S.settled=true;
   /* 実際の動き（20フレームでの移動量）でも落ち着いたか判定する：縫い目の補正で速さの値だけが残っても止められるように */
   S.fc=(S.fc||0)+1;if(S.fc%20===0){if(S.snapX&&!S.grab&&S.t-S.wake>4){let m=0;for(let i=0;i<n;i++){const d=Math.abs(x[i]-S.snapX[i])+Math.abs(y[i]-S.snapY[i])+Math.abs(z[i]-S.snapZ[i]);if(d>m)m=d}if(m<6e-3*TS)S.settled=true}
-    if(!S.snapX){S.snapX=new Float32Array(n);S.snapY=new Float32Array(n);S.snapZ=new Float32Array(n)}S.snapX.set(x);S.snapY.set(y);S.snapZ.set(z)}if(S.t-S.wake>30)S.settled=true;if(S.wind&&S.wind.s>0)S.settled=false;
+    if(!S.snapX){S.snapX=new Float32Array(n);S.snapY=new Float32Array(n);S.snapZ=new Float32Array(n)}S.snapX.set(x);S.snapY.set(y);S.snapZ.set(z)}if(S.t-S.wake>30)S.settled=true;if(S.wind&&S.wind.s>0)S.settled=false;return true
 }
 /* 型紙上の点 (x,y) が布のどの三角形のどこにあるか（ステッチやプリントを布に貼り付けるため） */
 function bary(S,k,x,y){const p=S.pieces[k],T=p.tris,PX=S.PX,PY=S.PY;let best=null,bd=1e9;
@@ -363,5 +371,5 @@ function arrT3f(pc,F){const bb=G.bbox(G.flat(pc.pts)),A=withT3(placer({...pc,fla
   const a=nrm(A),b=nrm(B);/* 外向きにそろえる（体の中心から外へ） */const out=(q)=>{let nx=q.n[0],nz=q.n[2];if(nx*q.p[0]+nz*q.p[2]<0){nx=-nx;nz=-nz}const l=Math.hypot(nx,nz)||1;return[nx/l,nz/l]};
   const na=out(a),nb=out(b),ry=Math.atan2(nb[1]*na[0]-nb[0]*na[1],nb[0]*na[0]+nb[1]*na[1])*180/Math.PI;
   /* 体に刺さらないよう、配置した場所から少し外へ浮かせる */const off=.03,t={x:+((a.p[0]+na[0]*off-b.p[0])*100).toFixed(2),y:+((a.p[1]-b.p[1])*100).toFixed(2),z:+((a.p[2]+na[1]*off-b.p[2])*100).toFixed(2),rx:0,ry:+(((ry+540)%360)-180).toFixed(1),rz:0};return t}
-PS.cloth={legAxis,tieSeams,setFold,build,step,strain,pressure,FAB,SLOTS,bary,arrT3f};
+PS.cloth={SUB,sub1,legAxis,tieSeams,setFold,build,step,strain,pressure,FAB,SLOTS,bary,arrT3f};
 })();
