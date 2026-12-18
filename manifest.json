@@ -1,5 +1,5 @@
 {
- "version": "0.13.90",
+ "version": "0.13.91",
  "minShell": "0.5.0",
  "notes": "3D はマーベラス、2D はイラレと同じキーに（⌘A・F フォーカス・⇧A/⇧X・⌥1〜5 ほか）",
  "files": [
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "b98a763eb0440f746f428c8719bbfdcbfe274c10a490ac4d58278dbf39765b3e"
+   "sha256": "6188c2db5b13bfd9c32f648d13ff68b07f3df293bf09864744b615471a58977f"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "235723bae1da1c9ce2ddb02d918a8f76370f146355cab41338ddd331b03a7772"
+   "sha256": "0d8ae7abd7e3bc05634df3c1f81b81b7da18655124188ca71ce2d94a1c0d7f6a"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "46a2d147dd31377a8211261a2bdf4b8ef811b6ba9103c46741264439672e4830"
+   "sha256": "c22a8566073f05d1af8d9a247b5347076c23cfd39a3a78da62dbd9b840c39708"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "a28cf4c4f359603d223580c608b8a279bc0a54042caf7803cf6da6d1e6b5a16a"
+   "sha256": "8c8c65f347228e89cb16cddf183e1eaa846651be6ba46078536c20b3fc7b68a8"
   },
   {
    "path": "js/filecollab.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "1737bf044d41e5a249ab269ba53990988191692e0be2785bd740c3db169a753b"
+   "sha256": "867c71260aa5616eeceed21e2e17fb99f1e61e18629bbb486248f00af0277a26"
   },
   {
    "path": "js/help.js",
@@ -141,7 +141,7 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "79223a7a4c506c9aae31c7ce841ae31368656be7a75fa71b5f30765e8a071231"
+   "sha256": "e36b8c751349a62b92340dfde3c54d48670af8e614cb33931cb243f0c9426f5d"
   },
   {
    "path": "js/pro.js",

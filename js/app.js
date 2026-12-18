@@ -1602,7 +1602,9 @@ app.run=run;
 /* ---------- 3D ---------- */
 const stage=$('#v3'),canvas=$('#gl');let F=null,S=null,playing=true;
 if(!window.THREE){$('#status').textContent='3Dライブラリを読み込めませんでした'}
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setClearColor(0,0);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+/* カクカク（ギザギザ）を出さない：MSAA（antialias）に加えて、画面の解像度に関係なく必ず2倍以上の細かさで描いて縮小表示する（スーパーサンプリング）。動かしている間も下げない */
+const PR_MIN=Math.min(3,Math.max(2,window.devicePixelRatio||1));
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setClearColor(0,0);renderer.setPixelRatio(PR_MIN);
 /* くっきり表示（CLO / DrapeXD のようなシャープな画面）：4倍のなめらか処理で描いてから、輪郭だけを強める仕上げをかける。
    sRGB への変換もここで行う。うまく動かない環境では普通の描き方に戻す */
 const SHP={on:true,k:.7,rt:null,fail:false};
@@ -2072,7 +2074,7 @@ function matFor(P){const fab=P.fabric;let m=mats.get(P.id);if(!m){m=new THREE.Me
     if(UN&&UN.complete&&UN.naturalWidth){m.normalMap=bakeTile(UN,P.nrmCm||10,bb,P.grain);m.normalScale.set(P.nrmK??1,P.nrmK??1)}else{m.normalMap=bakeTile(W.n.image,W.cm,bb,P.grain);/* 織り目が画面で細かすぎる時は凹凸を弱める（スジに見えないように） */const kk=W.k*.6*m.normalMap.userData.fine;m.normalScale.set(kk,kk)}if((P.prints||[]).some(R=>R.emb))embNormals(m.normalMap,P,bb,m.normalScale.x);
     /* 大きい凹凸（キルト・ケーブル編み・ワッフル・太畝コーデュロイ）は、表示用の細かい網目を本当に凸凹させる（光だけでなく形と輪郭も変わる） */
     if(m.displacementMap){m.displacementMap.dispose();m.displacementMap=null}{const dz=RELIEF[vs.w];if(dz&&W.h){m.displacementMap=bakeTile(W.h,W.cm,bb,P.grain);m.displacementScale=dz;m.displacementBias=-dz*.5}else{m.displacementScale=1;m.displacementBias=0}}
-    if(m.alphaMap){m.alphaMap.dispose();m.alphaMap=null}if(vs.alpha){const A=weaveTex(vs.alpha);m.alphaMap=bakeTile(A.a.image,A.cm,bb,P.grain);m.alphaTest=.45}else m.alphaTest=0;m.needsUpdate=true}
+    if(m.alphaMap){m.alphaMap.dispose();m.alphaMap=null}if(vs.alpha){const A=weaveTex(vs.alpha);m.alphaMap=bakeTile(A.a.image,A.cm,bb,P.grain);m.alphaTest=.45;m.alphaToCoverage=true/* 透け柄（レース・メッシュ）の穴のふちもMSAAでなめらかに */}else{m.alphaTest=0;m.alphaToCoverage=false}m.needsUpdate=true}
   m.envMapIntensity=.75;{/* 光沢（シーン）の色は生地の色を明るくしたもの：白っぽく浮かず、布らしい柔らかい照りになる */const bc=new THREE.Color(P.color||'#888').convertSRGBToLinear(),hsl={};bc.getHSL(hsl);m.sheenColor.setHSL(hsl.h,Math.min(1,hsl.s*.8),Math.min(.95,.55+hsl.l*.6))}m.roughness=vs.r??.88;m.sheen=vs.sh??.35;/* パーツごとの光沢（0〜100）：上げるほど照りが強く、表面がなめらかに */if(P.gloss!=null){const g=P.gloss/100;m.sheen=.15+g*.85;m.roughness=Math.max(.25,.95-g*.65);m.sheenRoughness=Math.max(.2,.8-g*.55)}m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=vs.ccr??.35;m.metalness=vs.metal||0;
   const op=P.op3!=null?P.op3/100:(vs.op??1);if((op<1)!==m.transparent){m.transparent=op<1;m.needsUpdate=true}m.opacity=op;m.depthWrite=op>=1;return m}
 /* 織りの模様をパーツの大きさの画像に敷き詰める（three.js r147 は地図ごとの繰り返し設定が効かないため） */
@@ -3423,7 +3425,7 @@ app.rotSymCopy=n0=>{const P=app.sel&&app.sel.p&&piece(app.sel.p);if(!P){toast('�
 /* ---------- 素材ライブラリ：カテゴリ・検索・お気に入り・球のサムネイル・マイ生地の保存／書き出し／読み込み ---------- */
 const thumbCache=new Map();let thumbR=null,thumbScene=null,thumbCam=null,thumbBall=null;
 function fabThumb(key,fab){const ck=key+':'+JSON.stringify([fab.fabric,fab.color,fab.print,fab.gloss,fab.op3,fab.texImg?fab.texImg.length:0]);if(thumbCache.has(ck))return thumbCache.get(ck);
-  try{if(!thumbR){const c=document.createElement('canvas');c.width=c.height=112;thumbR=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});thumbR.setPixelRatio(1);thumbR.setSize(112,112,false);thumbR.outputColorSpace=renderer.outputColorSpace;thumbR.toneMapping=renderer.toneMapping;
+  try{if(!thumbR){const c=document.createElement('canvas');c.width=c.height=112;thumbR=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});thumbR.setPixelRatio(2);thumbR.setSize(112,112,false);thumbR.outputColorSpace=renderer.outputColorSpace;thumbR.toneMapping=renderer.toneMapping;
       thumbScene=new THREE.Scene();thumbScene.add(new THREE.HemisphereLight(0xffffff,0x404040,.9));const k=new THREE.DirectionalLight(0xffffff,1.6);k.position.set(1.5,2,2.5);thumbScene.add(k);const r=new THREE.DirectionalLight(0xbfd2ff,.5);r.position.set(-2,.5,-1);thumbScene.add(r);if(scene.environment)thumbScene.environment=scene.environment;
       thumbCam=new THREE.PerspectiveCamera(30,1,.1,10);thumbCam.position.set(0,0,3.9);thumbBall=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),new THREE.MeshBasicMaterial());thumbScene.add(thumbBall)}
     const fp=Object.assign({id:'__thumb',pts:[{x:0,y:0},{x:40,y:0},{x:40,y:40},{x:0,y:40}],fabric:'cotton',color:'#8899aa'},JSON.parse(JSON.stringify(fab)));fp.id='__thumb';fp.pts=[{x:0,y:0},{x:40,y:0},{x:40,y:40},{x:0,y:40}];
@@ -3703,10 +3705,10 @@ function aoAll(flat){if(!S)return;for(const p of S.pieces)aoPiece(p,flat)}
 /* PCの性能を自動で調べて画質を決める（グラボの名前から）：high＝止まったら1.5倍の解像度・影4096、mid＝1.25倍・影3072、low＝そのまま・影2048 */
 const GPU=(()=>{try{const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info'),n=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
   const tier=/Apple M[1-9]|RTX|Radeon Pro|RX [5-9]\d{3}|Arc A/i.test(n)?'high':/Intel.*(Iris|Xe)|Apple GPU|Radeon/i.test(n)?'mid':/SwiftShader|llvmpipe|Software|Intel/i.test(n)?'low':'mid';return{name:n,tier}}catch(e){return{name:'?',tier:'mid'}}})();app.gpu=GPU;
-function setHQ(on){hqOn=on;const T=GPU.tier,f=T==='high'?1.5:T==='mid'?1.25:1,pr=on?Math.min((devicePixelRatio||1)*f,3):dprCur;renderer.setPixelRatio(pr);const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false);
+function setHQ(on){hqOn=on;const T=GPU.tier,f=T==='high'?1.5:T==='mid'?1.25:1,pr=on?Math.max(PR_MIN,Math.min((devicePixelRatio||1)*f,3)):Math.max(PR_MIN,dprCur);renderer.setPixelRatio(pr);const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false);
   const ms=on?(GPU.tier==='high'?4096:GPU.tier==='mid'?3072:2048):2048;if(key.shadow.mapSize.x!==ms){key.shadow.mapSize.set(ms,ms);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}}renderer.shadowMap.needsUpdate=true}
 app.hq=()=>hqOn;
-const DPRMAX=Math.min(devicePixelRatio||1,2);let fEMA=16,fLast=performance.now(),fN=0,dprCur=DPRMAX,dprT=0;
+const DPRMAX=PR_MIN;let fEMA=16,fLast=performance.now(),fN=0,dprCur=DPRMAX,dprT=0;
 /* ---- 3Dカメラ：追従・画角・4分割 ---- */
 function camFollowStep(){let pt=null;const L=selPs3();if(L.length)pt=selCenter3();else if(bodyMesh){const b=new THREE.Box3().setFromObject(bodyMesh);pt=b.getCenter(new THREE.Vector3());pt.y=b.min.y+(b.max.y-b.min.y)*.6}if(!pt)return;const d=pt.sub(controls.target);if(d.lengthSq()<1e-8)return;d.multiplyScalar(.12);controls.target.add(d);camera.position.add(d)}
 app.camFov=v=>{v=Math.max(10,Math.min(100,+v||30));const o=camera.fov,dist=camera.position.distanceTo(controls.target),nd=dist*Math.tan(o*Math.PI/360)/Math.tan(v*Math.PI/360),dir=camera.position.clone().sub(controls.target).normalize();camera.fov=v;camera.position.copy(controls.target).addScaledVector(dir,Math.min(40,nd));camera.updateProjectionMatrix();app.opt.camFov=v;store.set('opt',app.opt);lastAct=performance.now()};
@@ -3740,7 +3742,7 @@ let acc=0,lastAct=0,lastR=0,oEMA=8,simMs=0;(function loop(){requestAnimationFram
     1コマ分の計算を小さな計算（C.sub1）に分けて回すので、重い服（パンツ＋トップスなど）でも1回の計算で画面が止まらない */const t0=performance.now(),bud=Math.max(fEMA>20?9:13,28-oEMA,Math.min(50,oEMA*.6)),sf=simF();let todo=Math.max(1,Math.min(2*C.SUB,k*C.SUB));while(todo>0){C.sub1(S,sf);todo--;if(S.settled||performance.now()-t0>bud)break}simAcc=Math.min(2,simAcc+todo/C.SUB);simMs=performance.now()-t0;updateMeshes();if(fN%3===0||fEMA<20)status();if(fEMA<22||fN%2===0)renderer.shadowMap.needsUpdate=true}if(page==='work')foldUpdate();else if(page==='work'&&S&&acc++%30===0)status();
   if(++fN%45===0)renderer.shadowMap.needsUpdate=true;
   /* 止まったら高画質（解像度を上げる・影をくっきり細かく・しわの影）、動かしたらすぐ軽い表示に戻す */{const busy=(playing&&S&&!S.settled)||ironing||now-lastCam<220||(app.dragging3d&&app.dragging3d());if(app.opt.hq!==false&&!busy&&!hqOn){setHQ(true);aoAll(false);aoDirty=false}else if(busy&&hqOn){setHQ(false);if(playing&&S&&!S.settled)aoAll(true)}else if(hqOn&&aoDirty){aoAll(false);aoDirty=false}}
-  if(!hqOn&&now-dprT>1500&&!app.opt.fixDpr){dprT=now;let nd=dprCur;if(fEMA>21&&dprCur>1)nd=Math.max(1,+(dprCur-.25).toFixed(2));else if(fEMA<13&&dprCur<DPRMAX)nd=Math.min(DPRMAX,+(dprCur+.25).toFixed(2));if(nd!==dprCur){dprCur=nd;renderer.setPixelRatio(nd);const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)}}
+  if(!hqOn&&now-dprT>1500&&!app.opt.fixDpr){dprT=now;let nd=dprCur;if(fEMA>21&&dprCur>PR_MIN)nd=Math.max(PR_MIN,+(dprCur-.25).toFixed(2));else if(fEMA<13&&dprCur<DPRMAX)nd=Math.min(DPRMAX,+(dprCur+.25).toFixed(2));if(nd!==dprCur){dprCur=nd;renderer.setPixelRatio(nd);const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)}}
   /* 軽さ：何も動いていない時は描き直さない（操作した直後1.2秒・計算中・カメラが動いている間だけ毎フレーム。止まっている時は4回/秒だけ）。3D画面が隠れている時は描かない */
   if(app.opt.camFollow&&page==='work'&&S)camFollowStep();
   const camMv=controls.update(),act=camMv||ironing||(playing&&S&&!S.settled)||now-lastAct<1200||now-lastCam<400||walking||(S&&S.wind&&S.wind.s>0)||gdrag||fdrag||REC.on||(app.dragging3d&&app.dragging3d());

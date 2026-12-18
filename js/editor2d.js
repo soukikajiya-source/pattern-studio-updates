@@ -125,9 +125,9 @@ E.boardBox=()=>{const D=app.st.doc;return D&&D.w>0&&D.h>0?{x0:0,y0:0,x1:D.w,y1:D
 E.fit=()=>{const ps=app.st.pieces;if(!ps.length||!svg.clientWidth){E.view={x:-110,y:-20,w:220,h:150};return}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const P of ps){const b=G.bbox(G.flat(P.pts));x0=Math.min(x0,b.x0+P.ox);y0=Math.min(y0,b.y0+P.oy);x1=Math.max(x1,b.x1+P.ox);y1=Math.max(y1,b.y1+P.oy)}
   const r=svg.clientWidth/Math.max(1,svg.clientHeight),pad=12;let w=x1-x0+2*pad,h=y1-y0+2*pad;if(w/h<r)w=h*r;else h=w/r;E.view={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}};
-const segD=(a,b,ox,oy)=>{const c=G.curve(a,b),f=v=>v.toFixed(2);return c?`M${f(a.x+ox)} ${f(a.y+oy)}C${f(c[1].x+ox)} ${f(c[1].y+oy)} ${f(c[2].x+ox)} ${f(c[2].y+oy)} ${f(b.x+ox)} ${f(b.y+oy)}`:`M${f(a.x+ox)} ${f(a.y+oy)}L${f(b.x+ox)} ${f(b.y+oy)}`};
-const pathD=(pts,closed)=>{if(!pts.length)return'';let d=`M${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;const n=pts.length,m=closed?n:n-1;
-  for(let i=0;i<m;i++){const a=pts[i],b=pts[(i+1)%n],c=G.curve(a,b);d+=c?`C${c[1].x.toFixed(2)} ${c[1].y.toFixed(2)} ${c[2].x.toFixed(2)} ${c[2].y.toFixed(2)} ${b.x.toFixed(2)} ${b.y.toFixed(2)}`:`L${b.x.toFixed(2)} ${b.y.toFixed(2)}`}return d+(closed?'Z':'')};
+const segD=(a,b,ox,oy)=>{const c=G.curve(a,b),f=v=>v.toFixed(4);return c?`M${f(a.x+ox)} ${f(a.y+oy)}C${f(c[1].x+ox)} ${f(c[1].y+oy)} ${f(c[2].x+ox)} ${f(c[2].y+oy)} ${f(b.x+ox)} ${f(b.y+oy)}`:`M${f(a.x+ox)} ${f(a.y+oy)}L${f(b.x+ox)} ${f(b.y+oy)}`};
+const pathD=(pts,closed)=>{if(!pts.length)return'';let d=`M${pts[0].x.toFixed(4)} ${pts[0].y.toFixed(4)}`;const n=pts.length,m=closed?n:n-1;
+  for(let i=0;i<m;i++){const a=pts[i],b=pts[(i+1)%n],c=G.curve(a,b);d+=c?`C${c[1].x.toFixed(4)} ${c[1].y.toFixed(4)} ${c[2].x.toFixed(4)} ${c[2].y.toFixed(4)} ${b.x.toFixed(4)} ${b.y.toFixed(4)}`:`L${b.x.toFixed(4)} ${b.y.toFixed(4)}`}return d+(closed?'Z':'')};
 E._.pathD=pathD;
 /* 選択の色：レイヤーの色（イラレと同じ）か、設定で決めた色 */
 /* 選択色が背景や白い型紙と同じ明るさだと線が見えなくなる（例：ライトグレー・ピーチ等のレイヤー色）。背景との差が足りない時は同じ色味のまま濃く／明るくして必ず見えるようにする */
@@ -138,7 +138,7 @@ const _selMemo=new Map();E.readable=c=>{const bg=_bgList(),a=_hex(c);if(!a||!bg.
 const selCol=P=>E.readable(app.opt.selMode==='custom'?(app.opt.selColor||'#ffb84d'):((((app.st&&app.st.layers)||[]).find(L=>L.id===(P&&P.lyr))||{}).color||'#4f8bff'));E.selCol=selCol;
 const gZ=g=>g.z??(1e5+(app.st.guides||[]).indexOf(g));E.gZ=gZ;
 /* ドラッグ中は1フレームに1回だけ描き直す（マウスの細かいイベントごとに描くとカクつく） */let inMove=false,rq=0;function render(){if(inMove){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render0()});return}if(rq){cancelAnimationFrame(rq);rq=0}render0()}
-function render0(){render0a();if(E.postRender)try{E.postRender()}catch(e){}}
+function render0(){/* 描く間だけ曲線を画面の細かさ（1/4ピクセル以下のズレ）で折れ線にする：縫い代・内部線・ステッチもどれだけ拡大してもなめらか */G.fineTol=Math.max(1e-5,px()*.25/Math.max(1,window.devicePixelRatio||1));try{render0a();if(E.postRender)try{E.postRender()}catch(e){}}finally{G.fineTol=0}}
 function render0a(){
   if(E.preRender)E.preRender();
   {const u2=document.getElementById('u2d');if(u2&&u2.textContent!==app.uLabel())u2.textContent=app.uLabel()}
