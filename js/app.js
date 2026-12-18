@@ -473,7 +473,7 @@ const exprIn=inp=>inp&&inp.tagName==='INPUT'&&(inp.type==='text'||inp.type==='nu
 /* 欄に入ったときの値を覚えておく（相対入力と、式がまちがっていたときに戻す用） */
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&(t.type==='text'||t.type==='number'))t.dataset.prev=t.value},true);
 const exprFix=inp=>{if(!exprIn(inp))return;const raw=inp.value;if(!isExpr(raw))return;const str=exprRel(inp,raw);
-  if(inp.dataset.u){const v=app.parseL(str);if(v!=null){inp.value=app.fmtN(v,2)+' '+UL[app.unit()];inp.dataset.prev=inp.value}else toast('計算できない式です：例 50+2・120/4・5mm+2cm');return}
+  if(inp.dataset.u){const v=app.parseL(str);if(v!=null){inp.value=app.fmtN(v,4)+' '+UL[app.unit()];inp.dataset.prev=inp.value}else toast('計算できない式です：例 50+2・120/4・5mm+2cm');return}
   const v=app.evalExpr(str);if(v!=null){inp.value=+v.toFixed(4);inp.dataset.prev=inp.value}else if(inp.dataset.num)toast('計算できない式です：例 50+2・120/4・(10+5)*2')};
 app.exprFix=exprFix;
 document.addEventListener('change',e=>exprFix(e.target),true);
@@ -484,16 +484,16 @@ const numStep=(t,dir,big)=>{const k=big?10:1,mn=t.getAttribute('min'),mx=t.getAt
   t.dataset.prev=t.value;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))};app.numStep=numStep;
 /* 入力欄を選んでいる時はホイールでも増減（イラレと同じ） */document.addEventListener('wheel',e=>{const t=e.target;if(t&&t===document.activeElement&&t.dataset&&(t.dataset.num||t.dataset.u)&&Math.abs(e.deltaY)>0){e.preventDefault();numStep(t,e.deltaY<0?1:-1,e.shiftKey)}},{passive:false,capture:true});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.isComposing)exprFix(t);if(t&&t.dataset&&(t.dataset.num||t.dataset.u)&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!e.isComposing){e.preventDefault();numStep(t,e.key==='ArrowUp'?1:-1,e.shiftKey)}},true);
-app.parseL=str=>{if(str==null)return null;if(isExpr(str)){const v=app.evalExpr(str,(n,u)=>{if(!u)u=app.unit();if(u==='m')return n*100;if(u==='inch'||u==='"')u='in';return n/UF[u]});return v}const m=exprNorm(str).match(/^(-?\d*\.?\d+)(cm|mm|m|inch|in|"|px|pt)?$/i);if(!m)return null;const n=+m[1];let u=(m[2]||'').toLowerCase();
+app.parseL=str=>{if(str==null)return null;if(isExpr(str)){/* 計算式は「打った数字のまま」計算して、答えだけを今の単位として読む（980/4 → 245。前は数字ごとに cm へ直してから割っていたので ×10 になっていた）。単位を付けた数字（5mm・2cm）だけは今の単位に直してから計算 */const cu=app.unit(),toU=(n,u)=>{if(!u)return n;u=u.toLowerCase();if(u==='inch'||u==='"')u='in';const cm=u==='m'?n*100:n/UF[u];return cm*UF[cu]};const v=app.evalExpr(str,toU);return v==null?null:v/UF[cu]}const m=exprNorm(str).match(/^(-?\d*\.?\d+)(cm|mm|m|inch|in|"|px|pt)?$/i);if(!m)return null;const n=+m[1];let u=(m[2]||'').toLowerCase();
   if(!u)u=app.unit();if(u==='m')return n*100;if(u==='inch'||u==='"')u='in';return n/UF[u]};
 const unitize=root=>{if(!root)return;const u=app.unit(),L=UL[u];for(const inp of root.querySelectorAll('input[type=number],input[data-num]')){if(inp.dataset.u)continue;
   const row=inp.closest('.row'),lab=row&&row.querySelector('label'),sp=inp.parentNode.querySelector(':scope>span:not(.spw)');
   const byLab=lab&&/\(cm\)|（cm）/.test(lab.textContent),bySp=sp&&sp.textContent.trim()==='cm';if(!byLab&&!bySp)continue;
-  const v=inp.value===''?null:+inp.value;inp.type='text';inp.inputMode='decimal';inp.dataset.u='1';inp.value=v==null?'':app.fmtN(v,1)+' '+L;inp.title=`${L} で入力（5mm・2cm・1in のように単位を付けても入力できます）`;
+  const v=inp.value===''?null:+inp.value;inp.type='text';inp.inputMode='decimal';inp.dataset.u='1';inp.value=v==null?'':app.fmtN(v,4)+' '+L;/* 小数点以下を勝手に丸めない（1.25 は 1.25 のまま） */inp.title=`${L} で入力（5mm・2cm・1in のように単位を付けても入力できます）`;
   /* イラレと同じく単位は欄の中に（10 cm） */if(byLab)lab.textContent=lab.textContent.replace(/\s*(\(cm\)|（cm）)/,'');if(bySp)sp.remove()}};
 app.unitize=unitize;
 const rng=(k,label,min,max,step,val,unit)=>`<div class="row"><label for="f-${k}">${label}</label><div class="nu nur"><input type="range" class="nr" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+val).toFixed(3)}" aria-label="${label}" tabindex="-1"><input type="number" id="f-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+val).toFixed(3)}"><span>${unit.trim()}</span></div></div>`;
-const num=(k,label,val,step)=>`<div class="row"><label for="f-${k}">${label}</label><input type="number" id="f-${k}" data-k="${k}" step="${step||.1}" value="${(+val).toFixed(1)}"></div>`;
+const num=(k,label,val,step)=>`<div class="row"><label for="f-${k}">${label}</label><input type="number" id="f-${k}" data-k="${k}" step="${step||.1}" value="${+(+val).toFixed(4)}"></div>`;
 const AHS={none:'なし',arrow:'矢印',tri:'三角（細）',circle:'丸',square:'四角',bar:'線'};
 const sel=(k,label,opts,val)=>`<div class="row"><label for="f-${k}">${label}</label><select id="f-${k}" data-k="${k}">${Object.entries(opts).map(([v,t])=>`<option value="${v}"${v===val?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
 /* 複数選んだパーツで値がちがう欄は空欄（イラレと同じ）。入れた値は選んだ全部に入る */
@@ -566,7 +566,7 @@ app.panel=()=>{
         +`<p class="note" style="margin:2px 0">等間隔に分布</p><div class="btns alg">${B('dv','垂直方向等間隔に分布')+B('dh','水平方向等間隔に分布')}</div>`+num('o.pgap','間隔を指定 (cm)',app.opt.pgap||5)+`<div class="btns alg">${B('gv','この間隔で垂直方向に分布').replace('</button>','')+'</button>'}${B('gh','この間隔で水平方向に分布')}</div>`
         +sel('o.alignTo','整列',{sel:'選択範囲に整列',key:'キーオブジェクトに整列',board:'アートボードに整列'},app.opt.alignTo||'sel')}h+=`<h3>パスファインダー</h3><p class="note" style="margin:2px 0">形状モード</p><div class="btns al"><button class="btn" data-a="pf-union" title="重なった形を1つにまとめる">合体</button><button class="btn" data-a="pf-minus" title="いちばん後ろの形から前の形を切り抜く">前面で型抜き</button><button class="btn" data-a="pf-intersect" title="重なっている所だけ残す">交差</button><button class="btn" data-a="pf-exclude" title="重なっている所を抜く">中マド</button></div><p class="note" style="margin:2px 0">パスファインダー</p><div class="btns al"><button class="btn" data-a="pf-divide" title="重なりの線で全部ばらばらに分ける">分割</button><button class="btn" data-a="pf-trim" title="後ろの形の、前の形に隠れた所を消す">刈り込み</button><button class="btn" data-a="pf-merge" title="刈り込みをして、同じ色どうしはつなげる">合流</button><button class="btn" data-a="pf-crop" title="いちばん前の形で、後ろの形を切り抜く">切り抜き</button><button class="btn" data-a="pf-outline" title="形を線（パーツにならない線）にする">アウトライン</button><button class="btn" data-a="pf-minusBack" title="いちばん前の形から、後ろの形を切り抜く">背面オブジェクトで型抜き</button></div><div class="btns al"><button class="btn" data-a="join" title="縫い合わせた2つのパーツを縫い目でつないで1枚にする（Ctrl+J）">連結（Ctrl+J）</button></div>`;
     {const b=G.bbox(G.flat(P.pts)),rp=+app.opt.refPt||0,rx=(rp%3)/2,ry=Math.floor(rp/3)/2;/* イラレのプロパティパネルと同じ並び：基準点｜X・Y｜W・H（鎖で縦横比）、下の段に回転・シアー・反転 */
-      const fi=(k,l,v,u,t)=>`<label class="tfi" title="${t}"><span>${l}</span><input type="number" id="f-${k}" data-k="${k}" step=".1" value="${(+v).toFixed(1)}"><i>${u}</i></label>`;
+      const fi=(k,l,v,u,t)=>{/* 長さは書類の単位（mm など）で表示・入力 */if(u==='cm'){v=v*UF[app.unit()];u=UL[app.unit()]}return `<label class="tfi" title="${t}"><span>${l}</span><input type="number" id="f-${k}" data-k="${k}" step=".1" value="${+(+v).toFixed(4)}"><i>${u}</i></label>`};
       h+=`<h3>変形</h3><div class="tfg"><div class="refpt" title="基準点（X・Y・拡大縮小・回転の基準）">${[0,1,2,3,4,5,6,7,8].map(i=>`<button data-refpt="${i}" class="${i===rp?'on':''}" aria-label="基準点 ${i+1}"></button>`).join('')}</div>`
         +`<div class="tfc">${fi('tf.x','X',b.x0+b.w*rx+P.ox-app.org().x,'cm','X 位置')}${fi('tf.y','Y',b.y0+b.h*ry+P.oy-app.org().y,'cm','Y 位置')}</div>`
         +`<div class="tfc">${fi('tf.w','W',b.w,'cm','幅')}${fi('tf.h','H',b.h,'cm','高さ')}</div>`
@@ -761,7 +761,7 @@ function onPanel(e,final){
   const t=e.target,k=t.dataset.k;if(!k||!final)return;const isN=t.type==='number'||(t.dataset.num&&!t.dataset.u);if(isN&&(t.value.trim()===''||isNaN(+t.value))){if(t.dataset.prev!=null&&!isNaN(+t.dataset.prev))t.value=t.dataset.prev;return}if(t.dataset.u&&app.parseL(t.value)==null){toast('数字（と単位）を入れてください：例 5mm');return}const v=t.dataset.u?+app.parseL(t.value).toFixed(4):t.type==='checkbox'?t.checked:t.type==='range'||isN?+t.value:t.value;
   if(t.type==='range'){const o=t.parentNode.querySelector('output');if(o)o.textContent=(+v).toFixed(+t.step<1?(+t.step<.1?2:1):0)+o.textContent.replace(/^[-\d.]+/,'')}
   if(k==='doc.style'){app.apply(()=>{app.st.doc=app.st.doc||{};app.st.doc.style=String(v).trim();if(!app.st.doc.style)delete app.st.doc.style;return true});return}
-  if(k.startsWith('tf.')){const P=piece(app.sel.p);if(!P||P.locked)return;const kk=k.slice(3),b=G.bbox(G.flat(P.pts)),val=+v;
+  if(k.startsWith('tf.')){const P=piece(app.sel.p);if(!P||P.locked)return;const kk=k.slice(3),b=G.bbox(G.flat(P.pts)),val=['x','y','w','h'].includes(kk)?(+v)/UF[app.unit()]:+v;
     const rp=+app.opt.refPt||0,rx=(rp%3)/2,ry=Math.floor(rp/3)/2,ref={x:b.x0+b.w*rx,y:b.y0+b.h*ry};
     app.apply(()=>{const OG=app.org();if(kk==='x')P.ox+=val+OG.x-(ref.x+P.ox);if(kk==='y')P.oy+=val+OG.y-(ref.y+P.oy);
       if(kk==='w'||kk==='h'){if(val<=0)return false;let sx=kk==='w'?val/(b.w||1):1,sy=kk==='h'?val/(b.h||1):1;if(app.opt.tfk){sx=sy=kk==='w'?sx:sy}E.scalePiece(P,JSON.parse(JSON.stringify(P)),ref,sx,sy)}

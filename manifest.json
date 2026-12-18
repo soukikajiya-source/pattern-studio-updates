@@ -1,7 +1,7 @@
 {
- "version": "0.13.86",
+ "version": "0.13.87",
  "minShell": "0.5.0",
- "notes": "3Dを軽く：パンツ＋トップスを重ねて着せた時のカクカクを修正（布の計算 約4割速く・計算中も画面が止まらない）",
+ "notes": "計算式が×10になる・小数が四捨五入される不具合を修正",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "80cf3e99579e3acb85a20eeec2f8d6ecd77a6b4255de8346e9f2951360a212de"
+   "sha256": "bd0b928444bd28b2a8e34bc5d0e8c191b734dd31768133cdac3316b036ca0e8a"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "7351f22a6a7c242baea5dc0ddce272e3e5e342a76e8d63b670280b4a88f1afdf"
+   "sha256": "771ce066e8efa4049c05ce0b823326e942cf2dd976c97cacb3349f087ae61cd2"
   },
   {
    "path": "js/cloth.js",
