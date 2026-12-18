@@ -1,7 +1,7 @@
 {
- "version": "0.13.78",
+ "version": "0.13.79",
  "minShell": "0.5.0",
- "notes": "顔の種類を増やしました（スキャン顔：女性5人・男性3人）。顔の陰影を強めて立体的に",
+ "notes": "首の後ろの穴を修正、体の肌をリアルに（本物の肌の模様・色むら）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "69251bba8992f67efeb64210033d7277080d20afaa1e30fba159eb2b14f2470a"
+   "sha256": "d6987f27c496ccf716f18bf4aad949681ef3fce42068817b678cb9be80264222"
   },
   {
    "path": "js/assist.js",
@@ -45,11 +45,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "c4da9594ecaa3c0db5451809e72a53c2a2bbe98434718ee676589ac2a015a48a"
+   "sha256": "f0d88b292e46932fdca3fd1145b71bc3be936fb821b783dbdf86ece59daaadbd"
   },
   {
    "path": "js/changes.js",
-   "sha256": "838814a07a92d2a04a2a25787d099d71979bd0ccbb9d8baf97636cef9c68abef"
+   "sha256": "615654ec39201cf5b76c031bcb279da6ecc751ef5ab7c354e32a1a1aa95d5445"
   },
   {
    "path": "js/cloth.js",
@@ -189,11 +189,11 @@
   },
   {
    "path": "js/rbhead.js",
-   "sha256": "206f7ff49caef6c77af708294fbfa31202723ec17ab2fd40babea6b34d96a03e"
+   "sha256": "1c9dbd4a6a4237355d3bb5bcd71e9d7d101ecbc30a90022a8b5f79a5e45c60b6"
   },
   {
    "path": "js/avatarpro.js",
-   "sha256": "0b28425546b75a6ad49db205dedf5c4e9e827c45a3648fde06f5b2cf2b80627c"
+   "sha256": "819e2181c256f9fa842c29b012f0580cfe1522287a8e8cf14488b1cd2cf0cc65"
   },
   {
    "path": "vendor/rocketbox-LICENSE.txt",
@@ -318,6 +318,14 @@
   {
    "path": "vendor/rb_m024_head_n.jpg",
    "sha256": "0398df50152b54f5161e83377d2cbb50cbcbbddf8bc93dab9c9a4d9b5c9dce0a"
+  },
+  {
+   "path": "vendor/rb_skin_d.png",
+   "sha256": "be586f125c286ee420632e7859bba8e5d6e7e6de12e8d6de4ca625b45d8e419c"
+  },
+  {
+   "path": "vendor/rb_skin_n.png",
+   "sha256": "75cdd07400728ba41239e464318748bb354aec1f4bd1ec5cac0b70635592ca59"
   }
  ]
 }

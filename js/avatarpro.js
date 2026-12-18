@@ -28,14 +28,17 @@ function bodyShade(F,m){if(!F||!F.sample||!m||!m.pos)return null;const P=m.pos,N
   return out}
 
 /* ---------- 肌のシェーダー：bodyMat の onBeforeCompile の最後に呼ぶ ---------- */
-const U={uSSS:{value:.4},uPore:{value:1},uAOk:{value:.7},uDbg:{value:0},uHC:{value:99}};
+const _tl=new THREE.TextureLoader(),_skT=(n)=>{const t=_tl.load('vendor/'+n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
+const U={uSkD:{value:_skT('rb_skin_d.png')},uSkN:{value:_skT('rb_skin_n.png')},uSSS:{value:.4},uPore:{value:1},uAOk:{value:.7},uDbg:{value:0},uHC:{value:99},uHT:{value:0},uHZ:{value:0},uHS:{value:99}};
 function skin(sh){Object.assign(sh.uniforms,U);
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aSk;attribute vec3 aRest;attribute vec2 aHC;varying vec3 vSk;varying vec3 vRest;varying vec2 vHC;')
-    .replace('#include <begin_vertex>','#include <begin_vertex>\nvSk=aSk;vRest=aRest;vHC=aHC;');
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aSk;attribute vec3 aRest;attribute vec3 aHC;uniform float uHS,uHT,uHZ;varying vec3 vSk;varying vec3 vRest;varying vec3 vHC;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nvSk=aSk;vRest=aRest;vHC=aHC;{float pl=uHT*max(0.,uHZ-aHC.z);if(aHC.y>uHS+pl&&abs(aHC.x)<.13)transformed-=objectNormal*.007*smoothstep(uHS+pl,uHS+pl+.012,aHC.y);}');
   let f=sh.fragmentShader;
-  /* スキャン顔をのせる時は、体の頭を首の所から上だけ消す */f=f.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vHC.y>uHC&&abs(vHC.x)<.13)discard;');
+  /* スキャン顔をのせる時は、体の頭を首の所から上だけ消す */f=f.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vHC.y>uHC+uHT*max(0.,uHZ-vHC.z)&&abs(vHC.x)<.13)discard;');
   f=f.replace('#include <common>',`#include <common>
-varying vec3 vSk;varying vec3 vRest;varying vec2 vHC;uniform float uSSS,uPore,uAOk,uDbg,uHC;
+varying vec3 vSk;varying vec3 vRest;varying vec3 vHC;uniform float uSSS,uPore,uAOk,uDbg,uHC,uHT,uHZ;uniform sampler2D uSkD,uSkN;
+/* 本物の肌（スキャン顔の首の肌）の細かい模様を、3方向から貼る */
+vec3 avTri(sampler2D t,vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;return texture2D(t,p.yz).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}
 float avH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 vec3 avH3(vec3 p){return vec3(avH(p),avH(p+17.13),avH(p+41.7));}
 /* 毛穴：細胞模様（いちばん近い点までの距離）でくぼみを作る */
@@ -51,8 +54,11 @@ float avPH(vec3 x){float p=avPore(x);return smoothstep(.0,.16,p)*.8+.2*avN(x*3.7
 `);
   /* 色：ごく薄いむら（赤み・黄み）と、くぼみの赤み（皮ふの中で光がにじむ色） */
   f=f.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-{float m1=avFbm(vRest*9.),m2=avFbm(vRest*31.+3.);
- diffuseColor.rgb*=1.+(m1-.5)*vec3(.07,.1,.12)*-1.+(m2-.5)*vec3(.05,.035,.03);
+{float m1=avFbm(vRest*9.),m2=avFbm(vRest*31.+3.),m3=avFbm(vRest*3.+7.);
+ diffuseColor.rgb*=1.+(m1-.5)*vec3(.1,.15,.18)*-1.+(m2-.5)*vec3(.07,.05,.04)+(m3-.5)*vec3(-.04,.02,.05);
+ vec3 nR=normalize(cross(dFdx(vRest),dFdy(vRest)));vec3 sd=avTri(uSkD,vRest*16.,nR);diffuseColor.rgb*=1.+(sd-.5)*2.6;
+ /* 骨の出た所（ひざ・ひじ・指の関節・くるぶし）と、指・耳など薄い所は赤み */
+ {vec3 nW=normalize(vNormal);float cv=clamp(length(fwidth(nW))/max(length(fwidth(vFW)),1e-5)*.012,0.,1.);diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,.9,.86),clamp(cv*1.4+vSk.y*.6,0.,1.));}
  float ao=1.-vSk.x*uAOk;diffuseColor.rgb*=mix(vec3(.93,.85,.82),vec3(1.),smoothstep(.15,.95,ao));}`);
   /* 毛穴と細かいしわ：残る頂点の位置（ポーズで動かない座標）で作るので歩いても模様が泳がない。遠くでは消してちらつかせない */
   f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -63,6 +69,11 @@ float avPH(vec3 x){float p=avPore(x);return smoothstep(.0,.16,p)*.8+.2*avN(x*3.7
   vec3 gV=(viewMatrix*vec4(g,0.)).xyz;gV-=normal*dot(gV,normal);
   normal=normalize(normal-gV*.006*fade*(.7+.6*w2));}
 }`);
+  f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{vec3 nR=normalize(cross(dFdx(vRest),dFdy(vRest)));vec3 w=pow(abs(nR),vec3(4.));w/=w.x+w.y+w.z;vec3 p=vRest*16.;
+ vec2 a=texture2D(uSkN,p.yz).xy*2.-1.,b=texture2D(uSkN,p.xz).xy*2.-1.,c=texture2D(uSkN,p.xy).xy*2.-1.;
+ vec3 g=vec3(0.,a.x,a.y)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z;vec3 gV=(viewMatrix*vec4(g,0.)).xyz;gV-=normal*dot(gV,normal);
+ float fw=length(fwidth(p));normal=normalize(normal+gV*1.6*(1.-smoothstep(.25,.9,fw)));}`);
   /* ツヤ：場所ごとにわずかに違う（毛穴のくぼみはつやが少ない）。くぼみは映り込みも弱く */
   f=f.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
 {float rv=avFbm(vRest*60.);material.roughness=clamp(material.roughness*(.88+.28*rv),.3,1.);}`);

@@ -226,7 +226,7 @@ function mesh(F){if(!F.mh)return old.mesh(F);const P=F.mh.X.slice(0,NB*3),E=F.mh
     const d=.004*k;P[i*3]-=Nn[i*3]*d;P[i*3+1]-=Nn[i*3+1]*d;P[i*3+2]-=Nn[i*3+2]*d}
   let nr=normals(P,IB,NB);
   /* 筋肉・鎖骨・肋骨・ひざのお皿などの起伏を、形は変えずに陰影だけ強める（頭と手先は控えめ） */
-  if(PS.avp&&!PS.avp.noSharpen){const yH=yN+.02;/* 胴の細い折れ線（形の継ぎ目）を先にぼかしてから、筋肉の起伏を強める */nr=PS.avp.sharpenNormals(nr,ADJ,NB,i=>{const y=P[i*3+1];return y>yH||y<.09?0:-1},3);nr=PS.avp.sharpenNormals(nr,ADJ,NB,i=>{const y=P[i*3+1];return y>yH?.3:y<.09?.4:1.1},7)}
+  if(PS.avp&&!PS.avp.noSharpen){const yH=yN+.02;/* 胴の細い折れ線（形の継ぎ目）を先にぼかしてから、筋肉の起伏を強める */const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)};/* 境目で急に変えると横線が出るので、なめらかに切りかえる */nr=PS.avp.sharpenNormals(nr,ADJ,NB,i=>{const y=P[i*3+1];return -(1-sm(yH-.08,yH,y))*sm(.06,.12,y)},3);nr=PS.avp.sharpenNormals(nr,ADJ,NB,i=>{const y=P[i*3+1],a=sm(yH-.08,yH,y),c=1-sm(.06,.12,y);return 1.1+(.3-1.1)*a+(.4-1.1)*c*(1-a)},7)}
   /* 肌の画像を貼るため、UV の縫い目で頂点を分けた表示用の網目にする（法線は分ける前に計算して縫い目で段が出ないように） */
   /* 同じ位置に重なった頂点（網目の継ぎ目）は法線をそろえる：背中や首に出る細い横線を消す */
   {const m=new Map(),grp=[];for(let i=0;i<NB;i++){const k=Math.round(P[i*3]*2e4)+','+Math.round(P[i*3+1]*2e4)+','+Math.round(P[i*3+2]*2e4);const g=m.get(k);if(g===undefined)m.set(k,grp.push([i])-1);else grp[g].push(i)}
