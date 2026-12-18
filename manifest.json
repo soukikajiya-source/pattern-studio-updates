@@ -1,7 +1,7 @@
 {
- "version": "0.13.80",
+ "version": "0.13.81",
  "minShell": "0.5.0",
- "notes": "突き合わせを Enter で決める方式に、ボタンホールツール、ステッチの編集、レイヤーのホバー情報、モデルのサイズ表示",
+ "notes": "ギズモを細く、Qで光らない、最後の位置から着せ直し、パンツ用ハンガー、3Dでサイズを選んで試着",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "3664b6a3b31426c96113d3a7f84522cace88c41af86de7ddfb213f0debca02e6"
+   "sha256": "2a8ed08b144ee48fe43cd21a2b9add965a03369ee91f210db69ae2f26c3ab930"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "9e3c9c0c8cb71979cd05d8c011f7048c414a1962bdb68712538916993d1dd850"
+   "sha256": "024836b48aaf28c28b56d7f5fdb7d55825a2d63262820005e61fd676a857ef3e"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "2222ae66e627077489969bf1e9e8394ca8df70773e1da354e035c6b3486698ea"
+   "sha256": "7e2e0171b62e0805901e64cc7744ce5f4f00354ec8ab15459f2b8c3363a2bf57"
   },
   {
    "path": "js/cloth.js",
