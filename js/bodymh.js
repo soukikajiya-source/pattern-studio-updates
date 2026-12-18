@@ -155,7 +155,8 @@ function pose(o,M,Y,J,hs){
   /* 衝突側のメタ情報（袖の置き場所など）を実際の腕に合わせる */
   for(const A of M.arm){const B=arms.find(a=>a.s===A.s),off=Number(PS.body.sleeveOff??.13);A.Sw=[B.Sw[0]+B.dw[0]*off,B.Sw[1]+B.dw[1]*off,B.Sw[2]];A.dw=B.dw;A.fwd=B.fwd;A.piv=B.S}
   const eyes=['L','R'].map(s=>{const c=J['ey'+s];return{c:[c[0],c[1],c[2]],r:.0118*hs,mfy:J.mouthFy}});
-  return{X:Y,M,arms,eyes};
+  /* 関節ギズモ用：股関節とひざの位置（ポーズ後のおおよその位置） */const legs=['L','R'].map(s=>{const Hp=J['hp'+s];if(!Hp)return null;const L=Hp[1]*.47,lf=(o['legFwd'+s]||0)*Math.PI/180;return{s,Hp:[Hp[0],Hp[1],Hp[2]],K:[Hp[0],Hp[1]-L*Math.cos(lf),Hp[2]+L*Math.sin(lf)]}}).filter(Boolean);
+  return{X:Y,M,arms,eyes,legs};
 }
 /* メッシュから符号付き距離場を作る（表面の近くだけ正確に計算し、内外は塗りつぶしで判定） */
 function sdfFromMesh(P,I,nT,box,h){

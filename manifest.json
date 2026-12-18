@@ -1,7 +1,7 @@
 {
- "version": "0.13.81",
+ "version": "0.13.82",
  "minShell": "0.5.0",
- "notes": "ギズモを細く、Qで光らない、最後の位置から着せ直し、パンツ用ハンガー、3Dでサイズを選んで試着",
+ "notes": "関節ギズモでポーズ、歩き方を自然に・服が置いていかれない、ゴム（エラスティック）のスライダー",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "024836b48aaf28c28b56d7f5fdb7d55825a2d63262820005e61fd676a857ef3e"
+   "sha256": "8664c1bc1365641bf1b00a0f6dcbb537e308ee4ba25c3e8801dd63bbf8987b06"
   },
   {
    "path": "js/assist.js",
@@ -45,11 +45,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "c4da9594ecaa3c0db5451809e72a53c2a2bbe98434718ee676589ac2a015a48a"
+   "sha256": "5e81b0d3f18c3ab588a693af562d7de3966c8d8376fc0a34f6a1f18a244fd5c7"
   },
   {
    "path": "js/changes.js",
-   "sha256": "7e2e0171b62e0805901e64cc7744ce5f4f00354ec8ab15459f2b8c3363a2bf57"
+   "sha256": "10ffc7efe4a1aaf93a0a51f452d2ed6bf159d47351f4490db060f9084139cb29"
   },
   {
    "path": "js/cloth.js",
