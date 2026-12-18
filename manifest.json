@@ -1,7 +1,7 @@
 {
- "version": "0.13.87",
+ "version": "0.13.88",
  "minShell": "0.5.0",
- "notes": "計算式が×10になる・小数が四捨五入される不具合を修正",
+ "notes": "数値欄で小数が四捨五入される不具合を修正（コントロールバー・各パネル）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "bd0b928444bd28b2a8e34bc5d0e8c191b734dd31768133cdac3316b036ca0e8a"
+   "sha256": "46fb2191efe436e1691a3db73d8ae6fb9ed85e944191eb1e1c97d848f1e12097"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "771ce066e8efa4049c05ce0b823326e942cf2dd976c97cacb3349f087ae61cd2"
+   "sha256": "ed94ac3f6b3eb69683eb11c34a2e803c83c0eba30090c56fcf17e55d1267e806"
   },
   {
    "path": "js/cloth.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "b4054a6abaf907ace15514f94bb0b1b283ab18396420b374520559b500f5e243"
+   "sha256": "12154906469c283a3bb33aae58360325ab967786e4b47bd02c2c83f4db7e8c96"
   },
   {
    "path": "js/library.js",
