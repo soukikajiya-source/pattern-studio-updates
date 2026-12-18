@@ -306,7 +306,7 @@ function tbl(key,cols0,rows,o={}){const s=spec(),H=s.colh[key]||{},X=s.colx[key]
   return `<table class="sptb" data-tb="${key}"><thead><tr>${cols.map((c,i)=>`<th${c[2]?` style="width:${c[2]}"`:''}${c[3]?' class="'+c[3]+'"':''}>${/^v\d+$/.test(c[0])||c[0]==='_grade'?esc(c[1]):`<input class="spth" data-colh="${key}:${c[0]}" value="${esc(c[1])}" title="列の名前（書き換えられます）">${i?`<button class="spx spxh" data-coldel="${key}:${c[0]}" title="この列を消す">×</button>`:''}`}</th>`).join('')}<th class="spop"><button class="spx spcadd" data-coladd="${key}" title="列を足す">＋</button></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(([k,,,cl])=>{if(k==='_grade'){const v=(r.v||[]).map(parseFloat);const d=v.length>1&&v.every(isFinite)?v.slice(1).map((x,j)=>x-v[j]):[];const avg=d.length?d.reduce((a,b)=>a+b,0)/d.length:null;return `<td class="spg">${avg==null?'':(avg>=0?'+':'')+n1(avg)}</td>`}
       const v=/^v\d+$/.test(k)&&Array.isArray(r.v)?r.v[+k.slice(1)]:r[k];const dl=OPTS[key+'.'+k]?` list="spdl-${key}-${k}"`:'';return `<td${cl?' class="'+cl+'"':''}><input data-r="${i}" data-c="${k}" value="${esc(v)}"${dl}></td>`}).join('')}<td class="spop"><button class="spx" data-del="${key}:${i}" title="行を削除">×</button></td></tr>`).join('')}</tbody></table><button class="btn spadd" data-add="${key}">＋ 行を追加</button>`}
 const area=(k,cls)=>`<textarea class="spnote ${cls||''}" data-txt="${k}">${esc(spec()[k])}</textarea>`;
-const PAGES=['表紙・デザイン','寸法指示図（測り方）','寸法表・グレーディング','資材（BOM）','縫製仕様','縫製指示図','ラベル・付属位置','洗濯表示・たたみ・改訂履歴','型紙（サイズ展開）','マーキング（用尺）','サンプル検品・修正指示'];
+const PAGES=['表紙・デザイン','寸法指示図（測り方）','寸法表・グレーディング','資材（BOM）','裁断指示（パーツ一覧）','縫製仕様','縫製指示図','縫製工程（縫う順番）','ラベル・付属位置','洗濯表示・たたみ・改訂履歴','型紙（サイズ展開）','マーキング（用尺）','サンプル検品・修正指示'];
 /* 型紙のサイズ展開：パーツごとに全サイズの外形を重ねて描く（基準サイズは太線） */
 const SZC=['#2f6fd6','#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#a6761d','#e6ab02'];
 function sizePatSVG(){const g=G(),st=A().st,sz=sizesOf(),bi=baseIdx(),ps=(st.pieces||[]).filter(P=>!P.hidden);if(!ps.length)return'<p class="spmut">パーツがありません</p>';
@@ -317,6 +317,22 @@ function sizePatSVG(){const g=G(),st=A().st,sz=sizesOf(),bi=baseIdx(),ps=(st.pie
     for(const q of c.outs)o+=`<polygon points="${q.pts.map(p=>`${(p.x+ox).toFixed(2)},${(p.y+oy).toFixed(2)}`).join(' ')}" fill="${q.i===bi?'rgba(47,111,214,.06)':'none'}" stroke="${sz.length>1?SZC[q.i%SZC.length]:'#222'}" stroke-width="${q.i===bi?.45:.22}"/>`;
     o+=`<text x="${(k%cols)*cw+cw/2}" y="${Math.floor(k/cols)*ch+5}" font-size="3" text-anchor="middle" fill="#222">${esc(c.P.name)}（${c.w.toFixed(1)}×${c.h.toFixed(1)}cm）</text>`});
   o+='</svg>';const leg=sz.length>1?`<div class="spleg">${sz.map((z,i)=>`<span><i style="background:${SZC[i%SZC.length]}"></i>${esc(z)}${i===bi?'（基準）':''}</span>`).join('')}</div>`:'<p class="spmut">グレーディングを設定すると、全サイズの外形を重ねて表示します。</p>';return leg+o}
+
+/* 裁断指示（工場の裁断担当がそのまま使えるパーツ一覧）：パーツ名・生地・裁ち枚数（左右・わ）・地の目・縫い代・出来上がり寸法・芯。生地ごとの用尺も */
+function cutPage(){const app=A(),st=app.st,g=G(),FAB=(PS.cloth&&PS.cloth.FAB)||{},L=(st.pieces||[]).filter(P=>!P.hidden&&!g.isLine(P));if(!L.length)return'<p class="spmut">パーツがありません</p>';
+  const seen=new Set(),rows=[];let no=0;
+  for(const P of L){if(seen.has(P.id))continue;seen.add(P.id);
+    /* 左右対称（連動）のパーツは 1 行にまとめて「左右 1 組」 */const tw=P.link?L.find(Q=>Q.id===P.link):L.find(Q=>Q.link===P.id);let pair=false;if(tw&&!seen.has(tw.id)){seen.add(tw.id);pair=true}
+    if(!pair){const base=(P.name||'').replace(/[（(]?(左|右)[)）]?/g,'');const tw2=L.find(Q=>!seen.has(Q.id)&&Q!==P&&(Q.name||'').replace(/[（(]?(左|右)[)）]?/g,'')===base&&/左|右/.test(Q.name||'')&&/左|右/.test(P.name||''));if(tw2){seen.add(tw2.id);pair=true}}
+    const fold=P.foldE&&Object.keys(P.foldE).length>0,b=g.bbox(g.flat(P.pts)),q=Math.max(1,+P.qty||1),n=q*(pair?2:1),saE=P.saE?Object.values(P.saE):[],sa=P.sa??1,saTxt=saE.length?`${sa} cm（一部 ${[...new Set(saE)].join('・')} cm）`:`${sa} cm`;
+    const nm=pair?(P.name||'').replace(/[（(]?(左|右)[)）]?/g,'')+'（左右）':P.name;
+    rows.push(`<tr><td class="spcd">${++no}</td><td>${esc(nm)}</td><td>${esc((FAB[P.fabric]||{}).name||P.fabric||'表地')}</td><td><b>${n}</b> 枚${pair?'（左右 1 組）':''}${fold?'・わ裁ち':''}</td><td>${(+P.grain||0)?`${P.grain}°`:'たて地'}</td><td>${saTxt}</td><td>${b.w.toFixed(1)} × ${b.h.toFixed(1)}</td><td>${P.fuse||P.interlining?'芯貼り':''}</td><td>${esc(P.note||'')}</td></tr>`)}
+  let mk='';try{const W=+(app.opt.fabW||145),R=PS.pro&&PS.pro.marker?PS.pro.marker(W,{tries:6}):null;if(R&&R.length)mk=`<h4>用尺の目安（有効布幅 ${W} cm・1 着・縫い代込み）</h4><table class="sptb"><tr><th>生地</th><th>用尺</th><th>余裕を見て</th><th>使用率</th></tr>${R.map(m=>m.err?`<tr><td colspan="4">${esc(m.err)}</td></tr>`:`<tr><td>${esc(m.name)}</td><td>${(m.len/100).toFixed(2)} m</td><td>${(Math.ceil((m.len*1.05+10)/10)/10).toFixed(1)} m</td><td>${(m.eff*100).toFixed(0)}%</td></tr>`).join('')}</table>`}catch(e){}
+  return `<table class="sptb spcut"><tr><th style="width:34px">No.</th><th>パーツ</th><th>生地</th><th>裁ち枚数</th><th>地の目</th><th>縫い代</th><th>出来上がり寸法 (cm)</th><th>芯</th><th>メモ</th></tr>${rows.join('')}</table>${mk}<h4>裁断の注意</h4>${`<textarea class="spnote sm" data-txt="cutNote">${esc(spec().cutNote||'')}</textarea>`}<p class="spmut">左右対称のパーツは「左右 1 組」にまとめています（表を上にして 2 枚重ねで裁つ）。わ＝折り山で裁つ。地の目の角度は型紙の矢印の向きです。</p>`}
+/* 縫製工程（縫う順番）：縫製の情報からふつうの順番に並べたもの（「縫う順番」で並べ替えて保存した順があればそれ） */
+function procPage(){const app=A();let L=[];try{L=(Array.isArray(app.st.sewOrder)&&app.st.sewOrder.length)?app.st.sewOrder:(app.sewOrder?app.sewOrder():[])}catch(e){}
+  if(!L.length)return'<p class="spmut">縫製を入れると、縫う順番が自動で出ます。</p>';
+  return `<table class="sptb spproc"><tr><th style="width:44px">工程</th><th>作業</th><th>部位</th><th style="width:30%">注意点（工場への指示）</th></tr>${L.map((x,i)=>`<tr><td class="spcd">${i+1}</td><td><b>${esc(x.what)}</b></td><td>${esc(x.detail||'')}${x.len?`（${(+x.len).toFixed(1)} cm）`:''}</td><td><input class="spin" data-txt="procN${i}" value="${esc(spec()['procN'+i]||'')}" placeholder="例：縫い代は前側へ倒す" style="width:100%;border:0;background:transparent"></td></tr>`).join('')}</table><h4>工程の注意点</h4><textarea class="spnote sm" data-txt="procNote">${esc(spec().procNote||'')}</textarea><p class="spmut">順番は 2D の右クリック →「縫う順番…」で並べ替えて保存できます。縫い方（ステッチ・始末・針目）は「縫製仕様」、場所は「縫製指示図」の番号を見てください。</p>`}
 function markPage(){const W=+(A().opt.fabW||145),R=PS.pro&&PS.pro.marker?PS.pro.marker(W):null;if(!R||!R.length)return'<p class="spmut">パーツがありません</p>';
   return `<p class="spmut">有効布幅 ${W}cm で自動配置した目安のマーキングです（縫い代込み・1枚ずつ）。布幅は 用尺（マーカー）画面で変えられます。</p><div class="spmk">${R.map(m=>m.err?`<p class="spmut">${esc(m.fab)}：${esc(m.err)}</p>`:`<div><h4>${esc(m.name)}：用尺 ${(m.len/100).toFixed(2)} m（効率 ${Math.round(m.eff*100)}%）</h4>${PS.pro.markerSVG(m)}</div>`).join('')}</div>`}
 function draw(){const el=$('#spec');if(!el||!A()||!A().st)return;const s=spec(),I=s.info,sz=sizesOf(),bi=baseIdx(),N=PAGES.length;
@@ -337,14 +353,14 @@ function draw(){const el=$('#spec');if(!el||!A()||!A().st)return;const s=spec(),
   const p5=tbl('sew',[['no','No.','38px'],['part','縫う所','20%'],['stitch','ステッチ（ISO 4915）','22%'],['fin','縫い代の始末','17%'],['spi','針目','11%'],['sa','縫い代','58px'],['thread','糸','50px'],['note','注意点','']],s.sew)+`<h4>全体の注意点</h4>${area('notes','sm')}`;
   const p6=`<div class="sp2"><div>${tbl('labels',[['item','ラベル・付属','18%'],['place','付ける位置','34%'],['size','大きさ','12%'],['attach','付け方','20%'],['note','メモ','']],s.labels)}</div>${img('label','ラベル・付属の位置（画像）',1)}</div>`;
   const p7=`<div class="sp3"><div><h4>洗濯表示・取り扱い</h4>${area('care')}<h4>たたみ方・包装</h4>${area('pack')}</div><div><h4>改訂履歴</h4>${tbl('rev',[['r','版','46px'],['date','日付','90px'],['what','変更内容',''],['by','担当','70px']],s.rev)}${img('pattern','型紙（全パーツ）',1)}</div></div>`;
-  const p8=sizePatSVG(),p9=markPage();
+  const p8=sizePatSVG(),p9=markPage(),pCut=cutPage(),pProc=procPage();
   const pC=has3?`<div class="spflatw">${callSVG()}</div><p class="spmut">青い番号は「縫製仕様」の No. と同じです。線の決まり：外形＝太線、縫い目・切り替え＝細線、ステッチ＝点線。</p>`:'<p class="spmut">3Dで着せてから「型紙・3Dから全部取り込む」を押すと、ハンガーイラストに縫い方の番号と引き出し線が付きます。</p>';
   const pF=`${fitTable()}<p class="spmut">届いたサンプルを平置きで測って「実寸」に入れると、仕様との差と、許容差（±）の中かどうか（OK／NG）が出ます。</p><h4>フィット・修正のコメント</h4>${area('fitNote','sm')}`;
   el.innerHTML=`<div class="spbar"><b>仕様書（テックパック）</b><span class="spsp"></span>
     <label class="btn" style="cursor:pointer" title="ハンガーイラストを左右対称に描く"><input type="checkbox" data-sym${s.flatSym!==false?' checked':''}> 左右対称</label><button class="btn" data-act="pat" title="3Dで着せた服から、ハンガーイラスト・測り方の図・寸法表・縫製指示図を作ります">型紙・3Dから全部取り込む</button>
     <label class="btn" style="cursor:pointer">デザイン画を追加<input type="file" accept="image/*" data-file="sketch" hidden></label>
     <button class="btn" data-act="print">印刷</button><button class="btn primary" data-act="pdf">PDFで保存</button></div>
-  <div class="sppages">${[p1,p2,p3,p4,p5,pC,p6,p7,p8,p9,pF].map((b,i)=>page(i,b)).join('')}</div>${dls()}`}
+  <div class="sppages">${[p1,p2,p3,p4,pCut,p5,pC,pProc,p6,p7,p8,p9,pF].map((b,i)=>page(i,b)).join('')}</div>${dls()}`}
 
 /* 3Dの画像のまわりの白い余白を切り落として、服を大きく見せる */
 function trim(url){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;

@@ -1,7 +1,7 @@
 {
- "version": "0.13.82",
+ "version": "0.13.83",
  "minShell": "0.5.0",
- "notes": "関節ギズモでポーズ、歩き方を自然に・服が置いていかれない、ゴム（エラスティック）のスライダー",
+ "notes": "用尺を作り直し（生地幅自由・パターン/サイズ/着数を選んで最適な取り方）、仕様書に裁断指示と縫製工程",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "2a8ed08b144ee48fe43cd21a2b9add965a03369ee91f210db69ae2f26c3ab930"
+   "sha256": "b8d22193e8d57f41651fd18b12a336a4c4dc344dfd4c9f401b588683e4594328"
   },
   {
    "path": "js/ai.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "10ffc7efe4a1aaf93a0a51f452d2ed6bf159d47351f4490db060f9084139cb29"
+   "sha256": "97206072d97d9ac4533403f82c00f72c5eceaf1eb091f37fb1d697c26b4380f1"
   },
   {
    "path": "js/cloth.js",
@@ -145,7 +145,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "0ca27a76de93abd37db0ad58cdc35920bc56f784d82214d98819cf219767f664"
+   "sha256": "063817d9304a6e87e23de2c2b6827d15f89e1afac3c941bdf803c59d6f9c2466"
   },
   {
    "path": "js/roles.js",
@@ -161,7 +161,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "74ebf8892eb9da0a339b0f5384a2d431752eee0a9aed6360ebe2cdd3e030a565"
+   "sha256": "fc08cdb34e97faa6066657f237445ff785d451642d6c4453d6900f56c86a3e13"
   },
   {
    "path": "js/text.js",
