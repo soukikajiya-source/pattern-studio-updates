@@ -473,7 +473,7 @@ const exprIn=inp=>inp&&inp.tagName==='INPUT'&&(inp.type==='text'||inp.type==='nu
 /* 欄に入ったときの値を覚えておく（相対入力と、式がまちがっていたときに戻す用） */
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&(t.type==='text'||t.type==='number'))t.dataset.prev=t.value},true);
 const exprFix=inp=>{if(!exprIn(inp))return;const raw=inp.value;if(!isExpr(raw))return;const str=exprRel(inp,raw);
-  if(inp.dataset.u){const v=app.parseL(str);if(v!=null){inp.value=app.fmtN(v,2)+' '+UL[app.unit()];inp.dataset.prev=inp.value}else toast('計算できない式です：例 50+2・120/4・5mm+2cm');return}
+  if(inp.dataset.u){const v=app.parseL(str);if(v!=null){inp.value=app.fmtN(v,4)+' '+UL[app.unit()];inp.dataset.prev=inp.value}else toast('計算できない式です：例 50+2・120/4・5mm+2cm');return}
   const v=app.evalExpr(str);if(v!=null){inp.value=+v.toFixed(4);inp.dataset.prev=inp.value}else if(inp.dataset.num)toast('計算できない式です：例 50+2・120/4・(10+5)*2')};
 app.exprFix=exprFix;
 document.addEventListener('change',e=>exprFix(e.target),true);
@@ -484,16 +484,16 @@ const numStep=(t,dir,big)=>{const k=big?10:1,mn=t.getAttribute('min'),mx=t.getAt
   t.dataset.prev=t.value;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))};app.numStep=numStep;
 /* 入力欄を選んでいる時はホイールでも増減（イラレと同じ） */document.addEventListener('wheel',e=>{const t=e.target;if(t&&t===document.activeElement&&t.dataset&&(t.dataset.num||t.dataset.u)&&Math.abs(e.deltaY)>0){e.preventDefault();numStep(t,e.deltaY<0?1:-1,e.shiftKey)}},{passive:false,capture:true});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.isComposing)exprFix(t);if(t&&t.dataset&&(t.dataset.num||t.dataset.u)&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!e.isComposing){e.preventDefault();numStep(t,e.key==='ArrowUp'?1:-1,e.shiftKey)}},true);
-app.parseL=str=>{if(str==null)return null;if(isExpr(str)){const v=app.evalExpr(str,(n,u)=>{if(!u)u=app.unit();if(u==='m')return n*100;if(u==='inch'||u==='"')u='in';return n/UF[u]});return v}const m=exprNorm(str).match(/^(-?\d*\.?\d+)(cm|mm|m|inch|in|"|px|pt)?$/i);if(!m)return null;const n=+m[1];let u=(m[2]||'').toLowerCase();
+app.parseL=str=>{if(str==null)return null;if(isExpr(str)){/* 計算式は「打った数字のまま」計算して、答えだけを今の単位として読む（980/4 → 245。前は数字ごとに cm へ直してから割っていたので ×10 になっていた）。単位を付けた数字（5mm・2cm）だけは今の単位に直してから計算 */const cu=app.unit(),toU=(n,u)=>{if(!u)return n;u=u.toLowerCase();if(u==='inch'||u==='"')u='in';const cm=u==='m'?n*100:n/UF[u];return cm*UF[cu]};const v=app.evalExpr(str,toU);return v==null?null:v/UF[cu]}const m=exprNorm(str).match(/^(-?\d*\.?\d+)(cm|mm|m|inch|in|"|px|pt)?$/i);if(!m)return null;const n=+m[1];let u=(m[2]||'').toLowerCase();
   if(!u)u=app.unit();if(u==='m')return n*100;if(u==='inch'||u==='"')u='in';return n/UF[u]};
 const unitize=root=>{if(!root)return;const u=app.unit(),L=UL[u];for(const inp of root.querySelectorAll('input[type=number],input[data-num]')){if(inp.dataset.u)continue;
   const row=inp.closest('.row'),lab=row&&row.querySelector('label'),sp=inp.parentNode.querySelector(':scope>span:not(.spw)');
   const byLab=lab&&/\(cm\)|（cm）/.test(lab.textContent),bySp=sp&&sp.textContent.trim()==='cm';if(!byLab&&!bySp)continue;
-  const v=inp.value===''?null:+inp.value;inp.type='text';inp.inputMode='decimal';inp.dataset.u='1';inp.value=v==null?'':app.fmtN(v,1)+' '+L;inp.title=`${L} で入力（5mm・2cm・1in のように単位を付けても入力できます）`;
+  const v=inp.value===''?null:+inp.value;inp.type='text';inp.inputMode='decimal';inp.dataset.u='1';inp.value=v==null?'':app.fmtN(v,4)+' '+L;/* 小数点以下を勝手に丸めない（1.25 は 1.25 のまま） */inp.title=`${L} で入力（5mm・2cm・1in のように単位を付けても入力できます）`;
   /* イラレと同じく単位は欄の中に（10 cm） */if(byLab)lab.textContent=lab.textContent.replace(/\s*(\(cm\)|（cm）)/,'');if(bySp)sp.remove()}};
 app.unitize=unitize;
 const rng=(k,label,min,max,step,val,unit)=>`<div class="row"><label for="f-${k}">${label}</label><div class="nu nur"><input type="range" class="nr" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+val).toFixed(3)}" aria-label="${label}" tabindex="-1"><input type="number" id="f-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+val).toFixed(3)}"><span>${unit.trim()}</span></div></div>`;
-const num=(k,label,val,step)=>`<div class="row"><label for="f-${k}">${label}</label><input type="number" id="f-${k}" data-k="${k}" step="${step||.1}" value="${(+val).toFixed(1)}"></div>`;
+const num=(k,label,val,step)=>`<div class="row"><label for="f-${k}">${label}</label><input type="number" id="f-${k}" data-k="${k}" step="${step||.1}" value="${+(+val).toFixed(4)}"></div>`;
 const AHS={none:'なし',arrow:'矢印',tri:'三角（細）',circle:'丸',square:'四角',bar:'線'};
 const sel=(k,label,opts,val)=>`<div class="row"><label for="f-${k}">${label}</label><select id="f-${k}" data-k="${k}">${Object.entries(opts).map(([v,t])=>`<option value="${v}"${v===val?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
 /* 複数選んだパーツで値がちがう欄は空欄（イラレと同じ）。入れた値は選んだ全部に入る */
@@ -566,7 +566,7 @@ app.panel=()=>{
         +`<p class="note" style="margin:2px 0">等間隔に分布</p><div class="btns alg">${B('dv','垂直方向等間隔に分布')+B('dh','水平方向等間隔に分布')}</div>`+num('o.pgap','間隔を指定 (cm)',app.opt.pgap||5)+`<div class="btns alg">${B('gv','この間隔で垂直方向に分布').replace('</button>','')+'</button>'}${B('gh','この間隔で水平方向に分布')}</div>`
         +sel('o.alignTo','整列',{sel:'選択範囲に整列',key:'キーオブジェクトに整列',board:'アートボードに整列'},app.opt.alignTo||'sel')}h+=`<h3>パスファインダー</h3><p class="note" style="margin:2px 0">形状モード</p><div class="btns al"><button class="btn" data-a="pf-union" title="重なった形を1つにまとめる">合体</button><button class="btn" data-a="pf-minus" title="いちばん後ろの形から前の形を切り抜く">前面で型抜き</button><button class="btn" data-a="pf-intersect" title="重なっている所だけ残す">交差</button><button class="btn" data-a="pf-exclude" title="重なっている所を抜く">中マド</button></div><p class="note" style="margin:2px 0">パスファインダー</p><div class="btns al"><button class="btn" data-a="pf-divide" title="重なりの線で全部ばらばらに分ける">分割</button><button class="btn" data-a="pf-trim" title="後ろの形の、前の形に隠れた所を消す">刈り込み</button><button class="btn" data-a="pf-merge" title="刈り込みをして、同じ色どうしはつなげる">合流</button><button class="btn" data-a="pf-crop" title="いちばん前の形で、後ろの形を切り抜く">切り抜き</button><button class="btn" data-a="pf-outline" title="形を線（パーツにならない線）にする">アウトライン</button><button class="btn" data-a="pf-minusBack" title="いちばん前の形から、後ろの形を切り抜く">背面オブジェクトで型抜き</button></div><div class="btns al"><button class="btn" data-a="join" title="縫い合わせた2つのパーツを縫い目でつないで1枚にする（Ctrl+J）">連結（Ctrl+J）</button></div>`;
     {const b=G.bbox(G.flat(P.pts)),rp=+app.opt.refPt||0,rx=(rp%3)/2,ry=Math.floor(rp/3)/2;/* イラレのプロパティパネルと同じ並び：基準点｜X・Y｜W・H（鎖で縦横比）、下の段に回転・シアー・反転 */
-      const fi=(k,l,v,u,t)=>`<label class="tfi" title="${t}"><span>${l}</span><input type="number" id="f-${k}" data-k="${k}" step=".1" value="${(+v).toFixed(1)}"><i>${u}</i></label>`;
+      const fi=(k,l,v,u,t)=>{/* 長さは書類の単位（mm など）で表示・入力 */if(u==='cm'){v=v*UF[app.unit()];u=UL[app.unit()]}return `<label class="tfi" title="${t}"><span>${l}</span><input type="number" id="f-${k}" data-k="${k}" step=".1" value="${+(+v).toFixed(4)}"><i>${u}</i></label>`};
       h+=`<h3>変形</h3><div class="tfg"><div class="refpt" title="基準点（X・Y・拡大縮小・回転の基準）">${[0,1,2,3,4,5,6,7,8].map(i=>`<button data-refpt="${i}" class="${i===rp?'on':''}" aria-label="基準点 ${i+1}"></button>`).join('')}</div>`
         +`<div class="tfc">${fi('tf.x','X',b.x0+b.w*rx+P.ox-app.org().x,'cm','X 位置')}${fi('tf.y','Y',b.y0+b.h*ry+P.oy-app.org().y,'cm','Y 位置')}</div>`
         +`<div class="tfc">${fi('tf.w','W',b.w,'cm','幅')}${fi('tf.h','H',b.h,'cm','高さ')}</div>`
@@ -761,7 +761,7 @@ function onPanel(e,final){
   const t=e.target,k=t.dataset.k;if(!k||!final)return;const isN=t.type==='number'||(t.dataset.num&&!t.dataset.u);if(isN&&(t.value.trim()===''||isNaN(+t.value))){if(t.dataset.prev!=null&&!isNaN(+t.dataset.prev))t.value=t.dataset.prev;return}if(t.dataset.u&&app.parseL(t.value)==null){toast('数字（と単位）を入れてください：例 5mm');return}const v=t.dataset.u?+app.parseL(t.value).toFixed(4):t.type==='checkbox'?t.checked:t.type==='range'||isN?+t.value:t.value;
   if(t.type==='range'){const o=t.parentNode.querySelector('output');if(o)o.textContent=(+v).toFixed(+t.step<1?(+t.step<.1?2:1):0)+o.textContent.replace(/^[-\d.]+/,'')}
   if(k==='doc.style'){app.apply(()=>{app.st.doc=app.st.doc||{};app.st.doc.style=String(v).trim();if(!app.st.doc.style)delete app.st.doc.style;return true});return}
-  if(k.startsWith('tf.')){const P=piece(app.sel.p);if(!P||P.locked)return;const kk=k.slice(3),b=G.bbox(G.flat(P.pts)),val=+v;
+  if(k.startsWith('tf.')){const P=piece(app.sel.p);if(!P||P.locked)return;const kk=k.slice(3),b=G.bbox(G.flat(P.pts)),val=['x','y','w','h'].includes(kk)?(+v)/UF[app.unit()]:+v;
     const rp=+app.opt.refPt||0,rx=(rp%3)/2,ry=Math.floor(rp/3)/2,ref={x:b.x0+b.w*rx,y:b.y0+b.h*ry};
     app.apply(()=>{const OG=app.org();if(kk==='x')P.ox+=val+OG.x-(ref.x+P.ox);if(kk==='y')P.oy+=val+OG.y-(ref.y+P.oy);
       if(kk==='w'||kk==='h'){if(val<=0)return false;let sx=kk==='w'?val/(b.w||1):1,sy=kk==='h'?val/(b.h||1):1;if(app.opt.tfk){sx=sy=kk==='w'?sx:sy}E.scalePiece(P,JSON.parse(JSON.stringify(P)),ref,sx,sy)}
@@ -1084,7 +1084,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
       +grp('重ね着：上に重ねる',others.length?`<div class="cfab">${others.slice(0,12).map(q=>`<button data-c="sup" data-q="${q.id}">${esc(q.name)}</button>`).join('')}</div>`:'')+it('front','レイヤーを上へ（外側）')+it('back','レイヤーを下へ（内側）')+it('flipN',P.inside?'表裏を元に戻す':'表裏を反転（法線の反転）')+hr
       +it('mv3','移動・回転（ギズモ）','G')+it('arr3','配置点で置く','A')+grp('内部線で折る',(P.lines||[]).length?`<div class="cfab">${P.lines.map((L,k)=>`<button data-c="fold" data-l="${L.id}">線${k+1}</button>`).join('')}</div>`:'')+hr
       +it('dup3','複製','⌘D')+(P.link?'':it('link','対称パターンとして複製（左右連動）'))+it('mirror','左右反転')+hr
-      +(PS.roles?PS.roles.menuHTML(it,grp,P):'')+grp('生地',fabs)+grp('配置のリセット',it('resim','着せ直す','⇧R')+it('autoArr','服を再配置（名前から体に置き直して着せる）'))+hr
+      +(PS.roles?PS.roles.menuHTML(it,grp,P):'')+grp('生地',fabs)+it('ydSel',(app.sel.multi||[]).length?`選んだパターン（${1+(app.sel.multi||[]).length}枚）の用尺…`:'このパターンの用尺…')+grp('配置のリセット',it('resim','着せ直す','⇧R')+it('autoArr','服を再配置（名前から体に置き直して着せる）'))+hr
       +it('del','削除','Del')}
   else if(P&&ex.il){const L=(P.lines||[]).find(q=>q.id===ex.il);app.select({type:'line',p:P.id,l:ex.il});const len=L?Math.hypot(L.b.x-L.a.x,L.b.y-L.a.y):0;
     h+=`<div class="ch">内部線（${app.fmtL(len,1)}）</div>`+it('lLen','長さを変更…')+it('lDiv','等分割…（同じ長さで分ける）')+it('lSplitHere','ここで分割')+it('lSplitLen','始点からの長さで分割…')+it('lMid','中点で分割')+hr
@@ -1228,7 +1228,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(c==='mkCollar'){PS.roles.collarDlg();return}
     if(c==='renum'){const n=PS.draft.renumber();toast(`${n} 枚のパーツに番号を振りました`);return}
     if(c==='fillet')app.askNum('角を丸める半径',2,'cm').then(v=>{if(v>0)app.filletPiece(P,v)});
-    if(c==='flat3'){ap(()=>{P.rf=(P.rf||0)+1});toast(`「${P.name}」を平らな状態から着せ直します`)}
+    if(c==='ydSel'){PS.pro&&PS.pro.yardageDlg();return}if(c==='flat3'){ap(()=>{P.rf=(P.rf||0)+1});toast(`「${P.name}」を平らな状態から着せ直します`)}
     if(c==='sup'){const Q=piece(b.dataset.q);if(Q){ap(()=>{P.slot=Q.slot;if(Q.t3)P.t3={...Q.t3};else delete P.t3;P.shift=Q.shift;P.ax=Q.ax;P.top=Q.top;P.layer=(Q.layer||0)+1;P.rf=(P.rf||0)+1});toast(`「${P.name}」を「${Q.name}」の上に重ねました`)}}
     if(c==='fold')app.fold3(P,b.dataset.l);
     if(c==='join')app.joinPieces();if(c.startsWith('pf-'))app.pathfinder(c.slice(3));
@@ -2234,10 +2234,15 @@ function seamSnap(){if(!S||!S.sa||app.opt.seamSnap===0)return null;const M=new M
   for(let c=0;c<S.sa.length;c++){if(S.seamOf[c]&&String(S.seamOf[c]).startsWith('tack'))continue;const a=S.sa[c],b=S.sb[c],dx=X[a]-X[b],dy=Y[a]-Y[b],dz=Z[a]-Z[b];if(dx*dx+dy*dy+dz*dz>lim*lim)continue;const mx=(X[a]+X[b])/2,my=(Y[a]+Y[b])/2,mz=(Z[a]+Z[b])/2;acc(a,mx,my,mz);acc(b,mx,my,mz)}
   if(S.ea)for(let c=0;c<S.ea.length;c++){const o=S.ea[c],p0=S.e0[c],p1=S.e1[c],u=S.eu[c],tx=X[p0]+(X[p1]-X[p0])*u,ty=Y[p0]+(Y[p1]-Y[p0])*u,tz=Z[p0]+(Z[p1]-Z[p0])*u,dx=X[o]-tx,dy=Y[o]-ty,dz=Z[o]-tz;if(dx*dx+dy*dy+dz*dz>lim*lim)continue;acc(o,(X[o]+tx)/2,(Y[o]+ty)/2,(Z[o]+tz)/2)}
   for(const q of M.values()){q[0]/=q[3];q[1]/=q[3];q[2]/=q[3]}return M}
+/* 面の向き（法線）を配列のまま速く計算する（three.js の computeVertexNormals と同じ結果。あちらは点ごとに Vector3 を作るので、細かく割った服だと毎コマ重かった） */
+function fastNormals(g){const I=g.index&&g.index.array;if(!I){g.computeVertexNormals();return}const P=g.attributes.position.array;let na=g.attributes.normal;if(!na||na.array.length!==P.length){na=new THREE.BufferAttribute(new Float32Array(P.length),3);g.setAttribute('normal',na)}const N=na.array;N.fill(0);
+  for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
+    N[a]+=x;N[a+1]+=y;N[a+2]+=z;N[b]+=x;N[b+1]+=y;N[b+2]+=z;N[c]+=x;N[c+1]+=y;N[c+2]+=z}
+  for(let i=0;i<N.length;i+=3){const x=N[i],y=N[i+1],z=N[i+2],l=Math.sqrt(x*x+y*y+z*z);if(l>0){N[i]=x/l;N[i+1]=y/l;N[i+2]=z/l}}na.needsUpdate=true}
 function updateMeshes(){renderer.shadowMap.needsUpdate=true;aoDirty=true;if(!S)return;const pressOn=app.sim.press,strainOn=(app.sim.strain||app.sim.fit)&&!pressOn,fitOn=app.sim.fit&&!app.sim.strain&&!pressOn;if(strainOn){if(!strainBuf||strainBuf.length!==S.n)strainBuf=new Float32Array(S.n);C.strain(S,strainBuf)}
   if(pressOn){computePress();const t=performance.now();if(t-pressT>400){pressT=t;pressReport()}}
   const SN=seamSnap();
-  for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){const q=SN&&SN.get(i);if(q){arr[k]=q[0];arr[k+1]=q[1];arr[k+2]=q[2]}else{arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}}if(app.opt.smooth3!==0)smooth3(p,g,arr,app.opt.smooth3??6);if(p.subs)subPos(p,arr);a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();if(p.rim){const B=p.rimB,na=g.attributes.normal.array,ra=p.rim.geometry.attributes.position.array,t=p.rimT;for(let e=0,o=0;e<B.length;e+=2,o+=12){const A=B[e]*3,Bb=B[e+1]*3;ra[o]=arr[A];ra[o+1]=arr[A+1];ra[o+2]=arr[A+2];ra[o+3]=arr[Bb];ra[o+4]=arr[Bb+1];ra[o+5]=arr[Bb+2];ra[o+6]=arr[Bb]-na[Bb]*t;ra[o+7]=arr[Bb+1]-na[Bb+1]*t;ra[o+8]=arr[Bb+2]-na[Bb+2]*t;ra[o+9]=arr[A]-na[A]*t;ra[o+10]=arr[A+1]-na[A+1]*t;ra[o+11]=arr[A+2]-na[A+2]*t}p.rim.geometry.attributes.position.needsUpdate=true;p.rim.geometry.computeVertexNormals()}
+  for(const p of S.pieces){const g=p.mesh.geometry,a=g.attributes.position,arr=a.array;for(let i=p.start,k=0;i<p.end;i++,k+=3){const q=SN&&SN.get(i);if(q){arr[k]=q[0];arr[k+1]=q[1];arr[k+2]=q[2]}else{arr[k]=S.x[i];arr[k+1]=S.y[i];arr[k+2]=S.z[i]}}if(app.opt.smooth3!==0)smooth3(p,g,arr,app.opt.smooth3??6);if(p.subs)subPos(p,arr);a.needsUpdate=true;fastNormals(g);g.computeBoundingSphere();if(p.rim){const B=p.rimB,na=g.attributes.normal.array,ra=p.rim.geometry.attributes.position.array,t=p.rimT;for(let e=0,o=0;e<B.length;e+=2,o+=12){const A=B[e]*3,Bb=B[e+1]*3;ra[o]=arr[A];ra[o+1]=arr[A+1];ra[o+2]=arr[A+2];ra[o+3]=arr[Bb];ra[o+4]=arr[Bb+1];ra[o+5]=arr[Bb+2];ra[o+6]=arr[Bb]-na[Bb]*t;ra[o+7]=arr[Bb+1]-na[Bb+1]*t;ra[o+8]=arr[Bb+2]-na[Bb+2]*t;ra[o+9]=arr[A]-na[A]*t;ra[o+10]=arr[A+1]-na[A+1]*t;ra[o+11]=arr[A+2]-na[A+2]*t}p.rim.geometry.attributes.position.needsUpdate=true;p.rim.geometry.computeVertexNormals()}
     if(p.mesh.material===silMat&&V3M!=='sil')p.mesh.material=matFor(piece(p.pc.id));
     if(strainOn||pressOn){if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(arr.length),3));const ca=g.attributes.color.array,thr=fitThr(piece(p.pc.id));for(let i=p.start,k=0;i<p.end;i++,k+=3)ca.set(pressOn?pc3(pressBuf[i]):fitOn?fitC(strainBuf[i],thr):sc(strainBuf[i]),k);if(p.subs)for(const L of p.subs){const E=L.E,n=L.n;for(let k=0;k<E.length;k+=2){const v=(n+k/2)*3,x=E[k]*3,y=E[k+1]*3;ca[v]=(ca[x]+ca[y])/2;ca[v+1]=(ca[x+1]+ca[y+1])/2;ca[v+2]=(ca[x+2]+ca[y+2])/2}}g.attributes.color.needsUpdate=true;p.mesh.material=strainMat}
     else if(p.mesh.material===strainMat){p.mesh.material=matFor(piece(p.pc.id));aoPiece(p,!hqOn)}
@@ -2316,8 +2321,8 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane();
 /* 辺の中点：両端の点と面の向き（法線）から3次曲線の真ん中を求める（PN三角形と同じ考え方） */
 function subPos(p,arr){for(const L of p.subs){const {E,n,cn,T}=L;cn.fill(0);
   for(let t=0;t<T.length;t+=3){const a=T[t]*3,b=T[t+1]*3,c=T[t+2]*3,ux=arr[b]-arr[a],uy=arr[b+1]-arr[a+1],uz=arr[b+2]-arr[a+2],vx=arr[c]-arr[a],vy=arr[c+1]-arr[a+1],vz=arr[c+2]-arr[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
-    for(const q of [a,b,c]){cn[q]+=nx;cn[q+1]+=ny;cn[q+2]+=nz}}
-  for(let i=0;i<n*3;i+=3){const l=Math.hypot(cn[i],cn[i+1],cn[i+2])||1;cn[i]/=l;cn[i+1]/=l;cn[i+2]/=l}
+    cn[a]+=nx;cn[a+1]+=ny;cn[a+2]+=nz;cn[b]+=nx;cn[b+1]+=ny;cn[b+2]+=nz;cn[c]+=nx;cn[c+1]+=ny;cn[c+2]+=nz}
+  for(let i=0;i<n*3;i+=3){const l=Math.sqrt(cn[i]*cn[i]+cn[i+1]*cn[i+1]+cn[i+2]*cn[i+2])||1;cn[i]/=l;cn[i+1]/=l;cn[i+2]/=l}
   /* 中点 = (a+b)/2 − (wa·na + wb·nb)/8（PN三角形と同じ3次曲線の真ん中） */
   for(let k=0;k<E.length;k+=2){const a=E[k]*3,b=E[k+1]*3,v=(n+k/2)*3,dx=arr[b]-arr[a],dy=arr[b+1]-arr[a+1],dz=arr[b+2]-arr[a+2],wa=dx*cn[a]+dy*cn[a+1]+dz*cn[a+2],wb=-(dx*cn[b]+dy*cn[b+1]+dz*cn[b+2]);
     arr[v]=(arr[a]+arr[b])/2-(wa*cn[a]+wb*cn[b])/8;arr[v+1]=(arr[a+1]+arr[b+1])/2-(wa*cn[a+1]+wb*cn[b+1])/8;arr[v+2]=(arr[a+2]+arr[b+2])/2-(wa*cn[a+2]+wb*cn[b+2])/8}}}
@@ -3692,8 +3697,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&app._cmpD&&!e.target.closest
 app.quad3=on=>{app.opt.quad3=on??!app.opt.quad3;store.set('opt',app.opt);qLab.style.display=app.opt.quad3?'':'none';lastAct=performance.now();toast(app.opt.quad3?'4分割表示：左上で操作、右上＝正面・左下＝横・右下＝上':'4分割表示をやめました')};
 setTimeout(()=>{qLab.style.display=app.opt.quad3?'':'none';if(app.opt.camFov&&app.opt.camFov!==camera.fov){camera.fov=+app.opt.camFov;camera.updateProjectionMatrix()}},0);
 app.camFollow=on=>{app.opt.camFollow=on??!app.opt.camFollow;store.set('opt',app.opt);toast(app.opt.camFollow?'追従モード：選んだパーツ（なければ体）をカメラが追いかけます':'追従モードをやめました')};
-let acc=0,lastAct=0,lastR=0;(function loop(){requestAnimationFrame(loop);const now=performance.now(),fdt=Math.min(100,now-fLast);fLast=now;fEMA=fEMA*.92+fdt*.08;
-  if(ironing){iron();renderer.shadowMap.needsUpdate=true}if(S&&S.settled!==S._ws){S._ws=S.settled;if(S.settled)setTimeout(()=>{if(S&&S.settled)saveDrape()},0)}if(S&&now-drLast>4000&&S._dsv!==S.t){drLast=now;setTimeout(saveDrape,0)}if(page==='work'&&S&&playing&&!S.settled){const sp=+app.opt.simSpd||1;S.ts=Math.min(1,sp);simAcc+=Math.max(1,sp);let k=Math.floor(simAcc);simAcc-=k;/* カクつき防止：1コマで使う計算時間を決めて、超えそうなら残りは次のコマへ（画面はいつもなめらか） */const t0=performance.now(),bud=fEMA>20?9:13;let done=0;for(;k>0;k--){C.step(S,simF());done++;if(performance.now()-t0>bud&&k>1){simAcc=Math.min(2,simAcc+k-1);break}}updateMeshes();if(fN%3===0||fEMA<20)status();if(fEMA<22||fN%2===0)renderer.shadowMap.needsUpdate=true}if(page==='work')foldUpdate();else if(page==='work'&&S&&acc++%30===0)status();
+/* oEMA：1コマのうち布の計算以外（描画・表示の更新）にかかる時間。これを見て計算に使う時間を決める（描画が軽ければ1コマ約28ms以内に収め、描画が重いPCでは計算が止まりすぎないよう多めに回す） */
+let acc=0,lastAct=0,lastR=0,oEMA=8,simMs=0;(function loop(){requestAnimationFrame(loop);const now=performance.now(),fdt=Math.min(100,now-fLast);fLast=now;fEMA=fEMA*.92+fdt*.08;oEMA=oEMA*.9+Math.max(0,fdt-simMs)*.1;simMs=0;
+  if(ironing){iron();renderer.shadowMap.needsUpdate=true}if(S&&S.settled!==S._ws){S._ws=S.settled;if(S.settled)setTimeout(()=>{if(S&&S.settled)saveDrape()},0)}if(S&&now-drLast>4000&&S._dsv!==S.t){drLast=now;setTimeout(saveDrape,0)}if(page==='work'&&S&&playing&&!S.settled){const sp=+app.opt.simSpd||1;S.ts=Math.min(1,sp);simAcc+=Math.max(1,sp);let k=Math.floor(simAcc);simAcc-=k;/* カクつき防止：1コマで使う計算時間を決めて、超えそうなら残りは次のコマへ（画面はいつもなめらか）。
+    1コマ分の計算を小さな計算（C.sub1）に分けて回すので、重い服（パンツ＋トップスなど）でも1回の計算で画面が止まらない */const t0=performance.now(),bud=Math.max(fEMA>20?9:13,28-oEMA,Math.min(50,oEMA*.6)),sf=simF();let todo=Math.max(1,Math.min(2*C.SUB,k*C.SUB));while(todo>0){C.sub1(S,sf);todo--;if(S.settled||performance.now()-t0>bud)break}simAcc=Math.min(2,simAcc+todo/C.SUB);simMs=performance.now()-t0;updateMeshes();if(fN%3===0||fEMA<20)status();if(fEMA<22||fN%2===0)renderer.shadowMap.needsUpdate=true}if(page==='work')foldUpdate();else if(page==='work'&&S&&acc++%30===0)status();
   if(++fN%45===0)renderer.shadowMap.needsUpdate=true;
   /* 止まったら高画質（解像度を上げる・影をくっきり細かく・しわの影）、動かしたらすぐ軽い表示に戻す */{const busy=(playing&&S&&!S.settled)||ironing||now-lastCam<220||(app.dragging3d&&app.dragging3d());if(app.opt.hq!==false&&!busy&&!hqOn){setHQ(true);aoAll(false);aoDirty=false}else if(busy&&hqOn){setHQ(false);if(playing&&S&&!S.settled)aoAll(true)}else if(hqOn&&aoDirty){aoAll(false);aoDirty=false}}
   if(!hqOn&&now-dprT>1500&&!app.opt.fixDpr){dprT=now;let nd=dprCur;if(fEMA>21&&dprCur>1)nd=Math.max(1,+(dprCur-.25).toFixed(2));else if(fEMA<13&&dprCur<DPRMAX)nd=Math.min(DPRMAX,+(dprCur+.25).toFixed(2));if(nd!==dprCur){dprCur=nd;renderer.setPixelRatio(nd);const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)}}

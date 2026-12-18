@@ -1,7 +1,7 @@
 {
- "version": "0.13.84",
+ "version": "0.13.87",
  "minShell": "0.5.0",
- "notes": "首の後ろの穴を修正、体の肌をリアルに（本物の肌の模様・色むら）",
+ "notes": "計算式が×10になる・小数が四捨五入される不具合を修正",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "74acf85b74ded55ab3085169a84b2091fd7ccdd8ede3098e9e2f794a1b74baa1"
+   "sha256": "bd0b928444bd28b2a8e34bc5d0e8c191b734dd31768133cdac3316b036ca0e8a"
   },
   {
    "path": "js/assist.js",
@@ -45,15 +45,15 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "93b7180eb4add443305138215b182eb46ab00448cffbfadfc539712a7f5a96e1"
+   "sha256": "bec1cd07741f48048ae90b45364099b2f7a692c7bfa54404fbdae38cb669c3c4"
   },
   {
    "path": "js/changes.js",
-   "sha256": "f9d51afef4de7a7cdb6c7dcc31003823f8beb0b814b2346feac5251446f80bca"
+   "sha256": "771ce066e8efa4049c05ce0b823326e942cf2dd976c97cacb3349f087ae61cd2"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "6eef2c23139b8bf94e58f59160a5230854787ffe277aad5dd1207b21215cd2cf"
+   "sha256": "cf42864287f91e15ff8a624dd1301654d4972f135545b343deb6fbbcf062212a"
   },
   {
    "path": "js/color.js",
@@ -145,7 +145,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "063817d9304a6e87e23de2c2b6827d15f89e1afac3c941bdf803c59d6f9c2466"
+   "sha256": "65f94c8a4e325b35370384056b43c34ccf44d23e7ab4fa3d84a8a61949373b65"
   },
   {
    "path": "js/roles.js",
