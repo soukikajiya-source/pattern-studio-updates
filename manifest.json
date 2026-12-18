@@ -1,5 +1,5 @@
 {
- "version": "0.13.67",
+ "version": "0.13.90",
  "minShell": "0.5.0",
  "notes": "カクカク（ギザギザ）をなくした：2Dの曲線をどれだけ拡大してもなめらかに・ひな形の袖ぐり／襟ぐりを本物の曲線に・3Dはいつも2倍以上の細かさで描く",
  "files": [
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "3e49495d664875f2a8dd73a903cb9bf2c475cb4abc89a7880e412d9add5e683d"
+   "sha256": "da3f0e80aeb5abb0939bc6786d91d30dafc64cfd717bb7e3b1f277a8f89219dc"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "883697a3bcc74e2d584ff654d9a3a8b9dfa7ee5acbe0e47e84813221cd411697"
+   "sha256": "e49b33368afb146d7d8d7c3a4e74350709309dee500330b7364205d74850d7e8"
   },
   {
    "path": "js/assist.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/biz.js",
-   "sha256": "3b65fd2950c223b0920085c860a0c8a970c704218a8658bb2dd352ecf58454e2"
+   "sha256": "d90d9ba2d8768b312113e3d896083440255bd6565afcc777bcf7f9d18c9e45d6"
   },
   {
    "path": "js/body.js",
@@ -45,27 +45,31 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "082fd7cdc7164560df25a9079479772a7513932d67931eb055ee721c05e892be"
+   "sha256": "2d417e78db47b2d40047be935469c9940f4ec278ea54760e2bb56be2e0690c79"
   },
   {
    "path": "js/changes.js",
-   "sha256": "6acddef1e42ea448ba48ba51c89f0a5267c2f99e896cc385a016b843542bc63d"
+   "sha256": "32634b3913e3db00b51551698c5c79f30bc8e18d93dca976d8c579c2d3384e86"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "8cc1bd90602f60a24f0f180d51dd5dedeab02730db1f43c6f89035963b303208"
+   "sha256": "cf42864287f91e15ff8a624dd1301654d4972f135545b343deb6fbbcf062212a"
+  },
+  {
+   "path": "js/color.js",
+   "sha256": "9c279e0caec5bebc3dce4298d41502b2950dc6899edb17e38c6ef47a1d74df68"
   },
   {
    "path": "js/cursor.js",
-   "sha256": "ad10b5de33903d53386584e8fc051074ea8db4bd71e1e20ee3f8185c90e68068"
+   "sha256": "913dd4e8cea6cc60656a0d1939317d97036b2475e385d98a1b739364ed1b4f16"
   },
   {
    "path": "js/drafting.js",
-   "sha256": "d5e5ed25b91b2345de69274c150ad598c7717fb77531e98e334e8686bf1f5264"
+   "sha256": "bcf1dcff39730f27d42207551a030995d3a4289b6fcf7a079a6e8598cf135444"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "4791788b4696168b855828c55fea964d8bd6aa9ae097dd36758837510c8f86c2"
+   "sha256": "8c8c65f347228e89cb16cddf183e1eaa846651be6ba46078536c20b3fc7b68a8"
   },
   {
    "path": "js/filecollab.js",
@@ -92,16 +96,20 @@
    "sha256": "eac1f7697a1fa5c75f92728c5ab90b3fbc5d8e7b09ba3f5af0282a820fc28ccf"
   },
   {
+   "path": "js/keys.js",
+   "sha256": "8f22583645e1e7b6db9ef5f801ead643d6c3c3cc65dcdeb322a4735754dc638e"
+  },
+  {
    "path": "js/layers.js",
-   "sha256": "309cbdf1e7e74fb68cf037e5c271d49208b02ddc288138268317d7e856416b61"
+   "sha256": "12154906469c283a3bb33aae58360325ab967786e4b47bd02c2c83f4db7e8c96"
   },
   {
    "path": "js/library.js",
-   "sha256": "42fea720afb9b836636769999d1ce469e17dbf0fce220034319d3a670612aa0f"
+   "sha256": "75854a69f26d3fb6538987d8ddd44287b9bbf10306ad1893fea8eaa39b81ccd5"
   },
   {
    "path": "js/menu.js",
-   "sha256": "9438404f3296c96f36d6af62b82fd60f58c09878717f7966bd809e732dba8047"
+   "sha256": "4251cc5ef0c3267cc6e6822d31d4b5e206bbcc2a38cb170862afaa5c5497120b"
   },
   {
    "path": "js/mhage.js",
@@ -128,12 +136,16 @@
    "sha256": "ea61e873b8ceec595feae6cb07e15a8844b48ad70c98e61e1804ffe3936c8789"
   },
   {
+   "path": "js/plugins.js",
+   "sha256": "6264d459510c74ebb92e050b13c052783bb3dd990b9d93fd818fef9a97104ebf"
+  },
+  {
    "path": "js/presets.js",
    "sha256": "e36b8c751349a62b92340dfde3c54d48670af8e614cb33931cb243f0c9426f5d"
   },
   {
    "path": "js/pro.js",
-   "sha256": "0ca27a76de93abd37db0ad58cdc35920bc56f784d82214d98819cf219767f664"
+   "sha256": "65f94c8a4e325b35370384056b43c34ccf44d23e7ab4fa3d84a8a61949373b65"
   },
   {
    "path": "js/roles.js",
@@ -149,11 +161,15 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "74ebf8892eb9da0a339b0f5384a2d431752eee0a9aed6360ebe2cdd3e030a565"
+   "sha256": "fc08cdb34e97faa6066657f237445ff785d451642d6c4453d6900f56c86a3e13"
+  },
+  {
+   "path": "js/text.js",
+   "sha256": "87250c40811fc86dcf60ff70b549b6022c30fad6998b874fbd6bd5ff323f6852"
   },
   {
    "path": "js/theme.js",
-   "sha256": "4224532a62aac3314da6952190c632dcb6c3ea82d14101d93a4b1a2a16786c82"
+   "sha256": "44356c1b9d9e8d40cc990cb4a8b9aabc7b78c444a9dbc753309449bcba610692"
   },
   {
    "path": "js/touch.js",
@@ -170,6 +186,146 @@
   {
    "path": "vendor/three.min.js",
    "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
+  },
+  {
+   "path": "js/rbhead.js",
+   "sha256": "1c9dbd4a6a4237355d3bb5bcd71e9d7d101ecbc30a90022a8b5f79a5e45c60b6"
+  },
+  {
+   "path": "js/avatarpro.js",
+   "sha256": "af1547bf771699c8796b04446ff20b22d647d3bc8d557c4f89edc71d5be7557e"
+  },
+  {
+   "path": "vendor/rocketbox-LICENSE.txt",
+   "sha256": "52cd89ac692af84c778a69e180aafb6bbed603d37cce2bbbda7e4d8302cba92c"
+  },
+  {
+   "path": "vendor/rb_f001_hair.jpg",
+   "sha256": "d35f6cee691330fba437243eeb5fab73254b9514f737b6ab52ee7de9ace5591e"
+  },
+  {
+   "path": "vendor/rb_f001_hair_a.png",
+   "sha256": "470fd7b741da8d23ac1decd1c10df992f17b347ee7074f4f068afb33b1d9422c"
+  },
+  {
+   "path": "vendor/rb_f001_head.jpg",
+   "sha256": "4de3331519381691504ec76d30568cb724dc51cef0b92c39966f80a086dd8e7c"
+  },
+  {
+   "path": "vendor/rb_f001_head_n.jpg",
+   "sha256": "e8c8080b8245655817bb70753854c2128659f47d92f86721dc0743a17261b723"
+  },
+  {
+   "path": "vendor/rb_f003_hair.jpg",
+   "sha256": "8a93814326cd6bc6d3ae167624679d23ed7ad1015deef74c45e1d93e930bbc33"
+  },
+  {
+   "path": "vendor/rb_f003_hair_a.png",
+   "sha256": "29c5a1e98da6129fa819ed554d59b3206b9e63633559f0daa6dbd06b02541cd8"
+  },
+  {
+   "path": "vendor/rb_f003_head.jpg",
+   "sha256": "50a1d629bf4cf24a7529442463bb6f2bd32005f400d76c20449e97f80f2f9c95"
+  },
+  {
+   "path": "vendor/rb_f003_head_n.jpg",
+   "sha256": "f21a58dc86a3a2b27ec243a143ea775137f13d67853306606388ec142bcf8f19"
+  },
+  {
+   "path": "vendor/rb_f005_hair.jpg",
+   "sha256": "e7f4d6109f5d1d9ca08d5791860107b8d75eb406cc1962321c056d1b2d8b6e75"
+  },
+  {
+   "path": "vendor/rb_f005_hair_a.png",
+   "sha256": "57588ed7eddc8c9b4b84a632f4773fcce261831cf2f7dc2529c2b9340eda3004"
+  },
+  {
+   "path": "vendor/rb_f005_head.jpg",
+   "sha256": "c70df38b4d9421f5b56eb4c4bc7926206eeffbf36bfa0a0ead74b9b55fbe42d9"
+  },
+  {
+   "path": "vendor/rb_f005_head_n.jpg",
+   "sha256": "a9ee6d42e33d016f90d988c1225bb6c79f4f23c7f7338e623b11bdeb3acdb404"
+  },
+  {
+   "path": "vendor/rb_f011_hair.jpg",
+   "sha256": "e54f04d86a5ab1a80ca0ab8b1f9bb745d2e93e6d66e2cd1025862ed728041973"
+  },
+  {
+   "path": "vendor/rb_f011_hair_a.png",
+   "sha256": "2889aff72900b46f838867cff3e4fc7fe41d5fbd7de7a0dc78e49f8528ef259c"
+  },
+  {
+   "path": "vendor/rb_f011_head.jpg",
+   "sha256": "10af630d91bf993fd82ffd14e59c83c9264ca15bf930ddae35e3eda388800baa"
+  },
+  {
+   "path": "vendor/rb_f011_head_n.jpg",
+   "sha256": "2bca0b6ee9701c9e16c584706e33e6bb270e4e39b95acf3b1522b6eaff14b1fa"
+  },
+  {
+   "path": "vendor/rb_f012_hair.jpg",
+   "sha256": "92c49bca06aacb0dd2f08fc8f98b5ea41321f91c1ccbefe92d9000f5e60f684a"
+  },
+  {
+   "path": "vendor/rb_f012_hair_a.png",
+   "sha256": "8bcb1bf10b1c66ced5a00e898d1e5d1f8b40a7a4b68cbf5ddb0870753f3dcde0"
+  },
+  {
+   "path": "vendor/rb_f012_head.jpg",
+   "sha256": "bb3bcb87e8a6331792e0132cf174057dd4125f6704911af3b8f79be82d0e9f3c"
+  },
+  {
+   "path": "vendor/rb_f012_head_n.jpg",
+   "sha256": "f2bb96aa4ffa0a8b1df936ca092771f1508539d85d938ccf4c2b516f3ac65f96"
+  },
+  {
+   "path": "vendor/rb_m001_head.jpg",
+   "sha256": "b51fa82def5be445e1c6f2f8f45cc1525d2a27c872c12943d2b64bcff4e91a04"
+  },
+  {
+   "path": "vendor/rb_m001_head_n.jpg",
+   "sha256": "c6cf3022dfe8d4f4816d617322f350dc8aa81c91cd5e4452cfbb4cf41075cfeb"
+  },
+  {
+   "path": "vendor/rb_m017_hair.jpg",
+   "sha256": "cc1093b3ae2ad7606010328a06ae53d694ff1308ff2f7d83bd524303cfe1c648"
+  },
+  {
+   "path": "vendor/rb_m017_hair_a.png",
+   "sha256": "15be8047dc4022aefe347a83f4ad963dd1c947cc85db75712e70710344e56b8f"
+  },
+  {
+   "path": "vendor/rb_m017_head.jpg",
+   "sha256": "dc6ab4bb1d961290f4aba5b20a95d0dbc5bf35824d6038233ec7dd90bbc7d4a4"
+  },
+  {
+   "path": "vendor/rb_m017_head_n.jpg",
+   "sha256": "6a5453aff0d40c11ab03d145f0704e39511aff3e20577d76964e660d180d6f06"
+  },
+  {
+   "path": "vendor/rb_m024_hair.jpg",
+   "sha256": "c40005204110a5f9ecd227d043edc3ec2ac538ebd674fd832ee32bcd7143c069"
+  },
+  {
+   "path": "vendor/rb_m024_hair_a.png",
+   "sha256": "1934ca1dc68a1cc9bcf0756b3586af56fd675f9cc04d9cd3f0f3f4d47e45c96c"
+  },
+  {
+   "path": "vendor/rb_m024_head.jpg",
+   "sha256": "64439e06e27d5b9ffb7eff16425b9b016a74d5e8a8827cf70c24ad34baa01275"
+  },
+  {
+   "path": "vendor/rb_m024_head_n.jpg",
+   "sha256": "0398df50152b54f5161e83377d2cbb50cbcbbddf8bc93dab9c9a4d9b5c9dce0a"
+  },
+  {
+   "path": "vendor/rb_skin_d.png",
+   "sha256": "be586f125c286ee420632e7859bba8e5d6e7e6de12e8d6de4ca625b45d8e419c"
+  },
+  {
+   "path": "vendor/rb_skin_n.png",
+   "sha256": "75cdd07400728ba41239e464318748bb354aec1f4bd1ec5cac0b70635592ca59"
   }
  ]
 }

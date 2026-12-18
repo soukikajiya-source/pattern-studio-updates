@@ -32,7 +32,7 @@ async function render(){const box=$('#libdlg');if(!box)return;const items=await 
   const shown=items.filter(it=>(view.folder==='*'||it.folder===view.folder)&&(!view.q||view.q.split(/[\s　]+/).filter(Boolean).every(q=>it.name.includes(q)||(it.tags||[]).some(t=>t.includes(q))||(it.ver&&('v'+it.ver).includes(q)))));
   for(const id of [...view.sel])if(!items.some(it=>it.id===id))view.sel.delete(id);
   box.querySelector('.lib-side').innerHTML=`<button class="lf${view.folder==='*'?' on':''}" data-f="*">すべて<span>${cnt('*')}</span></button>`+fs.map(f=>`<button class="lf${view.folder===f?' on':''}" data-f="${esc(f)}">${esc(f)}<span>${cnt(f)}</span></button>`).join('')+`<button class="lf add" data-act="newfolder">＋ 新しいフォルダ</button>`+(view.folder!=='*'&&view.folder!=='未分類'?`<button class="lf add" data-act="renfolder">フォルダ名を変える</button><button class="lf add danger" data-act="delfolder">フォルダを削除</button>`:'');
-  const fsel=$('#libFolder');const cur=fsel.value||(view.folder!=='*'?view.folder:'未分類');fsel.innerHTML=fs.map(f=>`<option${f===cur?' selected':''}>${esc(f)}</option>`).join('');
+  const fsel=$('#libFolder');if(!fsel)return;const cur=fsel.value||(view.folder!=='*'?view.folder:'未分類');fsel.innerHTML=fs.map(f=>`<option${f===cur?' selected':''}>${esc(f)}</option>`).join('');
   box.querySelector('.lib-grid').innerHTML=shown.length?shown.map(it=>`<div class="lc${view.sel.has(it.id)?' on':''}" data-id="${it.id}">
       <label class="lck" title="まとめて開く服として選ぶ"><input type="checkbox"${view.sel.has(it.id)?' checked':''} data-act="pick"></label>
       <div class="lth">${it.thumb?`<img src="${it.thumb}" alt="">`:'<span>画像なし</span>'}</div>
@@ -76,7 +76,7 @@ function open(){if($('#libdlg'))return;const d=document.createElement('div');d.i
     <div class="lib-body"><nav class="lib-side" aria-label="フォルダ"></nav><div class="lib-main"><div class="lib-multi" id="libMulti" hidden><b>0</b> 着を選択中：<button class="btn primary" data-act="openSel" title="選んだ服を1つの画面にまとめて開く（今の服と入れ替え）">まとめて開く</button><button class="btn" data-act="addSel" title="今の服に選んだ服を追加">今の服に追加</button><button class="btn" data-act="zipSel" title="選んだ服を ZIP にまとめて書き出す（.pspattern・サムネイル・一覧 CSV）">まとめて書き出し（ZIP）</button><button class="btn" data-act="clearSel">選択をやめる</button></div>
     <p class="lib-tip">「重ね着に追加」は今の服を残したまま追加します。チェックを入れると、別々のフォルダの服を何着でもまとめて開けます（シャツ＋パンツなど）。</p><div class="lib-grid"></div></div></div></div>`;
   document.body.appendChild(d);$('#libName').placeholder=`名前（例：${A.defaultName()}）`;
-  $('#libClose').onclick=close;d.addEventListener('pointerdown',e=>{if(e.target===d)close()});
+  $('#libClose').onclick=close;d.addEventListener('pointerdown',e=>{if(e.target===d&&!d.classList.contains('libwin'))close()});
   $('#libSaveF').onsubmit=e=>{e.preventDefault();saveCurrent()};
   $('#libQ').oninput=e=>{view.q=e.target.value.trim();render()};
   d.addEventListener('click',async e=>{const tg=e.target.closest('[data-tag]');if(tg){view.q=tg.dataset.tag;$('#libQ').value=view.q;render();return}const f=e.target.closest('[data-f]');if(f&&f.classList.contains('lf')){view.folder=f.dataset.f;render();return}
@@ -88,8 +88,19 @@ function open(){if($('#libdlg'))return;const d=document.createElement('div');d.i
     if(act==='newfolder'){const v=await ask('新しいフォルダの名前','');if(v){folders.set([...folders.get(),v]);view.folder=v;render()}}
     if(act==='renfolder'){const old=view.folder,v=await ask('フォルダの新しい名前',old);if(v&&v!==old){for(const it of await lib.all())if(it.folder===old){it.folder=v;await lib.put(it)}folders.set(folders.get().map(f=>f===old?v:f));view.folder=v;render()}}
     if(act==='delfolder'){const old=view.folder,items=(await lib.all()).filter(it=>it.folder===old);if(await confirmBox(items.length?`フォルダ「${old}」を削除しますか？中の${items.length}着は「未分類」に移します。`:`フォルダ「${old}」を削除しますか？`)){for(const it of items){it.folder='未分類';await lib.put(it)}folders.set(folders.get().filter(f=>f!==old));view.folder='*';render()}}});
+  /* マーベラスと同じ：ライブラリは別ウィンドウ（作業しながら開いたまま使える。見出しをドラッグで移動・右下で大きさ変更・左にドッキング） */
+  winMode(d);
   render();setTimeout(()=>$('#libName').focus(),50)}
+function winMode(d){const ap=window.__ps&&window.__ps.app,st=window.__ps&&window.__ps.store;const on=!(ap&&ap.opt&&ap.opt.libModal);const box=d.querySelector('.libbox'),hd=d.querySelector('.lib-head');
+  const tb=document.createElement('span');tb.className='libwbtn';tb.innerHTML=`<button class="btn" type="button" data-lw="dock" title="画面の左にドッキング（マーベラスのライブラリと同じ位置）">左にドッキング</button><button class="btn" type="button" data-lw="mode" title="別ウィンドウ（作業しながら使う）／画面いっぱいの表示を切り替え">${on?'大きく表示':'別ウィンドウで表示'}</button>`;hd.insertBefore(tb,$('#libClose'));
+  tb.onclick=e=>{const b=e.target.closest('[data-lw]');if(!b)return;if(b.dataset.lw==='mode'){ap.opt.libModal=on;st.set('opt',ap.opt);close();open();return}const P={x:0,y:Math.max(40,(document.querySelector('#topbar,header')||{offsetHeight:40}).offsetHeight||40),w:Math.min(420,innerWidth*.4),h:innerHeight-60};if(!on){ap.opt.libModal=false;st.set('opt',ap.opt);st.set('libPos',P);close();open();return}st.set('libPos',P);place(P)};
+  if(!on)return;d.classList.add('libwin');const P0=st.get('libPos',null)||{x:Math.max(10,innerWidth-760),y:70,w:Math.min(720,innerWidth-20),h:Math.min(620,innerHeight-90)};
+  const place=P=>{P.w=Math.max(320,Math.min(innerWidth,P.w));P.h=Math.max(260,Math.min(innerHeight,P.h));P.x=Math.max(0,Math.min(innerWidth-80,P.x));P.y=Math.max(0,Math.min(innerHeight-40,P.y));Object.assign(box.style,{left:P.x+'px',top:P.y+'px',width:P.w+'px',height:P.h+'px'})};place(P0);
+  let dn=null;hd.addEventListener('pointerdown',e=>{if(e.target.closest('input,select,button,form'))return;const r=box.getBoundingClientRect();dn={x:e.clientX-r.left,y:e.clientY-r.top};hd.setPointerCapture(e.pointerId);e.preventDefault()});
+  hd.addEventListener('pointermove',e=>{if(!dn)return;const r=box.getBoundingClientRect();place({x:e.clientX-dn.x,y:e.clientY-dn.y,w:r.width,h:r.height})});
+  hd.addEventListener('pointerup',()=>{if(!dn)return;dn=null;const r=box.getBoundingClientRect();st.set('libPos',{x:r.left,y:r.top,w:r.width,h:r.height})});
+  new ResizeObserver(()=>{if(dn||!box.isConnected)return;const r=box.getBoundingClientRect();if(r.width)st.set('libPos',{x:r.left,y:r.top,w:r.width,h:r.height})}).observe(box)}
 function close(){const d=$('#libdlg');if(d)d.remove();document.querySelectorAll('.lmenu').forEach(m=>m.remove())}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#libdlg')&&!document.querySelector('.dlg')){close()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#libdlg')&&!document.querySelector('.dlg')&&(!$('#libdlg').classList.contains('libwin')||$('#libdlg').contains(document.activeElement))){close()}});
 PS.library={init(api){A=api},open,close,lib,remapIds,render,_folders:folders};
 })();
