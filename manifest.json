@@ -1,7 +1,7 @@
 {
- "version": "0.14.1",
+ "version": "0.14.2",
  "minShell": "0.5.0",
- "notes": "プロパティの基準点（9マス）で選んでいる点を色で強調（イラレと同じ見た目に）",
+ "notes": "Tab で次の欄に移ると数字がぜんぶ選ばれた状態に（そのまま打てば上書き）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "5f66208af97b47f7d7aa805d5b24d138955b544ed670786ce6ba00420d393980"
+   "sha256": "31f683646b5e3bec939f23b64e35b5626dc93436ce6017ae1727985cd0fee9f1"
   },
   {
    "path": "js/ai.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "01f935a08e3ccc88ef170a08f8255f2a1e0ac868fbe69b0bd155da151bd68a4e"
+   "sha256": "d7dc351f2b2cbce750db12e86b4b31bc7cbb51515a81c6aa9ba3443c2529b0f7"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "1aba9d8f2666a8e580bef47d63f2429d953fa9b5aeef3f06ed8ed656c831cef1"
+   "sha256": "ae3f16a885660906ef8a961f6048dc8df142deb66e4b648fd462a23aa7476ef3"
   },
   {
    "path": "js/filecollab.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "78faa9037b5a470c42c180f6aa2685b99a19c17dc56a6088f797566c27ff16fd"
+   "sha256": "b501558e7778cb3eb31023e746004661a85745b33cecf3017a28eee9f7922f3d"
   },
   {
    "path": "js/mhage.js",

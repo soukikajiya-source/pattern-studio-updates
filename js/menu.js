@@ -161,13 +161,16 @@ const init=()=>{build();zoomBar();syncMenus(true);setTimeout(()=>syncMenus(true)
 })();
 
 /* ---------- Tab / Shift+Tab で次の入力欄へ（プロパティ・上のバー・ダイアログ共通。入力で画面が描き直されても次の欄に進む） ---------- */
-(()=>{const FOC='input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled])';
+(()=>{let seq=0;const FOC='input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled])';
   const vis=el=>el.offsetParent!==null&&!el.closest('[hidden]');
   const idOf=el=>el.dataset.k?`[data-k="${el.dataset.k}"]`:el.id?`#${CSS.escape(el.id)}`:el.name?`[name="${el.name}"]`:null;
   document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.metaKey||e.ctrlKey||e.altKey)return;const ae=document.activeElement;if(!ae||!ae.matches||!ae.matches(FOC))return;
     const box=ae.closest('#panel,#cbar,.cbar,.dlg,.modal,dialog,.panel,.ctx,.uvdlg,.helpP')||document.body;const L=[...box.querySelectorAll(FOC)].filter(vis);const i=L.indexOf(ae);if(i<0)return;
     e.preventDefault();e.stopPropagation();const nx=L[(i+(e.shiftKey?-1:1)+L.length)%L.length],key=nx&&idOf(nx),ni=L.indexOf(nx),bid=box.id;
     ae.blur();
-    const go=()=>{let B=bid?document.getElementById(bid):box;if(!B||!B.isConnected)B=box.isConnected?box:document.body;let t=key&&B.querySelector(key);if(!t||!vis(t)){const L2=[...B.querySelectorAll(FOC)].filter(vis);t=L2[ni]}
-      if(t){t.focus();if(t.select&&/^(text|number|search|)$/.test(t.type||''))try{t.select()}catch(_){}}};
-    go();setTimeout(go,0);setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)go()},60)},true)})();
+    const my=++seq;const go=()=>{if(my!==seq)return;let B=bid?document.getElementById(bid):box;if(!B||!B.isConnected)B=box.isConnected?box:document.body;let t=key&&B.querySelector(key);if(!t||!vis(t)){const L2=[...B.querySelectorAll(FOC)].filter(vis);t=L2[ni]}
+      if(t){if(document.activeElement!==t)t.focus({preventScroll:true});/* イラレと同じ：移った欄の数字をぜんぶ選んだ状態にして、そのまま打てば上書き */if(!typed&&t.select&&/^(text|number|search|)$/.test(t.type||''))try{t.select()}catch(_){}}};
+    /* Tab のあとまだ何も打っていない間は、描き直し・型の作り替え（WebKit では選択が外れやすい）があっても全選択を保つ */
+    let typed=false;const onIn=ev=>{if(ev.type==='keydown'&&(ev.key==='Tab'||ev.key==='Shift'||ev.key.startsWith('Arrow')))return;typed=true};document.addEventListener('keydown',onIn,true);document.addEventListener('pointerdown',onIn,true);
+    go();setTimeout(go,0);requestAnimationFrame(()=>go());for(const ms of [60,150,400])setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!typed)go()},ms);
+    setTimeout(()=>{document.removeEventListener('keydown',onIn,true);document.removeEventListener('pointerdown',onIn,true)},450)},true)})();
