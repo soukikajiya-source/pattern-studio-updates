@@ -1,7 +1,7 @@
 {
- "version": "0.14.13",
+ "version": "0.14.14",
  "minShell": "0.5.0",
- "notes": "新規レイヤーを作っても、ガイド・パーツ・内部線が勝手に移らないように",
+ "notes": "ポイントにスナップする手前でカーソルが止まらず、なめらかに動くように",
  "files": [
   {
    "path": "app.webmanifest",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "47d9e0f0b3939b1c2bf6bd80e0218e5a888c4c452251c82def355480f9d39813"
+   "sha256": "ce681f719dd416074899fba1a00cb8cd6cdf1259c6b1badb58a1fc0c6829d924"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "20fba2f712c6eb97800f345160ae03249ab2ef7e8c98e1140c26b0690f7ebdb4"
+   "sha256": "679736e6a0274cb8b053b28efa86487c9d1dbe8ade10a04ad77ec99055f01e41"
   },
   {
    "path": "js/filecollab.js",
