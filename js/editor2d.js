@@ -121,9 +121,20 @@ function segSnap(d,dx,dy,e){const P=d.P,n=P.pts.length,[A,B]=d.o,st=app.st,P0=st
   const cl=!(P.open||G.isLine(P)),ch=[];let cur=[];for(let k=0;k<n;k++){const id=cl?(d.j+1+k)%n:k;if(id===d.i||id===d.j){if(cur.length)ch.push(cur);cur=[];if(cl)break;continue}cur.push(P.pts[id])}if(cur.length)ch.push(cur);
   const fakes=ch.map((pts,k)=>({...P,pts,open:true,lines:k?[]:P.lines,shapes:k?[]:P.shapes}));if(!fakes.length)fakes.push({...P,pts:[],open:true});
   const L=[...P0.slice(0,idx),...fakes,...P0.slice(idx+1)],l0=local(P,d.q0),cand=[A,B,{x:(A.x+B.x)/2,y:(A.y+B.y)/2},l0];let bc=null;
-  st.pieces=L;try{for(const o of cand){const c={x:o.x+P.ox+dx,y:o.y+P.oy+dy},sp=snapPt(c,e);if(sp&&sp.snapped&&E.snapHit){const dd=Math.hypot(sp.x-c.x,sp.y-c.y);if(!bc||dd<bc.d)bc={d:dd,x:sp.x-c.x,y:sp.y-c.y,h:E.snapHit,g:E.alignG}}}}finally{st.pieces=P0}
+  st.pieces=L;try{bc=pickSegSnap(cand.map(o=>({x:o.x+P.ox+dx,y:o.y+P.oy+dy})),e,null)}finally{st.pieces=P0}
   E.snapHit=null;E.alignG=null;return bc}
-E.snapPt=snapPt;E._={pc,local,px,nearAnchor,memoEdit,render,snapPt,pieceAt,mkLineObj};E.dragK=()=>drag&&drag.k;E.dragHk=()=>drag&&(drag.hk||null);E.isPen=()=>!!(pen&&pen.pts&&pen.pts.length);E.isSpace=()=>space;
+/* 辺の吸い付き先を選ぶ：縦と横を別々に決める。辺の端がもう縦の辺の上にあっても（ほぼ動かない吸い付き）、それに負けずに横のガイドや辺へ吸い付けるように。
+   ガイド（定規・パス）はスマートガイドの整列より後回しにされるので、ここで直接も調べる */
+function pickSegSnap(C,e,skipG){const ep=1e-4,S=[],r=snapR();
+  for(const c of C){const sp=snapPt(c,e,null,skipG);if(sp&&sp.snapped&&E.snapHit)S.push({x:E.snapHit.x-c.x,y:E.snapHit.y-c.y,h:E.snapHit,g:E.alignG});
+    if(app.opt.guides!==false)for(const g of app.st.guides||[]){if(g.hidden||g===skipG)continue;
+      if(g.k==='h'&&Math.abs(c.y-g.pos)<r)S.push({x:0,y:g.pos-c.y,h:{x:c.x,y:g.pos,label:'ガイド'}});
+      else if(g.k==='v'&&Math.abs(c.x-g.pos)<r)S.push({x:g.pos-c.x,y:0,h:{x:g.pos,y:c.y,label:'ガイド'}});
+      else if(g.k==='path'&&app.opt.snap_path!==false){const F=G.flat(g.pts),m=g.closed?F.length:F.length-1;for(let i=0;i<m;i++){const a=F[i],b=F[(i+1)%F.length],pr=G.proj(a,b,c.x,c.y);if(pr.d<r){const x=a.x+(b.x-a.x)*pr.t,y=a.y+(b.y-a.y)*pr.t;S.push({x:x-c.x,y:y-c.y,h:{x,y,label:'ガイド'}})}}}}}
+  let fx=null,fy=null,fu=null;for(const s of S){const ax=Math.abs(s.x),ay=Math.abs(s.y);if(ax<ep&&ay<ep)continue;if(ay<ep){if(!fx||ax<Math.abs(fx.x))fx=s}else if(ax<ep){if(!fy||ay<Math.abs(fy.y))fy=s}else{const d=Math.hypot(ax,ay);if(!fu||d<fu.d)fu={...s,d}}}
+  if(!fx&&!fy)return fu;const cx=fx?fx.x:0,cy=fy?fy.y:0;if(fu&&fu.d<=Math.hypot(cx,cy))return fu;
+  return{d:Math.hypot(cx,cy),x:cx,y:cy,h:(fy||fx).h,g:[...(fx&&fx.g||[]),...(fy&&fy.g||[])]}}
+E.snapPt=snapPt;E._={pc,local,px,nearAnchor,memoEdit,render,snapPt,pickSegSnap,pieceAt,mkLineObj};E.dragK=()=>drag&&drag.k;E.dragHk=()=>drag&&(drag.hk||null);E.isPen=()=>!!(pen&&pen.pts&&pen.pts.length);E.isSpace=()=>space;
 /* Shift の角度（45°・30°・15°） */
 /* イラレと同じ：環境設定の「角度の制限」を基準にして 45°（または設定の角度）きざみ */const cBase=()=>-(+app.opt.cAng||0)*Math.PI/180;
 const con45=(a,q)=>{const st=Math.PI/180*(+app.opt.snapAng||45),b0=cBase(),dx=q.x-a.x,dy=q.y-a.y,ang=b0+Math.round((Math.atan2(dy,dx)-b0)/st)*st,L=Math.hypot(dx,dy);return{x:a.x+Math.cos(ang)*L,y:a.y+Math.sin(ang)*L}};
@@ -909,7 +920,7 @@ function move(e){
     else{let sn=false;if(SN&&o.pts&&o.pts.length){/* つかんだ所にいちばん近いアンカー（か中心）を吸い付かせる */const F=o.pts;let gp=F[0],bd=1e9;for(const p of F){const d=Math.hypot(p.x-drag.q0.x,p.y-drag.q0.y);if(d<bd){bd=d;gp=p}}const b=G.bbox(F),c={x:b.cx,y:b.cy};if(Math.hypot(c.x-drag.q0.x,c.y-drag.q0.y)<bd)gp=c;
         sp=snapPt({x:gp.x+dx,y:gp.y+dy},null,null,g);if(sp.snapped){dx=sp.x-gp.x;dy=sp.y-gp.y;sn=true}else E.snapHit=null}if(!sn){dx=r(dx);dy=r(dy)}g.pts=o.pts.map(p=>({...p,x:p.x+dx,y:p.y+dy}))}drag.moved=true;render();return}
   if(drag.k==='gpt'){const g=drag.g,p=g.pts[drag.i];let dx=q.x-drag.q0.x,dy=q.y-drag.q0.y;if(!drag.moved&&Math.hypot(dx,dy)<3*px())return;let t={x:drag.o.x+dx,y:drag.o.y+dy};if(e.shiftKey){const [cx,cy]=c45(dx,dy);t={x:drag.o.x+cx,y:drag.o.y+cy}}else t=snapPt(t,e,p,g);p.x=+t.x.toFixed(3);p.y=+t.y.toFixed(3);drag.moved=true;render();return}
-  if(drag.k==='gseg'){const g=drag.g,[A,B]=drag.o;let dx=q.x-drag.q0.x,dy=q.y-drag.q0.y;if(!drag.moved&&Math.hypot(dx,dy)<3*px())return;if(e.shiftKey)[dx,dy]=c45(dx,dy);else{/* ガイドの辺も両端・中点・つかんだ所がほかの点や辺に吸い付く */let bc=null;for(const o of [A,B,{x:(A.x+B.x)/2,y:(A.y+B.y)/2},drag.q0]){const c={x:o.x+dx,y:o.y+dy},sp=snapPt(c,e,null,g);if(sp&&sp.snapped&&E.snapHit){const d=Math.hypot(sp.x-c.x,sp.y-c.y);if(!bc||d<bc.d)bc={d,x:sp.x-c.x,y:sp.y-c.y,h:E.snapHit,g:E.alignG}}}E.snapHit=bc?bc.h:null;E.alignG=bc?bc.g:null;if(bc){dx+=bc.x;dy+=bc.y}}g.pts[drag.i].x=+(A.x+dx).toFixed(3);g.pts[drag.i].y=+(A.y+dy).toFixed(3);g.pts[drag.j].x=+(B.x+dx).toFixed(3);g.pts[drag.j].y=+(B.y+dy).toFixed(3);drag.moved=true;render();return}
+  if(drag.k==='gseg'){const g=drag.g,[A,B]=drag.o;let dx=q.x-drag.q0.x,dy=q.y-drag.q0.y;if(!drag.moved&&Math.hypot(dx,dy)<3*px())return;if(e.shiftKey)[dx,dy]=c45(dx,dy);else{/* ガイドの辺も両端・中点・つかんだ所がほかの点や辺に吸い付く */const bc=pickSegSnap([A,B,{x:(A.x+B.x)/2,y:(A.y+B.y)/2},drag.q0].map(o=>({x:o.x+dx,y:o.y+dy})),e,g);E.snapHit=bc?bc.h:null;E.alignG=bc?bc.g:null;if(bc){dx+=bc.x;dy+=bc.y}}g.pts[drag.i].x=+(A.x+dx).toFixed(3);g.pts[drag.i].y=+(A.y+dy).toFixed(3);g.pts[drag.j].x=+(B.x+dx).toFixed(3);g.pts[drag.j].y=+(B.y+dy).toFixed(3);drag.moved=true;render();return}
   if(drag.k==='seg'){const P=drag.P,[A,B]=drag.o;let dx=q.x-drag.q0.x,dy=q.y-drag.q0.y;if(!drag.moved&&Math.hypot(dx,dy)<3*px())return;
     if(drag.alt){P.pts[drag.i].ho={x:(B.x-A.x)/3+dx*.75,y:(B.y-A.y)/3+dy*.75};P.pts[drag.j].hi={x:(A.x-B.x)/3+dx*.75,y:(A.y-B.y)/3+dy*.75}}
     else{E.snapHit=null;E.alignG=null;let sn=null;if(e.shiftKey){const ex=B.x-A.x,ey=B.y-A.y,L=Math.hypot(ex,ey)||1,nx=-ey/L,ny=ex/L,d=dx*nx+dy*ny;dx=nx*d;dy=ny*d}else sn=segSnap(drag,dx,dy,e);if(sn){dx+=sn.x;dy+=sn.y;E.snapHit=sn.h;E.alignG=sn.g}const r=sn?(v=>+v.toFixed(3)):(v=>Math.round(v*10)/10);P.pts[drag.i].x=r(A.x+dx);P.pts[drag.i].y=r(A.y+dy);P.pts[drag.j].x=r(B.x+dx);P.pts[drag.j].y=r(B.y+dy)}
