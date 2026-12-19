@@ -21,7 +21,7 @@ const autoAround=(P,i)=>{const n=P.pts.length;for(const j of [i-1,i,i+1])autoH(P
 /* 曲率ツール（イラレと同じ）：最初の点をクリックで閉じたパーツ、Enter・Esc・ほかのツールでは開いたパス（線）のまま終わる */
 E.curveDone=(closed)=>{if(!cdraft)return false;const d=cdraft;cdraft=null;closed=closed===true;if(d.pts.length<(closed?3:2)){render();app.hint(closed?'点が3つ以上必要です':'点が2つ以上必要です');return true}
   const pts=d.pts.map(p=>({x:p.x,y:p.y,auto:!p.corner}));pts.forEach((p,i)=>autoH(pts,i,closed));const b=G.bbox(G.flat(pts));
-  app.apply(()=>{const P=PS.newPiece((closed?'パーツ':'パス')+(app.st.pieces.length+1),[],closed?{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45}:{ox:b.x0,oy:b.y0,kind:'line',fabric:null,color:'none'});if(!closed){delete P.lines;P.open=true;P.no3d=true}P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.auto){q.smooth=true;q.auto=true}return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});
+  app.apply(()=>{const P=PS.newPiece((closed?'パーツ':'内部線 ')+(app.st.pieces.length+1),[],closed?{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45}:{ox:b.x0,oy:b.y0,kind:'line',fabric:null,color:'none'});if(!closed){delete P.lines;P.open=true;P.no3d=true}P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.auto){q.smooth=true;q.auto=true}return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});
   app.hint(closed?'曲率ツールで閉じたパーツを作りました':'曲率ツールで線（開いたパス）を作りました。最初の点をクリックすると閉じたパーツになります');return true};
 /* 辺をドラッグして曲げる（イラストレーターのセグメントのドラッグと同じ）：つかんだ位置 t の点がカーソルに来るよう両端のハンドルを動かす */
 const bendStart=(P,i,q,e)=>{const n=P.pts.length,a=P.pts[i],b=P.pts[(i+1)%n],l=local(P,q),c=G.curve(a,b)||[a,{x:a.x+(b.x-a.x)/3,y:a.y+(b.y-a.y)/3},{x:b.x+(a.x-b.x)/3,y:b.y+(a.y-b.y)/3},b];

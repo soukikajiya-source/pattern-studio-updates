@@ -1,7 +1,7 @@
 {
- "version": "0.14.5",
+ "version": "0.14.6",
  "minShell": "0.5.0",
- "notes": "自動更新が入らないことがあったのを修正（基準点の9マスで選んだ点に色が付くように）",
+ "notes": "レイヤーで内部線を「内部線」と表示するように",
  "files": [
   {
    "path": "app.webmanifest",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "75d8854e09f862b87add15ffa97cc06307582208f13c5a3937044b84e3d39f05"
+   "sha256": "0f1204c9d4bf0ef8bf747de6b65a0115664130c06470e22362afcbfbe3e46618"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "2f71fe30ba807ea27b469e6e45262025e6cb99253299c94951c2472b277951dc"
+   "sha256": "1d19c836eaace4ded0e791691ac82f00e5a59b316ec6b61a4aa6e837bbf1a33c"
   },
   {
    "path": "js/filecollab.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "12154906469c283a3bb33aae58360325ab967786e4b47bd02c2c83f4db7e8c96"
+   "sha256": "225f16d2f45fd80651c25eeb5e5f7587e36c7069ce6ad44b6a06756338a6207f"
   },
   {
    "path": "js/library.js",
