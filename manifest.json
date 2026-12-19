@@ -1,7 +1,7 @@
 {
- "version": "0.13.96",
+ "version": "0.13.97",
  "minShell": "0.5.0",
- "notes": "ホームの「最近使ったもの」に作った型紙をぜんぶ出す（12 件で消えないように）",
+ "notes": "プロパティで Tab で次の欄に移ったあと、続けて数字を打てるように（W → Tab → H）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "a23e5d94a7d7ab8cb22a28f17b0bdda70cf8dd8d1d2b0390797cb53092f7097e"
+   "sha256": "1dea30c957da7bf06cc74c633534f7514f3513a1e691d050f133a9d4e52edf69"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6e449ffbf703646666842816afef24e5f8338db974540d3248cd0cbf2636285b"
+   "sha256": "df12d82599b4383c78ad74c495cdcc3214f4ccd0b74365b85322c1398aa0fa68"
   },
   {
    "path": "js/cloth.js",
