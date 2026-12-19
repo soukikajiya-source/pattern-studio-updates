@@ -1,7 +1,7 @@
 {
- "version": "0.13.98",
+ "version": "0.13.99",
  "minShell": "0.5.0",
- "notes": "プロパティで Tab で次の欄に移ったあと、続けて数字を打てるように（W → Tab → H）",
+ "notes": "プロパティの基準点（9マス）で選んでいる点を色で強調（イラレと同じ見た目に）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "6188c2db5b13bfd9c32f648d13ff68b07f3df293bf09864744b615471a58977f"
+   "sha256": "5f66208af97b47f7d7aa805d5b24d138955b544ed670786ce6ba00420d393980"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "1dea30c957da7bf06cc74c633534f7514f3513a1e691d050f133a9d4e52edf69"
+   "sha256": "4a6d30469a693fe4a4b63b1f7f579d6368b8260ce651412b8924a585501da942"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "df12d82599b4383c78ad74c495cdcc3214f4ccd0b74365b85322c1398aa0fa68"
+   "sha256": "01f935a08e3ccc88ef170a08f8255f2a1e0ac868fbe69b0bd155da151bd68a4e"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "130833c8c1291bb2080045b6f20086c473cfd8364622bcfcb54ebacbcf2559c6"
+   "sha256": "1aba9d8f2666a8e580bef47d63f2429d953fa9b5aeef3f06ed8ed656c831cef1"
   },
   {
    "path": "js/filecollab.js",
