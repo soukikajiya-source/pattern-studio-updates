@@ -1,7 +1,7 @@
 {
- "version": "0.14.18",
+ "version": "0.14.19",
  "minShell": "0.5.0",
- "notes": "iPad でメニューが時刻・バッテリー表示と重なってタップできなかったのを直しました",
+ "notes": "内部線などのプロパティを変えたあと Delete キーで消せなかったのを直しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "ec8652d14bcddc97cb32ac35bb1d1e6fccf6511060710080e96d7b04bfb609cf"
+   "sha256": "4c4024eed7ed218579a4d215fe0876f88190a0ebab48e69fd5be1c98a224a7d5"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "9336fe10133a997070a77cfa40d5e24f2feaf9bfcaaf30073483c893ff10a6f8"
+   "sha256": "5131f58f33d2f795ce4bd4881d10de3e5b82d6f820ad32280a38edcfb86bc67e"
   },
   {
    "path": "js/cloth.js",

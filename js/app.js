@@ -1440,13 +1440,19 @@ function pasteClip(mode){const C=clip;if(!C)return;let dx=0,dy=0;if(mode==='cent
 function dup(P,dx,dy){const Q=app.clonePiece(P,dx,dy);Q.name=P.name+'（コピー）';app.apply(()=>{app.st.pieces.push(Q);app.select({type:'piece',p:Q.id});return true});return Q}
 /* 重ね順キーの向き：イラレと同じく「]」で前・「[」で後ろ。JISキーボードは [ ] の位置（e.code）が US とずれるので、まず押した文字（e.key）で見る */
 const zDir=e=>{const k=e.key;if(k===']'||k==='}'||k==='」'||k==='｝')return 1;if(k==='['||k==='{'||k==='「'||k==='｛')return -1;if(e.code==='BracketRight')return 1;if(e.code==='BracketLeft')return -1;return 0};
+/* Enter で確定した欄（そのあと Delete で選んだ物を消せる）。打ち直したり欄をクリックしたら外す */let delCmt='';addEventListener('input',e=>{if(e.isTrusted)delCmt=''},true);addEventListener('pointerdown',()=>{delCmt=''},true);
 addEventListener('keydown',e=>{
   if(location.hash==='#avatar')return;
   /* Space：チェックボックスやスライダー、ボタンにフォーカスが残っていても再生／着せ付けを優先（文字入力欄だけは除く） */
   const typing=e.target.matches('textarea,select,[contenteditable],input:not([type]),input[type=text],input[type=number],input[type=search],input[type=email],input[type=password]');
   if(e.code==='Space'&&!typing&&e.target.matches('input,select,button,summary,[role=button]'))e.target.blur();
   if(!typing&&app.tool==='pen'&&E.penKey&&E.penKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
-  else if(e.target.matches('input,select,textarea')){if((e.key==='Delete'||e.key==='Backspace')&&!typing&&e.target.matches('input')&&app.sel&&app.sel.type){e.preventDefault();e.target.blur();delSel()}return}
+  else if(e.target.matches('input,select,textarea')){/* イラレと同じ：プロパティの欄にカーソルが残っていても、選んだ物を Delete で消す。
+       ・チェックボックス・色などの欄、プルダウン（線の種類・線端など。文字は打たない欄）
+       ・数字の欄も Enter で確定したあと（打ち直していない間）は欄の字ではなく選んだ物を消す（内部線の太さを変えたあとなど） */
+    const tk=e.target.dataset&&e.target.dataset.k||e.target.id||'',done=delCmt&&delCmt===tk&&e.target.dataset.typed!=='1';
+    if((e.key==='Delete'||e.key==='Backspace')&&app.sel&&app.sel.type&&(e.target.matches('select')||(!typing&&e.target.matches('input'))||(done&&e.target.matches('input')))){e.preventDefault();e.target.blur();delCmt='';delSel();return}
+    if(e.key==='Enter'&&e.target.matches('input'))setTimeout(()=>{const a=document.activeElement;delCmt=a&&a.matches&&a.matches('input')?(a.dataset.k||a.id||''):''});else if(e.key!=='Shift'&&e.key!=='Meta'&&e.key!=='Control'&&e.key!=='Alt')delCmt='';return}
   if(E.slashKey&&!e.ctrlKey&&!e.metaKey&&E.slashKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
   if(E.tools2Key&&E.tools2Key(e)){e.preventDefault();e.stopImmediatePropagation();return}
   if(E.pleatKey&&!e.ctrlKey&&!e.metaKey&&E.pleatKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
