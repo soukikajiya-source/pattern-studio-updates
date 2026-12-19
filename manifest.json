@@ -1,7 +1,7 @@
 {
- "version": "0.14.10",
+ "version": "0.14.11",
  "minShell": "0.5.0",
- "notes": "内部線でカットしても切り口のカーブの形が変わらないように",
+ "notes": "選んでいるアンカーをイラレのようにひと回り大きく、色つきで表示",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "31f683646b5e3bec939f23b64e35b5626dc93436ce6017ae1727985cd0fee9f1"
+   "sha256": "4182a10de3d7faca574144cd30347758669e5d3bff11cda15180211c4690ae68"
   },
   {
    "path": "js/ai.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c830819cc1b810eebd42e0e6b4ac4b3511aea0ad5359c2c09c270c972235d4ef"
+   "sha256": "4d9fd8812b8e2424d9298c36c888327d107d261bcd5d5a08feac4a4c54842aa0"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "c7e8a617d282799cee73f87f738fcd83507fa6043d7dc1823922e07b5a9a8c46"
+   "sha256": "c760a2714a1c25e8fa7b6a6bdf3df911e69eb99c217b2b734ac7298da4e59948"
   },
   {
    "path": "js/filecollab.js",
