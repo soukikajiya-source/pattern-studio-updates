@@ -845,12 +845,12 @@ function move2(e,q){const tool=app.tool;E.altNow=!!e.altKey;if(!drag&&!space&&PS
 function up2(e,d){
   if(d.k==='smend'){const A=d.hov;if(!A){render();return true}const m=d.m,part=d.part||m[d.sd],P=d.P;
     app.apply(()=>{const [id]=anchorsFor(P,[A]);const other=part[d.kk==='from'?'to':'from'];if(id===other){app.hint('範囲が短すぎます');return false}part[d.kk]=id;delete m._rev;return true});app.hint('縫製の範囲を変えました');render();return true}
-  if(d.k==='poly'){const p=pre;pre=null;if(p.r<1){app.dialog('多角形',[['r','半径 (cm)',15],['n','角の数',p.n]],v=>{const n=Math.max(3,Math.min(40,Math.round(v.n)));app.opt.polyN=n;makePoly(p.c,v.r,n,-Math.PI/2)});render();return true}makePoly(p.c,p.r,p.n,p.a0);return true}
+  if(d.k==='poly'){const p=pre;pre=null;if(p.r<1){app.dialog('多角形',[['r','半径 (cm)',15],['n','角の数',p.n]],v=>{const n=Math.max(3,Math.min(40,Math.round(v.n)));app.opt.polyN=n;makePoly(p.c,v.r,n,-Math.PI/2)},{mem:'poly',memSkip:['n']});render();return true}makePoly(p.c,p.r,p.n,p.a0);return true}
   if(d.k==='mbbs'||d.k==='mrot'){if(d.moved)app.commit(d.snap);return true}
   if(d.k==='lasso'){pre=null;if(d.pts.length>2)lassoSel(d.pts,e);render();return true}
-  if(d.k==='rrect'){const r=pre.r;pre=null;const rad=app.opt.rrR??1;if(r.w<.5||r.h<.5){app.dialog('角丸長方形',[['w','幅 (cm)',30],['h','高さ (cm)',20],['c','角の丸さ (cm)',rad]],v=>{app.opt.rrR=v.c;addPieceAt('角丸長方形',rrectPts({w:v.w,h:v.h},v.c),r.x,r.y)});render();return true}addPieceAt('角丸長方形',rrectPts(r,rad),r.x,r.y);return true}
+  if(d.k==='rrect'){const r=pre.r;pre=null;const rad=app.opt.rrR??1;if(r.w<.5||r.h<.5){app.dialog('角丸長方形',[['w','幅 (cm)',30],['h','高さ (cm)',20],['c','角の丸さ (cm)',rad]],v=>{app.opt.rrR=v.c;addPieceAt('角丸長方形',rrectPts({w:v.w,h:v.h},v.c),r.x,r.y)},{mem:'rrect',memSkip:['c']});render();return true}addPieceAt('角丸長方形',rrectPts(r,rad),r.x,r.y);return true}
   if(d.k==='star'){const p=pre;pre=null;const mk=(c,r,n,a0)=>{const P0=starPts({x:0,y:0},r,n,a0),xs=P0.map(q=>q[0]),ys=P0.map(q=>q[1]),mx=Math.min(...xs),my=Math.min(...ys);addPieceAt('スター',P0.map(q=>G.P(+(q[0]-mx).toFixed(2),+(q[1]-my).toFixed(2))),c.x+mx,c.y+my)};
-    if(p.r<1){app.dialog('スター',[['r','外側の半径 (cm)',15],['ri','内側の半径 (cm)',7.5],['n','角の数',p.n]],v=>{const n=Math.max(3,Math.min(40,Math.round(v.n)));app.opt.starN=n;app.opt.starIn=Math.max(.05,Math.min(1,v.ri/v.r));mk(p.c,v.r,n,-Math.PI/2)});render();return true}mk(p.c,p.r,p.n,p.a0);return true}
+    if(p.r<1){app.dialog('スター',[['r','外側の半径 (cm)',15],['ri','内側の半径 (cm)',7.5],['n','角の数',p.n]],v=>{const n=Math.max(3,Math.min(40,Math.round(v.n)));app.opt.starN=n;app.opt.starIn=Math.max(.05,Math.min(1,v.ri/v.r));mk(p.c,v.r,n,-Math.PI/2)},{mem:'star',memSkip:['n']});render();return true}mk(p.c,p.r,p.n,p.a0);return true}
   if(d.k==='free'){const P=d.pts;pre=null;if(P.length<2){render();return true}const t=d.tool;
     if(t==='pencil'){const first=P[0],last=P[P.length-1],closed=P.length>6&&Math.hypot(first.x-last.x,first.y-last.y)<10*px();const pts=smoothPts(closed?P.slice(0,-1):P,closed);if(pts.length<2){render();return true}
       app.apply(()=>{const O=mkLineObj(pts,closed);app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});return true}
@@ -1030,14 +1030,14 @@ function up(e){
     app.sel=exN?mixMake({P:nw.map(c=>c.id),K:exN.nK,D:exN.nD}):{type:'piece',p:nw[0].id,multi:nw.slice(1).map(c=>c.id)};app.commit(d.snap,true);app.lastTf={k:'move',dx:nw[0].ox-d.o.x,dy:nw[0].oy-d.o.y,dup:true};return}
   if(d.k==='move'&&(d.moved||d.dup)){app.commit(d.snap,d.dup);const NP=app.sel.type==='piece'&&pc(app.sel.p);const M=d.dup?NP:d.P;if(M)app.lastTf={k:'move',dx:M.ox-d.o.x,dy:M.oy-d.o.y,dup:!!d.dup}}
   if((d.k==='bbs'||d.k==='scl')&&d.moved){app.commit(d.snap);app.hint()}
-  if(d.k==='scl'&&!d.moved){const P=d.P;app.dialog('拡大縮小',[['sx','横 (%)',100],['sy','縦 (%)',100]],v=>{const b=G.bbox(G.flat(P.pts));app.apply(()=>{scalePiece(P,JSON.parse(JSON.stringify(P)),{x:b.cx,y:b.cy},v.sx/100,v.sy/100);return true})})}
+  if(d.k==='scl'&&!d.moved){const P=d.P;app.dialog('拡大縮小',[['sx','横 (%)',100],['sy','縦 (%)',100]],v=>{const b=G.bbox(G.flat(P.pts));app.apply(()=>{scalePiece(P,JSON.parse(JSON.stringify(P)),{x:b.cx,y:b.cy},v.sx/100,v.sy/100);return true})},{mem:'sclTool'})}
   if((d.k==='pt'||d.k==='pts'||d.k==='hd'||d.k==='cpt')&&d.moved)app.commit(d.snap,true);
   if(d.k==='penclose'){closePen();return}
   if(d.k==='shape'&&pre.ish){const r=pre.r,tool=pre.ish;pre=null;const add=(x,y,w,h)=>{const c={x:x+w/2,y:y+h/2},hc=pieceAt(c),P0=hc,P=P0&&!G.isLine(P0)?P0:null;/* パーツの中なら、そのパーツの内部の形。外なら布にならない線のオブジェクト */if(!P){/* パーツがなくても内部線（布にならない線のオブジェクト）として描ける */const k=tool==='irect'?'rect':tool==='iell'?'ell':'poly';let pts;if(k==='rect')pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(([a,b])=>G.P(a,b));else{const n=k==='ell'?8:(app.opt.polyN||6);pts=[];for(let i=0;i<n;i++){const an=-Math.PI/2+i*2*Math.PI/n;const q=G.P(c.x+w/2*Math.cos(an),c.y+h/2*Math.sin(an));if(k==='ell')q.auto=true;pts.push(q)}if(k==='ell')pts.forEach((q,i)=>autoH(pts,i,true))}app.apply(()=>{const O=PS.newPiece(k==='rect'?'内部の長方形':k==='ell'?'内部の楕円':'内部の多角形',[],{kind:'line',open:false,fabric:null,color:'none'});delete O.lines;O.pts=pts;O.open=false;app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});return}
       app.apply(()=>{const Sh={id:G.uid('is'),k:tool==='irect'?'rect':tool==='iell'?'ell':'poly',x:+(x-P.ox).toFixed(2),y:+(y-P.oy).toFixed(2),w:+w.toFixed(2),h:+h.toFixed(2)};if(Sh.k==='poly')Sh.n=app.opt.polyN||6;(P.shapes||(P.shapes=[])).push(Sh);app.select({type:'ishape',p:P.id,s:Sh.id});return true})};
-    if(r.w<1&&r.h<1){app.dialog(tool==='irect'?'内部の長方形':tool==='iell'?'内部の楕円':'内部の多角形',[['w','幅 (cm)',10],['h','高さ (cm)',tool==='irect'?12:10]],v=>add(r.x-v.w/2,r.y-v.h/2,+v.w,+v.h));render();return}
+    if(r.w<1&&r.h<1){app.dialog(tool==='irect'?'内部の長方形':tool==='iell'?'内部の楕円':'内部の多角形',[['w','幅 (cm)',10],['h','高さ (cm)',tool==='irect'?12:10]],v=>add(r.x-v.w/2,r.y-v.h/2,+v.w,+v.h),{mem:'ishape.'+tool});render();return}
     add(r.x,r.y,r.w,r.h);render();return}
-  if(d.k==='shape'){const r=pre.r,kind=pre.k;pre=null;if(r.w<1&&r.h<1){app.dialog(kind==='rect'?'長方形':'楕円',[['w','幅 (cm)',40],['h','高さ (cm)',60]],v=>E.makeShape(kind==='rect'?'rect':'ellipse',r.x,r.y,v.w,v.h));render();return}
+  if(d.k==='shape'){const r=pre.r,kind=pre.k;pre=null;if(r.w<1&&r.h<1){app.dialog(kind==='rect'?'長方形':'楕円',[['w','幅 (cm)',40],['h','高さ (cm)',60]],v=>E.makeShape(kind==='rect'?'rect':'ellipse',r.x,r.y,v.w,v.h),{mem:'shape.'+kind});render();return}
     if(r.w>=1&&r.h>=1)E.makeShape(kind==='rect'?'rect':'ellipse',r.x,r.y,r.w,r.h);render()}
   if(d.k==='zoom'){const r=pre.r;pre=null;if(r.w<2){E.zoom(1/1.6,{x:r.x,y:r.y});return}const k=r.w/E.view.w;E.view={x:r.x,y:r.y,w:r.w,h:r.h};render()}
   if(d.k==='line'&&pre.tool==='iline'){
