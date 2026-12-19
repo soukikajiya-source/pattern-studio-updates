@@ -686,7 +686,7 @@ app.panel=()=>{
         +`<div class="btns"><button class="btn" data-a="lclose">${LP.open?'パスを閉じる':'パスを開く'}</button><button class="btn" data-a="lsel2p">線からパーツを作る</button></div>`)}
     h=head+PS2.map((c,i)=>({c,i,k:key(c)})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>x.c).join('')}
   /* 描き直しても、打っている欄（Tab で移った次の欄など）のフォーカス・打ちかけの数字・選択を残す（3D の着せ直しなどで後から描き直されても途切れない） */
-  {const pn=$('#panel'),ae=document.activeElement,keep=ae&&pn.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&(ae.dataset.k||ae.id)?{k:ae.dataset.k,id:ae.id,v:ae.value,typed:ae.dataset.typed==='1',all:ae.value.length>0&&(ae.selectionStart==null||(ae.selectionStart===0&&ae.selectionEnd===ae.value.length)),a:ae.selectionStart,b:ae.selectionEnd}:null;
+  {const pn=$('#panel'),ae=document.activeElement,selK=JSON.stringify(app.sel||{}),sameSel=app._pnSelK===selK;app._pnSelK=selK;/* 選んでいる物が変わったら欄のフォーカスは戻さない（戻すと Delete が欄に吸われてパーツ・ガイドを消せない） */const keep=sameSel&&ae&&pn.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&(ae.dataset.k||ae.id)?{k:ae.dataset.k,id:ae.id,v:ae.value,typed:ae.dataset.typed==='1',all:ae.value.length>0&&(ae.selectionStart==null||(ae.selectionStart===0&&ae.selectionEnd===ae.value.length)),a:ae.selectionStart,b:ae.selectionEnd}:null;
    pn.innerHTML=h;/* 数値欄の作り替え（計算式・単位・▲▼）を今すぐ済ませる。後から型が変わると、Tab で選んだ数字の選択が外れる */try{exprInputs(pn);unitize(pn);spinDeco(pn)}catch(_){}
    if(keep){const t=(keep.k&&pn.querySelector(`[data-k="${CSS.escape(keep.k)}"]`))||(keep.id&&document.getElementById(keep.id));
     if(t&&pn.contains(t)&&t.offsetParent!==null){if(keep.typed&&t.tagName!=='SELECT'&&t.type!=='checkbox'){t.value=keep.v;t.dataset.typed='1'}t.focus({preventScroll:true});
@@ -1406,6 +1406,7 @@ $('#dockT').onclick=()=>{$('#dock').classList.toggle('off');$('#dock').style.wid
 {const b=$('#dockT'),upd=()=>{const open=!$('#dock').classList.contains('off');b.innerHTML=`<svg viewBox="0 0 24 24" class="mxi"><path d="${open?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}"/><path d="M20 4v16" opacity=".55"/></svg>`;b.dataset.tip=open?'パネルを閉じる':'パネルを開く（プロパティ・レイヤー）';b.removeAttribute('title');b.setAttribute('aria-label',b.dataset.tip)};
   b.classList.add('mxb');upd();b.addEventListener('click',()=>setTimeout(upd));new MutationObserver(upd).observe($('#dock'),{attributes:true,attributeFilter:['class']})}
 /* マウスがどちらの画面上にあるか（Spaceの意味を切り替える） */
+/* 2D・3D の画面をクリックしたら、プロパティなどの欄からフォーカスを外す（入れた数字は確定。欄に残ると Delete で選んだ物を消せない） */for(const el of [$('.v2'),$('#v3')])el&&el.addEventListener('pointerdown',e=>{const ae=document.activeElement;if(!ae||ae===document.body||ae.id==='memoEd'||!ae.matches('input,select,textarea,[contenteditable]'))return;if(e.target.closest&&e.target.closest('input,select,textarea,button,label,[contenteditable]'))return;ae.blur()},true);
 let over='2d';$('.v2').addEventListener('pointerenter',()=>over='2d');$('#v3').addEventListener('pointerenter',()=>over='3d');
 let clip=null;app.hasClip=()=>!!(clip&&clipN());
 const nudge=(dx,dy)=>{const s=app.sel;if(s.type==='text'){const T=(app.st.texts||[]).find(x=>x.id===s.t);if(T)app.apply(()=>{T.x=+(T.x+dx).toFixed(3);T.y=+(T.y+dy).toFixed(3);return true});return}/* 混ざった選択・ガイドも矢印キーで動かす（イラレと同じ） */if(E.mixMany&&s.type!=='point'&&s.type!=='edge'&&(E.mixMany(s)||['guide','line','ishape'].includes(s.type))){const M=E.mixMoveList(s);app.apply(()=>{E.mixApply(M,dx,dy);return true});return}const P=piece(s.p);if(!P)return;if((s.xtra||[]).length){app.apply(()=>{for(const o of E.selMoveList()){o.pp.x+=dx;o.pp.y+=dy}return true});return}app.apply(()=>{if(s.type==='point'){for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const Q=piece(m.p),q=Q&&Q.pts[m.i];if(q){q.x+=dx;q.y+=dy}}return true}if(s.type==='edge'){/* 辺を選んでいるときは両端の点を動かす */const seen=new Set();for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const Q=piece(m.p);if(!Q)continue;for(const j of [m.i,(m.i+1)%Q.pts.length]){const q=Q.pts[j];if(seen.has(q))continue;seen.add(q);q.x+=dx;q.y+=dy}}return true}P.ox+=dx;P.oy+=dy;return true})};
@@ -1440,7 +1441,7 @@ addEventListener('keydown',e=>{
   const typing=e.target.matches('textarea,select,[contenteditable],input:not([type]),input[type=text],input[type=number],input[type=search],input[type=email],input[type=password]');
   if(e.code==='Space'&&!typing&&e.target.matches('input,select,button,summary,[role=button]'))e.target.blur();
   if(!typing&&app.tool==='pen'&&E.penKey&&E.penKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
-  else if(e.target.matches('input,select,textarea'))return;
+  else if(e.target.matches('input,select,textarea')){if((e.key==='Delete'||e.key==='Backspace')&&!typing&&e.target.matches('input')&&app.sel&&app.sel.type){e.preventDefault();e.target.blur();delSel()}return}
   if(E.slashKey&&!e.ctrlKey&&!e.metaKey&&E.slashKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
   if(E.tools2Key&&E.tools2Key(e)){e.preventDefault();e.stopImmediatePropagation();return}
   if(E.pleatKey&&!e.ctrlKey&&!e.metaKey&&E.pleatKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
