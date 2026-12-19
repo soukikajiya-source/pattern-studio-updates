@@ -72,10 +72,13 @@ const SN=k=>app.opt['snap_'+k]!==false&&!(k==='grid'&&!app.opt.snap);
 const shPts=(Sh,P)=>{const cx=Sh.x+Sh.w/2+P.ox,cy=Sh.y+Sh.h/2+P.oy,rx=Sh.w/2,ry=Sh.h/2,o=[];if(Sh.k==='rect'){for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]])o.push({x:cx+sx*rx,y:cy+sy*ry,l:'アンカー',k:'a'});for(const [sx,sy] of [[0,-1],[1,0],[0,1],[-1,0]])o.push({x:cx+sx*rx,y:cy+sy*ry,l:'中点',k:'m'})}
   else if(Sh.k==='ell'){for(const [sx,sy] of [[0,-1],[1,0],[0,1],[-1,0]])o.push({x:cx+sx*rx,y:cy+sy*ry,l:'アンカー',k:'m'})}else{const n=Sh.n||6,V=[];for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n;V.push({x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)})}V.forEach((v,k)=>{o.push({...v,l:'アンカー',k:'a'});const w=V[(k+1)%n];o.push({x:(v.x+w.x)/2,y:(v.y+w.y)/2,l:'中点',k:'m'})})}
   o.push({x:cx,y:cy,l:'中心',k:'c'});return o};E.shPts=shPts;
+/* 吸い付く範囲（図面の単位）：設定の px（前の既定 7 は新しい既定 12 として扱う）。縮小表示では最大 2.5 倍まで広げ、離れて見ていてもしっかりスナップする */
+const snapTolPx=()=>{const t=+app.opt.snapTol;return !t||t===7?12:t};
+const snapR=()=>{const ppc=1/Math.max(1e-6,px()),zb=ppc<10?Math.min(2.5,1+(10-ppc)/6):1;return snapTolPx()*zb*px()};E.snapR=snapR;
 function snapPt(q,e,skip,skipP){E.snapHit=null;E.alignG=null;/* イラレと同じ：Alt（複製）でも吸い付きは外さない */
-  const ppc=1/Math.max(1e-6,px()),zb=ppc<8?Math.min(1.8,1+(8-ppc)/8):1,r=(+app.opt.snapTol||7)*zb*px(),hit=(x,y,label)=>{E.snapHit={x,y,label};return{x,y,snapped:true}};/* 縮小表示（1cm が 8px より小さい）では吸い付く範囲を最大 1.8 倍に広げて、小さく見ていてもしっかりスナップする */
+  const r=snapR(),rp=r*1.6,hit=(x,y,label)=>{E.snapHit={x,y,label};return{x,y,snapped:true}};/* ポイント（アンカー・中点・中心・交差）は線よりさらに 1.6 倍遠くから吸い付く */
   if(pen&&pen.pts.length>2){const f=pen.pts[0];if(Math.abs(f.x-q.x)<r&&Math.abs(f.y-q.y)<r)return{x:f.x,y:f.y,snapped:true,first:true}}
-  if(app.opt.snap_pt!==false){let best=null;const tr=(x,y,l)=>{const d=Math.hypot(x-q.x,y-q.y);if(d<r&&(!best||d<best.d))best={x,y,l,d}};
+  if(app.opt.snap_pt!==false){let best=null;const tr=(x,y,l)=>{const d=Math.hypot(x-q.x,y-q.y);if(d<rp&&(!best||d<best.d))best={x,y,l,d}};
     for(const P of app.st.pieces){if(P.hidden||P===skipP)continue;for(const p of P.pts){if(skip&&skip===p)continue;tr(p.x+P.ox,p.y+P.oy,'アンカー')}
       for(const L of P.lines||[]){if(L===skip||L.hidden)continue;tr(L.a.x+P.ox,L.a.y+P.oy,'アンカー');tr(L.b.x+P.ox,L.b.y+P.oy,'アンカー');tr((L.a.x+L.b.x)/2+P.ox,(L.a.y+L.b.y)/2+P.oy,'中点')}
       const n=P.pts.length;for(let i=0;i<(P.open?n-1:n);i++){const a=P.pts[i],b=P.pts[(i+1)%n];if(!G.curve(a,b))tr((a.x+b.x)/2+P.ox,(a.y+b.y)/2+P.oy,'中点');else{const sp=[...G.segPts(P.pts,i),b],L=G.polyLen(sp);let acc=0;for(let k=0;k<sp.length-1;k++){const l=Math.hypot(sp[k+1].x-sp[k].x,sp[k+1].y-sp[k].y);if(acc+l>=L/2){const t=(L/2-acc)/(l||1);tr(sp[k].x+(sp[k+1].x-sp[k].x)*t+P.ox,sp[k].y+(sp[k+1].y-sp[k].y)*t+P.oy,'中点');break}acc+=l}}}
@@ -83,8 +86,8 @@ function snapPt(q,e,skip,skipP){E.snapHit=null;E.alignG=null;/* イラレと同�
     for(const g of app.st.guides||[])if(g.k==='path'&&g!==skipP)for(const p of g.pts)if(p!==skip)tr(p.x,p.y,'アンカー');
     if(best)return hit(best.x,best.y,best.l)
     /* 交差（イラレのスマートガイドと同じ）：近くの線どうしが交わる点 */
-    {const R=r*2,seg=[];for(const P of app.st.pieces){if(P.hidden||P===skipP)continue;const F=G.fl(P);const m=P.open?F.length-1:F.length;for(let i=0;i<m;i++){const a=F[i],b=F[(i+1)%F.length],ax=a.x+P.ox,ay=a.y+P.oy,bx=b.x+P.ox,by=b.y+P.oy;if(Math.min(ax,bx)>q.x+R||Math.max(ax,bx)<q.x-R||Math.min(ay,by)>q.y+R||Math.max(ay,by)<q.y-R)continue;seg.push([ax,ay,bx,by,P])}/* 内部線どうし・内部線と外周の交点にも吸い付く */for(const L of P.lines||[]){if(L===skip||L.hidden)continue;const ax=L.a.x+P.ox,ay=L.a.y+P.oy,bx=L.b.x+P.ox,by=L.b.y+P.oy;if(Math.min(ax,bx)>q.x+R||Math.max(ax,bx)<q.x-R||Math.min(ay,by)>q.y+R||Math.max(ay,by)<q.y-R)continue;seg.push([ax,ay,bx,by,{L}])}}
-      let bi=null;for(let i=0;i<seg.length;i++)for(let j=i+1;j<seg.length;j++){const[a1,b1,c1,d1,P1]=seg[i],[a2,b2,c2,d2,P2]=seg[j];const den=(c1-a1)*(d2-b2)-(d1-b1)*(c2-a2);if(Math.abs(den)<1e-9)continue;const t=((a2-a1)*(d2-b2)-(b2-b1)*(c2-a2))/den,u2=((a2-a1)*(d1-b1)-(b2-b1)*(c1-a1))/den;if(t<-1e-6||t>1+1e-6||u2<-1e-6||u2>1+1e-6)continue;if(P1===P2&&(t<1e-3||t>1-1e-3))continue;const x=a1+(c1-a1)*t,y=b1+(d1-b1)*t,d=Math.hypot(x-q.x,y-q.y);if(d<r&&(!bi||d<bi.d))bi={x,y,d}}
+    {const R=rp*2,seg=[];for(const P of app.st.pieces){if(P.hidden||P===skipP)continue;const F=G.fl(P);const m=P.open?F.length-1:F.length;for(let i=0;i<m;i++){const a=F[i],b=F[(i+1)%F.length],ax=a.x+P.ox,ay=a.y+P.oy,bx=b.x+P.ox,by=b.y+P.oy;if(Math.min(ax,bx)>q.x+R||Math.max(ax,bx)<q.x-R||Math.min(ay,by)>q.y+R||Math.max(ay,by)<q.y-R)continue;seg.push([ax,ay,bx,by,P])}/* 内部線どうし・内部線と外周の交点にも吸い付く */for(const L of P.lines||[]){if(L===skip||L.hidden)continue;const ax=L.a.x+P.ox,ay=L.a.y+P.oy,bx=L.b.x+P.ox,by=L.b.y+P.oy;if(Math.min(ax,bx)>q.x+R||Math.max(ax,bx)<q.x-R||Math.min(ay,by)>q.y+R||Math.max(ay,by)<q.y-R)continue;seg.push([ax,ay,bx,by,{L}])}}
+      let bi=null;for(let i=0;i<seg.length;i++)for(let j=i+1;j<seg.length;j++){const[a1,b1,c1,d1,P1]=seg[i],[a2,b2,c2,d2,P2]=seg[j];const den=(c1-a1)*(d2-b2)-(d1-b1)*(c2-a2);if(Math.abs(den)<1e-9)continue;const t=((a2-a1)*(d2-b2)-(b2-b1)*(c2-a2))/den,u2=((a2-a1)*(d1-b1)-(b2-b1)*(c1-a1))/den;if(t<-1e-6||t>1+1e-6||u2<-1e-6||u2>1+1e-6)continue;if(P1===P2&&(t<1e-3||t>1-1e-3))continue;const x=a1+(c1-a1)*t,y=b1+(d1-b1)*t,d=Math.hypot(x-q.x,y-q.y);if(d<rp&&(!bi||d<bi.d))bi={x,y,d}}
       if(bi)return hit(bi.x,bi.y,'交差')}
     /* パス（線の上）：イラレと同じく、整列より先に線そのものに吸い付く */
     if(app.opt.snap_path!==false){let best=null;for(const P of app.st.pieces){if(P.hidden||P===skipP)continue;const l={x:q.x-P.ox,y:q.y-P.oy},ne=G.nearestAnchorEdge(P,l.x,l.y);if(ne&&ne.d<r&&(!best||ne.d<best.d))best={x:ne.x+P.ox,y:ne.y+P.oy,d:ne.d};
@@ -594,7 +597,7 @@ function down(e){
       app.apply(()=>{G.splitAt(P,i,best.t);app.select({type:'point',p:P.id,i:i+1});return true});return}
     let p=snapPt(q,e);if(pen&&pen.pts.length&&e.shiftKey&&!p.snapped)p=con45(pen.pts[pen.pts.length-1],p);
     if(pen&&p.first){drag={k:'penclose',a:p};return}
-    if(pen&&pen.pts.length){const L=pen.pts[pen.pts.length-1];if(Math.hypot(q.x-L.x,q.y-L.y)<(+app.opt.snapTol||7)*px()){/* 最後の点をクリック：出ていくハンドルを消して角に／⌥ドラッグで出ていくハンドルだけ引き直す（イラレと同じ） */delete L.ho;L.smooth=false;drag={k:'penho',A:L};render();return}}
+    if(pen&&pen.pts.length){const L=pen.pts[pen.pts.length-1];if(Math.hypot(q.x-L.x,q.y-L.y)<snapR()){/* 最後の点をクリック：出ていくハンドルを消して角に／⌥ドラッグで出ていくハンドルだけ引き直す（イラレと同じ） */delete L.ho;L.smooth=false;drag={k:'penho',A:L};render();return}}
     if(!pen)pen={pts:[]};const A={x:p.x,y:p.y};pen.pts.push(A);drag={k:'pen',A};render();return}
   if(tool==='rect'||tool==='ellipse'){const a=snapPt(q,e);pre={k:tool==='rect'?'rect':'ell',a,r:{x:a.x,y:a.y,w:0,h:0}};drag={k:'shape'};return}
   if(tool==='zip'){const tgt=h.eh||h.il;if(!tgt){app.pending=null;render();app.hint('辺または内部線をクリックしてください');return}const P=pc(tgt.dataset.p);
@@ -958,7 +961,7 @@ function move(e){
   if(drag.k==='pts'){if(!drag.lk0){drag.lk0=1;plinkAdd(drag.L)}let dx=q.x-drag.q0.x,dy=q.y-drag.q0.y;if(e.shiftKey)[dx,dy]=c45(dx,dy);for(const o of drag.L){o.pp.x=o.x+dx;o.pp.y=o.y+dy}drag.moved=true;render();app.panel();return}
   if(drag.k==='pt'){const P=drag.P,p=P.pts[drag.i];if(!drag.path0){drag.path0=G.flat(P.pts,P.open).map(o=>({x:o.x,y:o.y}));drag.p0={x:p.x,y:p.y};drag.lk=plinkAdd([{pp:p,x:p.x,y:p.y}]).slice(1)}
     let s=snapPt(q,e,p);const hl=E.snapHit&&E.snapHit.label;/* イラレと同じ：元のパスの上をなぞると、アンカーは線の上を動く（パスから離すと自由に動く） */const sl=app.opt.aSlide!==false&&!e.altKey&&!e.shiftKey&&(!s.snapped||hl==='パス')?slideAt(drag.path0,local(P,q),P.open||G.isLine(P)):null;
-    if(sl&&sl.d<(+app.opt.snapTol||7)*px()){s={x:sl.x,y:sl.y};E.snapHit={x:sl.x+P.ox,y:sl.y+P.oy,label:'パス上'}}else s=local(P,s);p.x=s.x;p.y=s.y;for(const o of drag.lk){o.pp.x=o.x+p.x-drag.p0.x;o.pp.y=o.y+p.y-drag.p0.y}drag.moved=true;render();app.panel();return}
+    if(sl&&sl.d<snapR()){s={x:sl.x,y:sl.y};E.snapHit={x:sl.x+P.ox,y:sl.y+P.oy,label:'パス上'}}else s=local(P,s);p.x=s.x;p.y=s.y;for(const o of drag.lk){o.pp.x=o.x+p.x-drag.p0.x;o.pp.y=o.y+p.y-drag.p0.y}drag.moved=true;render();app.panel();return}
   if(drag.k==='hd'){const P=drag.P,p=P.pts[drag.i],l=local(P,q),o=drag.hk==='hi'?'ho':'hi';delete p.auto;p[drag.hk]={x:l.x-p.x,y:l.y-p.y};
     if(e.altKey)p.smooth=false;else if(p.smooth&&p[o]){/* 曲線ペン・「等長ハンドル」：反対側も同じ長さで一緒に動く（左右対称） */const L=(app.tool==='curve'||app.opt.hdSym||p.sym)?Math.hypot(p[drag.hk].x,p[drag.hk].y):Math.hypot(p[o].x,p[o].y),d=Math.hypot(p[drag.hk].x,p[drag.hk].y)||1;p[o]={x:-p[drag.hk].x/d*L,y:-p[drag.hk].y/d*L}}drag.moved=true;render();return}
   if(drag.k==='penho'){const A=drag.A,dx=q.x-A.x,dy=q.y-A.y;if(Math.hypot(dx,dy)>3*px()){A.ho={x:dx,y:dy};A.smooth=false}render();return}
@@ -1139,7 +1142,7 @@ E.init=(el,a)=>{svg=el;app=a;{const d=document.createElement('div');d.id='info2d
     if(e.metaKey||e.ctrlKey)c='sel';else if(na||(t&&t.classList)){const P=na?na.P:t.dataset&&t.dataset.p&&pc(t.dataset.p);
       if((na||t.classList.contains('pt'))&&P){const i=na?na.i:+t.dataset.i,oe=(P.open||P.kind==='line')&&(i===0||i===P.pts.length-1);c=pen?(oe&&P.id!==pen.cont?'join':''):oe?'cont':isSelP(P)?'del':''}
       else if(t.classList.contains('eh')&&!pen&&P&&isSelP(P))c='add'}
-    if(!c&&pen&&pen.pts.length>2){const q=toSvg(e),f=pen.pts[0];if(Math.hypot(q.x-f.x,q.y-f.y)<(+app.opt.snapTol||7)*px())c='close'}
+    if(!c&&pen&&pen.pts.length>2){const q=toSvg(e),f=pen.pts[0];if(Math.hypot(q.x-f.x,q.y-f.y)<snapR())c='close'}
     if((svg.dataset.pc||'')!==c){if(c)svg.dataset.pc=c;else delete svg.dataset.pc}};
   svg.addEventListener('pointermove',penCur);addEventListener('keydown',e=>{if((e.key==='Meta'||e.key==='Control')&&app.tool==='pen')svg.dataset.pc='sel'});addEventListener('keyup',e=>{if((e.key==='Meta'||e.key==='Control')&&svg.dataset.pc==='sel')delete svg.dataset.pc});
   svg.addEventListener('pointerdown',down);svg.addEventListener('pointermove',e=>{inMove=true;try{move(e)}finally{inMove=false}});svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
