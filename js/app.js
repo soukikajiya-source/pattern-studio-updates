@@ -551,6 +551,8 @@ function txPanel(T){const X=PS.text,PT=X.PT,B=X.base(T),fs=T.s||12*PT,FL=X.fonts
   if(!PS.text.fonts())PS.text.loadFonts().then(()=>{if(app.sel.type==='text')app.panel()});return h}
 {const os=app.select;app.select=function(x,...r){/* 文字の一部の選択は、入力を終えた直後の選択の時だけ残す */if(!app._txKeep)app.txSel=null;return os.call(this,x,...r)}}
 app.txNudge=(T,k,b)=>PS.text.nudge(T,k,b);app.txAlign=(T,k)=>PS.text.align(T,k);
+/* プロパティのアイコンボタン（定規・ガイド・ガイドのロック・スマートガイド等）の色を、今のオン／オフに合わせる。ボタン以外（⌘⌥; ・メニュー・右クリック）で切り替えた時も色が変わるように */
+app.syncIb=()=>{const pn=document.getElementById('panel');if(!pn)return;for(const el of pn.querySelectorAll('label.ib>input[type=checkbox][data-k^="o."]')){const k=el.dataset.k.slice(2),v=app.opt[k],on=['guides','smart','grid'].includes(k)?v!==false:!!v;if(el.checked!==on)el.checked=on;el.parentNode.classList.toggle('on',on)}};
 app.panel=()=>{
   if(!app.st||app.__pvLock)return;const s=app.sel,st=app.st;let h='';
     if(['curve','direct','pen','aconv'].includes(app.tool))h+=`<h3>アンカーとハンドル</h3>`+rng('o.ancSize','アンカーの大きさ',3,10,.5,+app.opt.ancSize||4,' px')+`<div class="row"><label for="f-o.hdSym">ハンドルを等しい長さで動かす（反対側も一緒に）</label><input type="checkbox" id="f-o.hdSym" data-k="o.hdSym"${app.opt.hdSym||app.tool==='curve'?' checked':''}${app.tool==='curve'?' disabled':''}></div>`+(app.tool==='curve'?'<p class="note">曲線ペンでは、なめらかな点のハンドルはいつも両側が同じ長さで動きます。点をダブルクリックで角⇔なめらか、Delete で点だけ消して線はつないだまま。</p>':'')
@@ -1318,7 +1320,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(c==='guide')makeGuide();if(c==='del')delSel();
     if(c==='cvG')app.convertSel('guide');if(c==='cvL')app.convertSel('line');if(c==='cvP')app.convertSel('piece');if(c==='gmir')E.xRefl(false);if(c==='gflv')E.xRefl(true);if(c==='gr90')E.xRot(-90);if(c==='gr-90')E.xRot(90);if(c==='gr180')E.xRot(180);if(c==='sclT')setTool('scale');if(c==='refT')setTool('reflect');if(c==='gdup')E.xMove(2,2,true);
     if(c==='gmove')app.dialog('移動',[['dx','水平方向 (cm)',0],['dy','垂直方向 (cm)',0]],v=>E.xMove(+v.dx||0,+v.dy||0),{any:1,mem:'tfMove'});if(c==='grot')app.dialog('回転',[['a','角度 (°)',90]],v=>E.xRot(-(+v.a||0)),{any:1,mem:'tfRot'});if(c==='gscl')app.dialog('拡大・縮小',[['sx','横 (%)',100],['sy','縦 (%)',100]],v=>E.xScale((+v.sx||100)/100,(+v.sy||100)/100),{any:1,mem:'tfScale'});
-    if(c==='gdel')delSel();if(c==='grel')releaseGuide();if(c==='grelL')releaseGuide('line');if(c==='grelP')releaseGuide('piece');if(c==='glock'){app.opt.glock=!app.opt.glock;store.set('opt',app.opt)}if(c==='ghide'){app.opt.guides=app.opt.guides===false;store.set('opt',app.opt);E.render()}
+    if(c==='gdel')delSel();if(c==='grel')releaseGuide();if(c==='grelL')releaseGuide('line');if(c==='grelP')releaseGuide('piece');if(c==='glock'){app.opt.glock=!app.opt.glock;store.set('opt',app.opt);app.syncIb()}if(c==='ghide'){app.opt.guides=app.opt.guides===false;store.set('opt',app.opt);E.render()}
     if(c==='gclear')ap(()=>{app.st.guides=[];app.sel={type:null}});
     if(c==='fit'){E.fit();E.render()}if(c==='rul'){app.opt.rulers=!app.opt.rulers;store.set('opt',app.opt);E.render()}
     if(c==='paste'&&clip){pasteClip('center')}

@@ -1,7 +1,7 @@
 {
- "version": "0.14.11",
+ "version": "0.14.12",
  "minShell": "0.5.0",
- "notes": "選んでいるアンカーをイラレのようにひと回り大きく、色つきで表示",
+ "notes": "ガイドをロック中はロックボタンに色がつくように",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "92914d3d4d018aa72bc52c63554a9f61052f7ea2caa0c860355a69edd4c62044"
+   "sha256": "18b25b41b7cb752fc8aa3a71ca807f943cd57e7fb02cfbf7d8a3199ba2119803"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "4d9fd8812b8e2424d9298c36c888327d107d261bcd5d5a08feac4a4c54842aa0"
+   "sha256": "6a1d89c5a20387176560c3ff3d563ceaeae95976c20dba4ccdcaaaee552981ab"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "c760a2714a1c25e8fa7b6a6bdf3df911e69eb99c217b2b734ac7298da4e59948"
+   "sha256": "20fba2f712c6eb97800f345160ae03249ab2ef7e8c98e1140c26b0690f7ebdb4"
   },
   {
    "path": "js/filecollab.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "b501558e7778cb3eb31023e746004661a85745b33cecf3017a28eee9f7922f3d"
+   "sha256": "46f9d8c054ea30dcee2c41a00fdeeda3abe3c72bce288be07fa3117d447a5261"
   },
   {
    "path": "js/mhage.js",

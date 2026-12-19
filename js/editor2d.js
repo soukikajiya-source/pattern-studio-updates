@@ -343,7 +343,7 @@ function render0a(){
   svg.dataset.tool=app.tool+(space?' pan':'');
 }
 E.pathD=pathD;
-E.render=()=>{if(svg&&app.st&&svg.clientWidth){render();miniUpd()}if(app&&app.onSel)app.onSel()};
+E.render=()=>{if(svg&&app.st&&svg.clientWidth){render();miniUpd()}if(app&&app.onSel)app.onSel();if(app&&app.syncIb)app.syncIb()};
 /* ミニマップ：2D の右下に全体の縮図。赤い枠が今見えている範囲。クリック・ドラッグでそこへ移動（表示 → ミニマップ） */
 let miniEl=null,miniKey='',miniT=0;
 function miniUpd(){const on=app.opt.mini!==false;if(!on){if(miniEl)miniEl.hidden=true;return}const cv=document.getElementById('cv');if(!cv)return;
