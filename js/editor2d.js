@@ -49,6 +49,12 @@ E.delAnchor=(P,i,noApply)=>{const n=P.pts.length,op=P.open||P.kind==='line';if(n
   const fix=()=>{let bad=0;const sides=[];for(const m of app.st.seams||[])for(const x of [m.a,m.b])if(x)sides.push(...G.parts(x));for(const t of P.stitches||[])if(t.side)sides.push(t.side);for(const q of sides){if(q.line||(q.p&&q.p!==P.id))continue;if(q.from!==id&&q.to!==id)continue;const r=pick(q);if(!r){bad=1;continue}if(q.from===id)q.from=r;else q.to=r}
     if(bad)app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>x&&G.parts(x).some(q=>q.p===P.id&&(q.from===id||q.to===id))));P.pts.splice(i,1);if(P.saE)delete P.saE[id];return true};
   if(noApply)return fix();app.apply(()=>{fix();app.select({type:'piece',p:P.id});return true});return true};
+/* 内部線の端・パスのガイドの点のうち、パーツのアンカーより近いものを探す（同じ距離ならパーツの点を優先） */
+const nearOtherAnchor=(q,tol)=>{const u=px(),lim=(tol*u)**2,LY=id=>id&&(app.st.layers||[]).find(x=>x.id===id),hid=it=>it.hidden||(LY(it.lyr)||{}).hidden,lk=it=>it.locked||(LY(it.lyr)||{}).locked;let bd=lim,best=null;
+  for(const P of app.st.pieces){if(P.hidden||(LY(P.lyr)||{}).hidden)continue;P.pts.forEach(p=>{const d=(p.x+P.ox-q.x)**2+(p.y+P.oy-q.y)**2;if(d<=bd){bd=d;best=null}})}
+  for(const P of app.st.pieces){if(P.hidden||P.locked||(LY(P.lyr)||{}).hidden||(LY(P.lyr)||{}).locked)continue;for(const L of P.lines||[]){if(hid(L)||lk(L)||!L.a||!L.b)continue;for(const k of ['a','b']){const d=(L[k].x+P.ox-q.x)**2+(L[k].y+P.oy-q.y)**2;if(d<bd){bd=d;best={k:'lend',P,L,e:k}}}}}
+  if(app.opt.guides!==false&&!app.opt.glock)for(const g of app.st.guides||[]){if(g.k!=='path'||g.hidden||g.locked||(LY(g.lyr)||{}).hidden||(LY(g.lyr)||{}).locked)continue;(g.pts||[]).forEach((p,i)=>{const d=(p.x-q.x)**2+(p.y-q.y)**2;if(d<bd){bd=d;best={k:'gpt',g,i}}})}
+  return best};
 const nearAnchor=(q,tol)=>{const u=px(),lim=(tol*u)**2;let best=null,bd=lim;for(const P of app.st.pieces){if(P.hidden)continue;const pri=canEdit(P)?0:1;P.pts.forEach((p,i)=>{const d=(p.x+P.ox-q.x)**2+(p.y+P.oy-q.y)**2+pri*lim*.5;if(d<bd){bd=d;best={P,i}}})}return best};
 /* 編集できるのは「Vで選んでいるパーツ」と、それに接続／連動しているパーツだけ */
 /* 線の太さ：画面上の px（設定で px・pt・mm を選べる）。旧設定（倍率）は px に置き換え */
@@ -467,6 +473,10 @@ function down(e){
   /* ペンで ⌘（Ctrl）を押している間は一時的にダイレクト選択（イラレと同じ）。描いている途中で何もない所を ⌘クリックしたら、そこで線を終える */
   if(tool==='pen'&&(e.metaKey||e.ctrlKey)&&!e.altKey&&e.button===0){if(pen&&pen.pts.length&&!(h.pt||h.hd||h.eh||h.il||h.pc)){closePen(true);return}tool='direct'}
   /* アンカーを優先：点の近く（9px 以内）をクリックしたら、辺や縫い目より先にその点を選ぶ */
+  /* イラレと同じ：A なら内部線の端・パスのガイドの点も、選んでいなくてもクリックでその点だけつかんで動かせる（パーツの点と同じ） */
+  if(tool==='direct'&&!h.hd&&e.button===0&&!e.altKey&&!e.shiftKey&&!space&&!pre){const ox=nearOtherAnchor(q,8);if(ox){svg.setPointerCapture(e.pointerId);const snap=JSON.stringify(app.st);
+      if(ox.k==='lend'){app.select({type:'line',p:ox.P.id,l:ox.L.id});drag={k:'lend',P:ox.P,L:ox.L,e:ox.e,snap};app.hint('内部線の点をドラッグで動かせます');render();return}
+      if(ox.k==='gpt'){const g=ox.g;app.select({type:'guide',g:g.id,gp:{g:g.id,i:ox.i}});drag={k:'gpt',g,i:ox.i,snap,q0:q,o:{x:g.pts[ox.i].x,y:g.pts[ox.i].y}};render();return}}}
   if(['direct','aconv','adel','curve','pen'].includes(tool)&&!h.hd&&e.button===0){const na=nearAnchor(q,8);if(na&&!na.P.locked&&!na.P.hidden){/* イラレと同じ：選んでいないパスのアンカーも A でそのままつかめる（点が描かれていなくても） */const el=svg.querySelector(`.pt[data-p="${na.P.id}"][data-i="${na.i}"]`)||{dataset:{p:na.P.id,i:String(na.i)},classList:{contains:k=>k==='pt'},closest:()=>null,getAttribute:()=>null};h.pt=el;h.eh=null;h.sm=null;h.pc=null}}svg.setPointerCapture(e.pointerId);
   if(space)E.spaceUsed=true;
   if(pre&&pre.k==='dartp'&&e.button===0&&!space){dartApply();return}

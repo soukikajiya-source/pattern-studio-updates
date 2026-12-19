@@ -1,7 +1,7 @@
 {
- "version": "0.14.8",
+ "version": "0.14.9",
  "minShell": "0.5.0",
- "notes": "ガイドやパーツを選んで Delete キーを押しても消えないことがあったのを修正",
+ "notes": "ダイレクト選択（A）で内部線の端・ガイドの点も、クリックでその点だけ動かせるように",
  "files": [
   {
    "path": "app.webmanifest",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "35d01198b07e20f282ca8824f29a6f099fa0a903218df1e6fc307aa4c5ecad01"
+   "sha256": "04777d34c1465a764f25386728db34bb53843ec2d2840c0ddb030eb5b6398baa"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "30f4a824588ad6354f71cb0346013c6d0c5012af4958ba0ce224abaffaa7e7e4"
+   "sha256": "c7e8a617d282799cee73f87f738fcd83507fa6043d7dc1823922e07b5a9a8c46"
   },
   {
    "path": "js/filecollab.js",
