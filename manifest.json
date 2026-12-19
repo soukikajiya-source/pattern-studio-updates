@@ -1,7 +1,7 @@
 {
- "version": "0.13.91",
+ "version": "0.13.92",
  "minShell": "0.5.0",
- "notes": "カクカク（ギザギザ）をなくした：2Dの曲線をどれだけ拡大してもなめらかに・ひな形の袖ぐり／襟ぐりを本物の曲線に・3Dはいつも2倍以上の細かさで描く",
+ "notes": "3D はマーベラス、2D はイラレと同じキーに（⌘A・F フォーカス・⇧A/⇧X・⌥1〜5 ほか）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "da3f0e80aeb5abb0939bc6786d91d30dafc64cfd717bb7e3b1f277a8f89219dc"
+   "sha256": "6188c2db5b13bfd9c32f648d13ff68b07f3df293bf09864744b615471a58977f"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "e49b33368afb146d7d8d7c3a4e74350709309dee500330b7364205d74850d7e8"
+   "sha256": "4febfb7d079697949153f893c52d8a222c0b03d4470935fd77db5e72171a908e"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "32634b3913e3db00b51551698c5c79f30bc8e18d93dca976d8c579c2d3384e86"
+   "sha256": "0137f675e33159be9bdc5da624e7774cb85e1afecb63c4ee21e962f6dcbcc0ff"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "8c8c65f347228e89cb16cddf183e1eaa846651be6ba46078536c20b3fc7b68a8"
+   "sha256": "fbb01553d01dbc385c013a9e5c1a4cf62afe708f03bc58313095af3259536f96"
   },
   {
    "path": "js/filecollab.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "867c71260aa5616eeceed21e2e17fb99f1e61e18629bbb486248f00af0277a26"
+   "sha256": "53091bea7a04399549507dc6974637e195b124fac8c3a319ec67ec856cf6390e"
   },
   {
    "path": "js/help.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "4251cc5ef0c3267cc6e6822d31d4b5e206bbcc2a38cb170862afaa5c5497120b"
+   "sha256": "78faa9037b5a470c42c180f6aa2685b99a19c17dc56a6088f797566c27ff16fd"
   },
   {
    "path": "js/mhage.js",
