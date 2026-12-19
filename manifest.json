@@ -1,7 +1,7 @@
 {
- "version": "0.14.2",
+ "version": "0.14.3",
  "minShell": "0.5.0",
- "notes": "Tab で次の欄に移ると数字がぜんぶ選ばれた状態に（そのまま打てば上書き）",
+ "notes": "内部線を右クリック →「カット」で、線に沿ってパーツを切り離せるように",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "4a6d30469a693fe4a4b63b1f7f579d6368b8260ce651412b8924a585501da942"
+   "sha256": "610084ae392c25b0a9569d1d047ab13986ed8c93c9f63e7aca5d7baaede83885"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d7dc351f2b2cbce750db12e86b4b31bc7cbb51515a81c6aa9ba3443c2529b0f7"
+   "sha256": "420745de7a85b8e344483bb804ab704ef88a711d58e35a9c5c38e312caf98ba8"
   },
   {
    "path": "js/cloth.js",
