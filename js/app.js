@@ -395,6 +395,32 @@ app.docSetup=()=>{const D=app.st.doc||{w:0,h:0,show:true},PR={A0:[84.1,118.9],A1
   q('[data-x]').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   q('form').onsubmit=e=>{e.preventDefault();const none=q('#ds-p').value==='none',w=+q('#ds-w').value,h=+q('#ds-h').value,show=q('#ds-s').checked;const u=q('#ds-u').value,sa=Math.max(0,+q('#ds-sa').value||0);close();app.apply(()=>{/* 品番・メモ・保存した表示などは残す */const DD=app.st.doc=app.st.doc||{};if(none){DD.w=0;DD.h=0}else Object.assign(DD,{w:Math.max(1,w),h:Math.max(1,h),show});DD.saDef=sa;DD.unit=u;return true});if(u!==app.unit()){app.opt.unit=u;store.set('opt',app.opt);app.panel();const h2=$('#u2d');if(h2)h2.textContent=app.uLabel()}}};
 app.openShortcuts=()=>{location.hash='#settings';setTimeout(()=>{const h=[...document.querySelectorAll('#setpanel h3')].find(x=>x.textContent.trim()==='キーボードショートカット');if(h)h.scrollIntoView({block:'start'})},150)};
+/* 重ね順（イラレと同じ）：パーツ・内部線・ガイド（パス）を種類に関係なく1つの重ね順に並べて入れ替える。
+   パーツは st.pieces の並び（z＝番号）、ガイドと前後に出した内部線は z（パーツ番号のあいだの小数）で位置が決まる。
+   内部線は z が無ければ自分のパーツと一緒に描く（今までどおり）。動かすと z を持ち、ほかのパーツの上や下にも出せる。
+   同じレイヤーの中だけで動かす。dir：1 前面へ／-1 背面へ、top：最前面へ・最背面へ */
+app.zStack=(dir,top)=>{const st=app.st,E=PS.editor,M=E.mixGet(app.sel),gLy=g=>PS.gLy?PS.gLy(g):g.lyr;
+  const selP=new Set(M.P),selD=new Set(M.D),selK=new Set();
+  for(const k of M.K){if(k.t!=='line')continue;const P=piece(k.p),L=P&&(P.lines||[]).find(x=>x.id===k.id);if(!L)continue;for(const Q of P.lines)if(Q===L||(L.path&&Q.path===L.path))selK.add(Q)}
+  const items=[];st.pieces.forEach((P,i)=>{items.push({t:'P',o:P,z:i,ly:P.lyr||''});for(const L of P.lines||[]){if(L.z==null&&!selK.has(L))continue;items.push({t:'K',o:L,P,z:L.z!=null?L.z:i+.5,ly:L.lyr||P.lyr||''})}});
+  for(const g of st.guides||[])if(g.k==='path')items.push({t:'D',o:g,z:E.gZ(g),ly:gLy(g)||''});
+  items.forEach((x,i)=>x.i=i);items.sort((a,b)=>a.z-b.z||a.i-b.i);
+  const isSel=x=>x.t==='P'?selP.has(x.o.id):x.t==='D'?selD.has(x.o.id):selK.has(x.o);
+  const me=items.filter(isSel);if(!me.length)return false;
+  /* 動かす：選んだ物をまとめて（並びは保つ）、同じレイヤーのほかの物1つ分（最前面・最背面ならその端）へ */
+  let moved=false;const lys=new Set(me.map(x=>x.ly));
+  for(const ly of lys){const grp=me.filter(x=>x.ly===ly);const rest=items.filter(x=>!grp.includes(x));const pos=rest.map((x,i)=>x.ly===ly?i:-1).filter(i=>i>=0);
+    const firstI=items.indexOf(grp[0]),lastI=items.indexOf(grp[grp.length-1]);const before=items.slice(0,firstI).filter(x=>!grp.includes(x)).length,beforeL=items.slice(0,lastI).filter(x=>!grp.includes(x)).length;
+    let at;if(!pos.length)continue;
+    if(top)at=dir>0?pos[pos.length-1]+1:pos[0];
+    else if(dir>0){const nx=pos.find(i=>i>=beforeL);if(nx==null)continue;at=nx+1}
+    else{const pv=[...pos].reverse().find(i=>i<before);if(pv==null)continue;at=pv}
+    const nw=[...rest.slice(0,at),...grp,...rest.slice(at)];if(nw.every((x,i)=>x===items[i]))continue;items.splice(0,items.length,...nw);moved=true}
+  if(!moved)return false;
+  /* 書き戻す：パーツの並び＋あいだの物の z */
+  const pcs=[];let gap=[];const flush=()=>{const n=gap.length,b=pcs.length-1;gap.forEach((x,k)=>{const z=b+(k+1)/(n+1);x.o.z=+z.toFixed(6)});gap=[]};
+  for(const x of items){if(x.t==='P'){flush();pcs.push(x.o)}else gap.push(x)}flush();
+  st.pieces.splice(0,st.pieces.length,...pcs);return true};
 app.selStack=dir=>{const P=piece(app.sel.p);const L0=app.st.pieces.filter(Q=>!Q.hidden&&!Q.locked);if(!P){const Q=dir>0?L0[0]:L0[L0.length-1];if(Q){app.select({type:'piece',p:Q.id});E.render()}return}const bb=Q=>{const b=G.bbox(G.flat(Q.pts,Q.open));return{x:b.x+Q.ox,y:b.y+Q.oy,X:b.x+b.w+Q.ox,Y:b.y+b.h+Q.oy}},a=bb(P),A=app.st.pieces,i=A.indexOf(P);
   for(let j=i+dir;j>=0&&j<A.length;j+=dir){const Q=A[j];if(Q.hidden||Q.locked)continue;const b=bb(Q);if(b.x<a.X&&b.X>a.x&&b.y<a.Y&&b.Y>a.y){app.select({type:'piece',p:Q.id});return}}/* 重なっている物がなければ、並び順で次（前）のパーツへ（キーボードだけで全部を順に選べる） */const k=L0.indexOf(P),Q=L0[(k+dir+L0.length)%L0.length];if(Q&&Q!==P){app.select({type:'piece',p:Q.id});E.render();app.hint(`「${Q.name}」（重なっている物がないので並び順で次へ）`)}};
 app.reselect=()=>{if(!app.lastSame){toast('再選択：まだ「選択＞共通」を使っていません');return}app.selSame(app.lastSame)};
@@ -1406,6 +1432,8 @@ function pasteClip(mode){const C=clip;if(!C)return;let dx=0,dy=0;if(mode==='cent
     if(nw.length+nK.length+nD.length>0&&E.mixMake&&(nK.length||nD.length))app.sel=E.mixMake({P:nw.map(Q=>Q.id),K:nK,D:nD});else if(nw.length)app.sel={type:'piece',p:nw[0].id,multi:nw.slice(1).map(Q=>Q.id)};else if(nT.length)app.sel={type:'text',t:nT[0]};return true});
   toast({front:'前面へペースト',back:'背面へペースト',place:'同じ位置にペースト',center:'ペースト'}[mode]+`（${clipN()}個）`)}
 function dup(P,dx,dy){const Q=app.clonePiece(P,dx,dy);Q.name=P.name+'（コピー）';app.apply(()=>{app.st.pieces.push(Q);app.select({type:'piece',p:Q.id});return true});return Q}
+/* 重ね順キーの向き：イラレと同じく「]」で前・「[」で後ろ。JISキーボードは [ ] の位置（e.code）が US とずれるので、まず押した文字（e.key）で見る */
+const zDir=e=>{const k=e.key;if(k===']'||k==='}'||k==='」'||k==='｝')return 1;if(k==='['||k==='{'||k==='「'||k==='｛')return -1;if(e.code==='BracketRight')return 1;if(e.code==='BracketLeft')return -1;return 0};
 addEventListener('keydown',e=>{
   if(location.hash==='#avatar')return;
   /* Space：チェックボックスやスライダー、ボタンにフォーカスが残っていても再生／着せ付けを優先（文字入力欄だけは除く） */
@@ -1428,7 +1456,7 @@ addEventListener('keydown',e=>{
       if(e.code==='KeyF'){e.preventDefault();if(!need())return;app.apply(()=>{for(const Q of P3){delete Q.shift;delete Q.ax;delete Q.p3;delete Q.r3;delete Q.t3}return true});buildSim(false);toast('3D配置をリセットしました（選んだパターン）');return}
       if(e.code==='KeyG'){e.preventDefault();if(!need())return;const s0=app.sel;for(const Q of P3){app.sel={type:'piece',p:Q.id};run('mirror')}app.select(s0);toast('左右反転しました');return}
       /* 重ね着：⌘[ 上に重ねる（外側）・⌘] 下に重ねる（内側） */
-      if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();if(!need())return;const up=e.code==='BracketLeft';app.apply(()=>{for(const Q of P3){Q.layer=Math.max(0,(Q.layer||0)+(up?1:-1));if(!Q.layer)delete Q.layer}return true});toast(up?'上に重ねました（外側へ）':'下に重ねました（内側へ）');return}}
+      if(zDir(e)){e.preventDefault();if(!need())return;const up=zDir(e)<0;app.apply(()=>{for(const Q of P3){Q.layer=Math.max(0,(Q.layer||0)+(up?1:-1));if(!Q.layer)delete Q.layer}return true});toast(up?'上に重ねました（外側へ）':'下に重ねました（内側へ）');return}}
     if(!mod&&!e.altKey&&e.shiftKey){
       if(e.code==='KeyA'){e.preventDefault();app.opt.hideAv=!app.opt.hideAv;store.set('opt',app.opt);bodyView();toast(app.opt.hideAv?'アバターを隠しました（⇧A で表示）':'アバターを表示しました');return}
       if(e.code==='KeyF'){e.preventDefault();app.toggleArrDots();return}
@@ -1470,22 +1498,18 @@ addEventListener('keydown',e=>{
   if(mod&&k==='g'){e.preventDefault();const s=app.sel,ids=s.type==='piece'?[s.p,...(s.multi||[])]:[];if(e.shiftKey){app.grpUngroup(ids);return}
     if(ids.length<2){toast('Shift＋クリックで2つ以上のパーツを選んでから押してください');return}app.grpMake(ids);return}
   /* 重ね順：Ctrl/⌘+] 前へ・[ 後ろへ、Shiftで最前面・最背面 */
-  if(mod&&e.altKey&&(e.code==='BracketRight'||e.code==='BracketLeft')){e.preventDefault();app.selStack(e.code==='BracketRight'?1:-1);return}
+  if(mod&&e.altKey&&zDir(e)){e.preventDefault();app.selStack(zDir(e));return}
   if(mod&&e.altKey&&e.shiftKey&&e.code==='KeyD'){e.preventDefault();app.tfDlg('indiv');return}
-  if(mod&&(e.code==='BracketRight'||e.code==='BracketLeft')&&app.sel.type!=='piece'){e.preventDefault();const s=app.sel,up=e.code==='BracketRight',top=e.shiftKey,msg=up?(top?'最前面へ':'前面へ'):(top?'最背面へ':'背面へ');
+  if(mod&&zDir(e)&&(['piece','line','guide'].includes(app.sel.type)||(app.sel.xtra||[]).length||(app.sel.gx||[]).length)){e.preventDefault();const up=zDir(e)>0,top=e.shiftKey,ids=app.sel.type==='piece'?[app.sel.p,...(app.sel.multi||[])]:[];let ok=false;
+    app.apply(()=>{ok=app.zStack(up?1:-1,top);if(ok)for(const id of ids){const P=piece(id);if(!P)continue;/* 3Dの重ね着もいっしょに */P.layer=Math.max(0,(P.layer||0)+(up?1:-1));if(!P.layer)delete P.layer}return ok});toast(ok?(up?(top?'最前面へ':'前面へ'):(top?'最背面へ':'背面へ')):(up?'これより前面の物はありません（同じレイヤーの中）':'これより背面の物はありません（同じレイヤーの中）'));return}
+  if(mod&&zDir(e)&&app.sel.type!=='piece'){e.preventDefault();const s=app.sel,up=zDir(e)>0,top=e.shiftKey,msg=up?(top?'最前面へ':'前面へ'):(top?'最背面へ':'背面へ');
     /* 配列の中で動かす（同じパスの線はまとめて） */const mv=(arr,isMe)=>{const me=arr.filter(isMe),rest=arr.filter(x=>!isMe(x));if(!me.length)return false;let i=arr.indexOf(me[0]);if(top){arr.splice(0,arr.length,...(up?[...rest,...me]:[...me,...rest]));return true}
       const ri=arr.slice(0,i).filter(x=>!isMe(x)).length,ni=Math.max(0,Math.min(rest.length,ri+(up?1:-1)));rest.splice(ni,0,...me);arr.splice(0,arr.length,...rest);return true};
-    if(s.type==='guide'){const g=(app.st.guides||[]).find(x=>x.id===s.g);if(!g||g.k!=='path')return;app.apply(()=>{const zs=[...app.st.pieces.map((_,i)=>i),...app.st.guides.filter(x=>x!==g&&x.k==='path').map(E.gZ)].sort((a,b)=>a-b),cur=E.gZ(g);
-        if(top)g.z=up?(zs.length?zs[zs.length-1]+1:0):(zs.length?zs[0]-1:0);else if(up){const k=zs.findIndex(z=>z>cur);if(k<0)return false;g.z=k+1<zs.length?(zs[k]+zs[k+1])/2:zs[k]+1}else{let k=-1;for(let i=zs.length-1;i>=0;i--)if(zs[i]<cur){k=i;break}if(k<0)return false;g.z=k>0?(zs[k-1]+zs[k])/2:zs[k]-1}return true});toast(msg);return}
-    if(s.type==='line'){const P=piece(s.p),L=P&&(P.lines||[]).find(x=>x.id===s.l);if(!L)return;app.apply(()=>mv(P.lines,x=>L.path?x.path===L.path:x===L));toast(msg);return}
     if(s.type==='ishape'){const P=piece(s.p);if(!P)return;app.apply(()=>mv(P.shapes||[],x=>x.id===s.s));toast(msg);return}
     if(s.type==='text'){app.apply(()=>mv(app.st.texts||[],x=>x.id===s.t));toast(msg);return}
     if(s.type==='btn'){const P=piece(s.p);if(!P)return;app.apply(()=>mv(P.buttons||[],x=>x.id===s.b));toast(msg);return}
     if(s.type==='prt'){const P=piece(s.p);if(!P)return;app.apply(()=>mv(P.prints||[],x=>x.id===s.r));toast(msg);return}
     return}
-  if(mod&&(e.code==='BracketRight'||e.code==='BracketLeft')){e.preventDefault();const s=app.sel;if(s.type!=='piece')return;const ids=[s.p,...(s.multi||[])],up=e.code==='BracketRight';
-    app.apply(()=>{const a=app.st.pieces,sel=a.filter(P=>ids.includes(P.id)),rest=a.filter(P=>!ids.includes(P.id));if(e.shiftKey){app.st.pieces=up?[...rest,...sel]:[...sel,...rest]}else{const i=a.indexOf(sel[0]),j=Math.max(0,Math.min(a.length-1,i+(up?1:-1)));a.splice(i,1);a.splice(j,0,sel[0])}
-      for(const P of sel){P.layer=Math.max(0,(P.layer||0)+(up?1:-1));if(!P.layer)delete P.layer}return true});toast(up?(e.shiftKey?'最前面へ':'前へ'):(e.shiftKey?'最背面へ':'後ろへ'));return}
   if(mod&&k==='z'){e.preventDefault();if(!e.shiftKey&&E.drawUndo&&E.drawUndo())return;e.shiftKey?doRedo():doUndo();return}
   if(mod&&k==='d'){e.preventDefault();/* イラレと同じ：変形の繰り返し（前の移動・複製移動をもう一度） */const T=app.lastTf,ids=selIds();if(T&&T.k&&ids.length){const sp=E.pivot;E.pivot=T.piv;app.tfDlg(T.k,{run:T});E.pivot=sp;return}if(T&&ids.length){app.apply(()=>{if(T.dup){const nw=[];for(const id of ids){const P=piece(id);if(!P)continue;const Q=app.clonePiece(P,T.dx,T.dy);app.st.pieces.splice(app.st.pieces.indexOf(P)+1,0,Q);nw.push(Q.id)}app.sel={type:'piece',p:nw[0],multi:nw.slice(1)}}else for(const id of ids){const P=piece(id);if(P&&!P.locked){P.ox+=T.dx;P.oy+=T.dy}}return true});return}return}
   /* コピー・カット・ペースト（イラレと同じ：選んでいるもの全部。⌘F 前面へ／⌘B 背面へ／⌘⇧V 同じ位置に） */
