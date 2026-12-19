@@ -1,7 +1,7 @@
 {
- "version": "0.13.95",
+ "version": "0.13.96",
  "minShell": "0.5.0",
- "notes": "アバターの脇の下のふくらみをなめらかに",
+ "notes": "ホームの「最近使ったもの」に作った型紙をぜんぶ出す（12 件で消えないように）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "a269d388577cc72e1a74568cb78df7b7a2837e930171f94d7c70140e4d65a099"
+   "sha256": "a23e5d94a7d7ab8cb22a28f17b0bdda70cf8dd8d1d2b0390797cb53092f7097e"
   },
   {
    "path": "js/assist.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/biz.js",
-   "sha256": "d90d9ba2d8768b312113e3d896083440255bd6565afcc777bcf7f9d18c9e45d6"
+   "sha256": "73f529e3ae62cc4642b5be7e7007bca06e09d47e509657d6f47863f1329ca1ea"
   },
   {
    "path": "js/body.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "e77be51c12dbb43ebc83aa0cd604c69cab08a8f5a6afa10a890c4f1facafb0ea"
+   "sha256": "6e449ffbf703646666842816afef24e5f8338db974540d3248cd0cbf2636285b"
   },
   {
    "path": "js/cloth.js",
