@@ -1,7 +1,7 @@
 {
- "version": "0.13.92",
+ "version": "0.13.93",
  "minShell": "0.5.0",
- "notes": "3D はマーベラス、2D はイラレと同じキーに（⌘A・F フォーカス・⇧A/⇧X・⌥1〜5 ほか）",
+ "notes": "ホイールの上下で 2D の画面を拡大・縮小（上下に動かないように）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "4febfb7d079697949153f893c52d8a222c0b03d4470935fd77db5e72171a908e"
+   "sha256": "6193d84ff4602a063502baa3a4cdd02475f6ba44285e1d4435cadae8d9f05af6"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "0137f675e33159be9bdc5da624e7774cb85e1afecb63c4ee21e962f6dcbcc0ff"
+   "sha256": "ba997532d37d8cf475f58bffabfc07c37fb1d551716cbb4e3c4278d2028e534e"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "fbb01553d01dbc385c013a9e5c1a4cf62afe708f03bc58313095af3259536f96"
+   "sha256": "3ea551980822bfdfc179a3f86cd9dffe78deaf5fb62968356545725bff3a463f"
   },
   {
    "path": "js/filecollab.js",
