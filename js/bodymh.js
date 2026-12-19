@@ -102,7 +102,12 @@ function shape(o,M){
       if(y>ey-.14&&y<ey+.05&&z>ez-.06)wf[i]=Math.min(1,(z-(ez-.06))/.03)*Math.min(1,(ey+.05-y)/.03)}
     /* 胸の先・股：形は残して細かい突起だけ消す */
     const wn=new Float32Array(NB),yb=M.map(1.21);for(let i=0;i<NB;i++){const x=Math.abs(Y[i*3]),y=Y[i*3+1],z=Y[i*3+2];if(Math.abs(y-yb)<.08&&x>.02&&x<.17&&z>0)wn[i]=Math.min(1,(.08-Math.abs(y-yb))/.03);if(Math.abs(y-ins)<.07&&x<.06&&z>-.05)wn[i]=Math.min(1,(.07-Math.abs(y-ins))/.03)}
-    taubin(Y,w,Number(PS.body.smoothN??3));taubin(Y,wf,{mannequin:10,soft:5,natural:2,scan:2}[o.faceLook]??Number(PS.body.faceN??10),true);taubin(Y,wn,30)
+    taubin(Y,w,Number(PS.body.smoothN??3));taubin(Y,wf,{mannequin:10,soft:5,natural:2,scan:2}[o.faceLook]??Number(PS.body.faceN??10),true);taubin(Y,wn,30);
+    /* 脇の下：胴の横が脇の少し下でコブのように出て、その下がくぼむのをならす（胸囲を大きくした時や男性で目立つ） */
+    {const wp=new Float32Array(NB),sm=(e0,e1,v)=>{const t=Math.min(1,Math.max(0,(v-e0)/(e1-e0)));return t*t*(3-2*t)};
+      for(let i=0;i<NB;i++){const x=Y[i*3],y=Y[i*3+1],z=Y[i*3+2],S=J[x>=0?'shL':'shR'],dx=Math.abs(x)-Math.abs(S[0]),dy=y-S[1],dz=z-S[2];
+        const k=sm(-.26,-.19,dy)*(1-sm(-.03,.01,dy))*sm(-.11,-.07,dx)*(1-sm(.02,.05,dx))*(1-sm(.07,.10,Math.abs(dz)));if(k>0)wp[i]=k}
+      taubin(Y,wp,Number(PS.body.pitN??60))}
     /* 口：唇のすき間を閉じる（男性の形などで口が開いて見えるのを防ぐ） */
     {const cx=(J.eyL[0]+J.eyR[0])/2,sc=Math.abs(J.eyL[0]-J.eyR[0])/2/.032,y0=-.096,Nb=20,has=new Uint8Array(Nb);
       for(let i=0;i<NB;i++){const fx=(Y[i*3]-cx)/sc,fy=(Y[i*3+1]-ey)/sc;if(Math.abs(fx)<.004&&fy>=y0&&fy<y0+Nb*.002&&Y[i*3+2]>ez-.06*sc)has[Math.floor((fy-y0)/.002)]=1}

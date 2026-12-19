@@ -23,7 +23,7 @@ async function zipLibrary(ids){const L=[];for(const id of ids){const it=await PS
   for(const it of L){let st={};try{st=JSON.parse(it.data)}catch(e){}F.push(patFile(it.name,st,it.body));const t=thumbFile('サムネイル/'+it.name,it.thumb);if(t)F.push(t)}
   F.push({name:'一覧.csv',data:'﻿名前,フォルダ,タグ,パーツ数,保存日\n'+L.map(it=>[it.name,it.folder,(it.tags||[]).join(' '),it.n,new Date(it.date).toLocaleString('ja-JP')].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')});
   dl(zip(F),`コレクション_${today()}.zip`);T(`${L.length}着を ZIP にまとめて書き出しました（.pspattern は ファイル → 読み込む で開けます）`)}
-function zipRecents(ids){const R=X().store.get('recent',[]).filter(r=>!ids||ids.includes(r.id));if(!R.length){T('最近使った型紙がありません');return}const F=[];for(const r of R){if(r.st)F.push(patFile(r.name,r.st,r.body));const t=thumbFile('サムネイル/'+r.name,r.thumb);if(t)F.push(t)}dl(zip(F),`型紙アーカイブ_${today()}.zip`);T(`${R.length}件の型紙を ZIP にまとめました`)}
+function zipRecents(ids){const R=((A()&&A().recents)?A().recents():X().store.get('recent',[])).filter(r=>!ids||ids.includes(r.id));if(!R.length){T('最近使った型紙がありません');return}const F=[];for(const r of R){if(r.st)F.push(patFile(r.name,r.st,r.body));const t=thumbFile('サムネイル/'+r.name,r.thumb);if(t)F.push(t)}dl(zip(F),`型紙アーカイブ_${today()}.zip`);T(`${R.length}件の型紙を ZIP にまとめました`)}
 
 /* ---------- ドキュメント情報（イラレの「ファイル情報」）＋変更メモ ---------- */
 function infoDlg(){const a=A();if(!a||!a.st)return;const D=doc(),M=D.meta||{},log=D.log||[];const d=document.createElement('div');d.className='dlg';

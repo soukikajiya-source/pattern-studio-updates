@@ -1,7 +1,7 @@
 {
- "version": "0.13.95",
+ "version": "0.13.97",
  "minShell": "0.5.0",
- "notes": "ホイールの上下で 2D の画面を拡大・縮小（上下に動かないように）",
+ "notes": "ホームの「最近使ったもの」に作った型紙をぜんぶ出す（12 件で消えないように）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "6193d84ff4602a063502baa3a4cdd02475f6ba44285e1d4435cadae8d9f05af6"
+   "sha256": "a23e5d94a7d7ab8cb22a28f17b0bdda70cf8dd8d1d2b0390797cb53092f7097e"
   },
   {
    "path": "js/assist.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/biz.js",
-   "sha256": "d90d9ba2d8768b312113e3d896083440255bd6565afcc777bcf7f9d18c9e45d6"
+   "sha256": "73f529e3ae62cc4642b5be7e7007bca06e09d47e509657d6f47863f1329ca1ea"
   },
   {
    "path": "js/body.js",
@@ -45,11 +45,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "2d417e78db47b2d40047be935469c9940f4ec278ea54760e2bb56be2e0690c79"
+   "sha256": "6c91a3848b2073fcf519e2f321c09f51e812654a7cf942e0a12f36105479017e"
   },
   {
    "path": "js/changes.js",
-   "sha256": "ba997532d37d8cf475f58bffabfc07c37fb1d551716cbb4e3c4278d2028e534e"
+   "sha256": "6e449ffbf703646666842816afef24e5f8338db974540d3248cd0cbf2636285b"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "3ea551980822bfdfc179a3f86cd9dffe78deaf5fb62968356545725bff3a463f"
+   "sha256": "130833c8c1291bb2080045b6f20086c473cfd8364622bcfcb54ebacbcf2559c6"
   },
   {
    "path": "js/filecollab.js",
