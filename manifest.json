@@ -1,7 +1,7 @@
 {
- "version": "0.14.9",
+ "version": "0.14.10",
  "minShell": "0.5.0",
- "notes": "ダイレクト選択（A）で内部線の端・ガイドの点も、クリックでその点だけ動かせるように",
+ "notes": "内部線でカットしても切り口のカーブの形が変わらないように",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "06a481b873d16b005d4cf8b9b4fc33d83cc60480b0a6ede8eb5df0d0747b846c"
+   "sha256": "92914d3d4d018aa72bc52c63554a9f61052f7ea2caa0c860355a69edd4c62044"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "04777d34c1465a764f25386728db34bb53843ec2d2840c0ddb030eb5b6398baa"
+   "sha256": "c830819cc1b810eebd42e0e6b4ac4b3511aea0ad5359c2c09c270c972235d4ef"
   },
   {
    "path": "js/cloth.js",

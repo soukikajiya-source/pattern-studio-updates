@@ -3672,16 +3672,22 @@ app.cutByLine=(P,L0,sew)=>{if(!P||!L0)return false;const ls=L0.path?(P.lines||[]
   app.apply(()=>{app.opt.cutSew=!!sew;try{ok=app.cutFree(P,W)}finally{if(cs===undefined)delete app.opt.cutSew;else app.opt.cutSew=cs}if(!ok)return false;for(const Q of app.st.pieces)if(Q.lines)Q.lines=Q.lines.filter(l=>!ids.has(l.id));const nw=app.st.pieces.filter(Q=>!before.has(Q.id)).map(Q=>Q.id);app.sel={type:'piece',p:P.id,multi:nw};return true});
   if(ok)toast(sew?'内部線でカットしました（切り口は縫い合わせたまま）':'内部線でカットしました（2枚に切り離しました）');else toast('内部線の両端が外周に届いていないので切れません（右クリック→セグメント→「外周まで伸ばす」で届かせてから）');return ok};
 /* 線オブジェクト（内部線）を右クリック →「カット」：線の下にあるパーツを、その線に沿って切り離す。線は切り口になるので消す（縫製などで使っている線は残す） */
-app.cutByLineObj=(Lp,sew)=>{if(!Lp||!G.isLine(Lp)||!Lp.open)return false;const F=G.flat(Lp.pts,true);if(F.length<2)return false;
-  const W=F.map(p=>({x:p.x+(Lp.ox||0),y:p.y+(Lp.oy||0)})),ext=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y,l=Math.hypot(dx,dy)||1;return{x:a.x+dx/l*3,y:a.y+dy/l*3}};
-  /* 端が外周の少し内側で止まっていても切れるよう、両端を 3cm だけ伸ばす */W[0]=ext(W[0],W[1]);W[W.length-1]=ext(W[W.length-1],W[W.length-2]);
-  const TL=new Set((app.st.layers||[]).filter(L=>L.hidden||L.locked).map(L=>L.id)),crosses=P=>{const R=G.rdp(W.map(q=>({x:q.x-P.ox,y:q.y-P.oy})),.25);let n=0;for(let k=0;k<R.length-1;k++)n+=G.lineHits(P,R[k],R[k+1]).filter(h=>h.u>=0&&h.u<=1).length;return n>=2};
-  const all=app.st.pieces,iL=all.indexOf(Lp),cand=all.filter(P=>P!==Lp&&!G.isLine(P)&&!P.open&&!P.hidden&&!TL.has(P.lyr)&&(P.pts||[]).length>=3&&crosses(P));
+app.cutByLineObj=(Lp,sew)=>{if(!Lp||!G.isLine(Lp)||!Lp.open||(Lp.pts||[]).length<2)return false;
+  /* 線をパーツ P の座標に写し、両端を 3cm ずつまっすぐ伸ばす（端が外周の少し内側で止まっていても切れるように）。カーブのハンドルはそのまま */
+  const prep=P=>{const L=JSON.parse(JSON.stringify(Lp.pts)).map(q=>{q.x+=(Lp.ox||0)-P.ox;q.y+=(Lp.oy||0)-P.oy;return q}),F=G.flat(L,true);if(F.length<2)return null;
+      const ext=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y,l=Math.hypot(dx,dy)||1;return G.P(a.x+dx/l*3,a.y+dy/l*3)};L.unshift(ext(F[0],F[1]));L.push(ext(F[F.length-1],F[F.length-2]));return L},
+    /* 線にそって最初に外周を横切る所（入口）と次に横切る所（出口）。le/lt＝線の上の位置 */
+    hitsOf=(P,L)=>{const out=[];for(let e=0;e<L.length-1;e++){const sp=G.segPts(L,e),q=L[e+1],S=[...sp,{x:q.x,y:q.y,t:1}];for(let k=0;k<S.length-1;k++){const a=S[k],b=S[k+1];for(const h of G.lineHits(P,a,b).filter(h=>h.u>=0&&h.u<1)){const t0=a.t??0,t1=b.t??1;out.push({...h,le:e,lt:t0+(t1-t0)*h.u,ord:e+t0+(t1-t0)*h.u})}if(out.length>=2)return out.slice(0,2)}}return out.length>=2?out.slice(0,2):null};
+  const TL=new Set((app.st.layers||[]).filter(L=>L.hidden||L.locked).map(L=>L.id)),all=app.st.pieces,iL=all.indexOf(Lp);
+  const cand=all.filter(P=>P!==Lp&&!G.isLine(P)&&!P.open&&!P.hidden&&!TL.has(P.lyr)&&(P.pts||[]).length>=3).map(P=>{const L=prep(P),H=L&&hitsOf(P,L);return H?{P,L,H}:null}).filter(Boolean);
   if(!cand.length){toast('この線の下に、端から端まで横切っているパーツがありません（線の両端をパーツの外周まで伸ばしてから）');return false}
-  /* 線のすぐ下（重ね順で線より下の一番上）のパーツを優先 */const P=cand.filter(q=>all.indexOf(q)<iL).pop()||cand[cand.length-1];
+  /* 線のすぐ下（重ね順で線より下の一番上）のパーツを優先 */const C=cand.filter(c=>all.indexOf(c.P)<iL).pop()||cand[cand.length-1],{P,L}=C;let [h1,h2]=C.H;if(h2.ord<h1.ord)[h1,h2]=[h2,h1];
+  /* 線を入口・出口で分割（形は変えない）。出口を先に切ると入口の位置がずれない */
+  const at=(e,t)=>t<1e-4?L[e]:t>1-1e-4?L[e+1]:G.splitAt({pts:L},e,t);let B=at(h2.le,h2.lt),A=at(h1.le,h1.le===h2.le&&h2.lt>1e-4?h1.lt/h2.lt:h1.lt);
+  const i0=L.indexOf(A),i1=L.indexOf(B);if(i0<0||i1<=i0)return false;const path=L.slice(i0,i1+1).map(q=>JSON.parse(JSON.stringify(q)));delete path[0].hi;delete path[path.length-1].ho;
   const used=(app.st.seams||[]).some(m=>[m.a,m.b].some(x=>G.parts(x).some(q=>q.p===Lp.id)))||Object.keys(Lp.elastic||{}).length>0;
   const before=new Set(all.map(Q=>Q.id)),cs=app.opt.cutSew;let ok=false;
-  app.apply(()=>{app.opt.cutSew=!!sew;try{ok=app.cutFree(P,W)}finally{if(cs===undefined)delete app.opt.cutSew;else app.opt.cutSew=cs}if(!ok)return false;if(!used)app.st.pieces=app.st.pieces.filter(Q=>Q!==Lp);const nw=app.st.pieces.filter(Q=>!before.has(Q.id)).map(Q=>Q.id);app.sel={type:'piece',p:P.id,multi:nw};return true});
+  app.apply(()=>{app.opt.cutSew=!!sew;try{ok=app.cutPiece(P,null,null,{hits:[h1,h2],path})}finally{if(cs===undefined)delete app.opt.cutSew;else app.opt.cutSew=cs}if(!ok)return false;if(!used)app.st.pieces=app.st.pieces.filter(Q=>Q!==Lp);const nw=app.st.pieces.filter(Q=>!before.has(Q.id)).map(Q=>Q.id);app.sel={type:'piece',p:P.id,multi:nw};return true});
   if(ok)toast(`「${P.name}」を内部線でカットしました`+(sew?'（切り口は縫い合わせたまま）':'（2枚に切り離しました）'));else toast('この線ではパーツを切れませんでした（線の両端がパーツの外周を横切るようにしてから）');return ok};
 app.cutFree=(P,W)=>{const F=G.rdp(W.map(q=>({x:q.x-P.ox,y:q.y-P.oy})),.25);let ent=null,ex=null;
   for(let k=0;k<F.length-1&&!ex;k++){for(const h of G.lineHits(P,F[k],F[k+1]).filter(h=>h.u>=0&&h.u<=1)){if(!ent){ent={...h,k};continue}if(k>ent.k||h.u>ent.u+1e-6){ex={...h,k};break}}}
@@ -3698,7 +3704,9 @@ app.cutPiece=(P,a,b,opt)=>{if(!window.__noToast)app.autoSnap(`「${P.name}」を
     const cp=p=>{const c=JSON.parse(JSON.stringify(p));return c};
     /* 切り口は直線にする（端の手前・後ろの曲線ハンドルは外す） */
     const P1=p1.map(cp),P2=p2.map(cp);delete P1[P1.length-1].ho;delete P1[0].hi;delete P2[P2.length-1].ho;delete P2[0].hi;
-    /* ナイフ（フリーハンド）：切り口に途中の点を入れる。X→Y の順の点列 */if(mid.length){const xy=flip?mid.slice().reverse():mid;P1.push(...xy.slice().reverse().map(q=>({id:G.uid('p'),x:q.x,y:q.y})));P2.push(...xy.map(q=>({id:G.uid('p'),x:q.x,y:q.y})))}
+    /* 内部線のカット：線のカーブ（ハンドル）をそのまま切り口にする。opt.path＝h1→h2 のアンカー列（両端は交点） */if(opt.path&&opt.path.length>=2){const rv=L=>L.slice().reverse().map(q=>{const c=JSON.parse(JSON.stringify(q)),hi=c.hi,ho=c.ho;delete c.hi;delete c.ho;if(ho)c.hi=ho;if(hi)c.ho=hi;return c}),xy=flip?rv(opt.path):opt.path,yx=rv(xy),cpy=L=>L.map(q=>{const c=JSON.parse(JSON.stringify(q));c.id=G.uid('p');return c}),hs=(A,k,h)=>{if(h)A[k]={...h};else delete A[k]};
+      hs(P2[P2.length-1],'ho',xy[0].ho);hs(P2[0],'hi',xy[xy.length-1].hi);P2.push(...cpy(xy.slice(1,-1)));hs(P1[P1.length-1],'ho',yx[0].ho);hs(P1[0],'hi',yx[yx.length-1].hi);P1.push(...cpy(yx.slice(1,-1)));for(const A of [P1[0],P1[P1.length-1],P2[0],P2[P2.length-1]])A.smooth=false}
+    else if(mid.length){const xy=flip?mid.slice().reverse():mid;P1.push(...xy.slice().reverse().map(q=>({id:G.uid('p'),x:q.x,y:q.y})));P2.push(...xy.map(q=>({id:G.uid('p'),x:q.x,y:q.y})))}
     /* Q 側の切り口の端点は別のIDにする */const ny=G.uid('p'),nx=G.uid('p');P2[0].id=ny;P2[P2.length-1].id=nx;
     {const b0=G.bbox(G.flat(P.pts));if(P.ax==null)P.ax=+b0.cx.toFixed(2);if(P.yref==null)P.yref=+b0.y0.toFixed(2);Q.ax=P.ax;Q.yref=P.yref}
     P.pts=P1;Q.pts=P2;const ids1=new Set(P1.map(p=>p.id));
