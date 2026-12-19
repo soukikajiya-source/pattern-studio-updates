@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Pattern Studio"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Pattern Studio</title>
@@ -559,6 +559,9 @@ html:is(.light,:not(.light)) body{-webkit-font-smoothing:antialiased;-moz-osx-fo
 html:is(.light,:not(.light)) #undo,html:is(.light,:not(.light)) #redo{font-size:15px!important;min-width:30px!important;padding:0 6px!important}
 /* 下の説明文は小さく控えめに */
 html:is(.light,:not(.light)) #help3{font-size:10px!important;opacity:.55;background:none!important;box-shadow:none!important;border:0!important}
+/* iPad（ホーム画面から開いたとき）：上の時刻・バッテリー、下のホームバーの場所をあけて、メニューや道具が隠れないように */
+html:is(.light,:not(.light)) body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+html:is(.light,:not(.light)) .cpal{padding-top:calc(12vh + env(safe-area-inset-top,0px))}
 </style>
 </head>
 <body>

@@ -1,7 +1,7 @@
 {
- "version": "0.14.16",
+ "version": "0.14.18",
  "minShell": "0.5.0",
- "notes": "アンカーやハンドルなど、つかんで動かしている間はいつもスナップするように（イラレと同じ）",
+ "notes": "iPad でメニューが時刻・バッテリー表示と重なってタップできなかったのを直しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "e1f9ba41c2e337fd5faf0c5f176b41ee4bad6244728e0e74e69e6f2ac3d6de89"
+   "sha256": "c4c3d47890934a8b90a1428807b19ec49d97ab0ae3cbce84f5746b9b0a068661"
   },
   {
    "path": "js/ai.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f0407ca54a4267915f180268ba58b623b43543401b63e378ee4bf586eb7e3448"
+   "sha256": "9336fe10133a997070a77cfa40d5e24f2feaf9bfcaaf30073483c893ff10a6f8"
   },
   {
    "path": "js/cloth.js",
@@ -173,7 +173,7 @@
   },
   {
    "path": "js/touch.js",
-   "sha256": "4d6c43a2f87b00ed2e8c319313c0a175bb416117cb24f9c9592ca9b6bf7d8094"
+   "sha256": "b68c79165c0e628e2126fcd2f6fa1d41eb3ba930f83cd6d77c6bca8b2a60df3f"
   },
   {
    "path": "js/tpl.js",
