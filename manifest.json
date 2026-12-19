@@ -1,7 +1,7 @@
 {
- "version": "0.14.12",
+ "version": "0.14.13",
  "minShell": "0.5.0",
- "notes": "ガイドをロック中はロックボタンに色がつくように",
+ "notes": "新規レイヤーを作っても、ガイド・パーツ・内部線が勝手に移らないように",
  "files": [
   {
    "path": "app.webmanifest",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6a1d89c5a20387176560c3ff3d563ceaeae95976c20dba4ccdcaaaee552981ab"
+   "sha256": "47d9e0f0b3939b1c2bf6bd80e0218e5a888c4c452251c82def355480f9d39813"
   },
   {
    "path": "js/cloth.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "225f16d2f45fd80651c25eeb5e5f7587e36c7069ce6ad44b6a06756338a6207f"
+   "sha256": "c80f60adaa52fcbb4e260b2565e3d6a50bb5ab978f2713da6800c9480a75c019"
   },
   {
    "path": "js/library.js",
