@@ -1,7 +1,7 @@
 {
- "version": "0.13.94",
+ "version": "0.13.95",
  "minShell": "0.5.0",
- "notes": "ホイールの上下で 2D の画面を拡大・縮小（上下に動かないように）",
+ "notes": "アバターの脇の下のふくらみをなめらかに",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "6193d84ff4602a063502baa3a4cdd02475f6ba44285e1d4435cadae8d9f05af6"
+   "sha256": "a269d388577cc72e1a74568cb78df7b7a2837e930171f94d7c70140e4d65a099"
   },
   {
    "path": "js/assist.js",
@@ -45,11 +45,11 @@
   },
   {
    "path": "js/bodymh.js",
-   "sha256": "2d417e78db47b2d40047be935469c9940f4ec278ea54760e2bb56be2e0690c79"
+   "sha256": "6c91a3848b2073fcf519e2f321c09f51e812654a7cf942e0a12f36105479017e"
   },
   {
    "path": "js/changes.js",
-   "sha256": "ba997532d37d8cf475f58bffabfc07c37fb1d551716cbb4e3c4278d2028e534e"
+   "sha256": "e77be51c12dbb43ebc83aa0cd604c69cab08a8f5a6afa10a890c4f1facafb0ea"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "3ea551980822bfdfc179a3f86cd9dffe78deaf5fb62968356545725bff3a463f"
+   "sha256": "130833c8c1291bb2080045b6f20086c473cfd8364622bcfcb54ebacbcf2559c6"
   },
   {
    "path": "js/filecollab.js",
