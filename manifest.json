@@ -1,5 +1,5 @@
 {
- "version": "0.14.20",
+ "version": "0.14.21",
  "minShell": "0.5.0",
  "notes": "仕様書：型紙の全寸法が入る寸法指示図、生地・段階の候補追加、数量の＋−、納期のカレンダーを付けました",
  "files": [
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "c4c3d47890934a8b90a1428807b19ec49d97ab0ae3cbce84f5746b9b0a068661"
+   "sha256": "6103649f2950ab3f189b86e8c222a31f472b8d9d44fe71dd51b778852359bb89"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "4c4024eed7ed218579a4d215fe0876f88190a0ebab48e69fd5be1c98a224a7d5"
+   "sha256": "2e0de2222d8fd80ff856fe84dccf885a040a238ed9bd048b5db3bbb147a2cec8"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "e3503cc35ed39e7df0671a0e91ae2ff4d7a95203077cac03d09bc36708ddbd9a"
+   "sha256": "2fc4ec1eb4e1ab19a0dd7deafdc599040900e55a873db87e2ab4eac36e653fb9"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "5c9ecc47d2215f344530adbdc10e5c65170f22d024a55649842871afd2baa13c"
+   "sha256": "2dca0ca0aebd5d9c84d0fa97ba447a0593ffb42f1aaa0d7f378eb4abb3314242"
   },
   {
    "path": "js/filecollab.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "826079648363349cf296e499da376cd77ece99b3058e2a710779acfd394c9c54"
+   "sha256": "fdb04bfcc942826a68201780111f88fdfee33e87725413f617e4c7684d347c9e"
   },
   {
    "path": "js/imgtrace.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "46f9d8c054ea30dcee2c41a00fdeeda3abe3c72bce288be07fa3117d447a5261"
+   "sha256": "f577ccfb606c7ae3fb822a1953d0e2dd8c88cfad949d0be934e76d22695307cb"
   },
   {
    "path": "js/mhage.js",

@@ -2891,7 +2891,18 @@ app.layout=m=>{lay.mode=lay.mode===m?'both':m;applyLayout()};app.relayout=()=>ap
   document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.bottom+4)+'px';
   m.addEventListener('change',ev=>{const t=ev.target;if(t.name==='pcf'){o.pcFill=t.value;delete o.pcWhite}else if(t.dataset.o)o[t.dataset.o]=t.checked;store.set('opt',app.opt);E.render();const nb=$('#nmTog');if(nb)nb.classList.toggle('off',o.names===false);if(app.__szUp)app.__szUp()});
   const off=ev=>{if(!m.contains(ev.target)&&ev.target!==b){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true))}}
-{const sb=$('#silTog');if(sb){const SEQ=['front','side','back',''],NM={front:'前',side:'横',back:'後ろ'};const up=()=>{const v=app.opt.av2d||'';sb.classList.toggle('on',!!v);sb.textContent=v?`影：${NM[v]}`:'影'};sb.onclick=()=>{const v=app.opt.av2d||'';app.sil2d(SEQ[(SEQ.indexOf(v)+1)%SEQ.length]);up();sb.blur()};up();app.__silUp=up}}
+{const sb=$('#silTog');if(sb){const NM={front:'前',side:'横',back:'後ろ'};const up=()=>{const L=silList();sb.classList.toggle('on',L.length>0);sb.textContent=L.length?(L.length===1?`影：${NM[L[0].v]}`:`影 ×${L.length}`):'影';const m=document.querySelector('.silpop');if(m&&m.__draw)m.__draw()};
+  /* 押すと影の一覧：追加（前・横・後ろ）、それぞれの向きの切り替え・位置を戻す・消す */
+  const open=()=>{const o=document.querySelector('.silpop');if(o){o.remove();return}const m=document.createElement('div');m.className='ctx silpop';m.setAttribute('role','menu');
+    const draw=()=>{const L=silList();let h='<div class="ch">アバターの影（2D・実寸）</div>';
+      L.forEach((s,i)=>{h+=`<div class="silrow"><span class="siln">影${i+1}</span><span class="silseg">${['front','side','back'].map(v=>`<button data-sv="${v}" data-id="${s.id}" class="${s.v===v?'on':''}" title="${NM[v]}から見た影にする">${NM[v]}</button>`).join('')}</span><button data-sr="${s.id}" class="silx" title="置いた場所をもとに戻す（中心 x=0）">⟲</button><button data-sd="${s.id}" class="silx" title="この影を消す">×</button></div>`});
+      if(!L.length)h+='<div class="ch" style="padding-bottom:6px">まだ影はありません。下のボタンで追加できます</div>';
+      h+='<hr><div class="ch">影を追加</div><div class="silrow silsegw"><span class="silseg">'+['front','side','back'].map(v=>`<button data-sa="${v}" title="${NM[v]}から見た影を1体ふやす">＋ ${NM[v]}</button>`).join('')+'</span></div>';
+      if(L.length)h+='<hr><button data-sc="1">影を全部隠す</button>';h+='<div class="ch" style="padding-top:6px">2Dで影の頭の上のつまみをドラッグすると動かせます（つまみをタップで 前→横→後ろ）</div>';m.innerHTML=h};
+    m.__draw=draw;draw();document.body.appendChild(m);const r=sb.getBoundingClientRect();m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,r.left))+'px';m.style.top=Math.min(innerHeight-m.offsetHeight-6,r.bottom+4)+'px';
+    m.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.sv)app.silSet(d.id,d.sv);else if(d.sa)app.silAdd(d.sa);else if(d.sd)app.silDel(d.sd);else if(d.sr)app.silReset(d.sr);else if(d.sc)app.silClear();draw()});
+    const off=e=>{if(!m.isConnected){document.removeEventListener('pointerdown',off,true);return}if(!m.contains(e.target)&&e.target!==sb){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true))};
+  sb.onclick=()=>{open();sb.blur()};up();app.__silUp=up}}
 {const T=(id,get,set)=>{const b=$(id);if(!b)return;const up=()=>b.classList.toggle('on',!!get());b.addEventListener('click',()=>{set(!get());up();lastAct=performance.now();renderer.shadowMap.needsUpdate=true});setTimeout(up,0)};
   {const b1=$('#tResim'),b2=$('#tReArr');if(b1)b1.onclick=()=>{const pl=app._pl;clearTimeout(rb);buildSim(false);if(pl){app._pl=pl;restorePlace()}if(!playing)togglePlay();toast('最後に置いた場所から着せ直しています')};if(b2)b2.onclick=()=>{if(playing)togglePlay();app.setFlat(null,true);toast('最後に平面で並べた所へ、全部を平面で置き直しました（着せる時は「着せ直す」か「平面で配置」をもう一度）')}}
   T('#tAv',()=>!app.opt.hideAv,v=>{app.opt.hideAv=!v;store.set('opt',app.opt);bodyView()});
@@ -3172,15 +3183,35 @@ const clipModes=[null,{n:[0,0,-1],l:'前半分を切る'},{n:[-1,0,0],l:'右半�
 function setClip(k){clipK=k%clipModes.length;const m=clipModes[clipK];renderer.clippingPlanes=m?[new THREE.Plane(new THREE.Vector3(...m.n),0)]:[];bodyMat.side=m?THREE.DoubleSide:THREE.FrontSide;bodyMat.needsUpdate=true;$('#tClip').classList.toggle('on',!!m);{const b=$('#tClip');if(b.dataset.ico)b.dataset.tip=m?'断面：'+m.l.replace('を切る',''):'断面';else b.textContent=m?'断面：'+m.l.replace('を切る',''):'断面'}toast(m?`断面表示：${m.l}`:'断面表示をやめました')}
 
 /* ---------- 2Dにアバターのシルエット（実寸）：前・横・後ろ。型紙を体に重ねて描ける（CLOのように） ---------- */
-function sil2d(){const v=app.opt.av2d||'';if(!v||!bodyMesh){E.avSil=null;E.render&&E.render();return}const A=bodyMesh.geometry.attributes.position.array,I=bodyMesh.geometry.index.array,ppc=4;
+/* 影は何体でも出せる：app.opt.sils=[{id,v:'front'|'side'|'back',dx,dy}]。それぞれ向きを選べて、別々に動かせる */
+const SILN={front:'前',side:'横',back:'後ろ'};
+function silList(){let L=app.opt.sils;if(!Array.isArray(L)){L=app.opt.av2d?[{id:'s'+Date.now().toString(36),v:app.opt.av2d,dx:0,dy:0}]:[];app.opt.sils=L}return L}
+/* 向きごとの影の絵（体と髪を真横・真正面・真後ろから見た形） */
+function silImg(v){const A=bodyMesh.geometry.attributes.position.array,I=bodyMesh.geometry.index.array,ppc=4;
   const px=i=>v==='side'?A[i*3+2]:v==='back'?-A[i*3]:A[i*3];let x0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<A.length/3;i++){const x=px(i);x0=Math.min(x0,x);x1=Math.max(x1,x);y1=Math.max(y1,A[i*3+1])}
   /* 髪も影に入れる（3Dと同じ今の髪。髪の上・横まで影の範囲に入れる） */const H=[];if(hairMeshObj){const ha=hairMeshObj.geometry.attributes.position.array,hi=hairMeshObj.geometry.index;if(hi){H.push([ha,hi.array]);for(let i=0;i<ha.length/3;i++){const x=v==='side'?ha[i*3+2]:v==='back'?-ha[i*3]:ha[i*3];x0=Math.min(x0,x);x1=Math.max(x1,x);y1=Math.max(y1,ha[i*3+1])}}}
   const W=Math.ceil((x1-x0)*100*ppc)+8,Hh=Math.ceil((y1+.02)*100*ppc)+8,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');g.fillStyle='#8d9096';
   /* 三角形の向きを全部そろえてから塗る（向きが逆の三角形が打ち消し合って網目に抜けるのを防ぐ） */const tri=(P,J,f)=>{g.beginPath();const X=[0,0,0],Y=[0,0,0];for(let t=0;t<J.length;t+=3){for(let k=0;k<3;k++){const i=J[t+k];X[k]=(f(P,i)-x0)*100*ppc+4;Y[k]=Hh-4-P[i*3+1]*100*ppc}const ar=(X[1]-X[0])*(Y[2]-Y[0])-(X[2]-X[0])*(Y[1]-Y[0]);if(Math.abs(ar)<1e-6)continue;const o=ar>0?[0,1,2]:[0,2,1];g.moveTo(X[o[0]],Y[o[0]]);g.lineTo(X[o[1]],Y[o[1]]);g.lineTo(X[o[2]],Y[o[2]]);g.closePath()}g.fill()};
   const f=(P,i)=>v==='side'?P[i*3+2]:v==='back'?-P[i*3]:P[i*3];tri(A,I,f);for(const [P,J] of H)tri(P,J,f);
   /* 中心線と、胸・ウエスト・ヒップの高さの細い線 */const cx=(0-x0)*100*ppc+4;g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.setLineDash([6,5]);g.beginPath();g.moveTo(cx,0);g.lineTo(cx,Hh);g.stroke();
-  const Wd=(x1-x0)*100,top=-(y1+.02)*100-1;E.avSil={src:c.toDataURL('image/png'),x:x0*100-1,y:top,w:Wd+2,h:(y1+.02)*100+2,op:app.opt.av2dOp??.45};E.render&&E.render()}
-app.sil2d=v=>{if(v!==undefined){app.opt.av2d=v;store.set('opt',app.opt)}sil2d();if(v!==undefined)toast(v?`2Dにアバターの${{front:'前',side:'横',back:'後ろ'}[v]}のシルエットを表示（床が y=0、中心が x=0）`:'2Dのアバターのシルエットを隠しました')};
+  const Wd=(x1-x0)*100,top=-(y1+.02)*100-1;return {src:c.toDataURL('image/png'),x:x0*100-1,y:top,w:Wd+2,h:(y1+.02)*100+2}}
+var silImgs={};
+function silSync(){const L=silList();app.opt.av2d=L.length?L[0].v:'';if(!L.length||!bodyMesh){E.avSils=null;E.render&&E.render();return}
+  for(const s of L)if(!silImgs[s.v])silImgs[s.v]=silImg(s.v);E.avSils={img:silImgs,list:L,op:app.opt.av2dOp??.45};E.render&&E.render();app.__silUp&&app.__silUp()}
+function sil2d(){silImgs={};silSync()}
+const silSave=()=>{app.opt.av2d=(silList()[0]||{}).v||'';store.set('opt',app.opt);app.__silUp&&app.__silUp()};app.silSave=silSave;
+app.silNames=SILN;
+/* 影を1体ふやす：今ある影の右どなりに並べる（重ならないように） */
+app.silAdd=v=>{v=SILN[v]?v:'front';const L=silList();let dx=0;if(L.length){if(!bodyMesh)dx=L[L.length-1].dx+70;else{let r=-1e9;for(const s of L){const I=silImgs[s.v]||(silImgs[s.v]=silImg(s.v));r=Math.max(r,I.x+I.w+s.dx)}const I=silImgs[v]||(silImgs[v]=silImg(v));dx=Math.round(r+10-I.x)}}
+  L.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),v,dx,dy:0});silSave();silSync();toast(`2Dにアバターの影（${SILN[v]}）を追加しました（全部で ${L.length} 体）。頭の上のつまみをドラッグで動かせます`)};
+app.silSet=(id,v)=>{const s=silList().find(x=>x.id===id);if(!s||!SILN[v])return;s.v=v;silSave();silSync()};
+app.silDel=id=>{const L=silList(),i=L.findIndex(x=>x.id===id);if(i<0)return;L.splice(i,1);silSave();silSync();toast(L.length?`影を1体消しました（のこり ${L.length} 体）`:'2Dのアバターの影を全部隠しました')};
+app.silClear=()=>{app.opt.sils=[];silSave();silSync();toast('2Dのアバターの影を全部隠しました')};
+app.silReset=id=>{const s=silList().find(x=>x.id===id);if(!s)return;s.dx=0;s.dy=0;silSave();silSync()};
+/* メニューの「アバターのシルエット：前／横／後ろ」：その向きの影が無ければ足す、あれば消す */
+app.silToggle=v=>{const L=silList();if(L.some(s=>s.v===v)){app.opt.sils=L.filter(s=>s.v!==v);silSave();silSync();toast(`${SILN[v]}の影を隠しました`)}else app.silAdd(v)};
+/* 昔の呼び方（1体だけ切り替え）も使える：'' なら全部消す */
+app.sil2d=v=>{if(v===undefined){sil2d();return}if(!v){app.silClear();return}const L=silList();if(L.length)app.silSet(L[0].id,v);else app.silAdd(v)};
 
 /* ---------- 靴：足の形をもとに少し膨らませた靴を作り、底・ヒールの分だけ床を下げる ---------- */
 let shoeObj=null;app.floorY=0;
