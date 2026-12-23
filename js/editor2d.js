@@ -5,7 +5,7 @@ const G=PS.G;
 const GRC=['#5bc0ff','#ff7ac8','#7ddc7a','#ffb84d','#c58bff','#4de0c8'];
 const SEAMC=['#ff6b5b','#ffb84d','#5bc0ff','#7ddc7a','#c58bff','#ff7ac8','#4de0c8','#f2e35b'];
 const E={view:{x:-110,y:-20,w:220,h:150}};
-let svg,app,drag=null,pre=null,pen=null,space=false,hover=null,cdraft=null;
+let svg,app,drag=null,pre=null,pen=null,space=false,hover=null,cdraft=null,cutp=null;
 const pc=id=>app.st.pieces.find(p=>p.id===id);
 const pieceAt=(q,lines)=>{for(let k=app.st.pieces.length-1;k>=0;k--){const P=app.st.pieces[k];if(P.hidden)continue;if(P.kind==='line'){if(!lines)continue;const d=G.nearestAnchorEdge(P,q.x-P.ox,q.y-P.oy);if(d&&Math.hypot(d.x-(q.x-P.ox),d.y-(q.y-P.oy))<5*px())return P;continue}if(G.inside(G.flat(P.pts),q.x-P.ox,q.y-P.oy))return P}return null};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,7 +17,7 @@ const autoH=(pts,i,closed)=>{const n=pts.length,p=pts[i];if(!p||!p.auto)return;c
   if(!a||!b||n<3&&!closed){if(b){p.ho={x:(b.x-p.x)/3,y:(b.y-p.y)/3};delete p.hi}else if(a){p.hi={x:(a.x-p.x)/3,y:(a.y-p.y)/3};delete p.ho}return}
   let dx=b.x-a.x,dy=b.y-a.y;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const la=Math.hypot(p.x-a.x,p.y-a.y)/3,lb=Math.hypot(b.x-p.x,b.y-p.y)/3;p.hi={x:-dx*la,y:-dy*la};p.ho={x:dx*lb,y:dy*lb};p.smooth=true};
 const autoAround=(P,i)=>{const n=P.pts.length;for(const j of [i-1,i,i+1])autoH(P.pts,(j+n)%n,true)};
-/* 描いている途中の ⌘Z：1つ前の点に戻る（イラレと同じ。描いたパスはそのまま） */E.drawUndo=()=>{if(pen&&pen.pts.length){pen.pts.pop();if(!pen.pts.length)pen=null;app.hint&&app.hint(pen?`点を1つ戻しました（残り ${pen.pts.length}）`:'描き始めに戻りました');render();return true}if(cdraft&&cdraft.pts.length){cdraft.pts.pop();if(!cdraft.pts.length)cdraft=null;render();return true}if(pre&&pre.k==='line'&&pre.click){pre=null;render();return true}return false};
+/* 描いている途中の ⌘Z：1つ前の点に戻る（イラレと同じ。描いたパスはそのまま） */E.drawUndo=()=>{if(cutp){cutBack();return true}if(pen&&pen.pts.length){pen.pts.pop();if(!pen.pts.length)pen=null;app.hint&&app.hint(pen?`点を1つ戻しました（残り ${pen.pts.length}）`:'描き始めに戻りました');render();return true}if(cdraft&&cdraft.pts.length){cdraft.pts.pop();if(!cdraft.pts.length)cdraft=null;render();return true}if(pre&&pre.k==='line'&&pre.click){pre=null;render();return true}return false};
 /* 曲率ツール（イラレと同じ）：最初の点をクリックで閉じたパーツ、Enter・Esc・ほかのツールでは開いたパス（線）のまま終わる */
 E.curveDone=(closed)=>{if(!cdraft)return false;const d=cdraft;cdraft=null;closed=closed===true;if(d.pts.length<(closed?3:2)){render();app.hint(closed?'点が3つ以上必要です':'点が2つ以上必要です');return true}
   const pts=d.pts.map(p=>({x:p.x,y:p.y,auto:!p.corner}));pts.forEach((p,i)=>autoH(pts,i,closed));const b=G.bbox(G.flat(pts));
@@ -97,7 +97,7 @@ const nearEdge=(P,x,y,ex)=>{if(!ex)return G.nearestAnchorEdge(P,x,y);const n=P.p
 const edgeSegs=(P,ex)=>{if(!ex)return G.fl(P);const n=P.pts.length,o=[];for(let e=0;e<(P.open?n-1:n);e++){if(ex.has(e))continue;const sp=G.segPts(P.pts,e),b=P.pts[(e+1)%n],all=[...sp,b];for(let k=0;k<all.length-1;k++)o.push([all[k],all[k+1]])}return o};
 function snapPt(q,e,skip,skipP){/* 動かしているパーツについて行く内部線も、吸い付く相手にしない */const SP=P=>P===skipP||!!(skipP&&skipP.id&&P.host===skipP.id);E.snapHit=null;E.alignG=null;/* skip は1つの物か Set（動かしている物はまとめて相手から外す） */const SK=x=>skip!=null&&(skip===x||(skip instanceof Set&&skip.has(x)));/* イラレと同じ：Alt（複製）でも吸い付きは外さない */
   let near=1e9;const r=snapR(),rp=r*1.25,hit=(x,y,label)=>{E.snapHit={x,y,label};return{x,y,snapped:true}};/* ポイント（アンカー・中点・中心・交差）は線より少し（1.25 倍）遠くから吸い付く */
-  if(pen&&pen.pts.length>2){const f=pen.pts[0];if(Math.abs(f.x-q.x)<r&&Math.abs(f.y-q.y)<r)return{x:f.x,y:f.y,snapped:true,first:true}}
+  for(const D of [pen,cutp])if(D&&D.pts.length>2){const f=D.pts[0];if(Math.abs(f.x-q.x)<r&&Math.abs(f.y-q.y)<r)return{x:f.x,y:f.y,snapped:true,first:true}}
   if(app.opt.snap_pt!==false){let best=null;const tr=(x,y,l)=>{const d=Math.hypot(x-q.x,y-q.y);if(d<near)near=d;if(d<rp&&(!best||d<best.d))best={x,y,l,d}};
     for(const P of app.st.pieces){if(P.hidden||SP(P))continue;for(const p of P.pts){if(SK(p))continue;tr(p.x+P.ox,p.y+P.oy,'アンカー')}
       for(const L of P.lines||[]){if(SK(L)||L.hidden)continue;tr(L.a.x+P.ox,L.a.y+P.oy,'アンカー');tr(L.b.x+P.ox,L.b.y+P.oy,'アンカー');tr((L.a.x+L.b.x)/2+P.ox,(L.a.y+L.b.y)/2+P.oy,'中点')}
@@ -333,6 +333,7 @@ function render0a(){
     /* 順番の番号と縫う向きの矢印 */for(const [L,cl] of [[app.multi.a,'#ffb84d'],[app.multi.b,'#5bc0ff']])L.forEach((x,k)=>{const P=pc(x.p),sp=P&&G.sidePts(P,x);if(!sp||sp.length<2)return;const a0=sp[0],a1=sp[1],ang=Math.atan2(a1.y-a0.y,a1.x-a0.x),X0=a0.x+P.ox,Y0=a0.y+P.oy,r=5*u;s+=`<circle cx="${X0}" cy="${Y0}" r="${r}" fill="${cl}" pointer-events="none"/><text x="${X0}" y="${Y0+r*.42}" font-size="${fs(7)}" text-anchor="middle" fill="#111" font-weight="700" pointer-events="none">${k+1}</text>`;const m=sp[Math.floor(sp.length/2)],mn=sp[Math.min(sp.length-1,Math.floor(sp.length/2)+1)],mp=sp[Math.max(0,Math.floor(sp.length/2)-1)],an=Math.atan2(mn.y-mp.y,mn.x-mp.x),MX=m.x+P.ox,MY=m.y+P.oy,A=6*u;s+=`<path d="M${MX+Math.cos(an)*A},${MY+Math.sin(an)*A} L${MX+Math.cos(an+2.5)*A},${MY+Math.sin(an+2.5)*A} L${MX+Math.cos(an-2.5)*A},${MY+Math.sin(an-2.5)*A}Z" fill="${cl}" pointer-events="none"/>`})}
   if(cdraft&&cdraft.pts.length){const tp=cdraft.pts.map(p=>({x:p.x,y:p.y,auto:!p.corner}));if(cdraft.cur&&!drag)tp.push({x:cdraft.cur.x,y:cdraft.cur.y,auto:true});tp.forEach((p,i)=>autoH(tp,i,false));
     s+=`<path class="prev" d="${pathD(tp,false)}" fill="none" stroke-width="${sw(1.5)}"/>`;cdraft.pts.forEach((p,i)=>{const sq=(+app.opt.ancSize||4)*u;s+=`<rect class="pt${i===0&&cdraft.pts.length>=3?' on':''}" x="${p.x-sq/2}" y="${p.y-sq/2}" width="${sq}" height="${sq}" stroke-width="${sw(1)}"/>`})}
+  if(cutp&&cutp.pts.length)s+=cutSVG(u);
   if(pen&&pen.pts.length){const all=pen.pts.slice();let d=pathD(all,false);const last=all[all.length-1];
     if(pen.cur&&!drag){const tmp=[last,{x:pen.cur.x,y:pen.cur.y}];d+=segD(last,tmp[1],0,0).replace(/^M[^LC]*/,'')}if(pen.cur&&!drag&&app.opt.penInfo!==false){const dx=pen.cur.x-last.x,dy=pen.cur.y-last.y,L=Math.hypot(dx,dy);if(L>.05){const ang=(-Math.atan2(dy,dx)*180/Math.PI+360)%360;s+=`<text class="len" x="${pen.cur.x+9*u}" y="${pen.cur.y-9*u}" font-size="${fs(11)}">${pen.typed?pen.typed+' cm ⏎':app.fmtL?app.fmtL(L):L.toFixed(1)}　${ang.toFixed(0)}°</text>`}}
     s+=`<path class="penp" d="${d}" stroke-width="${sw(1.5)}"/>`;
@@ -349,7 +350,7 @@ function render0a(){
   if(pre&&pre.k==='slash'){if(!pre.geo)pre.geo=slashGeo(pre.P,pre.a,pre.b);if(pre.geo)s+=slashSVG(u)}
   if(pre){if(pre.k==='rect'||pre.k==='ell'){const r=pre.r;s+=pre.k==='rect'?`<rect class="prev" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" stroke-width="${sw(1.5)}"/>`:`<ellipse class="prev" cx="${r.x+r.w/2}" cy="${r.y+r.h/2}" rx="${r.w/2}" ry="${r.h/2}" stroke-width="${sw(1.5)}"/>`;
       s+=`<text class="len" x="${r.x+r.w}" y="${r.y-6*u}" font-size="${fs(12)}">${app.fmtN(r.w)} × ${app.fmtN(r.h)} ${app.uLabel()}</text>`}
-    if(pre.k==='line'){const L=Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y),ang=Math.atan2(-(pre.b.y-pre.a.y),pre.b.x-pre.a.x)*180/Math.PI;s+=`<line class="${pre.tool==='knife'||pre.tool==='scissors'?'cut':'prev'}" x1="${pre.a.x}" y1="${pre.a.y}" x2="${pre.b.x}" y2="${pre.b.y}" stroke-width="${sw(2)}"/><text class="len" x="${pre.b.x}" y="${pre.b.y-8*u}" font-size="${fs(12)}">${app.fmtL(L)}  ${ang.toFixed(0)}°</text>`}
+    if(pre.k==='line'){const L=Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y),ang=Math.atan2(-(pre.b.y-pre.a.y),pre.b.x-pre.a.x)*180/Math.PI;s+=`<line class="${pre.tool==='knife'?'cut':'prev'}" x1="${pre.a.x}" y1="${pre.a.y}" x2="${pre.b.x}" y2="${pre.b.y}" stroke-width="${sw(2)}"/><text class="len" x="${pre.b.x}" y="${pre.b.y-8*u}" font-size="${fs(12)}">${app.fmtL(L)}  ${ang.toFixed(0)}°</text>`}
     if(pre.k==='marq'&&pre.r){const r=pre.r;s+=`<rect class="marq" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" stroke-width="${sw(1)}" stroke-dasharray="${sw(4)} ${sw(3)}"/>`}
     if(pre.k==='zoom'){const r=pre.r;s+=`<rect class="prev" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" stroke-width="${sw(1)}"/>`}}
   if(app.tool==='satool'){/* 縫い代編集：全部の辺に幅を出し、角に◇（クリックで角の処理） */for(const P of st.pieces){if(P.hidden||P.kind==='line'||!P.pts||P.pts.length<3)continue;const n=P.pts.length,sg=Math.sign(G.area(G.flat(P.pts)))||1;
@@ -714,10 +715,8 @@ function down(e){
   /* セグメント（2点の間の辺）：ドラッグで平行移動（Shiftで直角方向だけ）・Alt+ドラッグでカーブ */
   if(tool==='seg'){if(!h.eh&&h.il){const P=pc(h.il.dataset.p);app.select({type:'line',p:P.id,l:h.il.dataset.l});return}if(!h.eh){drag={k:'marq',a:q,add:e.shiftKey};return}const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e;app.select({type:'edge',p:P.id,i});if(P.locked){app.hint('このパーツはロックされています');return}
     const n=P.pts.length;drag={k:'seg',P,i,j:(i+1)%n,o:JSON.parse(JSON.stringify([P.pts[i],P.pts[(i+1)%n]])),q0:q,alt:e.altKey,snap:JSON.stringify(app.st)};return}
-  if(tool==='scissors'&&pre&&pre.click){let b=snapPt(q,e);if(e.shiftKey)b=con45(pre.a,b);pre.b=b;pre.click=false;drag={k:'line'};up(e);return}
   if(tool==='knife'&&pre&&pre.click){let b=snapPt(q,e);if(e.shiftKey)b=con45(pre.a,b);pre.b=b;pre.click=false;drag={k:'line'};up(e);return}
-  if(tool==='scissors'&&!pre){E._scEdge=null;const u=px();let bd=8*u,bP=null,bq=null;for(const Q of app.st.pieces){if(Q.hidden||Q.locked||Q.pts.length<2)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;bP=Q;bq=ne}}if(bP)E._scEdge={P:bP,i:bq.e,t:bq.t,alt:e.altKey}}
-  if(tool==='knife'||tool==='measure'||tool==='scissors'){const a=snapPt(q,e);pre={k:'line',tool,a,b:a,P:tool!=='measure'?(app.sel.p&&pc(app.sel.p))||pieceAt(a):null};if(tool!=='measure'&&pre.P&&app.sel.p!==pre.P.id)app.select({type:'piece',p:pre.P.id});drag={k:'line'};return}
+  if(tool==='knife'||tool==='measure'){const a=snapPt(q,e);pre={k:'line',tool,a,b:a,P:tool!=='measure'?(app.sel.p&&pc(app.sel.p))||pieceAt(a):null};if(tool!=='measure'&&pre.P&&app.sel.p!==pre.P.id)app.select({type:'piece',p:pre.P.id});drag={k:'line'};return}
   if(tool==='sew'){let tgt=h.eh||h.il,eI=null,eP=null;if(!tgt){const u=px();let bd=8*u;for(const Q of app.st.pieces){if(Q.hidden||Q.locked||G.isLine(Q))continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;eP=Q;eI=ne.e}}}if(!tgt&&!eP){app.pending=null;render();app.hint('辺または内部線をクリックしてください');return}
     const P=eP||pc(tgt.dataset.p);let side;if(h.il&&!eP)side={p:P.id,line:h.il.dataset.l};else{const i=eP?eI:+h.eh.dataset.e,n=P.pts.length;side={p:P.id,from:P.pts[i].id,to:P.pts[(i+1)%n].id}}
     if((!h.il||eP)&&!P.locked){const l=local(P,q),r0=G.nearestAnchorEdge(P,l.x,l.y);drag={k:'sewdrag',P,side,shift:e.shiftKey,q0:q,r0};pre={k:'sewdrag',P,a:q,b:q};return}
@@ -833,7 +832,7 @@ function extraSVG(u){let s='';const sw=k=>(k*u).toFixed(3),S=app.sel;/* 曲率�
       const f=L[0],P0=f&&pc(f.p),sp0=P0&&G.sidePts(P0,f);if(sp0){const q=G.sample(sp0,5)[1];s+=`<text class="sgT" x="${q.x+P0.ox+6*u}" y="${q.y+P0.oy-6*u}" font-size="${(10*u).toFixed(3)}" font-weight="700">${sd.toUpperCase()}</text>`}}
     if(drag&&drag.k==='smend'&&drag.hov){const A=drag.hov;s+=`<circle cx="${A.x+A.P.ox}" cy="${A.y+A.P.oy}" r="${4.5*u}" fill="#6a8cff" stroke="#000" stroke-width="${sw(1)}"/>`}}
   if(pre&&pre.k==='txbox'&&Math.abs(pre.b.x-pre.a.x)>0){const x=Math.min(pre.a.x,pre.b.x),y=Math.min(pre.a.y,pre.b.y);s+=`<rect x="${x}" y="${y}" width="${Math.abs(pre.b.x-pre.a.x)}" height="${Math.max(Math.abs(pre.b.y-pre.a.y),.5)}" fill="none" stroke="var(--acc,#2b7cff)" stroke-dasharray="${sw(3)} ${sw(2)}" stroke-width="${sw(1)}" pointer-events="none"/>`}
-  if(pre&&pre.k==='refl'&&pre.b&&Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y)>0){const dx=pre.b.x-pre.a.x,dy=pre.b.y-pre.a.y,l=Math.hypot(dx,dy)||1,ex=dx/l*2000,ey=dy/l*2000;s+=`<line x1="${pre.a.x-ex}" y1="${pre.a.y-ey}" x2="${pre.a.x+ex}" y2="${pre.a.y+ey}" stroke="#4f8bff" stroke-width="${sw(1.2)}" stroke-dasharray="${sw(6)} ${sw(4)}"/><circle cx="${pre.a.x}" cy="${pre.a.y}" r="${sw(4)}" fill="#4f8bff"/>`}if(pre&&pre.k==='sewdrag'&&pre.b){s+=`<line class="cut" x1="${pre.a.x}" y1="${pre.a.y}" x2="${pre.b.x}" y2="${pre.b.y}" stroke-width="${sw(3)}" stroke="#ff2d78" stroke-dasharray="${sw(4)} ${sw(3)}"/>`}if(pre&&(pre.k==='lasso'||pre.k==='free')&&pre.pts.length>1){const pp=pre.sh&&pre.tool==='knifef'?[pre.pts[0],pre.pts[pre.pts.length-1]]:pre.pts;const d='M'+pp.map(p=>`${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('L')+(pre.k==='lasso'||(pre.alt&&pre.tool==='knifef')?'Z':'');const er=pre.tool==='eraser'||pre.tool==='peras';s+=`<path d="${d}" fill="${pre.k==='lasso'?'rgba(79,139,255,.08)':'none'}" stroke="${er?'rgba(255,90,90,.55)':'#4f8bff'}" stroke-width="${sw(er?(pre.tool==='eraser'?(app.opt.eraserW||12)*2:10):1.2)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${pre.k==='lasso'?sw(4)+' '+sw(3):'none'}" pointer-events="none"/>`}
+  if(pre&&pre.k==='refl'&&pre.b&&Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y)>0){const dx=pre.b.x-pre.a.x,dy=pre.b.y-pre.a.y,l=Math.hypot(dx,dy)||1,ex=dx/l*2000,ey=dy/l*2000;s+=`<line x1="${pre.a.x-ex}" y1="${pre.a.y-ey}" x2="${pre.a.x+ex}" y2="${pre.a.y+ey}" stroke="#4f8bff" stroke-width="${sw(1.2)}" stroke-dasharray="${sw(6)} ${sw(4)}"/><circle cx="${pre.a.x}" cy="${pre.a.y}" r="${sw(4)}" fill="#4f8bff"/>`}if(pre&&pre.k==='sewdrag'&&pre.b){s+=`<line class="cut" x1="${pre.a.x}" y1="${pre.a.y}" x2="${pre.b.x}" y2="${pre.b.y}" stroke-width="${sw(3)}" stroke="#ff2d78" stroke-dasharray="${sw(4)} ${sw(3)}"/>`}if(pre&&(pre.k==='lasso'||pre.k==='free')&&pre.pts.length>1){const pp=pre.pts;const d='M'+pp.map(p=>`${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('L')+(pre.k==='lasso'?'Z':'');const er=pre.tool==='eraser'||pre.tool==='peras';s+=`<path d="${d}" fill="${pre.k==='lasso'?'rgba(79,139,255,.08)':'none'}" stroke="${er?'rgba(255,90,90,.55)':'#4f8bff'}" stroke-width="${sw(er?(pre.tool==='eraser'?(app.opt.eraserW||12)*2:10):1.2)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${pre.k==='lasso'?sw(4)+' '+sw(3):'none'}" pointer-events="none"/>`}
   if(pre&&pre.k==='rrect'){const r=pre.r,c=Math.min(app.opt.rrR??1,r.w/2,r.h/2);s+=`<rect class="prev" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${c}" fill="none" stroke-width="${sw(1.5)}"/><text class="len" x="${r.x+r.w+6*u}" y="${r.y+r.h}" font-size="${(12*u).toFixed(3)}">${app.fmtN(r.w)} × ${app.fmtN(r.h)}</text>`}
   if(pre&&pre.k==='star'){const pts=starPts(pre.c,pre.r,pre.n,pre.a0);s+=`<polygon class="prev" points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke-width="${sw(1.5)}"/>`}
   if(pre&&pre.k==='poly'){const pts=polyPts(pre.c,pre.r,pre.n,pre.a0);s+=`<polygon class="prev" points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke-width="${sw(1.5)}"/><text class="len" x="${pre.c.x+pre.r+6*u}" y="${pre.c.y}" font-size="${(12*u).toFixed(3)}">${pre.n}角形・半径 ${app.fmtN(pre.r)} ${app.uLabel()}（↑↓で角の数）</text>`}
@@ -889,7 +888,37 @@ function rrectPts(r,rad){const x=0,y=0,w=r.w,h=r.h,c=Math.max(0,Math.min(rad,w/2
 function starPts(c,r,n,a0){const o=[],ri=r*(app.opt.starIn||.5);for(let k=0;k<n*2;k++){const a=a0+k*Math.PI/n,rr=k%2?ri:r;o.push([c.x+rr*Math.cos(a),c.y+rr*Math.sin(a)])}return o}
 function addPieceAt(name,pts,ox,oy){const P=PS.newPiece(name+(app.st.pieces.length+1),[],{ox,oy,color:'#7a8a6a',top:1.45});P.pts=pts;app.apply(()=>{app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});return P}
 /* down の追加分。処理したら true */
-function down2(e,q,h){const tool=app.tool;if(e.button!==0||space)return false;if(PS.draft&&PS.draft.down(e,q,h,tool))return true;
+/* ---------- 切る線（はさみ・ナイフ）：ペンと同じ描き方。クリックで直線、ドラッグでカーブ。パーツを横切って外へ出た所で切れる ---------- */
+const cutHint=()=>app.hint(cutp&&cutp.pts.length>1?'切る線：クリックで直線・ドラッグでカーブ。パーツの外側（か外周の上）まで描くと切れます・Enter／ダブルクリックで今の線のまま切る・Backspace で1つ戻る・Esc でやめる':'切る線：次の点をクリック（直線）かドラッグ（カーブ）・Shift で45°・Esc でやめる');
+const cutBack=()=>{cutp.pts.pop();if(!cutp.pts.length)cutp=null;else delete cutp.pts[cutp.pts.length-1].ho;app.hint(cutp?`点を1つ戻しました（残り ${cutp.pts.length}）`:'切る線をやめました');render()};
+/* 閉じた切る線：外側にある点から始まる1周の線にする */
+const cutRing=pts=>{const T=app.cutTargets(),i=Math.max(0,pts.findIndex(p=>!T.some(P=>G.inside(G.flat(P.pts),p.x-P.ox,p.y-P.oy)))),R=[...pts.slice(i),...pts.slice(0,i)].map(p=>({...p}));R.push({...R[0]});delete R[0].hi;delete R[R.length-1].ho;return R};
+const cutGo=(full,closed)=>{const pts=cutp.pts.map(p=>({...p}));let n=0;
+  if(closed){n=app.cutDrawn(cutRing(pts),{});if(!n){n=app.knifeLoop(G.flat(pts),pts);if(n)app.hint('囲んだ所をくり抜きました（切り抜いた形は新しいパーツになります）')}}
+  else{delete pts[0].hi;delete pts[pts.length-1].ho;n=app.cutDrawn(pts,{full})}
+  if(n)cutp=null;else app.hint('線がパーツを横切っていないので、まだ切れません（続けて描けます・Esc でやめる）');render();return n};
+/* 点を置くたびに：線がパーツを横切り終わって、最後の点が外側か外周の上にあれば切る */
+const cutTry=()=>{const pts=cutp.pts;if(pts.length>1){const L=app.cutPick(pts,{}),l=pts[pts.length-1];if(L.length){const S=app.sel,own=new Set([S.p,...(S.multi||[])]),T=L.some(P=>own.has(P.id))?L:app.cutTargets();
+      if(!T.some(P=>{const x=l.x-P.ox,y=l.y-P.oy;return G.inside(G.flat(P.pts),x,y)&&G.nearestAnchorEdge(P,x,y).d>.05})){cutGo(false);return}}}cutHint();render()};
+const cutDown=(e,q)=>{const now=performance.now();let p=snapPt(q,e);
+  if(cutp){const pts=cutp.pts,L=pts[pts.length-1];if(p.first){drag={k:'cutclose'};return}
+    if(Math.hypot(q.x-L.x,q.y-L.y)<snapR()){/* 最後の点をもう一度：すばやくなら（ダブルクリック）切る、そうでなければ角にする／引っぱって出ていくハンドルを引き直す */if(now-cutp.at<420&&pts.length>1){cutGo(true);return}delete L.ho;L.smooth=false;cutp.at=now;drag={k:'penho',A:L,cut:1};render();return}
+    if(e.shiftKey&&!p.snapped)p=con45(L,p)}else cutp={pts:[]};
+  const A={x:p.x,y:p.y};cutp.pts.push(A);cutp.at=now;cutp.cur=null;drag={k:'pen',A,cut:1};render()};
+/* 描いている切る線：細い線＝引いた線、赤い線＝実際に切れる所（まだ横切り終わっていない時は、Enter で切れる所を点線で） */
+const cutSVG=u=>{const sw=k=>(k*u).toFixed(3),all=cutp.pts.map(p=>({...p})),last=cutp.pts[cutp.pts.length-1],c=!drag&&cutp.cur;let s='';if(c)all.push({x:c.x,y:c.y});
+  s+=`<path class="penp" d="${pathD(all,false)}" fill="none" stroke-width="${sw(1.2)}"/>`;
+  if(all.length>1){const W=all.map(p=>({...p}));delete W[W.length-1].ho;let full=false,L=app.cutPick(W,{});if(!L.length){full=true;L=app.cutPick(W,{full})}
+    for(const P of L){const {L:R,S}=app.cutSpans(P,W,{full});for(const x of S){const D=G.subPath(R,x.a.ord,x.b.ord);if(!D)continue;s+=`<g transform="translate(${P.ox} ${P.oy})" pointer-events="none"><path class="cut" d="${pathD(D,false)}" fill="none" stroke-width="${sw(2)}"${full?` stroke-dasharray="${sw(5)} ${sw(4)}"`:''}/>${[x.a,x.b].map(h=>`<circle cx="${h.x}" cy="${h.y}" r="${sw(3)}" fill="#fff" stroke="var(--acc)" stroke-width="${sw(1.5)}"/>`).join('')}</g>`}}}
+  if(c){const dx=c.x-last.x,dy=c.y-last.y,l=Math.hypot(dx,dy);if(l>.05)s+=`<text class="len" x="${c.x+9*u}" y="${c.y-9*u}" font-size="${sw(11)}">${app.fmtL?app.fmtL(l):l.toFixed(1)}　${((-Math.atan2(dy,dx)*180/Math.PI+360)%360).toFixed(0)}°</text>`}
+  cutp.pts.forEach((p,i)=>{const sq=6*u;s+=`<rect class="pt${i===0&&c&&c.first?' on':''}" x="${p.x-sq/2}" y="${p.y-sq/2}" width="${sq}" height="${sq}" stroke-width="${sw(1.2)}"/>`;if(p===last)for(const k of ['hi','ho'])if(p[k])s+=`<line class="hl" x1="${p.x}" y1="${p.y}" x2="${p.x+p[k].x}" y2="${p.y+p[k].y}" stroke-width="${sw(1)}"/><circle class="hd" cx="${p.x+p[k].x}" cy="${p.y+p[k].y}" r="${sw(3.5)}" stroke-width="${sw(1.2)}"/>`});return s};
+E.cutKey=e=>{if(!cutp||e.metaKey||e.ctrlKey||e.altKey)return false;if(e.key==='Escape'){cutp=null;drag=null;app.hint('切る線をやめました');render();return true}if(e.key==='Enter'){if(cutp.pts.length>1)cutGo(true);else{cutp=null;render()}return true}if(e.key==='Backspace'||e.key==='Delete'){cutBack();return true}return false};
+E.cutting=()=>!!cutp;
+function down2(e,q,h){const tool=app.tool;if(e.button!==0||space)return false;
+  if(cutp){cutDown(e,q);return true}
+  if(tool==='scissors'){/* イラレのはさみと同じ：パスの上をクリック → そこで切る。何もない所から（またはパスの上からドラッグ）→ 切る線を描き始める */const u=px();let bd=8*u,bP=null,bq=null;for(const Q of app.st.pieces){if(Q.hidden||Q.locked||Q.pts.length<2)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;bP=Q;bq=ne}}
+    if(bP){drag={k:'cutedge',P:bP,i:bq.e,t:bq.t,alt:e.altKey,q0:q,A:{x:bq.x+bP.ox,y:bq.y+bP.oy}};return true}cutDown(e,q);return true}
+if(PS.draft&&PS.draft.down(e,q,h,tool))return true;
   if(tool==='fsew'){const A=bndPt(q);if(!A){if(!pre||pre.k!=='fsew'||!pre.pts.length){app.hint('自由縫製：パーツの外周の上をクリックしてください')}return true}
     if(!pre||pre.k!=='fsew')pre={k:'fsew',pts:[]};const n=pre.pts.length;
     /* 最後に置いた点をもう一度クリック：その点を取り消す */if(n&&(()=>{const L=pre.pts[n-1];return L.P===A.P&&Math.hypot(A.x-L.x,A.y-L.y)<8*px()})()){pre.pts.pop();if(n===2)pre.r1=null;if(n===4||n===3)pre.r2=null;app.hint('最後の点を取り消しました');fsHint();render();return true}
@@ -902,7 +931,7 @@ function down2(e,q,h){const tool=app.tool;if(e.button!==0||space)return false;if
   if(tool==='poly'){const c=snapPt(q,e);pre={k:'poly',c,r:0,n:app.opt.polyN||6,a0:-Math.PI/2};drag={k:'poly'};return true}
   if(tool==='trace'){traceClick(q,h);return true}
   if(tool==='lasso'){drag={k:'lasso',pts:[q]};pre={k:'lasso',pts:drag.pts};return true}
-  if(tool==='pencil'||tool==='smooth'||tool==='peras'||tool==='eraser'||tool==='knifef'||tool==='joinT'){drag={k:'free',tool,pts:[q],e:{shiftKey:e.shiftKey,altKey:e.altKey}};pre={k:'free',tool,pts:drag.pts};return true}
+  if(tool==='pencil'||tool==='smooth'||tool==='peras'||tool==='eraser'||tool==='knifef'||tool==='joinT'){drag={k:'free',tool,pts:[q],p0:tool==='knifef'?snapPt(q,e):null,e:{shiftKey:e.shiftKey,altKey:e.altKey}};pre={k:'free',tool,pts:drag.pts};return true}
   if(tool==='rrect'){const a=snapPt(q,e);pre={k:'rrect',a,r:{x:a.x,y:a.y,w:0,h:0}};drag={k:'rrect'};return true}
   if(tool==='star'){const c=snapPt(q,e);pre={k:'star',c,r:0,n:app.opt.starN||5,a0:-Math.PI/2};drag={k:'star'};return true}
   if(tool==='eyedrop'){const t=e.target.closest&&e.target.closest('[data-p]');const src=t&&pc(t.dataset.p);if(!src){app.hint('写したいもの（パーツや線）をクリックしてください');return true}
@@ -912,7 +941,12 @@ function down2(e,q,h){const tool=app.tool;if(e.button!==0||space)return false;if
   if((tool==='ptrans'||tool==='select')&&(h.bbh||h.bbr)){const L=selList();if(L.length>1){const b=wbox(L),snap=JSON.stringify(app.st),O=L.map(P=>JSON.parse(JSON.stringify(P)));
       if(h.bbh){drag={k:'mbbs',L,O,b,hk:h.bbh.dataset.h,snap};return true}drag={k:'mrot',L,O,c:{x:b.cx,y:b.cy},a0:Math.atan2(q.y-b.cy,q.x-b.cx),snap,deg:0};return true}}
   return false}
-function move2(e,q){const tool=app.tool;E.altNow=!!e.altKey;if(!drag&&!space&&PS.draft&&PS.draft.move(e,q))return true;
+function move2(e,q){const tool=app.tool;E.altNow=!!e.altKey;
+  if(drag&&drag.k==='cutedge'){if(Math.hypot(q.x-drag.q0.x,q.y-drag.q0.y)<=4*px())return true;const A=drag.A;cutp={pts:[A],at:performance.now()};drag={k:'pen',A,cut:1};return false}
+  if(cutp&&!drag&&!space){const L=cutp.pts[cutp.pts.length-1];cutp.cur=snapPt(q,e);if(e.shiftKey&&!cutp.cur.snapped)cutp.cur=con45(L,cutp.cur);render();return true}
+  if(drag&&drag.k==='cutclose')return true;
+  if(drag&&drag.k==='free'&&drag.tool==='knifef'&&(e.altKey||e.shiftKey)){/* Alt＝まっすぐ（Shift も押すと45°きざみ）。Shift だけでもまっすぐ */const a=drag.pts[0];drag.pts.length=1;drag.pts.push(e.altKey&&e.shiftKey?con45(a,q):{x:q.x,y:q.y});render();return true}
+if(!drag&&!space&&PS.draft&&PS.draft.move(e,q))return true;
   if(drag&&drag.k==='smend'){drag.hov=bndPt(q,drag.P);render();return true}
   if(drag&&drag.k==='poly'){const p=pre;p.r=Math.hypot(q.x-p.c.x,q.y-p.c.y);let a=Math.atan2(q.y-p.c.y,q.x-p.c.x);if(e.shiftKey)a=-Math.PI/2;p.a0=a;render();return true}
   if(drag&&drag.k==='mbbs'){const {L,O,b,hk}=drag;let sx=1,sy=1;if(hk.includes('e'))sx=(q.x-b.x0)/(b.w||1);if(hk.includes('w'))sx=(b.x0+b.w-q.x)/(b.w||1);if(hk.includes('s'))sy=(q.y-b.y0)/(b.h||1);if(hk.includes('n'))sy=(b.y0+b.h-q.y)/(b.h||1);
@@ -926,6 +960,9 @@ function move2(e,q){const tool=app.tool;E.altNow=!!e.altKey;if(!drag&&!space&&PS
   if(!drag&&tool==='fsew'){if(!pre||pre.k!=='fsew'){pre={k:'fsew',pts:[]};fsHint()}pre.hov=bndPt(q);pre.alt=e.altKey;render();return true}
   return false}
 function up2(e,d){
+  if(d.k==='cutedge'){if(e.type!=='pointercancel')app.scissorsAt(d.P,d.i,d.t,d.alt);render();return true}
+  if(d.k==='cutclose'){if(e.type!=='pointercancel'&&cutp)cutGo(false,true);return true}
+  if(d.cut){if(!cutp)return true;if(e.type==='pointercancel'){if(d.k==='pen')cutBack();return true}if(d.k==='pen')cutTry();else render();return true}
   if(d.k==='smend'){const A=d.hov;if(!A){render();return true}const m=d.m,part=d.part||m[d.sd],P=d.P;
     app.apply(()=>{const [id]=anchorsFor(P,[A]);const other=part[d.kk==='from'?'to':'from'];if(id===other){app.hint('範囲が短すぎます');return false}part[d.kk]=id;delete m._rev;return true});app.hint('縫製の範囲を変えました');render();return true}
   if(d.k==='poly'){const p=pre;pre=null;if(p.r<1){app.dialog('多角形',[['r','半径 (cm)',15],['n','角の数',p.n]],v=>{const n=Math.max(3,Math.min(40,Math.round(v.n)));app.opt.polyN=n;makePoly(p.c,v.r,n,-Math.PI/2)},{mem:'poly',memSkip:['n']});render();return true}makePoly(p.c,p.r,p.n,p.a0);return true}
@@ -934,7 +971,7 @@ function up2(e,d){
   if(d.k==='rrect'){const r=pre.r;pre=null;const rad=app.opt.rrR??1;if(r.w<.5||r.h<.5){app.dialog('角丸長方形',[['w','幅 (cm)',30],['h','高さ (cm)',20],['c','角の丸さ (cm)',rad]],v=>{app.opt.rrR=v.c;addPieceAt('角丸長方形',rrectPts({w:v.w,h:v.h},v.c),r.x,r.y)},{mem:'rrect',memSkip:['c']});render();return true}addPieceAt('角丸長方形',rrectPts(r,rad),r.x,r.y);return true}
   if(d.k==='star'){const p=pre;pre=null;const mk=(c,r,n,a0)=>{const P0=starPts({x:0,y:0},r,n,a0),xs=P0.map(q=>q[0]),ys=P0.map(q=>q[1]),mx=Math.min(...xs),my=Math.min(...ys);addPieceAt('スター',P0.map(q=>G.P(+(q[0]-mx).toFixed(2),+(q[1]-my).toFixed(2))),c.x+mx,c.y+my)};
     if(p.r<1){app.dialog('スター',[['r','外側の半径 (cm)',15],['ri','内側の半径 (cm)',7.5],['n','角の数',p.n]],v=>{const n=Math.max(3,Math.min(40,Math.round(v.n)));app.opt.starN=n;app.opt.starIn=Math.max(.05,Math.min(1,v.ri/v.r));mk(p.c,v.r,n,-Math.PI/2)},{mem:'star',memSkip:['n']});render();return true}mk(p.c,p.r,p.n,p.a0);return true}
-  if(d.k==='free'){const P=d.pts,t=d.tool;pre=null;/* 連結ツール：動かさずに離したらクリック（1本目→2本目を順に選ぶ） */if(t==='joinT'&&PS.draft&&P.every(q=>Math.hypot(q.x-P[0].x,q.y-P[0].y)<4*px())){PS.draft.jnClick(P[0]);render();return true}if(P.length<2){render();return true}
+  if(d.k==='free'){const P=d.pts,t=d.tool;pre=null;/* 連結ツール：動かさずに離したらクリック（1本目→2本目を順に選ぶ） */if(t==='joinT'&&PS.draft&&P.every(q=>Math.hypot(q.x-P[0].x,q.y-P[0].y)<4*px())){PS.draft.jnClick(P[0]);render();return true}if(P.length<2&&t!=='knifef'){render();return true}
     if(t==='pencil'){const first=P[0],last=P[P.length-1],closed=P.length>6&&Math.hypot(first.x-last.x,first.y-last.y)<10*px();const pts=smoothPts(closed?P.slice(0,-1):P,closed);if(pts.length<2){render();return true}
       app.apply(()=>{const O=mkLineObj(pts,closed);app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});return true}
     if(t==='joinT'){/* 連結ツール：2本の線の端どうしをなぞってつなぐ（1本の両端なら閉じる） */const r=14*px(),ends=[];for(const O of app.st.pieces){if(O.hidden||O.locked||!G.isLine(O)||!O.open)continue;for(const i of [0,O.pts.length-1]){const w={x:O.pts[i].x+O.ox,y:O.pts[i].y+O.oy};let dm=1e9;for(const q of P)dm=Math.min(dm,Math.hypot(q.x-w.x,q.y-w.y));if(dm<r)ends.push({O,i,dm,d0:Math.hypot(P[0].x-w.x,P[0].y-w.y)})}}
@@ -943,7 +980,10 @@ function up2(e,d){
     if(t==='peras'||t==='eraser'){const r=(t==='eraser'?(app.opt.eraserW||12):5)*px();const S0=app.sel;let n=0;app.apply(()=>{n=eraseLines(P,r,t==='peras'&&S0.type==='piece'?null:null);return n>0});app.hint(n?`${n}本の線を消しました`:'消せる線（内部線・ペンの線）がありませんでした');render();return true}
     if(t==='smooth'){const S=app.sel,O=S.type==='piece'&&pc(S.p);if(!O||!G.isLine(O)){app.hint('スムーズ：先に V で線を選んでください');render();return true}const r=10*px(),hit=p=>P.some(q=>Math.hypot(q.x-(p.x+O.ox),q.y-(p.y+O.oy))<r);
       app.apply(()=>{const n0=O.pts.length;const keep=O.pts.filter((p,i)=>i===0||i===O.pts.length-1||!hit(p)||i%2===0);const pts=keep.map(p=>({...p,auto:true}));pts.forEach((p,i)=>autoH(pts,i,!O.open));pts.forEach(p=>delete p.auto);if(O.open){delete pts[0].hi;delete pts[pts.length-1].ho}O.pts=pts;return n0!==pts.length||true});app.hint('なめらかにしました');render();return true}
-    if(t==='knifef'){/* イラレのナイフと同じ：なぞった線の形のまま切る。Shift＝直線、Alt＝閉じた線でくり抜く */const de=d.e||{};if(de.altKey&&P.length>4){const n0=app.knifeLoop(P);app.hint(n0?'囲んだ所をくり抜きました（切り抜いた形は新しいパーツになります）':'パーツの内側をぐるっと囲むようにドラッグしてください');render();return true}const W=de.shiftKey&&P.length>1?(()=>{const a=P[0],b=P[P.length-1],o=[];for(let k=0;k<=20;k++)o.push({x:a.x+(b.x-a.x)*k/20,y:a.y+(b.y-a.y)*k/20});return o})():P;let n=0;const L=app.st.pieces.filter(Q=>!G.isLine(Q)&&!Q.hidden&&!Q.locked);const before=new Set(app.st.pieces.map(Q=>Q.id));for(const Q of L){if(app.cutFree(Q,W))n++}app._knifeLast=app.st.pieces.filter(Q=>!before.has(Q.id)).map(Q=>Q.id).concat(L.filter(Q=>app.st.pieces.includes(Q)).map(Q=>Q.id).filter(id=>app.st.pieces.some(Q=>Q.id===id)));if(n){app.setTool('select')}app.hint(n?`${n}枚のパーツを切り分けました（選択ツールに戻しました）`:'パーツの外周を2か所横切るようにドラッグしてください');render();return true}}
+    if(t==='knifef'){/* クリックだけ：そこからペンのように描き始める */if(Math.hypot(...['x','y'].map(k=>Math.max(...P.map(p=>p[k]))-Math.min(...P.map(p=>p[k]))))<4*px()){if(e.type!=='pointercancel'){cutp={pts:[{x:d.p0.x,y:d.p0.y}],at:performance.now()};cutHint()}render();return true}
+      /* イラレのナイフと同じ：なぞった線の形のまま切る（Alt＝まっすぐ、Alt＋Shift＝45°きざみ）。パーツの中でぐるっと囲んだらくり抜く */if(e.type==='pointercancel'){render();return true}
+      const W=P.length>2?smoothPts(P,false):P.map(p=>({x:p.x,y:p.y}));let n=app.cutDrawn(W,{near:snapR()});if(!n&&P.length>6){const a=P[0],b=P[P.length-1];if(Math.hypot(a.x-b.x,a.y-b.y)<Math.max(12*px(),G.polyLen(P)*.12)){n=app.knifeLoop(P,smoothPts(P.slice(0,-1),true));if(n)app.hint('囲んだ所をくり抜きました（切り抜いた形は新しいパーツになります）')}}
+      if(!n)app.hint('パーツの外周を2か所横切るようにドラッグしてください（内側をぐるっと囲むとくり抜き）');render();return true}}
   return false}
 E.tools2Key=e=>{const tool=app.tool;if(PS.draft&&PS.draft.key(e))return true;
   if(pre&&pre.k==='fsew'&&e.key==='Escape'&&pre.pts.length){pre=null;app.hint('自由縫製をやめました');render();return true}
@@ -975,7 +1015,7 @@ function move(e){
     /* イラレのスマートガイド風：近くのアンカー／パスを強調して「アンカー」「パス」と表示 */
     if(HOVT.includes(app.tool)&&!space){const na=nearAnchor(q,HITT.includes(app.tool)?hitA():9);let nh=null;if(na)nh={k:'a',P:na.P,i:na.i};else if(HOVE.includes(app.tool)){const u=px();let bd=(HITT.includes(app.tool)?hitE(14)/2:7)*u;for(const Q of app.st.pieces){if(Q.hidden)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;nh={k:'e',P:Q,x:ne.x+Q.ox,y:ne.y+Q.oy}}}}
       const key=nh?nh.k+nh.P.id+(nh.i??Math.round(nh.x*4)+','+Math.round(nh.y*4)):'';if(key!==hovKey){hovKey=key;hovA=nh;svg.classList.toggle('onA',!!(nh&&nh.k==='a'));svg.classList.toggle('onE',!!(nh&&nh.k==='e'));if(!['pen','iline'].includes(app.tool))render()}}
-    if(['pen','rect','ellipse','knife','measure','iline','button','bhole'].includes(app.tool)){const s=snapPt(q,e);const was=hover&&hover.snapped;hover=s;svg.classList.toggle('snap',!!s.snapped);if(s.snapped||was||hovA)render()}return}
+    if(['pen','rect','ellipse','knife','measure','iline','button','bhole','scissors','knifef'].includes(app.tool)){const s=snapPt(q,e);const was=hover&&hover.snapped;hover=s;svg.classList.toggle('snap',!!s.snapped);if(s.snapped||was||hovA)render()}return}
   if(drag.k==='org'){const s2=snapPt(q,e);pre={k:'org',x:s2.x,y:s2.y};render();return}
   if(drag.k==='newguide'){pre.pos=pre.dir==='h'?snapPt(q,e).y:snapPt(q,e).x;render();return}
   if(drag.k==='guide'){const g=drag.g,o=drag.o;let dx=q.x-drag.q0.x,dy=q.y-drag.q0.y;const r=gridQ;if(e.shiftKey)[dx,dy]=c45(dx,dy);/* ガイドもアンカー・中心・線にぴたっと吸い付く（イラレのポイントにスナップ）。⇧（向きを決めて動かす）・⌥（複製）の間も吸い付く。複製中は元の場所には吸い付かない */let sp=null;const SN=true,sh=e.shiftKey&&(g.k==='a'||g.k==='path'),bk=(x,y)=>drag.dup&&Math.hypot(x,y)<1e-3;E.alignG=null;
@@ -1143,9 +1183,6 @@ function up(e){
   if(d.k==='guide'&&d.moved&&!d.dup&&e.altKey){const C={...JSON.parse(JSON.stringify(d.o)),id:G.uid('gd')};app.st.guides.push(C);app.commit(d.snap,true);return}
   if(d.k==='txscl'){if(d.moved){app.commit(d.snap,true);PS.text.remember(d.T)}return}
   if(d.k==='btn'){if(d.moved||d.dup)app.commit(d.snap,true);return}
-  if(d.k==='line'&&pre.tool==='scissors'){const a=pre.a,b=pre.b,P=pre.P;if(Math.hypot(b.x-a.x,b.y-a.y)<.5&&E._scEdge){const se=E._scEdge;E._scEdge=null;pre=null;app.scissorsAt(se.P,se.i,se.t,se.alt);render();return}if(Math.hypot(b.x-a.x,b.y-a.y)<.5){pre.click=true;app.hint('はさみ：切る線の終わりをクリック（Shiftで45°・Escでやめる）');render();return}pre=null;
-    if(!P){app.hint('先に V で切りたいパーツを選んでください');render();return}if(P.locked){app.hint('ロックされたパーツは切れません');render();return}
-    if(!app.cutPiece(P,local(P,a),local(P,b))){app.hint(`「${P.name}」の外周を2か所横切るように線を引いてください`);render();return}/* 切ったら選択ツールに戻して、できた2枚を選んだ状態に */const nq=app.st.pieces[app.st.pieces.indexOf(P)+1];app.setTool('select');app.select({type:'piece',p:P.id,multi:nq&&nq!==P?[nq.id]:[]});app.hint('2枚に切りました（選択ツールに戻しました）');return}
   if(d.k==='line'&&pre.tool==='knife'&&Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y)<.5){pre.click=true;app.hint('展開：線の終わりをクリック（Shiftで45°・Escでやめる）');render();return}
   if(d.k==='line'){const a=pre.a,b=pre.b,tool=pre.tool,P0=pre.P;pre=null;d.P=P0;
     if(tool==='measure'&&Math.hypot(b.x-a.x,b.y-a.y)<.5*px()*4){/* クリックだけ：近くの辺の長さ（曲線は沿った長さ）。Shift＋クリックを2本で長さくらべ */const u=px();let bd=8*u,bP=null,be=null;for(const Q of app.st.pieces){if(Q.hidden||Q.pts.length<2)continue;const l=local(Q,a),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;bP=Q;be=ne.e}}
@@ -1211,7 +1248,7 @@ function closePen(open){const pen0=pen,pts=pen.pts;pen=null;
   if(open){if(pts.length<2){render();return}app.apply(()=>{const host=pieceAt(pts[0]);const O=PS.newPiece('線',[],{kind:'line',open:true,fabric:null,color:'none',lyr:host?host.lyr:undefined});delete O.lines;O.pts=pts.map(p=>{const q=G.P(p.x,p.y);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});app.hint('線（オープンパス）を作成しました');return}
   if(pts.length<3){render();return}const b=G.bbox(G.flat(pts));
   app.apply(()=>{const P=PS.newPiece('パーツ'+(app.st.pieces.length+1),[],{ox:b.x0,oy:b.y0,color:'#5a7b8a',top:1.45});P.pts=pts.map(p=>{const q=G.P(p.x-b.x0,p.y-b.y0);if(p.hi)q.hi=p.hi;if(p.ho)q.ho=p.ho;if(p.smooth)q.smooth=true;return q});app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});app.hint('パーツを作成しました')}
-E.chaining=()=>!!(pre&&pre.chain);E.isoEnd=()=>{const t=E.isoTool;E.isoTool=null;E.iso=null;if(t&&app.tool==='direct')app.setTool(t)};E.cancel=()=>{if(E.iso){E.isoEnd();app.hint('編集モードを終わりました')}else if(E.isoG&&app.grpIsoExit)app.grpIsoExit();app.connecting=null;pre=null;if(pen&&pen.pts.length>=2){closePen(true)}pen=null;if(cdraft&&cdraft.pts.length>=2)E.curveDone(false);cdraft=null;E.pivot=null;app.pending=null;app.multi=null;E.render()};
+E.chaining=()=>!!(pre&&pre.chain);E.isoEnd=()=>{const t=E.isoTool;E.isoTool=null;E.iso=null;if(t&&app.tool==='direct')app.setTool(t)};E.cancel=()=>{if(E.iso){E.isoEnd();app.hint('編集モードを終わりました')}else if(E.isoG&&app.grpIsoExit)app.grpIsoExit();app.connecting=null;pre=null;cutp=null;if(pen&&pen.pts.length>=2){closePen(true)}pen=null;if(cdraft&&cdraft.pts.length>=2)E.curveDone(false);cdraft=null;E.pivot=null;app.pending=null;app.multi=null;E.render()};
 E.nearNotch=q=>{const u=px();let bd=7*u,best=null;for(const Q of app.st.pieces){if(Q.hidden)continue;for(const N of Q.notches||[]){const g=G.atDist(Q,N.a,N.d);if(!g)continue;const d=Math.hypot(g.x+Q.ox-q.x,g.y+Q.oy-q.y);if(d<bd){bd=d;best={Q,N}}}}return best};E.zoomPct=(p,c)=>{const sv=document.getElementById('svg');if(!sv||!sv.clientWidth)return;const w=sv.clientWidth/(96/2.54)*100/p;E.zoom(w/E.view.w,c);render()};E.wrapT=wrapT;E.finishPen=()=>{if(pen)closePen(true)};E.penKey=e=>{if(!pen||!pen.pts.length||e.metaKey||e.ctrlKey||e.altKey)return false;const k=e.key;
   if(/^[0-9.]$/.test(k)){pen.typed=(pen.typed||'')+k;app.hint(`長さ ${pen.typed} cm（Enter で今の向きに点を置く・Backspace で消す）`);render();return true}
   if(k==='Backspace'&&pen.typed){pen.typed=pen.typed.slice(0,-1);render();return true}

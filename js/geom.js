@@ -249,6 +249,44 @@ G.lineHits=(pc,a,b)=>{const n=pc.pts.length,H=[];for(let e=0;e<n;e++){const sp=G
   for(let k=0;k<L.length-1;k++){const p1=L[k],p2=L[k+1],d=(p2.x-p1.x)*(b.y-a.y)-(p2.y-p1.y)*(b.x-a.x);if(Math.abs(d)<1e-12)continue;
     const s=((a.x-p1.x)*(b.y-a.y)-(a.y-p1.y)*(b.x-a.x))/d,u=((a.x-p1.x)*(p2.y-p1.y)-(a.y-p1.y)*(p2.x-p1.x))/d;if(s<0||s>=1)continue;
     const t0=p1.t??0,t1=p2.t??1;H.push({e,t:t0+(t1-t0)*s,x:p1.x+(p2.x-p1.x)*s,y:p1.y+(p2.y-p1.y)*s,u})}}return H.sort((p,q)=>p.u-q.u)};
+/* 辺 e の位置 t の点 */
+G.ptAt=(pts,e,t)=>{const a=pts[e],b=pts[(e+1)%pts.length],c=G.curve(a,b);return c?G.bez(c,t):{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}};
+/* 開いたパス L（アンカーの列・カーブ可）とパーツの外周の交点を、パスに沿った順に全部。
+   折れ線で見つけてから、両方のカーブの式で詰めて正確な位置にする。e/t＝外周の上、le/lt＝パスの上、ord＝パスの通し位置 */
+G.pathHits=(pc,L)=>{const H=[],n=pc.pts.length,dv=(pts,e,t)=>{const a=pts[e],b=pts[(e+1)%pts.length],c=G.curve(a,b);return c?G.bezD(c,t):{x:b.x-a.x,y:b.y-a.y}};
+  const ring=[];for(let e=0;e<n;e++){const sp=G.segPts(pc.pts,e),q=pc.pts[(e+1)%n],S=[...sp,{x:q.x,y:q.y,t:1}];for(let k=0;k<S.length-1;k++)ring.push([S[k],S[k+1],e,S[k].t??0,S[k+1].t??1])}
+  for(let le=0;le<L.length-1;le++){const sp=G.segPts(L,le),q=L[le+1],S=[...sp,{x:q.x,y:q.y,t:1}];
+    for(let k=0;k<S.length-1;k++){const a=S[k],b=S[k+1],x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);
+      for(const [p,r,e,t0,t1] of ring){if(Math.max(p.x,r.x)<x0||Math.min(p.x,r.x)>x1||Math.max(p.y,r.y)<y0||Math.min(p.y,r.y)>y1)continue;
+        const d=(r.x-p.x)*(b.y-a.y)-(r.y-p.y)*(b.x-a.x);if(Math.abs(d)<1e-12)continue;
+        const s=((a.x-p.x)*(b.y-a.y)-(a.y-p.y)*(b.x-a.x))/d,u=((a.x-p.x)*(r.y-p.y)-(a.y-p.y)*(r.x-p.x))/d;if(s<-1e-9||s>1+1e-9||u<-1e-9||u>1+1e-9)continue;
+        const la=a.t??0,lb=b.t??1;let t=t0+(t1-t0)*s,lt=la+(lb-la)*u,ok=false;const T=t,LT=lt;
+        for(let i=0;i<12;i++){const A=G.ptAt(pc.pts,e,t),B=G.ptAt(L,le,lt),fx=A.x-B.x,fy=A.y-B.y;if(fx*fx+fy*fy<1e-16){ok=true;break}const u1=dv(pc.pts,e,t),v1=dv(L,le,lt),D=-u1.x*v1.y+u1.y*v1.x;if(Math.abs(D)<1e-12)break;t-=(-fx*v1.y+fy*v1.x)/D;lt-=(u1.x*fy-u1.y*fx)/D}
+        if(!ok||Math.abs(t-T)>.1||Math.abs(lt-LT)>.1){t=T;lt=LT}t=Math.max(0,Math.min(1,t));lt=Math.max(0,Math.min(1,lt));const w=G.ptAt(pc.pts,e,t);H.push({e,t,x:w.x,y:w.y,le,lt,ord:le+lt})}}}
+  H.sort((p,q)=>p.ord-q.ord);/* 角をちょうど通ると両側の辺で1回ずつ見つかるので、同じ所は1つにまとめる */return H.filter((h,i)=>!i||Math.hypot(h.x-H[i-1].x,h.y-H[i-1].y)>1e-4||h.ord-H[i-1].ord>1e-2)};
+/* パス L の ord a〜b の部分だけを、形を変えずに取り出す（端の余分なハンドルは外す） */
+G.subPath=(L,a,b)=>{const S={pts:L.map(q=>{const o={id:G.uid('p'),x:q.x,y:q.y};if(q.hi)o.hi={...q.hi};if(q.ho)o.ho={...q.ho};if(q.smooth)o.smooth=true;return o})},N=L.length-1;
+  const ea=Math.min(N-1,Math.floor(a)),eb=Math.min(N-1,Math.floor(b)),ta=a-ea,tb=b-eb,E=1e-6;let B,A;
+  B=tb<E?S.pts[eb]:tb>1-E?S.pts[eb+1]:G.splitAt(S,eb,tb);const ta2=ea===eb&&tb>=E&&tb<=1-E?ta/tb:ta;A=ta2<E?S.pts[ea]:ta2>1-E?S.pts[ea+1]:G.splitAt(S,ea,ta2);
+  const i=S.pts.indexOf(A),j=S.pts.indexOf(B);if(j<=i)return null;const R=S.pts.slice(i,j+1);
+  /* 交点のすぐ隣にある点は交点とまとめる（ごく短い辺を作らない） */
+  while(R.length>2&&G.dist(R[0],R[1])<.02){R[1].x=R[0].x;R[1].y=R[0].y;R.shift()}while(R.length>2&&G.dist(R[R.length-1],R[R.length-2])<.02){const k=R.length-2;R[k].x=R[k+1].x;R[k].y=R[k+1].y;R.pop()}
+  delete R[0].hi;delete R[R.length-1].ho;return R};
+/* 自分と交わって輪になっている所を取り除く（輪のまま切ると形がねじれるため） */
+G.unloopPath=pts=>{for(let guard=0;guard<30;guard++){const F=G.flat(pts,true),N=F.length;let hit=null;
+    for(let i=0;i<N-3&&!hit;i++)for(let j=N-2;j>i+1;j--){const a=F[i],b=F[i+1],c=F[j],d=F[j+1],D=(b.x-a.x)*(d.y-c.y)-(b.y-a.y)*(d.x-c.x);if(Math.abs(D)<1e-12)continue;const s=((c.x-a.x)*(d.y-c.y)-(c.y-a.y)*(d.x-c.x))/D,u=((c.x-a.x)*(b.y-a.y)-(c.y-a.y)*(b.x-a.x))/D;if(s<=1e-6||s>=1-1e-6||u<=1e-6||u>=1-1e-6)continue;
+      const o=(p,q,k)=>p.e+p.t+((q.e+q.t)-(p.e+p.t))*k;hit={a:o(a,b,s),b:o(c,d,u),x:a.x+(b.x-a.x)*s,y:a.y+(b.y-a.y)*s};break}
+    if(!hit)return pts;const A=G.subPath(pts,0,hit.a),B=G.subPath(pts,hit.b,pts.length-1);if(!A||!B)return pts;const m=A[A.length-1];m.x=hit.x;m.y=hit.y;m.smooth=false;delete m.ho;if(B[0].ho)m.ho=B[0].ho;pts=[...A,...B.slice(1)]}return pts};
+/* 切る線の端をそのままの向きに伸ばす。端がパーツの内側なら外周を越える所まで（full）、外周のすぐそば（near cm）なら少しだけ */
+G.pathReach=(pc,L,full,near)=>{const fl=G.flat(pc.pts),R=L.map(q=>({...q})),big=1e4;
+  const one=end=>{const F=G.flat(R,true);if(F.length<2)return;if(end)F.reverse();const p=F[0];let q=F[1];for(const f of F){if(G.dist(f,p)>1e-3){q=f;break}}
+    const l=G.dist(p,q);if(l<1e-9)return;const dx=(p.x-q.x)/l,dy=(p.y-q.y)/l,ne=G.nearestAnchorEdge(pc,p.x,p.y),on=ne&&ne.d<=near,ins=G.inside(fl,p.x,p.y);let d=0;
+    if(ins&&(full||on)){const h=G.lineHits(pc,p,{x:p.x+dx,y:p.y+dy}).filter(h=>h.u>-1e-6)[0];if(!h)return;if(!full&&h.u>near*4)return;d=h.u+.5}else if(on)d=.5;
+    if(!d||d>big)return;const X={x:p.x+dx*d,y:p.y+dy*d},i=end?R.length-1:0,j=end?i-1:1,ki=end?'hi':'ho',kj=end?'ho':'hi';
+    /* まっすぐな線なら端の点を動かすだけ、カーブなら先にまっすぐな線を足す */if(!R[i][ki]&&!R[j][kj]){R[i].x=X.x;R[i].y=X.y}else{delete R[i][end?'ho':'hi'];end?R.push(X):R.unshift(X)}};
+  one(0);one(1);return R};
+/* 切る線 L（パーツの座標）が pc を横切っている区間：[{a,b,m}]（a,b＝交点、m＝区間の途中の点） */
+G.cutSpans=(pc,L)=>{const H=G.pathHits(pc,L),fl=G.flat(pc.pts),out=[];for(let i=0;i<H.length-1;i++){const a=H[i],b=H[i+1];let m=null;for(const f of [.5,.3,.7]){const o=a.ord+(b.ord-a.ord)*f,e=Math.min(L.length-2,Math.floor(o)),q=G.ptAt(L,e,o-e);if(!G.inside(fl,q.x,q.y)){m=null;break}const ne=G.nearestAnchorEdge(pc,q.x,q.y);if(!m||ne.d>m.d)m={x:q.x,y:q.y,d:ne.d}}if(m&&m.d>.02)out.push({a,b,m})}return out};
 G.flatten=pc=>{if(!G.hasCurve(pc.pts))return;const f=[];const n=pc.pts.length;for(let e=0;e<n;e++){const sp=G.segPts(pc.pts,e);sp.forEach((q,i)=>f.push(i===0?{id:pc.pts[e].id,x:q.x,y:q.y}:G.P(q.x,q.y)))}pc.pts=f};
 G.transform=(pc,fn,lin)=>{const b=G.bbox(G.flat(pc.pts)),c={x:b.cx,y:b.cy};for(const p of pc.pts){const q=fn(p.x-c.x,p.y-c.y);p.x=q.x+c.x;p.y=q.y+c.y;if(p.hi)p.hi=lin(p.hi);if(p.ho)p.ho=lin(p.ho)}
   for(const l of pc.lines||[])for(const k of ['a','b']){const q=fn(l[k].x-c.x,l[k].y-c.y);l[k]={x:q.x+c.x,y:q.y+c.y}}

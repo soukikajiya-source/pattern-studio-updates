@@ -51,6 +51,7 @@ const pick=(t)=>{const app=window.__ps&&window.__ps.app,E=PS.editor;if(!app||!E)
     const hk=E.hitKind?E.hitKind(t,lastQ):null;if(tool==='select'){if(hk==='pt'||c('.pt,.hd,.ctr,.ctr2'))return alt?C.arrowBdup:C.arrowBpt;if(hk==='eh')return alt?C.arrowBdup:C.arrowBed;if(c('.pc,.eh,.ilh,.ish,.glh,.gl,.memo,.bth,.prh,.sth,.nth,.smh,.sm'))return alt?C.arrowBdup:C.arrowBobj;return C.arrowB}
     if(hk==='hd')return C.arrowWhd;if(hk==='pt'||c('.ctr,.ctr2'))return alt?C.arrowWhd:C.arrowWpt;if(hk==='eh')return alt?C.arrowWdup:C.arrowWpath;if(c('.pc'))return alt?C.arrowWdup:C.arrowWobj;return C.arrowW}
   if(tool==='pen')return E.isPen&&E.isPen()?C.penDraw:C.pen;
+  if(E.cutting&&E.cutting())return C.penDraw;
   if(tool==='text'){if(c('.memo'))return C.text;const ep=lastQ&&E.txEdgeAt?E.txEdgeAt(lastQ):null;if(ep)return ep.P.kind==='line'&&ep.P.open?C.textPath:C.textArea;return C.textNew}
   /* イラレと同じ：回転・拡大縮小・リフレクトはふだん細い十字、ドラッグ中だけ形が変わる */if(['rotate','scale','reflect','slant'].includes(tool))return C.cross;
   if(tool==='zoom')return alt?C.zoomOut:C.zoomIn;if(tool==='hand')return down?C.handDown:C.hand;
