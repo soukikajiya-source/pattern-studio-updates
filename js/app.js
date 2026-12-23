@@ -16,11 +16,11 @@ const GROUPS={select:['select','ptrans'],rect:['rect','rrect','ellipse','poly','
 const TOOLX=[['ellipse','楕円','L'],['measure','計測（ドラッグで距離と角度）',''],['pjoin','パターン修正（パーツ・ガイド・内部線の辺を突き合わせ）',''],['bhole','ボタンホール（ボタンを長押しで出る）',''],['lentool','レングス（長さを見る・数字で変える）',''],['lenlab','長さラベル（自動で更新）',''],['arealab','面積ラベル（自動で更新）',''],['dim','寸法線',''],['notchN','数値で合印（距離・本数）',''],['slant','スラント（線を水平／垂直に）',''],['hline','ハンドルライン（ハンドルの向きに線）',''],['cmt','矢印コメント',''],['pnum','部品番号',''],['grect','ガイド（長方形）',''],['gell','ガイド（楕円）',''],['fsew','自由縫製（範囲を点で指定）','⇧M'],['ptrans','型紙の変形（まとめて拡大・回転）','⇧A'],['poly','多角形','⇧H'],['trace','トレース（内部線からパーツを作る）','⇧I'],['irect','内部の長方形','⇧G'],['iell','内部の楕円','⇧L'],['ipoly','内部の多角形',''],['seg','セグメント','\\'],['aadd','アンカーポイントの追加（線の分割）','+'],['adel','アンカーポイントの削除','-'],['aconv','アンカーポイントの切り替え','⇧C'],['lasso','なげなわ（自由な形で点を囲んで選ぶ）','Q'],['smooth','スムーズ（なぞって線をなめらかに）',''],['peras','パス消しゴム（なぞった所の線を消す）',''],['joinT','連結ツール（1本目→2本目をクリックでつなぐ）',''],['rrect','角丸長方形',''],['star','スター',''],['knifef','ナイフ（ドラッグでパーツを切り分ける）',''],['reflect','リフレクト（反転）','O'],['scissors','はさみ（パーツを2枚に切る）','C']];
 const TL=[...TOOLS.filter(Boolean),...TOOLX];
 const DEFK={};
-const TOOLS3=[['grab','選択・移動','Q'],['move3','3D移動（ギズモ）',''],['rot3','3D回転','E'],['scl3','3D拡大縮小',''],['arr','配置点','A'],['pin','ピン','W'],0,['sew','縫製','N'],['msew','複数縫製','⇧N'],0,['dart','ダーツ','D'],['tuck','タック','T'],['tack','タック止め','K'],['iron','アイロン','I'],['pen3','3Dペン（布に線を描く）','P'],['gfx3','プリントを動かす（3D）','⇧G'],['btn3','付属品を付ける（3D）','B'],['meas3','服の寸法を測る','M'],['pose3','ポーズ（関節をドラッグ）','']];
+const TOOLS3=[['grab','選択・移動','Q'],['move3','3D移動（ギズモ）',''],['rot3','3D回転','E'],['scl3','3D拡大縮小',''],['arr','配置点','A'],['pin','ピン','W'],0,['sew','縫製','N'],['msew','複数縫製','⇧N'],0,['dart','ダーツ','D'],['tuck','タック','T'],['tack','タック止め','K'],['iron','アイロン','I'],['pen3','3Dペン（どこにでも線を描く）','P'],['gfx3','プリントを動かす（3D）','⇧G'],['btn3','付属品を付ける（3D）','B'],['meas3','服の寸法を測る','M'],['pose3','ポーズ（関節をドラッグ）','']];
 const TL3=TOOLS3.filter(Boolean);const TOOLS0=TOOLS.slice();{const O=(store.get('opt',{})||{}).tbOrder;if(Array.isArray(O)){const by=new Map(TOOLS.filter(Boolean).map(t=>[t[0],t]));if(O.filter(Boolean).length===by.size&&O.every(k=>!k||by.has(k)))TOOLS.splice(0,TOOLS.length,...O.map(k=>k?by.get(k):0))}}
 TL.forEach(t=>DEFK['2:'+t[0]]=t[2]||'');TL3.forEach(t=>DEFK['3:'+t[0]]=t[2]||'');
 /* 自分で決めたキー（'' はキーなし）。⇧⌘⌥⌃ の組み合わせもOK（js/keys.js） */const kv=v=>{v=String(v);return v.length===1?v.toUpperCase():v};const applyKeys=K=>{K=K||{};TL.forEach(t=>{const v=K['2:'+t[0]];t[2]=v!=null?kv(v):DEFK['2:'+t[0]]});TL3.forEach(t=>{const v=K['3:'+t[0]];t[2]=v!=null?kv(v):DEFK['3:'+t[0]]})};applyKeys((store.get('opt',{})||{}).keys);
-const HINTS3={pose3:'ポーズ：肩・ひじ・股関節・ひざの丸をドラッグして、その関節を曲げます（服を着たままでも動かせます）',gfx3:'プリントを動かす：3Dの服の上でプリント（ロゴ・画像）をドラッグすると、その位置へ動きます。2Dの型紙にも同じ位置で反映されます（マーベラスのグラフィック移動と同じ）',meas3:'服の寸法を測る：布（または体）の上を順にクリック → 点をつないだ長さを表示。C で輪にして周囲（胴回り・袖口など）を測る。布が動いても点は布に付いていく。Esc でやり直し',pen3:'3Dペン（2Dのペンと同じ）：布か体の上をクリックでアンカー・押したままドラッグでカーブ。最初の点で閉じる／Enterで終わり。布の上の線は型紙の線に、体の上の閉じた形は型紙に（Option＋ドラッグでフリーハンド）',move3:'布をクリックして選ぶ→矢印で軸ごとに移動・中央の丸で自由に移動（Shiftで一番動いた軸だけ）・輪で回転・Altで複製。右クリックで数値入力・最後に置いた位置へ戻す・前後左右へ自動配置',btn3:'付属品を付ける：布の上をクリックでボタン・スナップ・ホックなどを付けます（2Dの型紙にも自動で印が付きます）。右上の付属品ライブラリから布の上へドラッグしても置けます。Alt＋クリックで向かいの前立てにボタンホールも付けます',rot3:'3D回転：輪をドラッグで軸ごとに回す・布を直接ドラッグで縦軸まわりに回す（Shiftで15°ずつ）。右クリックで90°回転・数値で回転・体の表面に合わせる',scl3:'3D拡大縮小：四角をドラッグでその軸だけ・中央の四角で縦横同じ（Shiftでも均等）。−側へ引くと反転。離すと型紙も同じ倍率になり、着せ直します',arr:'布をクリックして選んでから、体の上の置きたい場所をクリック（その場所に、体に向けて置き直します）',grab:'右ドラッグ 回転・左ドラッグ 移動・ホイール 拡大・⇧クリック ピン',pin:'布をクリックでピン留め／解除（ピンの点は動かなくなります）',
+const HINTS3={pose3:'ポーズ：肩・ひじ・股関節・ひざの丸をドラッグして、その関節を曲げます（服を着たままでも動かせます）',gfx3:'プリントを動かす：3Dの服の上でプリント（ロゴ・画像）をドラッグすると、その位置へ動きます。2Dの型紙にも同じ位置で反映されます（マーベラスのグラフィック移動と同じ）',meas3:'服の寸法を測る：布（または体）の上を順にクリック → 点をつないだ長さを表示。C で輪にして周囲（胴回り・袖口など）を測る。布が動いても点は布に付いていく。Esc でやり直し',pen3:'3Dペン：布・体・何もない所のどこにでも描けます。右上のバーで「手描き」「点で描く」「消す」を切り替え。布の上の線は型紙の線に、閉じた形は型紙に、そのほかは3Dの線として残ります（Option＋ドラッグでも手描き）',move3:'布をクリックして選ぶ→矢印で軸ごとに移動・中央の丸で自由に移動（Shiftで一番動いた軸だけ）・輪で回転・Altで複製。右クリックで数値入力・最後に置いた位置へ戻す・前後左右へ自動配置',btn3:'付属品を付ける：布の上をクリックでボタン・スナップ・ホックなどを付けます（2Dの型紙にも自動で印が付きます）。右上の付属品ライブラリから布の上へドラッグしても置けます。Alt＋クリックで向かいの前立てにボタンホールも付けます',rot3:'3D回転：輪をドラッグで軸ごとに回す・布を直接ドラッグで縦軸まわりに回す（Shiftで15°ずつ）。右クリックで90°回転・数値で回転・体の表面に合わせる',scl3:'3D拡大縮小：四角をドラッグでその軸だけ・中央の四角で縦横同じ（Shiftでも均等）。−側へ引くと反転。離すと型紙も同じ倍率になり、着せ直します',arr:'布をクリックして選んでから、体の上の置きたい場所をクリック（その場所に、体に向けて置き直します）',grab:'右ドラッグ 回転・左ドラッグ 移動・ホイール 拡大・⇧クリック ピン',pin:'布をクリックでピン留め／解除（ピンの点は動かなくなります）',
   sew:'布のふち（1本目）→ もう一方のふち（2本目）をクリックで縫い合わせ。Shift＋クリックで何本でも選んで複数縫製（相手側も同じように選んで Enter）',msew:'複数縫製（マーベラス式）：縫いたい線をクリックした順につなぎます（クリックした所に近い端から縫う向き）→ Enter → 相手側の線も同じように順にクリック → Enter',
   dart:'布のふちをクリック → 位置（左右・ずらす cm）・幅・長さを決めてダーツを入れる',tuck:'布のふちをクリック → 位置（左右・ずらす cm）・幅・長さ・倒す向き（左／右）を決めてタックを入れる',tack:'布の2か所を順にクリックすると、その2点を縫い止めます（タック止め）',iron:'布の上をドラッグしてアイロンがけ（しわを伸ばして押さえる）・ブラシの大きさは2D側のプロパティ'};
 const ICON={"gpen":"<path d=\"M5 19L9 9l6-3-3 6z\"/><path d=\"M14 16h6M17 13v6\" stroke=\"#3fd0ff\"/>","grect":"<rect x=\"4\" y=\"6\" width=\"16\" height=\"12\" stroke=\"#3fd0ff\" stroke-dasharray=\"2.5 1.8\"/>","gell":"<ellipse cx=\"12\" cy=\"12\" rx=\"8\" ry=\"6\" stroke=\"#3fd0ff\" stroke-dasharray=\"2.5 1.8\"/>","gfx3":"<rect x=\"6\" y=\"7\" width=\"9\" height=\"7\" rx=\"1\"/><path d=\"M8 12l2-2 2 2 1-1 2 2\"/><path d=\"M17 15l4 4M21 15v4h-4\"/>","joinT":"<path d=\"M3 17c4 1 6-2 8.5-5\"/><path d=\"M21 7c-4-1-6 2-8.5 5\"/><path d=\"M10 9l4 6\" stroke-dasharray=\"1.5 1.5\"/>","lasso":"<path d=\"M6 15c-3-3-1-9 6-9s8 5 5 8-8 2-9 0\"/><path d=\"M8 14c-1 2 0 5 2 6\"/>","pencil":"<path d=\"M4 20l1-4L16 5l3 3L8 19z\"/><path d=\"M14 7l3 3\"/>","smooth":"<path d=\"M4 20l1-4L16 5l3 3L8 19z\"/><path d=\"M3 9c2-2 4 2 6 0\"/>","peras":"<path d=\"M4 20l1-4L16 5l3 3L8 19z\"/><path d=\"M14 18h6\"/>","eraser":"<path d=\"M9 19l-5-5 9-9 7 7-7 7z\"/><path d=\"M9 19h11M7 11l6 6\"/>","rrect":"<rect x=\"4\" y=\"6\" width=\"16\" height=\"12\" rx=\"4\"/>","star":"<path d=\"M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z\"/>","eyedrop":"<path d=\"M5 19l1-4 8-8 3 3-8 8z\"/><path d=\"M13 6l2-2a2 2 0 013 3l-2 2\"/>","knifef":"<path d=\"M4 20L18 6c2-2 3 0 2 1L7 20z\"/>","fsew":"<path d=\"M4.5 3.5v17M19.5 3.5v17\"/><circle cx=\"4.5\" cy=\"8\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"4.5\" cy=\"16\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.5\" cy=\"8\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.5\" cy=\"16\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M8 12h8\" stroke-dasharray=\"1.6 1.6\"/>","esew":"<path d=\"M4.5 3.5v17M19.5 3.5v17\"/><path d=\"M8 12h7.5\"/><path d=\"M13 9.5l2.5 2.5-2.5 2.5\"/><circle cx=\"4.5\" cy=\"6\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.5\" cy=\"18\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/>","ptrans":"<rect x=\"5\" y=\"5\" width=\"12\" height=\"12\" stroke-dasharray=\"2 1.6\"/><rect x=\"3.5\" y=\"3.5\" width=\"3\" height=\"3\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"15.5\" y=\"15.5\" width=\"3\" height=\"3\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M19 7.5a5 5 0 0 1 1.5 4\"/><path d=\"M20.8 9.5l-.3 2.3-2-1\"/>","poly":"<path d=\"M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5z\"/>","trace":"<rect x=\"3.5\" y=\"3.5\" width=\"10\" height=\"10\" stroke-dasharray=\"2 1.6\"/><rect x=\"10.5\" y=\"10.5\" width=\"10\" height=\"10\"/><path d=\"M8.5 8.5l5 5\"/>","text":"<path d=\"M5 5.5h14M12 5.5V19M9.5 19h5\"/>","select":"<path d=\"M6 3.5l12 8.2-5.3 1.1 3.2 6.1-2.3 1.2-3.2-6.1L6.4 17.8z\" fill=\"currentColor\" stroke=\"none\"/>",
@@ -498,16 +498,16 @@ const isExpr=v=>{const s=exprNorm(v);return /[\d.)a-z"]\s*[-+*/]\s*[-+\d(.]/i.te
 /* イラレと同じ相対入力：「*2」「/2」「+5」と打つと、欄に入っていた値に対して計算（-5 はふつうのマイナスの数） */
 const exprRel=(inp,str)=>{const s=exprNorm(str);if(!/^[*/+]/.test(s))return str;const pv=inp.dataset.prev;if(pv==null||pv===''||isExpr(pv)&&!/^-?[\d.]+\s*[a-z"]*$/i.test(pv.trim()))return str;return '('+pv+')'+s};
 /* すべての数値欄を計算式が打てる欄にする（↑↓で増減も残す） */
-function exprInputs(root){for(const inp of (root||document).querySelectorAll('input[type=number]')){inp.type='text';inp.inputMode='decimal';inp.dataset.num='1'}}
+function exprInputs(root){for(const inp of (root||document).querySelectorAll('input[type=number]')){inp.type='text';if(!inp.dataset.kp)inp.inputMode='decimal';inp.dataset.num='1'}}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=number]'))exprInputs(n.parentNode);else if(n.querySelector&&n.querySelector('input[type=number]'))exprInputs(n)}}).observe(document.documentElement,{childList:true,subtree:true});
 setTimeout(()=>exprInputs(document),0);
-const exprIn=inp=>inp&&inp.tagName==='INPUT'&&(inp.type==='text'||inp.type==='number')&&(inp.dataset.num||inp.dataset.u||inp.inputMode==='decimal'||inp.inputMode==='numeric'||(inp.closest('.row,.cbar,.dlg,.nu')&&/^\s*-?\d*\.?\d+\s*$/.test(inp.dataset.prev||'')));/* 名前やメモの欄（「2-1」など）は計算しない */
+const exprIn=inp=>inp&&inp.tagName==='INPUT'&&(inp.type==='text'||inp.type==='number')&&(inp.dataset.num||inp.dataset.u||inp.dataset.kp||inp.inputMode==='decimal'||inp.inputMode==='numeric'||(inp.closest('.row,.cbar,.dlg,.nu')&&/^\s*-?\d*\.?\d+\s*$/.test(inp.dataset.prev||'')));/* 名前やメモの欄（「2-1」など）は計算しない */
 /* 欄に入ったときの値を覚えておく（相対入力と、式がまちがっていたときに戻す用） */
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&(t.type==='text'||t.type==='number'))t.dataset.prev=t.value},true);
 const exprFix=inp=>{if(!exprIn(inp))return;const raw=inp.value;if(!isExpr(raw))return;const str=exprRel(inp,raw);
   if(inp.dataset.u){const v=app.parseL(str);if(v!=null){inp.value=app.fmtN(v,4)+' '+UL[app.unit()];inp.dataset.prev=inp.value}else toast('計算できない式です：例 50+2・120/4・5mm+2cm');return}
   const v=app.evalExpr(str);if(v!=null){inp.value=+v.toFixed(4);inp.dataset.prev=inp.value}else if(inp.dataset.num)toast('計算できない式です：例 50+2・120/4・(10+5)*2')};
-app.exprFix=exprFix;
+app.exprFix=exprFix;/* iPad の数字キー（js/touch.js）が途中の答えを出すのに使う */PS.exprPeek=inp=>{const str=exprRel(inp,inp.value);if(inp.dataset.u){const v=app.parseL(str);return v==null?null:app.fmtN(v,2)+' '+UL[app.unit()]}const v=app.evalExpr(str);return v==null?null:String(+v.toFixed(4))};
 document.addEventListener('change',e=>exprFix(e.target),true);
 /* 数値欄の増減（イラレと同じ：↑↓ で 1、⇧ で 10。▲▼ ボタンも同じ） */
 const numStep=(t,dir,big)=>{const k=big?10:1,mn=t.getAttribute('min'),mx=t.getAttribute('max'),st0=+(t.getAttribute('step'))||1,small=mn!=null&&mx!=null&&mn!==''&&mx!==''&&(+mx- +mn)<=5,st=small?st0:1;
@@ -521,7 +521,7 @@ app.parseL=str=>{if(str==null)return null;if(isExpr(str)){/* 計算式は「打�
 const unitize=root=>{if(!root)return;const u=app.unit(),L=UL[u];for(const inp of root.querySelectorAll('input[type=number],input[data-num]')){if(inp.dataset.u)continue;
   const row=inp.closest('.row'),lab=row&&row.querySelector('label'),sp=inp.parentNode.querySelector(':scope>span:not(.spw)');
   const byLab=lab&&/\(cm\)|（cm）/.test(lab.textContent),bySp=sp&&sp.textContent.trim()==='cm';if(!byLab&&!bySp)continue;
-  const v=inp.value===''?null:+inp.value;inp.type='text';inp.inputMode='decimal';inp.dataset.u='1';inp.value=v==null?'':app.fmtN(v,4)+' '+L;/* 小数点以下を勝手に丸めない（1.25 は 1.25 のまま） */inp.title=`${L} で入力（5mm・2cm・1in のように単位を付けても入力できます）`;
+  const v=inp.value===''?null:+inp.value;inp.type='text';if(!inp.dataset.kp)inp.inputMode='decimal';inp.dataset.u='1';inp.value=v==null?'':app.fmtN(v,4)+' '+L;/* 小数点以下を勝手に丸めない（1.25 は 1.25 のまま） */inp.title=`${L} で入力（5mm・2cm・1in のように単位を付けても入力できます）`;
   /* イラレと同じく単位は欄の中に（10 cm） */if(byLab)lab.textContent=lab.textContent.replace(/\s*(\(cm\)|（cm）)/,'');if(bySp)sp.remove()}};
 app.unitize=unitize;
 const rng=(k,label,min,max,step,val,unit)=>`<div class="row"><label for="f-${k}">${label}</label><div class="nu nur"><input type="range" class="nr" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+val).toFixed(4)}" aria-label="${label}" tabindex="-1"><input type="number" id="f-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+val).toFixed(4)}"><span>${unit.trim()}</span></div></div>`;
@@ -2424,7 +2424,7 @@ setTimeout(()=>{const g=document.getElementById('gl');if(g)g.dataset.tool3=app.t
 app.keyTools=()=>({TL,TL3,DEFK});
 app.keyTool=(ids2,ids3,e)=>{if(location.hash==='#avatar')return false;if(over==='3d'){if(!ids3.length)return false;setTool3(ids3[0]);return true}if(!ids2.length)return false;if(e.repeat)return true;const t=ids2[0];if(app.tool!==t)app._spring={code:e.code,from:app.tool,at:performance.now()};setTool(t);return true};
 app.keysChanged=()=>{applyKeys(app.opt.keys);drawPal();drawPal3()};
-const setTool3=t=>{if(bz3&&t!=='pen3')bzCancel();app.tool3=t;if(typeof trimPal!=='undefined')trimPal.style.display=t==='btn3'?'':'none';arrDots(t==='arr');{const g=document.getElementById('gl');if(g)g.dataset.tool3=t}setTimeout(()=>E.render());tackA=null;app.pending=null;app.multi=null;document.querySelectorAll('#tools3 .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool3===t));$('#help3').textContent=HINTS3[t];canvas.style.cursor=t==='grab'?'':t==='iron'?'cell':'crosshair';hoverSide=null;app.panel();E.render();updateHi()};app.setTool3=setTool3;
+const setTool3=t=>{if(bz3&&t!=='pen3')bzCancel();app.tool3=t;if(typeof trimPal!=='undefined')trimPal.style.display=t==='btn3'?'':'none';arrDots(t==='arr');{const g=document.getElementById('gl');if(g)g.dataset.tool3=t}setTimeout(()=>E.render());tackA=null;app.pending=null;app.multi=null;document.querySelectorAll('#tools3 .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool3===t));$('#help3').textContent=HINTS3[t];canvas.style.cursor=t==='grab'?'':t==='iron'?'cell':'crosshair';hoverSide=null;app.panel();E.render();updateHi();penUI()};app.setTool3=setTool3;
 app._helpSrc={TL,TOOLS3,HINTS,setTool3:t=>setTool3(t)};
 $('#tools3').onclick=e=>{const b=e.target.closest('[data-tool3]');if(b)setTool3(b.dataset.tool3)};
 /* 3Dでクリックした布の点 → 型紙のどの辺か */
@@ -2455,7 +2455,7 @@ const selLn=[];function buildSel(sel){for(const o of selLn){scene.remove(o);o.ge
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(B.length*3),3));const o=new THREE.LineLoop(g,new THREE.LineBasicMaterial({color:se?0xffd000:on?0xfff3b0:0x1a1a1a,transparent:true,opacity:se?1:.8}));o.userData.idx=B.map(b=>b.i);o.userData.S=S;o.renderOrder=6;o.frustumCulled=false;scene.add(o);selLn.push(o);if(se){/* 線を太く見せるため、ふちに点も並べる */const pt=new THREE.Points(g,new THREE.PointsMaterial({color:0xffd000,size:3.2,sizeAttenuation:false}));pt.userData=o.userData;pt.userData.skip=1;pt.renderOrder=6;pt.frustumCulled=false;scene.add(pt);selLn.push(pt)}}drawSel()}
 function drawSel(){if(!S)return;for(const o of selLn){if(o.userData.skip&&o.isPoints)continue;const a=o.geometry.attributes.position,idx=o.userData.idx;if(o.userData.S!==S){o.visible=false;continue}for(let k=0;k<idx.length;k++){const i=idx[k];a.array[k*3]=S.x[i];a.array[k*3+1]=S.y[i];a.array[k*3+2]=S.z[i]}a.needsUpdate=true}}
 app.onSel=()=>{updateHi();glow();seamCol();if(S&&!playing)updateMeshes()};
-{const v=$('#v3mode');if(v){v.value=V3M;v.onchange=()=>{app.view3(v.value);v.blur()}}}
+{const v=$('#v3mode');if(v){/* V3M はこの後で決まるので、設定から直接読む（読めないと欄が空白になる） */v.value=(app.opt&&app.opt.v3m)||'normal';v.onchange=()=>{app.view3(v.value);v.blur()}}}
 /* ---------- 3D の表示モード：通常・ワイヤーフレーム・X線（体が透ける）・シルエット（色と輪郭だけ） ---------- */
 var V3M=(app.opt&&app.opt.v3m)||'normal',silMat=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),bodySilMat=new THREE.MeshBasicMaterial({color:0xd9d9d9}),hairSilMat=new THREE.MeshBasicMaterial({color:0xb4b4b4,side:THREE.DoubleSide});
 function bodyView(){if(typeof bodyMat==='undefined')return;const x=V3M==='xray',sil=V3M==='sil';if(bodyMat.transparent!==x){bodyMat.transparent=x;bodyMat.depthWrite=!x;bodyMat.needsUpdate=true}bodyMat.opacity=x?.22:1;
@@ -2553,7 +2553,7 @@ function dartDlg3(kind,q){const P=q.P,isD=kind==='dart',k3=S.pieces.findIndex(p=
       app.select({type:'seam',s:one.r.id});app.hint&&app.hint(`${isD?'ダーツ':'タック'}を${n}本入れました（幅 ${w} cm・長さ ${d} cm）`);return true});
     if(!window.__noToast){Object.assign(app.opt,isD?{dartW:w,dartD:d}:{tuckW:w,tuckD:d},{dart3Pos:v.pos,dart3Off:v.off},isD?{}:{tuck3Dir:v.dir});store.set('opt',app.opt)}},{any:1})}
 const ndcOf=e=>{const r=canvasRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)};
-stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas||page!=='work')return;if(foldDown(e)){e.stopPropagation();e.preventDefault();return}if(gizDown(e)){e.stopPropagation();e.preventDefault();return}
+stage.addEventListener('pointerdown',e=>{if(app.tool3==='pen3'&&e.button===0&&e.target===canvas&&page==='work'){if(penDown(e)){e.stopPropagation();e.preventDefault()}return}if(e.button!==0||!S||e.target!==canvas||page!=='work')return;if(foldDown(e)){e.stopPropagation();e.preventDefault();return}if(gizDown(e)){e.stopPropagation();e.preventDefault();return}
   if(app.tool3==='btn3'){const h=pick(e);e.stopPropagation();e.preventDefault();if(!h){toast('布の上をクリックしてください');return}trimAt(h.i,null,e.altKey);return}
   if(app.tool3==='gfx3'){/* 3Dでプリントをつかんで動かす */const h=pick(e);if(!h){return}const p=S.pieces[S.pid[h.i]],P=piece(p.pc.id);if(!P){return}const lx=S.PX[h.i],ly=S.PY[h.i];
     const R=(P.prints||[]).slice().reverse().find(r=>{const a=-(r.rot||0)*Math.PI/180,dx=lx-r.x,dy=ly-r.y,u=dx*Math.cos(a)-dy*Math.sin(a),v=dx*Math.sin(a)+dy*Math.cos(a);return Math.abs(u)<=r.w/2+1&&Math.abs(v)<=r.h/2+1});
@@ -2561,8 +2561,6 @@ stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas|
     const mv=ev=>{const h2=pick(ev);if(!h2||S.pieces[S.pid[h2.i]]!==p)return;R.x=+(S.PX[h2.i]+o.x).toFixed(2);R.y=+(S.PY[h2.i]+o.y).toFixed(2);moved=true;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(p.mesh)p.mesh.material=matFor(P);E.render()})};
     const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);controls.enabled=true;if(moved)app.commit(snap,true);app.panel()};addEventListener('pointermove',mv);addEventListener('pointerup',up);return}
   if(app.tool3==='meas3'){const h=pick(e);let pt=null;if(h)pt={i:h.i};else if(bodyMesh){ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];if(hb)pt={p:hb.point.clone()}}if(pt){M3.pts.push(pt);M3.closed=false;m3Draw()}e.stopPropagation();e.preventDefault();return}
-  if(app.tool3==='pen3'&&!e.altKey&&bzDown(e)){e.stopPropagation();e.preventDefault();return}
-  if(app.tool3==='pen3'){const h0=S&&pick(e);if(!h0){/* 体の上に描く → 閉じた形を型紙にする */if(!bodyMesh)return;ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];if(!hb)return;pen3={av:true,w:[hb.point.clone()]};controls.enabled=false;canvas.setPointerCapture(e.pointerId);pen3Draw();e.stopPropagation();e.preventDefault();return}const p=S.pieces[S.pid[h0.i]];pen3={p,pts:[{x:S.PX[h0.i],y:S.PY[h0.i]}],w:[h0.point.clone()]};controls.enabled=false;canvas.setPointerCapture(e.pointerId);pen3Draw();e.stopPropagation();e.preventDefault();return}
   if(app.tool3==='arr'){const h0=pick(e);const P0=app.sel&&app.sel.p&&piece(app.sel.p);if(h0){const p=S.pieces[S.pid[h0.i]];app.select({type:'piece',p:p.pc.id});$('#help3').textContent=`「${p.pc.name}」を選びました。体の上の置きたい場所をクリック`;e.stopPropagation();e.preventDefault();return}
     {const d=arrPick(e);if(d){if(!P0){toast('先に置きたいパーツ（布か2Dの型紙）をクリックで選んでください');e.stopPropagation();e.preventDefault();return}arrangeAt(P0,d.userData.hit);e.stopPropagation();e.preventDefault();return}}
     if(P0&&bodyMesh){ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];if(hb){arrangeAt(P0,hb);e.stopPropagation();e.preventDefault();return}}return}
@@ -2602,14 +2600,14 @@ stage.addEventListener('pointerdown',e=>{if(e.button!==0||!S||e.target!==canvas|
   grabbing=true;controls.enabled=false;canvas.setPointerCapture(e.pointerId);const n=new THREE.Vector3();camera.getWorldDirection(n);plane.setFromNormalAndCoplanarPoint(n,new THREE.Vector3(S.x[h.i],S.y[h.i],S.z[h.i]));
   S.grab={i:h.i,x:S.x[h.i],y:S.y[h.i],z:S.z[h.i],w0:S.w[h.i]};S.w[h.i]=0;S.settled=false;S.wake=S.t},true);
 canvas.addEventListener('pointermove',e=>{pinMouse={x:e.clientX,y:e.clientY};if(S&&S.pins.size)drawPinHot()});canvas.addEventListener('pointerleave',()=>{pinMouse=null;drawPinHot()});
-canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;if(!e.buttons&&gizHover(e))return;if(!e.buttons){const h=pick(e),pid=h?S.pieces[S.pid[h.i]].pc.id:null,gp=app.tool3==='grab'&&playing?null:pid;/* シミュレーション中の Q はマウスを乗せても光らせない */if(gp!==hoverPid){hoverPid=gp;glow()}let on=pid?'p':'';if(arrG){const d=arrPick(e);if(d!==arrHov){if(arrHov){arrHov.scale.setScalar(1);arrHov.material.color.set(0x2f7bff)}arrHov=d;if(d){d.scale.setScalar(1.6);d.material.color.set(0x7fb2ff)}}if(d)on='d'}if(canvas.dataset.on!==on)canvas.dataset.on=on}if(fdrag){foldMove(e);return}if(gdrag){gizMove(e);return}if(pdrag){ndcOf(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(pdrag.pl,q))return;const d=q.clone().sub(pdrag.last);if(e.shiftKey){d.x=0;d.z=0}else if(e.ctrlKey||e.metaKey){const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const k=-(e.movementY||0)*.003;d.copy(f.multiplyScalar(k))}pdrag.last.copy(q);pdrag.tot.add(d);move3(pdrag.P,{x:d.x,y:d.y,z:d.z});$('#help3').textContent=`移動 ${app.fmtL(pdrag.tot.length()*100,1)}`;return}if(pen3&&pen3.av){ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];if(hb&&hb.point.distanceTo(pen3.w[pen3.w.length-1])>.008){pen3.w.push(hb.point.clone());pen3Draw()}return}if(pen3){const h=pick(e);if(h&&S.pieces[S.pid[h.i]]===pen3.p){const q={x:S.PX[h.i],y:S.PY[h.i]},l=pen3.pts[pen3.pts.length-1];if(Math.hypot(q.x-l.x,q.y-l.y)>.8){pen3.pts.push(q);pen3.w.push(h.point.clone());pen3Draw()}}return}
+canvas.addEventListener('pointermove',e=>{if(!S||page!=='work')return;if(!e.buttons&&gizHover(e))return;if(!e.buttons){const h=pick(e),pid=h?S.pieces[S.pid[h.i]].pc.id:null,gp=app.tool3==='grab'&&playing?null:pid;/* シミュレーション中の Q はマウスを乗せても光らせない */if(gp!==hoverPid){hoverPid=gp;glow()}let on=pid?'p':'';if(arrG){const d=arrPick(e);if(d!==arrHov){if(arrHov){arrHov.scale.setScalar(1);arrHov.material.color.set(0x2f7bff)}arrHov=d;if(d){d.scale.setScalar(1.6);d.material.color.set(0x7fb2ff)}}if(d)on='d'}if(canvas.dataset.on!==on)canvas.dataset.on=on}if(fdrag){foldMove(e);return}if(gdrag){gizMove(e);return}if(pdrag){ndcOf(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(pdrag.pl,q))return;const d=q.clone().sub(pdrag.last);if(e.shiftKey){d.x=0;d.z=0}else if(e.ctrlKey||e.metaKey){const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const k=-(e.movementY||0)*.003;d.copy(f.multiplyScalar(k))}pdrag.last.copy(q);pdrag.tot.add(d);move3(pdrag.P,{x:d.x,y:d.y,z:d.z});$('#help3').textContent=`移動 ${app.fmtL(pdrag.tot.length()*100,1)}`;return}
   if(ironing){ndcOf(e);const hit=ray.intersectObjects(S.pieces.flatMap(p=>[p.mesh,p.back]).filter(m=>m&&m.visible),false)[0];ironing.pt=hit?hit.point.clone():null;if(hit&&hit.face)ironing.n=hit.face.normal.clone();return}
   if(grabbing&&S.grab){ndcOf(e);const q=new THREE.Vector3();if(ray.ray.intersectPlane(plane,q)){S.grab.x=q.x;S.grab.y=Math.max(.01,q.y);S.grab.z=q.z}return}
   if(['sew','msew'].includes(app.tool3)&&!e.buttons){const h=pick(e),q=h&&edgeAt(h.i),ns=q&&q.d<=Math.max(3,S.h*1.6)?G.edgeSide(q.P,q.e):null;
     if(JSON.stringify(ns)!==JSON.stringify(hoverSide)){hoverSide=ns;updateHi()}}});
 const endGrab=()=>{if(pdrag){const {P,tot,snap}=pdrag,pdragAlt=pdrag.alt;pdrag=null;controls.enabled=true;$('#help3').textContent=HINTS3[app.tool3]||'';if(tot.lengthSq()<1e-8)return;const key=P.flat3?'t3f':'t3';P.arrLast=key;const T=Object.assign({x:0,y:0,z:0,rx:0,ry:0,rz:0},P[key]||{});T.x=+(T.x+tot.x*100).toFixed(2);T.y=+(T.y+tot.y*100).toFixed(2);T.z=+(T.z+tot.z*100).toFixed(2);
   if(pdragAlt){/* Option(Alt)＋ドラッグで複製：元のパーツはそのまま、複製をドラッグ先に置く */const b=G.bbox(G.flat(P.pts)),Q=app.clonePiece(P,b.w+4,0);Q.name=P.name+' のコピー';Q[key]=T;P.rf=(P.rf||0)+1;app.st.pieces.push(Q);app.commit(snap,true);app.select({type:'piece',p:Q.id});toast(`「${P.name}」を複製しました`);return}
-  P[key]=T;app.commit(snap,false);return}if(pen3){pen3End();return}if(foldUp())return;if(gizUp())return;if(ironing){ironing=null;controls.enabled=true;return}if(!grabbing)return;grabbing=false;controls.enabled=true;if(S&&S.grab){S.w[S.grab.i]=S.pins.has(S.grab.i)?0:1;S.grab=null;S.wake=S.t}};
+  P[key]=T;app.commit(snap,false);return}if(foldUp())return;if(gizUp())return;if(ironing){ironing=null;controls.enabled=true;return}if(!grabbing)return;grabbing=false;controls.enabled=true;if(S&&S.grab){S.w[S.grab.i]=S.pins.has(S.grab.i)?0:1;S.grab=null;S.wake=S.t}};
 canvas.addEventListener('pointerup',endGrab);canvas.addEventListener('pointercancel',endGrab);
 
 /* ---------- 3Dの配置：矢印（移動）と輪（回転）・配置点 ---------- */
@@ -2942,7 +2940,7 @@ function route(){const home=location.hash==='#home';document.body.classList.togg
   const av=location.hash==='#avatar';page=av?'avatar':'work';$('#pg-work').classList.toggle('on',!av);$('#pg-avatar').classList.toggle('on',av);
   $('#nWork').classList.toggle('on',!av);$('#nAvatar').classList.toggle('on',av);
   const host=av?$('#avstage'):$('#pg-work');if(stage.parentNode!==host)host.insertBefore(stage,host.firstChild);
-  clothGroup.visible=!av;hiObj.forEach(o=>o.visible=!av);$('#ov3').style.display=av?'none':'';$('#tools3').style.display=av?'none':'';$('#help3').textContent=av?'右ドラッグで回転・左ドラッグで移動・ホイールで拡大':HINTS3[app.tool3];
+  clothGroup.visible=!av;skGroup.visible=!av;penUI();hiObj.forEach(o=>o.visible=!av);$('#ov3').style.display=av?'none':'';$('#tools3').style.display=av?'none':'';$('#help3').textContent=av?'右ドラッグで回転・左ドラッグで移動・ホイールで拡大':HINTS3[app.tool3];
   if(av){app.avPanel();$('#status').textContent='アバター編集'}else{app.panel();requestAnimationFrame(()=>{if(app.needFit&&$('#svg').clientWidth){app.needFit=false;E.fit()}E.render();resize()})}resize()}
 addEventListener('hashchange',route);
 
@@ -3066,59 +3064,139 @@ addEventListener('drop',async e=>{dropHint(e,false);const fs=[...(e.dataTransfer
 /* ---------- 平面モード（パーツを平らな板のまま体のまわりに置いて動かす） ---------- */
 app.setFlat=(ids,on)=>{const L=ids?ids.map(piece).filter(Boolean):app.st.pieces;if(!L.length)return;app.apply(()=>{for(const P of L){if(on){/* 平面に戻す：最後に平面で並べ直していなければ、最後に体のまわりに配置した場所へ平らに置く */if(P.arrLast!=='t3f'&&F&&F.M&&!P.fresh3)try{P.t3f=C.arrT3f(P,F)}catch(e){}P.flat3=true}else{/* 平面での並びは t3f に残す：次に「平面に配置」したら最後の並びに戻る */delete P.flat3;delete P.fresh3;P.rf=(P.rf||0)+1}}return true});
   const any=app.st.pieces.some(P=>P.flat3);$('#tFlat').classList.toggle('on',any);toast(on?(ids?'平面にしました。ドラッグで動かせます（V または G）':'すべてのパーツを平面にしました。1枚ずつドラッグで動かし、終わったら「着せる」'):(ids?'体に着せ直します':'すべてのパーツを体に着せ直します'))};
-/* ---------- 3Dペン：布の上に描いた線を、型紙の内部線にする ---------- */
-let pen3=null,pdrag=null;const pen3Line=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffb84d,depthTest:false}));pen3Line.renderOrder=12;scene.add(pen3Line);
-function pen3Draw(){const a=new Float32Array(pen3.w.length*3);pen3.w.forEach((v,i)=>a.set([v.x,v.y,v.z],i*3));pen3Line.geometry.dispose();pen3Line.geometry=new THREE.BufferGeometry();pen3Line.geometry.setAttribute('position',new THREE.BufferAttribute(a,3));pen3Line.visible=true}
-function pen3End(){const d=pen3;pen3=null;controls.enabled=true;pen3Line.visible=false;if(d.av){pen3Avatar(d.w);return}const P=piece(d.p.pc.id);if(!P||d.pts.length<2){toast('布の上をドラッグして線を描いてください');return}
-  let pts=d.pts;if(pts.length>2){const keep=[pts[0]];const rec=(i,j)=>{let m=-1,md=.4;for(let k=i+1;k<j;k++){const q=G.proj(pts[i],pts[j],pts[k].x,pts[k].y);if(q.d>md){md=q.d;m=k}}if(m>0){rec(i,m);keep.push(pts[m]);rec(m,j)}};rec(0,pts.length-1);keep.push(pts[pts.length-1]);pts=keep.sort((a,b)=>d.pts.indexOf(a)-d.pts.indexOf(b))}
-  app.apply(()=>{const L=P.lines||(P.lines=[]);for(let i=0;i<pts.length-1;i++)L.push({id:G.uid('l'),kind:'internal',a:{x:+pts[i].x.toFixed(2),y:+pts[i].y.toFixed(2)},b:{x:+pts[i+1].x.toFixed(2),y:+pts[i+1].y.toFixed(2)}});app.select({type:'piece',p:P.id});return true});toast(`「${P.name}」に内部線を ${pts.length-1} 本描きました`)}
-/* 3Dペン（2Dのペンと同じ描き方）：布か体の上をクリックでアンカー、押したままドラッグでカーブ（ハンドル）。
-   最初のアンカーをクリックで閉じる・Enter かダブルクリックで終わり・Backspace で1つ戻る・Esc でやめる。Option(Alt)＋ドラッグは今までのフリーハンド。
-   布の上に描いた線はそのパーツの上の「線」（2Dでもベジェのまま編集できる）、体の上に描いた閉じた形は型紙になる */
-let bz3=null;const bzLine=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff7a1a,depthTest:false}));bzLine.renderOrder=12;bzLine.visible=false;scene.add(bzLine);
-const bzHand=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x2f7bff,depthTest:false}));bzHand.renderOrder=12;bzHand.visible=false;scene.add(bzHand);
-const bzPts=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffffff,size:8,sizeAttenuation:false,depthTest:false}));bzPts.renderOrder=13;bzPts.visible=false;scene.add(bzPts);
-const bzFirst=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xff7a1a,size:11,sizeAttenuation:false,depthTest:false}));bzFirst.renderOrder=13;bzFirst.visible=false;scene.add(bzFirst);
-const bzPc=p=>{const P0=p.pc;return G.bbox(G.flat(P0.pts))};
-/* 布の上の点：当たった所の uv から型紙の座標へ（網目より細かく正確） */
-const bzAt=e=>{if(!bz3)return null;if(bz3.av){if(!bodyMesh)return null;ndcOf(e);const hb=ray.intersectObject(bodyMesh,false)[0];return hb?{w:hb.point.clone()}:null}
-  const h=pick(e);if(!h||S.pieces[S.pid[h.i]]!==bz3.p)return null;const b=bz3.bb;if(h.uv)return{x:b.x0+h.uv.x*(b.w||1),y:b.y0+(1-h.uv.y)*(b.h||1)};return{x:S.PX[h.i],y:S.PY[h.i]}};
-const bzW=(x,y)=>{const k=S.pieces.indexOf(bz3.p),b=k>=0&&C.bary(S,k,x,y);if(!b)return null;const [a,bb,c,u,v,w]=b;return new THREE.Vector3(S.x[a]*u+S.x[bb]*v+S.x[c]*w,S.y[a]*u+S.y[bb]*v+S.y[c]*w,S.z[a]*u+S.z[bb]*v+S.z[c]*w)};
+/* ---------- 3Dペン ----------
+   布・体・何もない所のどこにでも描ける。右上のバーで3つの描き方を切り替える（指・Apple Pencil だけで全部できる）。
+   ・手描き：なぞった通りに線を引く　・点で描く：2Dのペンと同じ（タップで点・押したままドラッグでカーブ・点をドラッグで動かす）　・消す：3Dの線をなぞって消す
+   できる物：1枚の布の上の線 → 型紙の線（2Dでもベジェのまま編集できる）／閉じた形 → 型紙／そのほか → 3Dの線（st.sk3）として残る
+   指2本はいつでも視点の操作。Apple Pencil を使っている間は指1本でも視点を動かせる（手のひらで線が入らない） */
+let pdrag=null,bz3=null,fh=null,penEr=null,penPencil=false;const penTouch=new Map();
+const penMode=()=>app.opt.pen3m||(matchMedia('(pointer:coarse)').matches?'free':'pt');
+const penR=e=>e.pointerType==='touch'?26:e.pointerType==='pen'?18:10;
+const penMat=(c,top)=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).convertSRGBToLinear(),depthTest:!top,toneMapped:false});
+const penAdd=(o,ord)=>{o.renderOrder=ord;o.visible=false;o.frustumCulled=false;scene.add(o);return o};
+const bzLine=penAdd(new THREE.Mesh(new THREE.BufferGeometry(),penMat(0xff7a1a,true)),12);
+const bzHand=penAdd(new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x2f7bff,depthTest:false})),12);
+const penDot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#fff';g.beginPath();g.arc(32,32,30,0,7);g.fill();return new THREE.CanvasTexture(c)})();
+const penPts=(c,size,ord)=>penAdd(new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:new THREE.Color(c).convertSRGBToLinear(),toneMapped:false,size:size*(matchMedia('(pointer:coarse)').matches?1.6:1),sizeAttenuation:false,depthTest:false,map:penDot,alphaTest:.5})),ord);
+const bzEdge=penPts(0xff7a1a,11,13),bzPts=penPts(0xffffff,8,14),bzFirst=penPts(0xff7a1a,12,15);
+/* 線は太さのある管で描く（1px の線は iPad では細すぎて見えない） */
+const penTube=(W,r,closed)=>{const L=[];for(const w of W)if(!L.length||L[L.length-1].distanceTo(w)>1e-4)L.push(w);if(L.length<2)return new THREE.BufferGeometry();
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L,!!closed&&L.length>2,'centripetal'),Math.min(700,Math.max(8,L.length*3)),r,6,!!closed&&L.length>2)};
+const penPx=w=>camera.position.distanceTo(w)*Math.tan(camera.fov*Math.PI/360)*2/(canvas.clientHeight||600);
+const penShow=(o,g,on)=>{o.geometry.dispose();o.geometry=g;o.visible=on;lastAct=performance.now()};
+/* 残した3Dの線 */
+const skGroup=new THREE.Group();scene.add(skGroup);let skRef;
+function skDraw(){skRef=app.st.sk3;for(const o of skGroup.children.slice()){skGroup.remove(o);o.geometry.dispose();o.material.dispose()}
+  for(const k of skRef||[]){const o=new THREE.Mesh(penTube(k.pts.map(p=>new THREE.Vector3(...p)),.003),penMat(k.c||'#ff7a1a',false));o.frustumCulled=false;skGroup.add(o)}lastAct=performance.now();penUI()}
+const skSet=L=>{const snap=JSON.stringify(app.st);if(L.length)app.st.sk3=L;else delete app.st.sk3;app.commit(snap,false);skDraw()};
+/* 画面の点 → 描く場所。布 → 体 → どちらもなければ ref（直前の点。なければ見ている中心）を通る、画面に平行な面の上 */
+const penPlane=(e,ref)=>{ndcOf(e);const n=camera.getWorldDirection(new THREE.Vector3()),q=new THREE.Vector3();return ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n,ref||controls.target),q)?q:null};
+const penHit=(e,ref)=>{const h=S&&pick(e);ndcOf(e);const b=bodyMesh&&bodyMesh.visible?ray.intersectObject(bodyMesh,false)[0]:null,o=ray.ray.origin;
+  if(h&&!(b&&b.distance<o.distanceTo(h.point)-.03)){const p=S.pieces[S.pid[h.i]],q={w:h.point.clone(),on:'cloth',p};if(h.uv){const bb=bzPc(p);q.x=bb.x0+h.uv.x*(bb.w||1);q.y=bb.y0+(1-h.uv.y)*(bb.h||1)}else{q.x=S.PX[h.i];q.y=S.PY[h.i]}return q}
+  if(b)return{w:b.point.clone(),on:'body'};const w=penPlane(e,ref);return w?{w,on:'air'}:null};
+const bzPc=p=>G.bbox(G.flat(p.pc.pts));
+const bzW=(p,x,y)=>{const k=S?S.pieces.indexOf(p):-1,b=k>=0&&C.bary(S,k,x,y);if(!b)return null;const [a,bb,c,u,v,w]=b;return new THREE.Vector3(S.x[a]*u+S.x[bb]*v+S.x[c]*w,S.y[a]*u+S.y[bb]*v+S.y[c]*w,S.z[a]*u+S.z[bb]*v+S.z[c]*w)};
 const bzScr=v=>{const q=v.clone().project(camera),r=canvasRect();return{x:(q.x+1)/2*r.width+r.left,y:(1-q.y)/2*r.height+r.top}};
-const bzAnchorW=A=>bz3.av?A.w:bzW(A.x,A.y);
-/* 区間 k（アンカー k → k+1）をなめらかに点へ */
-function bzSeg(A,B,n){const out=[];if(bz3.av){const a=A.w,b=B.w,c1=a.clone().add(A.ho||new THREE.Vector3()),c2=b.clone().add(B.hi||new THREE.Vector3());for(let k=1;k<=n;k++){const t=k/n,u=1-t;out.push(new THREE.Vector3().addScaledVector(a,u*u*u).addScaledVector(c1,3*u*u*t).addScaledVector(c2,3*u*t*t).addScaledVector(b,t*t*t))}return out}
-  const c=[A,{x:A.x+(A.ho?A.ho.x:0),y:A.y+(A.ho?A.ho.y:0)},{x:B.x+(B.hi?B.hi.x:0),y:B.y+(B.hi?B.hi.y:0)},B];for(let k=1;k<=n;k++){const q=G.bez(c,k/n),w=bzW(q.x,q.y);if(w)out.push(w)}return out}
-function bzDraw(){if(!bz3){bzLine.visible=bzHand.visible=bzPts.visible=bzFirst.visible=false;return}const A=bz3.A,W=[];if(A.length){const w0=bzAnchorW(A[0]);if(w0)W.push(w0)}
-  for(let k=0;k+1<A.length;k++)W.push(...bzSeg(A[k],A[k+1],16));if(bz3.closed&&A.length>2)W.push(...bzSeg(A[A.length-1],A[0],16));else if(bz3.hover&&A.length&&!bz3.drag)W.push(...bzSeg(A[A.length-1],bz3.hover,16));
-  const set=(o,L)=>{const a=new Float32Array(Math.max(1,L.length)*3);L.forEach((v,i)=>a.set([v.x,v.y,v.z],i*3));o.geometry.dispose();o.geometry=new THREE.BufferGeometry();o.geometry.setAttribute('position',new THREE.BufferAttribute(a,3));o.geometry.setDrawRange(0,L.length);o.visible=L.length>0};
-  set(bzLine,W);const AW=A.map(bzAnchorW).filter(Boolean);set(bzPts,AW);set(bzFirst,AW.slice(0,1));
-  const H=[];A.forEach(a=>{const w=bzAnchorW(a);if(!w)return;for(const hh of [a.hi,a.ho]){if(!hh)continue;const e2=bz3.av?w.clone().add(hh):bzW(a.x+hh.x,a.y+hh.y);if(e2)H.push(w,e2)}});set(bzHand,H);lastAct=performance.now()}
+const penNear=(e,w)=>{const s=bzScr(w);return Math.hypot(s.x-e.clientX,s.y-e.clientY)};
+/* ---- 線を整える ---- */
+/* 間引き（tol より小さなふるえは捨てる）。2D でも 3D でも使う */
+const penThin=(L,tol,dist)=>{if(L.length<3)return L.slice();const keep=new Set([0,L.length-1]),st=[[0,L.length-1]];while(st.length){const [i,j]=st.pop();let m=-1,md=tol;for(let k=i+1;k<j;k++){const d=dist(L[i],L[j],L[k]);if(d>md){md=d;m=k}}if(m>0){keep.add(m);st.push([i,m],[m,j])}}return[...keep].sort((a,b)=>a-b).map(k=>L[k])};
+const penD2=(a,b,q)=>G.proj(a,b,q.x,q.y).d,penD3=(a,b,q)=>new THREE.Line3(a,b).closestPointToPoint(q,true,new THREE.Vector3()).distanceTo(q);
+/* 点の列 → なめらかなアンカーとハンドル（はっきり曲がった角は角のまま） */
+const penSmooth=(L,closed)=>{const n=L.length,f=v=>+v.toFixed(2);return L.map((p,i)=>{const q=G.P(f(p.x),f(p.y)),a=closed?L[(i-1+n)%n]:L[i-1],b=closed?L[(i+1)%n]:L[i+1];if(!a||!b||n<3)return q;
+  const u=[p.x-a.x,p.y-a.y],v=[b.x-p.x,b.y-p.y],lu=Math.hypot(...u),lv=Math.hypot(...v);if(!lu||!lv||(u[0]*v[0]+u[1]*v[1])/(lu*lv)<.6)return q;
+  const t=[u[0]/lu+v[0]/lv,u[1]/lu+v[1]/lv],lt=Math.hypot(...t);q.hi={x:f(-t[0]/lt*lu/3),y:f(-t[1]/lt*lu/3)};q.ho={x:f(t[0]/lt*lv/3),y:f(t[1]/lt*lv/3)};return q})};
+/* ---- 描いた物を残す ---- */
+/* 1枚の布の上の線 → 型紙の線 */
+function penToLine(P,pts,closed){if(!closed){delete pts[0].hi;delete pts[pts.length-1].ho}
+  app.apply(()=>{const O=PS.newPiece('3Dペンの線',[],{kind:'line',fabric:null,color:'none',ox:P.ox,oy:P.oy,lyr:P.lyr});if(P.grp)O.grp=P.grp;delete O.lines;O.pts=pts;if(!closed)O.open=true;app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});
+  toast(`「${P.name}」の上に${closed?'閉じた':''}線を描きました。2Dでもそのまま編集できます`)}
+/* 開いた線 → 3Dの線。表面にめり込んで切れないよう、描いた向きの手前へ少し浮かせる */
+function penToSketch(W){const L=penThin(W,.0015,penD3).slice(0,600).map(w=>w.clone().addScaledVector(camera.position.clone().sub(w).normalize(),.003).toArray().map(v=>+v.toFixed(4)));if(L.length<2)return;
+  skSet([...(app.st.sk3||[]),{id:G.uid('s3'),pts:L}]);toast('3Dの線を描きました')}
+/* 何もない所に描いた閉じた形 → 描いた場所・向きのままの平らな型紙 */
+function penToFlat(W){if(!F)return;const c=new THREE.Vector3(),n=new THREE.Vector3();for(const w of W)c.add(w);c.divideScalar(W.length);
+  W.forEach((a,i)=>{const b=W[(i+1)%W.length];n.add(new THREE.Vector3().crossVectors(a.clone().sub(c),b.clone().sub(c)))});if(n.length()<2e-4){toast('形が小さすぎます。もう少し大きく描いてください');return}
+  n.normalize();if(n.dot(camera.position.clone().sub(c))<0)n.negate();let up=new THREE.Vector3(0,1,0);if(Math.abs(n.y)>.95)up.set(0,1,0).applyQuaternion(camera.quaternion);
+  const X=new THREE.Vector3().crossVectors(up,n).normalize(),Y=new THREE.Vector3().crossVectors(n,X),at=w=>{const d=w.clone().sub(c);return{x:d.dot(X)*100,y:-d.dot(Y)*100}};
+  let pts=penThin(W.map(at),.35,penD2);if(pts.length>3&&Math.hypot(pts[0].x-pts[pts.length-1].x,pts[0].y-pts[pts.length-1].y)<1.5)pts.pop();if(pts.length<3){toast('形が小さすぎます。もう少し大きく描いてください');return}
+  const x0=Math.min(...pts.map(p=>p.x)),y0=Math.min(...pts.map(p=>p.y));let ox=0,oy=0;{let mx=-1e9,my=1e9;for(const Q of app.st.pieces){if(Q.hidden)continue;const b=G.bbox(G.fl(Q));mx=Math.max(mx,(Q.ox||0)+b.x1);my=Math.min(my,(Q.oy||0)+b.y0)}if(mx>-1e9){ox=+(mx+8).toFixed(1);oy=+my.toFixed(1)}}
+  app.apply(()=>{const P=PS.newPiece('3Dペン'+(app.st.pieces.length+1),[],{ox,oy,color:'#6a7f9a'});P.pts=penSmooth(pts.map(p=>({x:p.x-x0,y:p.y-y0})),true);P.slot='front';P.flat3=true;P.fresh3=1;
+    const b=G.bbox(G.flat(P.pts)),m=c.clone().addScaledVector(X,(b.cx+x0)/100).addScaledVector(Y,-(b.cy+y0)/100),o=C.flatC(P,F),r=new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,n),'ZYX'),k=180/Math.PI;
+    P.t3f={x:+((m.x-o[0])*100).toFixed(2),y:+((m.y-o[1])*100).toFixed(2),z:+((m.z-o[2])*100).toFixed(2),rx:+(r.x*k).toFixed(1),ry:+(r.y*k).toFixed(1),rz:+(r.z*k).toFixed(1)};P.arrLast='t3f';app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});
+  toast('描いた形から型紙を作りました（描いた場所に置いています）')}
+/* ---- 点で描く ----
+   bz3.p があれば1枚の布の上（アンカーは型紙の座標）、なければ自由（アンカーは3Dの座標）。布から外れた点を置くと、そこで自由に切り替わる */
+const bzAnchorW=A=>bz3.p?bzW(bz3.p,A.x,A.y):A.w;
+const bzEndW=(A,h)=>bz3.p?bzW(bz3.p,A.x+h.x,A.y+h.y):A.w.clone().add(h);
+function bzFree(){if(!bz3.p)return;bz3.A=bz3.A.map(a=>{const w=bzAnchorW(a);if(!w)return null;const o={w,on:'cloth'};for(const k of ['hi','ho'])if(a[k]){const e=bzEndW(a,a[k]);if(e)o[k]=e.sub(w)}return o}).filter(Boolean);bz3.p=null}
+/* 区間 A → B をなめらかに点へ */
+function bzSeg(A,B,n){const out=[];if(!bz3.p){const a=A.w,b=B.w,c1=a.clone().add(A.ho||new THREE.Vector3()),c2=b.clone().add(B.hi||new THREE.Vector3());for(let k=1;k<=n;k++){const t=k/n,u=1-t;out.push(new THREE.Vector3().addScaledVector(a,u*u*u).addScaledVector(c1,3*u*u*t).addScaledVector(c2,3*u*t*t).addScaledVector(b,t*t*t))}return out}
+  const c=[A,{x:A.x+(A.ho?A.ho.x:0),y:A.y+(A.ho?A.ho.y:0)},{x:B.x+(B.hi?B.hi.x:0),y:B.y+(B.hi?B.hi.y:0)},B];for(let k=1;k<=n;k++){const q=G.bez(c,k/n),w=bzW(bz3.p,q.x,q.y);if(w)out.push(w)}return out}
+const bzPath=(A,closed,n)=>{const W=[],w0=A.length&&bzAnchorW(A[0]);if(w0)W.push(w0);for(let k=0;k+1<A.length;k++)W.push(...bzSeg(A[k],A[k+1],n));if(closed&&A.length>1)W.push(...bzSeg(A[A.length-1],A[0],n));return W};
+function bzDraw(){penUI();if(!bz3){for(const o of [bzLine,bzHand,bzPts,bzEdge,bzFirst])o.visible=false;lastAct=performance.now();return}const A=bz3.A,W=bzPath(A,false,16),hv=bz3.hover;
+  if(hv&&A.length&&!bz3.drag){if(!bz3.p)W.push(...bzSeg(A[A.length-1],{w:hv.w},16));else if(hv.p===bz3.p)W.push(...bzSeg(A[A.length-1],{x:hv.x,y:hv.y},16));else W.push(hv.w)}
+  penShow(bzLine,W.length>1?penTube(W,penPx(W[0])*2):new THREE.BufferGeometry(),W.length>1);
+  const set=(o,L)=>penShow(o,new THREE.BufferGeometry().setFromPoints(L),L.length>0),AW=A.map(bzAnchorW).filter(Boolean);set(bzPts,AW);set(bzEdge,AW);set(bzFirst,AW.slice(0,1));
+  const H=[];A.forEach(a=>{const w=bzAnchorW(a);if(!w)return;for(const h of [a.hi,a.ho]){const e2=h&&bzEndW(a,h);if(e2)H.push(w,e2)}});set(bzHand,H)}
 function bzCancel(){bz3=null;bzDraw();controls.enabled=true;$('#help3').textContent=HINTS3[app.tool3]||''}
-function bzHint(){$('#help3').textContent=bz3.A.length<2?'クリックでアンカーを置く（ドラッグでカーブ）':'クリックで続ける・最初の点をクリックで閉じる・Enter／ダブルクリックで終わり・Backspaceで1つ戻る・Escでやめる'}
-function bzDown(e){if(!S)return false;
-  if(!bz3){const h=pick(e);if(h){const p=S.pieces[S.pid[h.i]];bz3={p,bb:bzPc(p),A:[]}}else{if(!bodyMesh)return false;ndcOf(e);if(!ray.intersectObject(bodyMesh,false)[0])return false;bz3={av:true,A:[]}}}
-  const pt=bzAt(e);if(!pt){toast(bz3.av?'体の上をクリックしてください（布の上と体の上は別々に描きます）':'同じパーツの布の上をクリックしてください');return true}
-  const A=bz3.A;if(A.length>=2){const w0=bzAnchorW(A[0]);if(w0){const s0=bzScr(w0);if(Math.hypot(s0.x-e.clientX,s0.y-e.clientY)<10){bz3.closed=true;bzFinish();return true}}}
-  A.push(pt);bz3.drag={k:A.length-1,x:e.clientX,y:e.clientY,on:false};controls.enabled=false;try{canvas.setPointerCapture(e.pointerId)}catch(_){}bzDraw();bzHint();return true}
-canvas.addEventListener('pointermove',e=>{if(!bz3||app.tool3!=='pen3')return;const d=bz3.drag;
-  if(d&&e.buttons){if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<4)return;d.on=true;const a=bz3.A[d.k],q=bzAt(e);if(!q)return;
-    if(bz3.av){a.ho=q.w.clone().sub(a.w);a.hi=a.ho.clone().negate()}else{a.ho={x:q.x-a.x,y:q.y-a.y};a.hi={x:-a.ho.x,y:-a.ho.y}}bzDraw();return}
-  const q=bzAt(e);bz3.hover=q;bzDraw()});
-canvas.addEventListener('pointerup',()=>{if(bz3&&bz3.drag){bz3.drag=null;controls.enabled=true}});
-canvas.addEventListener('dblclick',e=>{if(bz3&&app.tool3==='pen3'){e.preventDefault();e.stopPropagation();bzFinish()}});
+function bzBack(){if(!bz3)return;bz3.A.pop();bz3.hover=null;if(!bz3.A.length)bzCancel();else{bzDraw();bzHint()}}
+function bzHint(){$('#help3').textContent=bz3.A.length<2?'タップで点を置く（押したままドラッグでカーブ）':'続けて点を置く・最初の点で閉じる・最後の点をもう一度タップで終わり・点はドラッグで動かせます'}
+/* 点を q へ（布の上だけの線で q が布の外なら、自由に切り替えてから） */
+const bzPut=(q,k)=>{if(bz3.p&&q.p!==bz3.p)bzFree();const o=bz3.p?{x:q.x,y:q.y}:{w:q.w,on:q.on};if(k==null)bz3.A.push(o);else Object.assign(bz3.A[k],o)};
+function bzDown(e){const A=bz3?bz3.A:[];let k=-1,bd=penR(e);A.forEach((a,i)=>{const w=bzAnchorW(a),d=w?penNear(e,w):1e9;if(d<bd||(d===bd&&i===0)){bd=d;k=i}});
+  if(k<0){const last=A.length&&bzAnchorW(A[A.length-1]),q=penHit(e,last||null);if(!q)return;if(!bz3)bz3={A:[],p:q.p||null};bzPut(q);k=bz3.A.length-1;bz3.drag={k,x:e.clientX,y:e.clientY,on:false,add:true}}
+  else bz3.drag={k,x:e.clientX,y:e.clientY,on:false,add:false};bz3.hover=null;bzDraw();bzHint()}
+function bzMove(e){const d=bz3.drag;if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<(e.pointerType==='touch'?10:4))return;d.on=true;const a=bz3.A[d.k];
+  if(!d.add){const q=penHit(e,bzAnchorW(a));if(q)bzPut(q,d.k);bzDraw();return}
+  if(bz3.p){const q=penHit(e);if(!q||q.p!==bz3.p)return;a.ho={x:q.x-a.x,y:q.y-a.y};a.hi={x:-a.ho.x,y:-a.ho.y}}else{const w=penPlane(e,a.w);if(!w)return;a.ho=w.sub(a.w);a.hi=a.ho.clone().negate()}bzDraw()}
+function bzUp(){const d=bz3.drag;bz3.drag=null;const n=bz3.A.length;if(!d.on&&!d.add){if(d.k===0&&n>=2){bzFinish(true);return}if(d.k===n-1&&n>=2){bzFinish(false);return}}bzDraw()}
+function bzFinish(closed){const d=bz3;if(!d)return;/* 同じ所に重なった点は1つに */const A=[];for(const a of d.A){const L=A[A.length-1];if(L&&(d.p?Math.hypot(L.x-a.x,L.y-a.y)<.3:L.w.distanceTo(a.w)<.003)){if(a.ho&&!L.ho){L.ho=a.ho;L.hi=a.hi}continue}A.push(a)}
+  if(A.length<2){bzCancel();toast('2か所以上に点を置いてください');return}
+  const W=d.p?null:bzPath(A,closed,12);bzCancel();if(d.p){const P=piece(d.p.pc.id);if(!P)return;const f=v=>+v.toFixed(2),big=h=>h&&Math.hypot(h.x,h.y)>.05;
+    penToLine(P,A.map(a=>{const q=G.P(f(a.x),f(a.y));for(const k of ['hi','ho'])if(big(a[k]))q[k]={x:f(a[k].x),y:f(a[k].y)};return q}),closed);return}
+  if(!closed)penToSketch(W);else if(A.filter(a=>a.on!=='air').length>=A.length/2)pen3Avatar(W);else penToFlat(W)}
+/* ---- 手描き ---- */
+const fhDraw=()=>{if(fh._r)return;fh._r=requestAnimationFrame(()=>{if(!fh)return;fh._r=0;const W=fh.L.map(q=>q.w);penShow(bzLine,W.length>1?penTube(W,penPx(W[0])*2):new THREE.BufferGeometry(),W.length>1)})};
+const fhAt=(e,x,y)=>{const L=fh.L,l=L[L.length-1],q=penHit({clientX:x,clientY:y},l&&l.w);if(q){q.sx=x;q.sy=y;L.push(q);fhDraw()}};
+function fhMove(e){/* 指のふるえを少しならす */const k=e.pointerType==='mouse'?.75:.5;fh.x+=(e.clientX-fh.x)*k;fh.y+=(e.clientY-fh.y)*k;const l=fh.L[fh.L.length-1];if(!l||Math.hypot(fh.x-l.sx,fh.y-l.sy)>=3)fhAt(e,fh.x,fh.y)}
+function fhUp(e){const l0=fh.L[fh.L.length-1];if(l0&&Math.hypot(e.clientX-l0.sx,e.clientY-l0.sy)>=2)fhAt(e,e.clientX,e.clientY);const L=fh.L;fhStop();let len=0;for(let i=1;i<L.length;i++)len+=Math.hypot(L[i].sx-L[i-1].sx,L[i].sy-L[i-1].sy);
+  if(L.length<2||len<8){toast('なぞって描いてください（点で描くときは右上の「点で描く」）');return}
+  const a=L[0],b=L[L.length-1],closed=len>90&&Math.hypot(a.sx-b.sx,a.sy-b.sy)<Math.min(penR(e),len*.15),W=L.map(q=>q.w);
+  /* ほとんどが同じ1枚の布の上なら、少しはみ出しても型紙の線にする */const cnt=new Map();for(const q of L)if(q.p)cnt.set(q.p,(cnt.get(q.p)||0)+1);const top=[...cnt].sort((x,y)=>y[1]-x[1])[0];
+  if(top&&top[1]>=L.length*.8&&top[1]>1){const P=piece(top[0].pc.id);if(!P)return;const pts=penThin(L.filter(q=>q.p===top[0]).map(q=>({x:q.x,y:q.y})),.25,penD2);if(closed&&pts.length>3)pts.pop();penToLine(P,penSmooth(pts,closed),closed);return}
+  if(!closed)penToSketch(W);else if(L.filter(q=>q.on!=='air').length>=L.length/2)pen3Avatar(W);else penToFlat(W)}
+function fhStop(){if(fh&&fh._r)cancelAnimationFrame(fh._r);fh=null;bzDraw()}
+/* ---- 消す ---- */
+function penErase(e){const R=penR(e),hit=k=>{let a=null;for(const p of k.pts){const v=new THREE.Vector3(...p),b=bzScr(v);if(a&&G.proj(a,b,e.clientX,e.clientY).d<R*.6)return true;a=b}return false};
+  (app.st.sk3||[]).forEach((k,i)=>{if(!penEr.has(k.id)&&hit(k)){penEr.add(k.id);if(skGroup.children[i])skGroup.children[i].visible=false;lastAct=performance.now()}})}
+function penEraseEnd(){const D=penEr;penEr=null;if(D.size)skSet((app.st.sk3||[]).filter(k=>!D.has(k.id)));else if(!(app.st.sk3||[]).length)toast('消せる3Dの線がありません（布の上の線は2Dで選んで消せます）')}
+/* ---- 指・ペン・マウス ---- */
+const penBusy=()=>!!(fh||penEr||bz3&&bz3.drag);let penId=null;
+/* 2本目の指が来たら、描きかけを取り消して視点の操作に渡す */
+function penAbort(){if(fh)fhStop();if(penEr){penEr=null;skDraw()}if(bz3&&bz3.drag){const d=bz3.drag;bz3.drag=null;if(d.add)bzBack();else bzDraw()}penId=null;controls.enabled=true}
+function penDown(e){if(PS.penFeed)return false;if(e.pointerType==='pen')penPencil=true;
+  if(e.pointerType==='touch'){if(e.isPrimary)penTouch.clear();penTouch.set(e.pointerId,e);
+    if(penPencil){if(penBusy())return true;return false}
+    if(penTouch.size>1){if(penBusy()&&penTouch.has(penId)){const f=penTouch.get(penId);penAbort();PS.penFeed=true;try{canvas.dispatchEvent(new PointerEvent('pointerdown',{pointerId:f.pointerId,pointerType:'touch',isPrimary:true,bubbles:true,cancelable:true,clientX:f.clientX,clientY:f.clientY,button:0,buttons:1}))}finally{PS.penFeed=false}}return false}}
+  if(penBusy())return true;penId=e.pointerId;controls.enabled=false;try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+  const m=e.altKey&&!bz3?'free':penMode();if(m==='del'){penEr=new Set();penErase(e)}else if(m==='free'){fh={L:[],x:e.clientX,y:e.clientY};fhAt(e,e.clientX,e.clientY)}else bzDown(e);return true}
+addEventListener('pointermove',e=>{if(penTouch.has(e.pointerId))penTouch.set(e.pointerId,e);if(app.tool3!=='pen3')return;
+  if(penBusy()){if(e.pointerId!==penId)return;if(fh)fhMove(e);else if(penEr)penErase(e);else bzMove(e);return}
+  if(bz3&&e.pointerType!=='touch'&&!e.buttons&&e.target===canvas){const A=bz3.A;bz3.hover=penHit(e,bzAnchorW(A[A.length-1]));bzDraw()}});
+addEventListener('pointerup',e=>{penTouch.delete(e.pointerId);if(!penBusy()||e.pointerId!==penId)return;penId=null;controls.enabled=true;if(fh)fhUp(e);else if(penEr)penEraseEnd();else bzUp()});
+/* 取り消しは本物だけ（長押しの判定などが作る合図では止めない） */addEventListener('pointercancel',e=>{if(!e.isTrusted)return;penTouch.delete(e.pointerId);if(penBusy()&&e.pointerId===penId)penAbort()});
+/* ---- 右上のバー ---- */
+const penBar=document.createElement('div');penBar.className='pen3bar';penBar.setAttribute('role','toolbar');penBar.setAttribute('aria-label','3Dペン');penBar.style.display='none';stage.appendChild(penBar);
+function penUI(){const on=app.tool3==='pen3'&&page==='work';penBar.style.display=on?'':'none';if(!on)return;const m=penMode(),n=bz3?bz3.A.length:0,b=(k,t,c,dis)=>`<button type="button" data-pn="${k}"${c?` class="${c}"`:''}${dis?' disabled':''}>${t}</button>`;
+  const h=b('free','手描き',m==='free'?'on':'')+b('pt','点で描く',m==='pt'?'on':'')+b('del','消す',m==='del'?'on':'')+'<i></i>'+b('undo','戻す')+(n?b('close','閉じる','',n<3)+b('ok','完了','pri',n<2)+b('x','やめる'):'');if(penBar._h!==h){penBar._h=h;penBar.innerHTML=h}}
+penBar.addEventListener('pointerdown',e=>e.stopPropagation());
+penBar.addEventListener('click',e=>{const b=e.target.closest('[data-pn]');if(!b)return;e.stopPropagation();b.blur();const k=b.dataset.pn;if(k==='undo'){if(bz3)bzBack();else doUndo()}else if(k==='close')bzFinish(true);else if(k==='ok')bzFinish(false);else if(k==='x')bzCancel();else{if(bz3)bzCancel();app.opt.pen3m=k;store.set('opt',app.opt);penUI()}});
+canvas.addEventListener('dblclick',e=>{if(bz3&&app.tool3==='pen3'){e.preventDefault();e.stopPropagation();bzFinish(false)}});
 /* マーベラスと同じ：3D のパーツをダブルクリック → 2D の同じパーツを選んで、2D の真ん中に見せる（ズームはそのまま） */
 canvas.addEventListener('dblclick',e=>{if(app.tool3!=='grab'||bz3)return;setTimeout(()=>{const P=app.sel.type==='piece'&&piece(app.sel.p);if(!P||!E.view)return;const b=G.bbox(G.flat(P.pts)),v=E.view;v.x=b.cx+P.ox-v.w/2;v.y=b.cy+P.oy-v.h/2;E.render();const el=document.querySelector(`#svg .pc[data-p="${P.id}"]`);if(el){el.classList.add('flashP');setTimeout(()=>el.classList.remove('flashP'),800)}toast(`2D で「${P.name}」を選びました`)},60)});
 addEventListener('keydown',e=>{if(!bz3||app.tool3!=='pen3'||e.target.closest&&e.target.closest('input,textarea,select,.dlg'))return;
-  if(e.key==='Enter'){bzFinish()}else if(e.key==='Escape'){bzCancel()}else if(e.key==='Backspace'||e.key==='Delete'){bz3.A.pop();if(!bz3.A.length)bzCancel();else{bzDraw();bzHint()}}else return;e.preventDefault();e.stopImmediatePropagation()},true);
-function bzFinish(){const d=bz3;if(!d)return;bz3=null;bzDraw();controls.enabled=true;$('#help3').textContent=HINTS3[app.tool3]||'';
-  /* ダブルクリックで同じ所に重なったアンカーは1つに */const A=[];for(const a of d.A){const L=A[A.length-1];if(L&&(d.av?L.w.distanceTo(a.w)<.003:Math.hypot(L.x-a.x,L.y-a.y)<.3)){if(a.ho&&!L.ho){L.ho=a.ho;L.hi=a.hi}continue}A.push(a)}
-  if(d.av){if(!d.closed||A.length<3){toast('体の上では、最初の点をクリックして閉じた形にすると型紙になります');return}const W=[];bz3=d;for(let k=0;k<A.length;k++)W.push(...bzSeg(A[k],A[(k+1)%A.length],12));bz3=null;pen3Avatar(W);return}
-  const P=piece(d.p.pc.id);if(!P||A.length<2){toast('布の上で2か所以上クリックして線を描いてください');return}
-  app.apply(()=>{const pts=A.map(a=>{const q=G.P(+a.x.toFixed(2),+a.y.toFixed(2));if(a.hi&&Math.hypot(a.hi.x,a.hi.y)>.05)q.hi={x:+a.hi.x.toFixed(2),y:+a.hi.y.toFixed(2)};if(a.ho&&Math.hypot(a.ho.x,a.ho.y)>.05)q.ho={x:+a.ho.x.toFixed(2),y:+a.ho.y.toFixed(2)};return q});
-    if(!d.closed){delete pts[0].hi;delete pts[pts.length-1].ho}
-    const O=PS.newPiece('3Dペンの線',[],{kind:'line',fabric:null,color:'none',ox:P.ox,oy:P.oy,lyr:P.lyr});if(P.grp)O.grp=P.grp;delete O.lines;O.pts=pts;if(!d.closed)O.open=true;app.st.pieces.push(O);app.select({type:'piece',p:O.id});return true});
-  toast(`「${P.name}」の上に${d.closed?'閉じた':''}線を描きました（アンカー ${A.length} 個）。2Dでもそのまま編集できます`)}
+  if(e.key==='Enter')bzFinish(false);else if(e.key==='Escape')bzCancel();else if(e.key==='Backspace'||e.key==='Delete')bzBack();else return;e.preventDefault();e.stopImmediatePropagation()},true);
 /* 3Dペン（体の上）：体のまわりに描いた閉じた線を、体の軸まわりに開いて平らな型紙にする */
 function pen3Avatar(W){if(W.length<6){toast('体の上をぐるっとドラッグして、閉じた形を描いてください');return}
   const bb=new THREE.Box3().setFromObject(bodyMesh),cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;
@@ -3133,7 +3211,7 @@ function pen3Avatar(W){if(W.length<6){toast('体の上をぐるっとドラッ�
   /* 一番上の高さ（体の寸法に合わせる前の高さ）を逆算 */
   let lo=0,hi=2.4;for(let k=0;k<30;k++){const m=(lo+hi)/2;if(F.M.map(m)+(F.M.dy||0)<yTop)lo=m;else hi=m}
   let ox=0,oy=0;{let mx=-1e9,my=1e9;for(const Q of app.st.pieces){if(Q.hidden)continue;const b=G.bbox(G.fl(Q));mx=Math.max(mx,(Q.ox||0)+b.x1);my=Math.min(my,(Q.oy||0)+b.y0)}if(mx>-1e9){ox=+(mx+8).toFixed(1);oy=+my.toFixed(1)}}
-  app.apply(()=>{const P=PS.newPiece('3Dペン'+(app.st.pieces.length+1),[],{ox,oy,color:'#6a7f9a',top:+lo.toFixed(3)});P.pts=pts.map(p=>G.P(+(p.x-x0).toFixed(2),+(p.y-y0).toFixed(2)));P.slot=back?'back':'front';P.shift=+(c0*R*100).toFixed(1);P.ax=+(-x0).toFixed(2);app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});
+  app.apply(()=>{const P=PS.newPiece('3Dペン'+(app.st.pieces.length+1),[],{ox,oy,color:'#6a7f9a',top:+lo.toFixed(3)});P.pts=penSmooth(pts.map(p=>({x:p.x-x0,y:p.y-y0})),true);P.slot=back?'back':'front';P.shift=+(c0*R*100).toFixed(1);P.ax=+(-x0).toFixed(2);app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});
   toast('体の上に描いた形から型紙を作りました（2D画面に追加）')}
 /* ---------- 歩くアニメ（体の形と距離場を前もって作り、順にくり返す） ---------- */
 let walking=null;
@@ -3901,6 +3979,7 @@ let acc=0,lastAct=0,lastR=0,oEMA=8,simMs=0;(function loop(){requestAnimationFram
   /* 止まったら高画質（解像度を上げる・影をくっきり細かく・しわの影）、動かしたらすぐ軽い表示に戻す */{const busy=(playing&&S&&!S.settled)||ironing||now-lastCam<220||(app.dragging3d&&app.dragging3d());if(app.opt.hq!==false&&!busy&&!hqOn){setHQ(true);aoAll(false);aoDirty=false}else if(busy&&hqOn){setHQ(false);if(playing&&S&&!S.settled)aoAll(true)}else if(hqOn&&aoDirty){aoAll(false);aoDirty=false}}
   if(!hqOn&&now-dprT>1500&&!app.opt.fixDpr){dprT=now;let nd=dprCur;if(fEMA>21&&dprCur>PR_MIN)nd=Math.max(PR_MIN,+(dprCur-.25).toFixed(2));else if(fEMA<13&&dprCur<DPRMAX)nd=Math.min(DPRMAX,+(dprCur+.25).toFixed(2));if(nd!==dprCur){dprCur=nd;renderer.setPixelRatio(nd);const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)}}
   /* 軽さ：何も動いていない時は描き直さない（操作した直後1.2秒・計算中・カメラが動いている間だけ毎フレーム。止まっている時は4回/秒だけ）。3D画面が隠れている時は描かない */
+  if(app.st&&skRef!==app.st.sk3)skDraw();
   if(app.opt.camFollow&&page==='work'&&S)camFollowStep();
   const camMv=controls.update(),act=camMv||ironing||(playing&&S&&!S.settled)||now-lastAct<1200||now-lastCam<400||walking||(S&&S.wind&&S.wind.s>0)||gdrag||fdrag||REC.on||(app.dragging3d&&app.dragging3d());
   if(!canvas.clientWidth||!canvas.clientHeight)return;if(!act&&now-lastR<250)return;lastR=now;

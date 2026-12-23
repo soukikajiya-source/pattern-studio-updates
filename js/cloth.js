@@ -371,5 +371,7 @@ function arrT3f(pc,F){const bb=G.bbox(G.flat(pc.pts)),A=withT3(placer({...pc,fla
   const a=nrm(A),b=nrm(B);/* 外向きにそろえる（体の中心から外へ） */const out=(q)=>{let nx=q.n[0],nz=q.n[2];if(nx*q.p[0]+nz*q.p[2]<0){nx=-nx;nz=-nz}const l=Math.hypot(nx,nz)||1;return[nx/l,nz/l]};
   const na=out(a),nb=out(b),ry=Math.atan2(nb[1]*na[0]-nb[0]*na[1],nb[0]*na[0]+nb[1]*na[1])*180/Math.PI;
   /* 体に刺さらないよう、配置した場所から少し外へ浮かせる */const off=.03,t={x:+((a.p[0]+na[0]*off-b.p[0])*100).toFixed(2),y:+((a.p[1]-b.p[1])*100).toFixed(2),z:+((a.p[2]+na[1]*off-b.p[2])*100).toFixed(2),rx:0,ry:+(((ry+540)%360)-180).toFixed(1),rz:0};return t}
-PS.cloth={SUB,sub1,legAxis,tieSeams,setFold,build,step,strain,pressure,FAB,SLOTS,bary,arrT3f};
+/* 平面モードでの、パーツの真ん中の置き場所（t3f を入れる前） */
+const flatC=(pc,F)=>{const bb=G.bbox(G.flat(pc.pts));return placer({...pc,flat3:true},F)(bb.cx,bb.cy)};
+PS.cloth={flatC,SUB,sub1,legAxis,tieSeams,setFold,build,step,strain,pressure,FAB,SLOTS,bary,arrT3f};
 })();
