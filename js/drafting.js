@@ -142,7 +142,7 @@ function move(e,q){const A=app(),tool=A.tool;if(lastTool!==tool){lastTool=tool;i
   if(tool==='dim'||tool==='cmt'){const na=I().nearAnchor(q,9);hov=na?{k:'anc',P:na.P,i:na.i}:null;I().render();return true}
   return false}
 function up(e,q){if(!D||D.k!=='cmt')return false;const A=app(),d=D;D=null;const tip=d.tip,at=d.cur||q,far=Math.hypot(at.x-tip.x,at.y-tip.y)>6*px();
-  const NT={id:G.uid('tx'),x:+at.x.toFixed(2),y:+at.y.toFixed(2),t:'',s:A.opt.memoS||2,c:A.opt.memoC||'#ffd84d'};if(far)NT.ar={x:+tip.x.toFixed(3),y:+tip.y.toFixed(3)};const L=st().layers&&st().layers[0];if(L)NT.lyr=L.id;I().memoEdit(NT,true);return true}
+  const NT={id:G.uid('tx'),x:+at.x.toFixed(2),y:+at.y.toFixed(2),t:'',s:A.opt.memoS||2,c:A.opt.memoC||'#ffd84d'};if(far)NT.ar={x:+tip.x.toFixed(3),y:+tip.y.toFixed(3)};const L=st().layers&&(st().layers.find(x=>x.id===(PS.lyActive&&PS.lyActive()))||st().layers[0]);if(L)NT.lyr=L.id;I().memoEdit(NT,true);return true}
 function key(e){if(pjKey(e))return true;if(e.key==='Escape'&&D){D=null;I().render();app().hint('やめました');return true}return false}
 /* ===== 描画 ===== */
 function svg(c){const A=app(),S=st(),u=c.u,sw=c.sw,fs=c.fs;let s=pjSvg(c);const tool=A.tool;

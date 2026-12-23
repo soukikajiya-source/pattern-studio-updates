@@ -1,7 +1,7 @@
 {
- "version": "0.14.26",
+ "version": "0.14.27",
  "minShell": "0.5.0",
- "notes": "内部線のカットがどの角度・カーブでも切れるように。はさみはペンのように切る線を描けます",
+ "notes": "レイヤーの○でガイドも選べるようにし、レイヤーパネルをイラレと同じ動きにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "b27517ec79660ac4ec231249984cfed6b1f7719874eeb39872db840204c06c75"
+   "sha256": "c2c8ebfb15842f638568396c1a627dc7b9ebb651a5df3f0a3f6417138ceb6ded"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d139f3c6c1dd6c398119744b3c36a0e9361c5559c358fd133efc528fd62aafe1"
+   "sha256": "3ba64ac721a133a5dd281393005d5eab2df2a3e68b91e152cc555ae22cf2aa61"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "fc68a487cae879c7ba3c18eead61064aed7fd27a77c873cf20b13b08bdcee657"
+   "sha256": "6b0dd7fd7ac928f7ab72363a721ab15c9e60136be1bf5f77f7ce90189ceb92c1"
   },
   {
    "path": "js/cloth.js",
@@ -65,11 +65,11 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "837ed58bf4025b0132b7c5c75340784d658f6f97e89370cf6e2ca3cffc358ad4"
+   "sha256": "da68c9989cc5e0e1a8751ee1aca42e2cabb6769cceba3d9bad64d5dd9fbebf58"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "9ed2c47df8891c01eb7d0cd22a1bd651bc0b6cff86cbf9eeb6de45e259683e10"
+   "sha256": "b31d8f1411858cd2209243a78eefba962ca6ce6ce965ef09580eff0a954677e3"
   },
   {
    "path": "js/filecollab.js",
@@ -105,7 +105,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "c80f60adaa52fcbb4e260b2565e3d6a50bb5ab978f2713da6800c9480a75c019"
+   "sha256": "7999a6bfe830ec142c15ae003cf83f0cf01c3c5c623e64bb9d7a413ef297950b"
   },
   {
    "path": "js/library.js",
@@ -113,7 +113,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "f577ccfb606c7ae3fb822a1953d0e2dd8c88cfad949d0be934e76d22695307cb"
+   "sha256": "41d358176fd7b53838067b91ec2ed95c42486530d30c72a1a72ca39dc211721d"
   },
   {
    "path": "js/mhage.js",

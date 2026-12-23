@@ -13,7 +13,7 @@ const I={eye:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"
   mirror:'<path d="M12 3v18" stroke-dasharray="2 1.8"/><path d="M9 7v10L3.5 17zM15 7v10l5.5 0z"/>',flipv:'<path d="M3 12h18" stroke-dasharray="2 1.8"/><path d="M7 9h10L7 3.5zM7 15h10L7 20.5z"/>',r90:'<path d="M19.5 12a7.5 7.5 0 11-2.2-5.3"/><path d="M19.8 3.8v3.6h-3.6"/>',
   join:'<path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/>',dup:'<rect x="4" y="8" width="11" height="12" rx="1.2"/><path d="M9 8V5a1 1 0 011-1h9a1 1 0 011 1v10a1 1 0 01-1 1h-4"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'};
 Object.assign(I,{sgStr:'<path d="M4 18L20 6"/><rect x="2.5" y="16.5" width="3" height="3"/><rect x="18.5" y="4.5" width="3" height="3"/>',sgSm:'<path d="M3 17c4 0 5-10 9-10s5 10 9 10"/><circle cx="12" cy="7" r="1.6" fill="currentColor"/>',sgFlip:'<path d="M4 10c4-5 12-5 16 0"/><path d="M4 14c4 5 12 5 16 0" stroke-dasharray="2 1.8"/><path d="M12 8v8M10 14l2 2 2-2"/>',sgH:'<path d="M3 12h18"/><rect x="2" y="10.5" width="3" height="3"/><rect x="19" y="10.5" width="3" height="3"/><path d="M8 8l-2-2M16 8l2-2" opacity=".5"/>',sgV:'<path d="M12 3v18"/><rect x="10.5" y="2" width="3" height="3"/><rect x="10.5" y="19" width="3" height="3"/>',sgDiv:'<path d="M3 12h18"/><rect x="2" y="10.5" width="3" height="3"/><rect x="8" y="10.5" width="3" height="3"/><rect x="13" y="10.5" width="3" height="3"/><rect x="19" y="10.5" width="3" height="3"/>'});
-Object.assign(I,{lsub:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9v6h6M12 12h0"/><path d="M15 12v6M12 15h6"/>',menu:'<path d="M5 7h14M5 12h14M5 17h14"/>',find:'<circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/>',lnew:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/>',grp:'<rect x="3.5" y="3.5" width="10" height="10" rx="1"/><rect x="10.5" y="10.5" width="10" height="10" rx="1"/>',kline:'<path d="M4 18L20 6"/>'});
+Object.assign(I,{lsub:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9v6h6M12 12h0"/><path d="M15 12v6M12 15h6"/>',menu:'<path d="M5 7h14M5 12h14M5 17h14"/>',find:'<circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/>',lnew:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/>',grp:'<rect x="3.5" y="3.5" width="10" height="10" rx="1"/><rect x="10.5" y="10.5" width="10" height="10" rx="1"/>',kline:'<path d="M4 18L20 6"/>',gline:'<path d="M4 18L20 6" stroke-dasharray="3 2.4"/>',ltxt:'<path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/>'});
 const svg=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;
 const piece=id=>A().st.pieces.find(P=>P.id===id);
 
@@ -64,27 +64,185 @@ const LC=LCN.map(x=>x[0]);
 /* レイヤーの中身は閉じた状態が標準（イラレと同じ）。開け閉めは覚えておく */const lyOpen=new Set((()=>{try{const v=JSON.parse(localStorage.getItem('ps2.lyOpen2')||'[]');return Array.isArray(v)?v.filter(x=>x!=='*'):[]}catch(e){return[]}})());let lyOpenK='';const saveOpen=()=>{const k=JSON.stringify([...lyOpen]);if(k!==lyOpenK){lyOpenK=k;try{localStorage.setItem('ps2.lyOpen2',k)}catch(e){}}};let lyActive=null,altNow=false;addEventListener('keydown',e=>{if(e.key==='Alt')altNow=true},true);addEventListener('keyup',e=>{if(e.key==='Alt')altNow=false},true);addEventListener('blur',()=>{altNow=false});/* ガイドの入っているレイヤー（無ければ一番上のレイヤー）：イラレと同じくガイドもレイヤーの中のオブジェクト */const gLy=g=>{const L=A().st.layers||[];return L.find(x=>x.id===g.lyr)?g.lyr:(L.find(x=>x.id===lyActive)||L[0]||{}).id};PS.gLy=gLy;PS.lyActive=()=>lyActive;
 /* 内部線・内部図形のレイヤー（無ければ親パーツのレイヤー） */const kLy=(P,it)=>{const st=A().st;return it&&it.lyr&&(st.layers||[]).some(L=>L.id===it.lyr)?it.lyr:P.lyr};PS.kLy=kLy;
 /* イラレと同じ：行のハイライト（クリック・Shift・⌘）は選択とは別。選択は右の丸 */
-const lyHi=new Set();let hiAnchor=null;const rowK=r=>r.dataset.gd?'D'+r.dataset.gd:r.dataset.kt?'K'+r.dataset.p+'|'+r.dataset.kid:r.dataset.p?'P'+r.dataset.p:r.dataset.g?'G'+r.dataset.g:r.dataset.ly?'L'+r.dataset.ly:'';
+/* 行の目印（data-k）：L レイヤー／G グループ／P パーツ／K 内部線・内部図形（パーツ|種類|id）／D ガイド／T 文字 */
+const lyHi=new Set();let hiAnchor=null;const rowK=r=>r.dataset.k||'';
 function applyHi(el){el.querySelectorAll('.lyr').forEach(r=>r.classList.toggle('hi',lyHi.has(rowK(r))))}
 /* 入れ子のグループ（グループの中のグループ）：Q がグループ g（とその中のグループ）に入っているか */
 const inG=(Q,g)=>{const GP=A().st.grpPar||{};let x=Q.grp,k=0;while(x&&k++<30){if(x===g)return true;x=GP[x]}return false};
-function hiItems(){const st=A().st,P=[],K=[],D=[];for(const k of lyHi){const t=k[0],id=k.slice(1);if(t==='D'){if((st.guides||[]).some(g=>g.id===id))D.push(id)}else if(t==='P'){if(piece(id))P.push(id)}else if(t==='G'){for(const Q of st.pieces)if(inG(Q,id)&&!P.includes(Q.id))P.push(Q.id)}else if(t==='K'){const[p,kid]=id.split('|'),Q=piece(p);if(!Q)continue;const isL=(Q.lines||[]).some(x=>x.id===kid);for(const it of kidItems(Q,isL?'line':'shape',kid))K.push({p,t:isL?'line':'shape',id:it.id})}}return{P,K,D}}
-function ensureLayers(st){if(!st.layers||!st.layers.length)st.layers=[{id:'ly1',name:'レイヤー 1',color:LC[0]}];const ids=st.layers.map(L=>L.id);for(const L of st.layers)if(L.parent&&!ids.includes(L.parent))delete L.parent;if(!lyActive||!ids.includes(lyActive))lyActive=ids[0];for(const P of st.pieces)if(!P.lyr||!ids.includes(P.lyr))P.lyr=lyActive;/* ガイドも入っているレイヤーを決めて書き込む（決めずにおくと、新しいレイヤーを作ったときにそちらへ勝手に移って見える） */for(const g of st.guides||[])if(!g.lyr||!ids.includes(g.lyr))g.lyr=lyActive;return st.layers}
+const lyOf=id=>(A().st.layers||[]).find(L=>L.id===id);
+const gdOf=id=>(A().st.guides||[]).find(g=>g.id===id),txOf=id=>(A().st.texts||[]).find(T=>T.id===id);
+/* 文字の入っているレイヤー（無ければ付いているパーツのレイヤー、それも無ければ今のレイヤー） */
+const tLy=T=>{if(lyOf(T.lyr))return T.lyr;const P=T.p&&piece(T.p);return P&&lyOf(P.lyr)?P.lyr:lyOf(lyActive)?lyActive:((A().st.layers||[])[0]||{}).id};
+/* レイヤーと、その中のサブレイヤー全部／その親全部 */
+function lyTree(id){const S=new Set([id]);let grow=true;while(grow){grow=false;for(const L of A().st.layers)if(L.parent&&S.has(L.parent)&&!S.has(L.id)){S.add(L.id);grow=true}}return S}
+function lyUp(id){const out=[];let L=lyOf(id),k=0;while(L&&L.parent&&k++<30){L=lyOf(L.parent);if(L)out.push(L)}return out}
+/* 自分か親のレイヤーが k（hidden／locked）ならそのレイヤーを返す。テンプレートはロック扱い */
+const lyOff=(id,k)=>[lyOf(id),...lyUp(id)].find(L=>L&&(L[k]||(k==='locked'&&L.template)))||null;
+/* レイヤーの重なり（手前→奥）：パネルで上に見える順。サブレイヤーは親レイヤーの中身より上 */
+function lyOrder(st){const out=[],rec=(L,d)=>{if(d<30)for(const S of st.layers)if(S.parent===L.id)rec(S,d+1);out.push(L.id)};for(const L of st.layers)if(!L.parent)rec(L,0);for(const L of st.layers)if(!out.includes(L.id))out.push(L.id);return out}
+
+/* ---------- 重ね順：全部の物を奥→手前の1列に並べる ----------
+   パーツは st.pieces の番号、ガイド・文字・独立させた内部線は z（番号のあいだの小数）。
+   z の無い内部線は自分のパーツのすぐ上に付いている（ex に入れた id だけ、または ex===true で全部を1つずつの物として出す） */
+function zList(st,ex){const a=[];
+  st.pieces.forEach((P,i)=>{a.push({t:'P',o:P,z:i,ly:P.lyr});
+    for(const S of P.shapes||[])if(ex===true)a.push({t:'K',sh:1,o:S,P,z:i+.4,ly:kLy(P,S)});
+    for(const L of P.lines||[])if(L.z!=null||ex===true||(ex&&ex.has(L.id)))a.push({t:'K',o:L,P,z:L.z!=null?L.z:i+.5,ly:kLy(P,L)})});
+  for(const g of st.guides||[])a.push({t:'D',o:g,z:PS.editor&&PS.editor.gZ?PS.editor.gZ(g):1e5,ly:gLy(g)});
+  (st.texts||[]).forEach((T,i)=>a.push({t:'T',o:T,z:T.z??2e5+i,ly:tLy(T)}));
+  a.forEach((x,i)=>x.i=i);return a.sort((p,q)=>p.z-q.z||p.i-q.i)}
+/* 並べた1列を書き戻す：パーツの並びと、あいだの物の z */
+function zWrite(st,a){const pcs=[];let gap=[];const flush=()=>{const n=gap.length,b=pcs.length-1;gap.forEach((x,k)=>{x.o.z=+(b+(k+1)/(n+1)).toFixed(6)});gap=[]};
+  for(const x of a){if(x.sh)continue;if(x.t==='P'){flush();pcs.push(x.o)}else gap.push(x)}flush();st.pieces.splice(0,st.pieces.length,...pcs);A().__zw=1}
+const byLayer=(st,a)=>{const o=lyOrder(st);return a.map((x,i)=>({x,i,l:o.indexOf(x.ly)})).sort((p,q)=>q.l-p.l||p.i-q.i).map(o2=>o2.x)};
+/* 上のレイヤーほど手前になるように並べ直す（同じレイヤーの中の順番はそのまま） */
+function sortByLayer(st){zWrite(st,byLayer(st,zList(st).filter(x=>x.t==='P'||x.o.z!=null)))}
+/* パーツが増えたり消えたりして番号がずれたとき、あいだの物（z）を元の位置に合わせ直す。重ね順を自分で書いた操作のあとは何もしない */
+function zFix(snap){const app=A(),st=app.st;if(app.__zw){app.__zw=0;return}const zs=[];for(const P of st.pieces)for(const L of P.lines||[])if(L.z!=null)zs.push(L);for(const o of [...(st.guides||[]),...(st.texts||[])])if(o.z!=null)zs.push(o);if(!zs.length||typeof snap!=='string')return;
+  const b=JSON.parse(snap),i0=b.pieces.map(P=>P.id),i1=st.pieces.map(P=>P.id);if(i0.join()===i1.join())return;const z0=new Map();for(const P of b.pieces)for(const L of P.lines||[])if(L.z!=null)z0.set(L.id,L.z);for(const o of [...(b.guides||[]),...(b.texts||[])])if(o.z!=null)z0.set(o.id,o.z);
+  const by=new Map();for(const o of zs.sort((p,q)=>p.z-q.z)){if(z0.get(o.id)!==o.z)continue;let k=Math.floor(o.z);while(k>=0&&!i1.includes(i0[k]))k--;const n=k<0?-1:i1.indexOf(i0[k]);if(!by.has(n))by.set(n,[]);by.get(n).push(o)}
+  for(const [n,L] of by)L.forEach((o,k)=>{o.z=+(n+(k+1)/(L.length+1)).toFixed(6)})}
+
+/* ---------- 行の中身 ---------- */
+const kKey=(P,t,id)=>'K'+P.id+'|'+t+'|'+id;
+const emptyM=()=>({P:[],K:[],D:[],T:[]});
+function itemsOf(k){const st=A().st,M=emptyM(),t=k[0],id=k.slice(1);
+  if(t==='P'){if(piece(id))M.P.push(id)}else if(t==='D'){if(gdOf(id))M.D.push(id)}else if(t==='T'){if(txOf(id))M.T.push(id)}
+  else if(t==='K'){const[p,kt,kid]=id.split('|'),Q=piece(p);if(Q)for(const it of kidItems(Q,kt,kid))M.K.push({p,t:kt==='line'?'line':'shape',id:it.id})}
+  else if(t==='G')M.P=st.pieces.filter(Q=>inG(Q,id)).map(Q=>Q.id);
+  else if(t==='L'){const S=lyTree(id);for(const Q of st.pieces){if(S.has(Q.lyr))M.P.push(Q.id);for(const [t2,ar] of [['line',Q.lines],['shape',Q.shapes]])for(const it of ar||[])if(S.has(kLy(Q,it))&&!S.has(Q.lyr))M.K.push({p:Q.id,t:t2,id:it.id})}
+    for(const g of st.guides||[])if(S.has(gLy(g)))M.D.push(g.id);for(const T of st.texts||[])if(S.has(tLy(T)))M.T.push(T.id)}
+  return M}
+const joinM=L=>{const M=emptyM();for(const m of L){for(const k of 'PDT')for(const x of m[k]||[])if(!M[k].includes(x))M[k].push(x);for(const x of m.K||[])if(!M.K.some(y=>y.id===x.id))M.K.push(x)}return M};
+const cntM=M=>M.P.length+M.K.length+M.D.length+(M.T||[]).length;
+const kidOf=k=>{const Q=piece(k.p);return Q&&((k.t==='line'?Q.lines:Q.shapes)||[]).find(x=>x.id===k.id)};
+/* 選べる物だけ残す（隠した物・ロックした物は、イラレと同じく選べない） */
+function okM(M,noG){const app=A(),ok=(o,ly)=>o&&!o.hidden&&!o.locked&&!lyOff(ly,'hidden')&&!lyOff(ly,'locked');
+  return{P:M.P.filter(id=>{const P=piece(id);return ok(P,P&&P.lyr)}),K:M.K.filter(k=>{const Q=piece(k.p),it=kidOf(k),ly=it&&kLy(Q,it);return ok(it,ly)&&(ly!==Q.lyr||!Q.hidden&&!Q.locked)}),
+    D:!noG&&app.opt.glock?[]:M.D.filter(id=>{const g=gdOf(id);return g&&ok(g,gLy(g))}),T:(M.T||[]).filter(id=>{const T=txOf(id);return T&&ok(T,tLy(T))})}}
+const selM=()=>PS.editor&&PS.editor.mixGet?PS.editor.mixGet(A().sel):emptyM();
+const setSel=M=>A().select(cntM(M)?PS.editor.mixMake(M):{type:null});
+/* 隠した・ロックした・消した物は選択から外す（イラレと同じ） */
+function prune(){const app=A(),s=app.sel;if(!s||!s.type)return;if(s.type==='point'||s.type==='edge'){const P=piece(s.p);if(!P||!cntM(okM({...emptyM(),P:[s.p]},1)))app.select({type:null});return}if(!['piece','line','ishape','guide','text'].includes(s.type))return;const M=selM(),N=okM(M,1);if(cntM(N)!==cntM(M))setSel(N)}
+/* 名前 */
+const kLabel=(Q,kt,kid)=>{const its=kidItems(Q,kt,kid),it=its[0]||{};return it.name||(kt==='line'?(its.length>1?`内部線（${its.length}本）`:'内部線'):({rect:'内部長方形',ell:'内部楕円'}[it.k]||'内部図形'))};
+const gLabel=g=>g.name||'<ガイド>'+({h:'（水平）',v:'（垂直）',a:'（斜め）'}[g.k]||'');
+const tLabel=T=>T.name||String(T.t||'').split('\n')[0].slice(0,40)||'<文字>';
+const pLabel=P=>P.kind==='line'&&/^(線|内部線( ?\d+)?|パス ?\d+)$/.test(P.name)?'内部線':P.name;
+function nameOf(k){const id=k.slice(1);switch(k[0]){case'L':return(lyOf(id)||{}).name||'';case'P':{const P=piece(id);return P?pLabel(P):''}case'G':return(A().st.grpNames||{})[id]||'<グループ>';case'D':{const g=gdOf(id);return g?gLabel(g):''}case'T':{const T=txOf(id);return T?tLabel(T):''}case'K':{const[p,t,kid]=id.split('|'),Q=piece(p);return Q?kLabel(Q,t,kid):''}}return''}
+function setName(k,v){const st=A().st,id=k.slice(1),put=o=>{if(v)o.name=v;else delete o.name};switch(k[0]){case'L':if(v)lyOf(id).name=v;break;case'P':if(v)piece(id).name=v;break;case'G':st.grpNames=st.grpNames||{};if(v)st.grpNames[id]=v;else delete st.grpNames[id];break;case'D':put(gdOf(id));break;case'T':put(txOf(id));break;case'K':{const[p,t,kid]=id.split('|');for(const it of kidItems(piece(p),t,kid))put(it)}}}
+/* 行の入っているレイヤー */
+function lyOfKey(k){const id=k.slice(1);switch(k[0]){case'L':return id;case'P':return(piece(id)||{}).lyr;case'G':{const Q=A().st.pieces.find(P=>inG(P,id));return Q&&Q.lyr}case'D':{const g=gdOf(id);return g&&gLy(g)}case'T':{const T=txOf(id);return T&&tLy(T)}case'K':{const[p,t,kid]=id.split('|'),Q=piece(p);return Q&&kLy(Q,kidItems(Q,t,kid)[0])}}}
+/* 行の実体（目・鍵を付ける相手） */
+const objsOf=k=>{if(k[0]==='L')return[lyOf(k.slice(1))].filter(Boolean);const M=itemsOf(k);return[...M.P.map(piece),...M.K.map(kidOf),...M.D.map(gdOf),...M.T.map(txOf)].filter(Boolean)};
+const isV=(k,v)=>{const L=objsOf(k);return k[0]==='D'&&v==='locked'&&A().opt.glock?true:L.length>0&&L.every(o=>o[v])};
+/* 目・鍵：keys の行をまとめて on／off（1回の取り消しで戻る） */
+function setV(keys,v,on){const app=A(),st=app.st,fl=v==='hidden'?'hidL':'lockL';let off=null;keys=keys.filter(k=>{const id=k[0]==='L'?(lyOf(k.slice(1))||{}).parent:lyOfKey(k),O=id&&lyOff(id,v);if(O&&!on){off=O;return false}return true});
+  if(!keys.length){if(off)X().toast(`レイヤー「${off.name}」が${v==='hidden'?'非表示':'ロック中'}です。先にレイヤーの${v==='hidden'?'目':'鍵'}を押してください`);return}
+  app.apply(()=>{if(v==='locked'&&!on&&app.opt.glock&&keys.some(k=>k[0]==='D')){/* 「ガイドをロック」中に1本だけ鍵を外す：ほかのガイドは1本ずつのロックに置き換える */app.opt.glock=false;X().store.set('opt',app.opt);for(const g of st.guides||[])g.locked=true}
+    for(const k of keys){if(k[0]==='L'){const L=lyOf(k.slice(1));if(v==='locked'&&!on&&L.template)delete L.template;setLy(st,L,v,on);if(!on)delete L[fl]}else for(const o of objsOf(k)){if(on)o[v]=true;else delete o[v];delete o[fl]}}return true});
+  app.syncIb&&app.syncIb();prune()}
+/* 移した先のレイヤーが隠れて／ロックされていれば合わせる。元のレイヤーのせいで隠れて／ロックされていた物は戻す */
+function syncMark(o,ly){for(const[v,fl]of[['hidden','hidL'],['locked','lockL']]){const L=lyOff(ly,v),off=L&&L[v];if(off&&!o[v]){o[v]=true;o[fl]=1}else if(!off&&o[fl]){delete o[v];delete o[fl]}}}
+
+/* ---------- 並べ替え・移動・複製・削除 ---------- */
+/* keys をレイヤー／グループ／物に分ける（移すグループの中の物、移すレイヤーの中の物は重ねて数えない） */
+function splitK(keys){const st=A().st,L=keys.filter(k=>k[0]==='L'&&lyOf(k.slice(1))).map(k=>k.slice(1)).filter((id,i,a)=>!lyUp(id).some(U=>a.includes(U.id))),inL=new Set(L.flatMap(id=>[...lyTree(id)]));
+  const rest=keys.filter(k=>k[0]!=='L'&&!inL.has(lyOfKey(k))),GP=st.grpPar||{},upG=g=>{const o=[];let k=0;while((g=GP[g])&&k++<30)o.push(g);return o};
+  const Gs=rest.filter(k=>k[0]==='G').map(k=>k.slice(1)).filter((g,i,a)=>!upG(g).some(x=>a.includes(x)));
+  const M=joinM(rest.filter(k=>k[0]!=='G').map(itemsOf));M.P=M.P.filter(id=>!Gs.some(g=>inG(piece(id),g)));return{L,G:Gs,...M}}
+/* 物を複製する（置き場所はあとで決める）。名前は変えない（イラレと同じ） */
+function dupObjs(st,M){const app=A(),uid=G().uid,N={L:[],G:[],...emptyM()},cl=Q=>{const C=app.clonePiece(Q,0,0);for(const l of C.lines||[])delete l.z;st.pieces.push(C);hm[Q.id]=C.id;cs.push(C);return C},hm={},cs=[];
+  for(const g of M.G||[]){const map={},GP=st.grpPar||(st.grpPar={}),ng=x=>{if(map[x])return map[x];const n=map[x]=uid('gp');if(st.grpNames&&st.grpNames[x])st.grpNames[n]=st.grpNames[x];if(x!==g&&GP[x])GP[n]=ng(GP[x]);else if(GP[x])GP[n]=GP[x];return n};for(const Q of st.pieces.filter(P=>inG(P,g))){const C=cl(Q);C.grp=ng(Q.grp)}N.G.push(ng(g))}
+  for(const id of M.P)N.P.push(cl(piece(id)).id);for(const C of cs)if(C.host&&hm[C.host])C.host=hm[C.host];/* パーツについて行く内部線は、コピーしたパーツのほうについて行く */
+  const pm={};for(const k of M.K){const it=kidOf(k),Q=piece(k.p);if(!it)continue;const c=JSON.parse(JSON.stringify(it));c.id=uid(k.t==='line'?'l':'sh');if(c.path)c.path=pm[c.path]||(pm[c.path]=uid('pa'));(k.t==='line'?Q.lines:Q.shapes).push(c);N.K.push({...k,id:c.id})}
+  for(const id of M.D){const c=JSON.parse(JSON.stringify(gdOf(id)));c.id=uid('gd');st.guides.push(c);N.D.push(c.id)}
+  for(const id of M.T){const c=JSON.parse(JSON.stringify(txOf(id)));c.id=uid('tx');delete c.auto;st.texts.push(c);N.T.push(c.id)}return N}
+/* 物を、レイヤー to・グループ grp の中の、ref の行のすぐ上（up）／すぐ下（dn）へ。ref が無ければレイヤーの一番上 */
+function reposition(st,M,to,grp,ref,side){const ids=new Set([...M.P,...st.pieces.filter(P=>(M.G||[]).some(g=>inG(P,g))).map(P=>P.id)]),kids=new Set(M.K.map(k=>k.id)),ex=new Set(kids);let R=null,shRef=null;
+  if(ref){const t=ref[0];R=new Set(objsOf(ref));if(t==='K'){const[p,kt,kid]=ref.slice(1).split('|'),Q=piece(p);if(kt!=='line'){shRef=kid;R=new Set([Q]);side='up'}else if((Q.lines||[]).some(l=>R.has(l)&&l.z==null))for(const l of Q.lines)ex.add(l.id)}else if(t==='P'&&side==='up'&&!R.has(null))for(const l of piece(ref.slice(1)).lines||[])if(l.z==null)ex.add(l.id)}
+  const a=zList(st,ex),mine=x=>x.t==='P'?ids.has(x.o.id):x.t==='K'?kids.has(x.o.id):x.t==='D'?M.D.includes(x.o.id):M.T.includes(x.o.id),me=a.filter(mine),rest=a.filter(x=>!mine(x));
+  /* 入れ物を変える */
+  for(const g of M.G||[]){st.grpPar=st.grpPar||{};if(grp)st.grpPar[g]=grp;else delete st.grpPar[g]}
+  for(const id of ids){const P=piece(id);P.lyr=to;if(M.P.includes(id)){if(grp)P.grp=grp;else delete P.grp}syncMark(P,to)}
+  for(const k of M.K){const Q=piece(k.p),it=kidOf(k);if(!it)continue;if(to===Q.lyr)delete it.lyr;else it.lyr=to;syncMark(it,to);if(k.t==='shape'&&shRef&&(Q.shapes||[]).some(s=>s.id===shRef)&&shRef!==k.id){const ar=Q.shapes;ar.splice(ar.indexOf(it),1);ar.splice(ar.findIndex(s=>s.id===shRef)+1,0,it)}}
+  for(const id of M.D){const g=gdOf(id);g.lyr=to;syncMark(g,to)}for(const id of M.T){const T=txOf(id);T.lyr=to;syncMark(T,to)}
+  for(const x of a)x.ly=x.t==='P'?x.o.lyr:x.t==='K'?kLy(x.P,x.o):x.t==='D'?gLy(x.o):tLy(x.o);
+  let at=-1;if(R){const ix=rest.map((x,i)=>R.has(x.o)?i:-1).filter(i=>i>=0);if(ix.length)at=side==='dn'?ix[0]:ix[ix.length-1]+1}
+  if(at<0){at=rest.length;for(let i=rest.length-1;i>=0;i--)if(rest[i].ly===to){at=i+1;break}}
+  rest.splice(at,0,...me);zWrite(st,byLayer(st,rest))}
+/* 内部線・内部図形を別のパーツの中へ（位置は見た目のまま） */
+function rehost(st,K,Q){const used=new Set((st.seams||[]).flatMap(m=>JSON.stringify(m).split('"')));let no=0;const out=[];
+  for(const k of K){const P=piece(k.p),it=kidOf(k);if(!it)continue;if(P!==Q){if(used.has(it.id)){no++;out.push(k);continue}const key=k.t==='line'?'lines':'shapes',dx=P.ox-Q.ox,dy=P.oy-Q.oy;P[key]=P[key].filter(x=>x!==it);
+      if(k.t==='line'){for(const e of['a','b'])if(it[e]){it[e].x+=dx;it[e].y+=dy}for(const q of it.pts||[]){q.x+=dx;q.y+=dy}}else{it.x+=dx;it.y+=dy}(Q[key]||(Q[key]=[])).push(it)}
+    delete it.lyr;delete it.z;syncMark(it,Q.lyr);out.push({...k,p:Q.id})}
+  if(no)X().toast(`縫い目に使われている内部線 ${no}本は移せません（Alt を押しながらならコピーできます）`);return out}
+/* 落とした所へ移す。tg＝{k:行, side:'up'|'dn'|'in'}、cp＝コピー（Alt） */
+function dropKeys(keys,tg,cp,selMove){const app=A(),st=app.st;let M=Array.isArray(keys)?splitK(keys):{L:[],G:[],...keys};const t=tg.k[0],tid=tg.k.slice(1);if(!cp&&!selMove&&tg.side!=='in'&&keys.includes&&keys.includes(tg.k))return false;
+  let to=lyOfKey(tg.k),grp=null,ref=null,into=null;const row=tg.row||{};
+  if(t==='G'){if(tg.side==='in'){grp=tid;ref=tg.k;tg.side='up'}else{grp=row.gi||null;ref=tg.k}}else if(t==='P'&&tg.side==='in')into=piece(tid);else if(t!=='L'){grp=row.gi||null;ref=tg.k}
+  const no=lyOff(M.L.length&&t==='L'&&tg.side!=='in'?(lyOf(tid)||{}).parent:to,'locked');if(no){X().toast(`レイヤー「${no.name}」はロックされているので、中へは入れられません`);return false}
+  if(!cp&&M.G.some(g=>grp&&(grp===g||(()=>{let x=grp,k=0;while((x=(st.grpPar||{})[x])&&k++<30)if(x===g)return true})())))return false;
+  if(!cp&&M.L.some(id=>lyTree(id).has(tid)||lyTree(id).has(to))){if(t==='L'&&M.L.includes(tid))return false;X().toast('自分の中には入れられません');return false}
+  if(into&&into.locked){X().toast('移す先のパーツはロックされています');return false}
+  const sm=selM(),remap=new Map();let nk=null;
+  app.apply(()=>{
+    if(M.L.length){let Ls=M.L;if(cp)Ls=Ls.map(id=>dupLayer(id));const mv=Ls.map(lyOf),R=t==='L'?lyOf(tid):null,par=t==='L'?(tg.side==='in'?tid:R.parent||null):to;st.layers=st.layers.filter(L=>!mv.includes(L));for(const L of mv){if(par)L.parent=par;else delete L.parent}
+      let at=st.layers.length;if(R&&tg.side!=='in')at=st.layers.indexOf(R)+(tg.side==='dn'?1:0);else if(R){const f=st.layers.findIndex(L=>L.parent===tid);at=f>=0?f:st.layers.indexOf(R)+1}st.layers.splice(at,0,...mv);
+      for(const L of mv)for(const[v,fl]of[['hidden','hidL'],['locked','lockL']]){const O=par&&lyOff(par,v),off=O&&O[v];if(off&&!L[v]){setLy(st,L,v,true);L[fl]=1}else if(!off&&L[fl]){delete L[fl];setLy(st,L,v,false)}}
+      lyActive=Ls[0];nk=Ls.map(id=>'L'+id)}
+    if(cp&&(M.G.length||cntM(M)))M=dupObjs(st,M);else if(!cp){/* グループから外へ出した物・入れた物 */}
+    if(M.G.length||cntM(M)){if(into){const K2=rehost(st,M.K,into);M.K.forEach((k,i)=>{if(K2[i])remap.set(k.id,K2[i].p)});M.K=K2;sortByLayer(st)}else reposition(st,M,to,grp,ref,tg.side);if(!M.L.length||cp)lyActive=to}
+    else sortByLayer(st);
+    if(remap.size&&sm.K.length)app.sel=PS.editor.mixMake({...sm,K:sm.K.map(k=>remap.has(k.id)?{...k,p:remap.get(k.id)}:k)});
+    if(cp&&selMove)app.sel=PS.editor.mixMake(M);return true});
+  if(!selMove){lyHi.clear();for(const k of nk||[])lyHi.add(k);for(const g of M.G)lyHi.add('G'+g);for(const id of M.P)lyHi.add('P'+id);for(const id of M.D)lyHi.add('D'+id);for(const id of M.T)lyHi.add('T'+id);for(const k of M.K){const Q=piece(k.p),it=kidOf(k);if(Q&&it){const f=it.path&&k.t==='line'?Q.lines.find(l=>l.path===it.path):it;lyHi.add(kKey(Q,k.t==='line'?'line':'ishape',f.id))}}}
+  prune();return true}
+function dupLayer(id){const app=A(),st=app.st,src=lyOf(id),nid=dupLy(app,st,src,st.layers.indexOf(src),src.parent||null),N=lyOf(nid);N.name=src.name+' のコピー';return nid}
+/* 行を複製（パネルメニュー・新規レイヤーのボタンへドラッグ） */
+function dupKeys(keys){const app=A(),st=app.st,M=splitK(keys);if(!M.L.length&&!M.G.length&&!cntM(M))return;let last=null;const hi=[];
+  app.apply(()=>{for(const id of M.L){last=dupLayer(id);hi.push('L'+last)}
+    const one=(m,ref,ly,grp)=>{const N=dupObjs(st,{L:[],G:[],...emptyM(),...m});reposition(st,N,ly,grp,ref,'up');return N};
+    for(const g of M.G)hi.push('G'+one({G:[g]},'G'+g,lyOfKey('G'+g),(st.grpPar||{})[g]||null).G[0]);for(const id of M.P)hi.push('P'+one({P:[id]},'P'+id,piece(id).lyr,piece(id).grp||null).P[0]);
+    for(const id of M.D)hi.push('D'+one({D:[id]},'D'+id,gLy(gdOf(id)),null).D[0]);for(const id of M.T)hi.push('T'+one({T:[id]},'T'+id,tLy(txOf(id)),null).T[0]);
+    if(M.K.length)for(const k of dupObjs(st,{G:[],...emptyM(),K:M.K}).K){const it=kidOf(k);if(it.z!=null)it.z+=1e-6}sortByLayer(st);return true});
+  if(last)lyActive=last;lyHi.clear();for(const k of hi)lyHi.add(k)}
+/* 行を削除（レイヤーは中身とサブレイヤーごと）。sure＝確認しない（ゴミ箱へドラッグしたとき。イラレと同じ） */
+async function delKeys(keys,sure){const app=A(),st=app.st,M=splitK(keys),gone=new Set(M.L.flatMap(id=>[...lyTree(id)]));if(!gone.size&&!M.G.length&&!cntM(M))return;
+  if(st.layers.length-gone.size<1){X().toast('最後のレイヤーは削除できません');return}const all=joinM([M,...M.L.map(id=>itemsOf('L'+id)),...M.G.map(g=>itemsOf('G'+g))]);
+  if(!sure&&gone.size&&cntM(all)&&!await ask(M.L.length>1?'選んだレイヤーにはアートワークが含まれています。これらのレイヤーを削除しますか？':`「${nameOf('L'+M.L[0])}」にはアートワークが含まれています。このレイヤーを削除しますか？`))return;
+  const pi=new Set(all.P),ki=new Set(all.K.map(k=>k.id)),gi=new Set(all.D),ti=new Set(all.T),ix=st.layers.findIndex(L=>gone.has(L.id));
+  app.apply(()=>{st.layers=st.layers.filter(L=>!gone.has(L.id));st.pieces=st.pieces.filter(P=>!pi.has(P.id));for(const P of st.pieces){if(P.lines)P.lines=P.lines.filter(x=>!ki.has(x.id));if(P.shapes)P.shapes=P.shapes.filter(x=>!ki.has(x.id))}
+    st.seams=st.seams.filter(m=>![m.a,m.b].some(x=>G().parts(x).some(q=>pi.has(q.p)||q.line&&ki.has(q.line))));st.guides=(st.guides||[]).filter(g=>!gi.has(g.id));if(st.texts)st.texts=st.texts.filter(T=>!ti.has(T.id));const s=app.sel;if(s&&s.type&&(['point','edge','seam'].includes(s.type)?pi.has(s.p)||s.type==='seam':cntM(okM(selM(),1))!==cntM(selM())))app.sel=cntM(okM(selM(),1))&&s.type!=='seam'?PS.editor.mixMake(okM(selM(),1)):{type:null};return true});
+  if(gone.has(lyActive))lyActive=(st.layers[Math.min(Math.max(0,ix),st.layers.length-1)]||{}).id;lyHi.clear();relayer();X().toast(gone.size?`レイヤーを削除しました${cntM(all)?`（中身 ${cntM(all)}個も）`:''}。⌘Zで戻せます`:`${cntM(all)}個を削除しました。⌘Zで戻せます`)}
+function relayer(){for(const s of['#layers','#seamsTab']){const el=$(s);if(el)el.dataset.h=''}layers()}
+/* はい／いいえ の確認 */
+function ask(msg){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<form><p style="margin:0 0 14px;line-height:1.6;max-width:360px">${esc(msg)}</p><div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>いいえ</button><button class="btn primary">はい</button></div></form>`;document.body.appendChild(d);const f=v=>{d.remove();res(v)};d.querySelector('[data-x]').onclick=()=>f(false);d.querySelector('form').onsubmit=e=>{e.preventDefault();f(true)};d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')f(false)});d.querySelector('.primary').focus()})}
+/* 新規レイヤー：いまのレイヤーのすぐ上に（イラレと同じ）。sub＝いまのレイヤーの中に、top＝一番上に、opt＝先にオプションを出す（キャンセルなら作らない） */
+function newLayer(o){o=o||{};const app=A(),st=app.st,cur=lyOf(lyActive)||st.layers[0],id=G().uid('ly'),n=st.layers.length+1;const used=st.layers.map(L=>L.color),L={id,name:o.sub?'サブレイヤー '+(st.layers.filter(x=>x.parent===cur.id).length+1):'レイヤー '+n,color:o.sub?cur.color:(LC.find(c=>!used.includes(c))||LC[(n-1)%LC.length])};
+  if(o.sub)L.parent=cur.id;else if(!o.top&&cur.parent)L.parent=cur.parent;
+  const put=()=>{const f=st.layers.findIndex(x=>x.parent===cur.id),i=st.layers.indexOf(cur);st.layers.splice(o.top?0:o.sub?(f>=0?f:i+1):i,0,L);if(o.fill)o.fill(L);return true},done=()=>{lyActive=id;if(o.sub)lyOpen.add(cur.id);lyHi.clear();lyHi.add('L'+id);relayer()};
+  if(o.opt)layerOpts(L,()=>{put();done()});else{app.apply(put);done()}}
+/* 選んでいる物の行を開いて見せる（イラレの「オブジェクトの位置」） */
+function locate(){const st=A().st,s=A().sel,M=selM(),el=$('#layers');if(['point','edge'].includes(s.type)&&s.p)M.P=[s.p];const keys=[...M.P.map(i=>'P'+i),...M.K.map(k=>{const Q=piece(k.p),it=kidOf(k),f=it.path?Q.lines.find(l=>l.path===it.path):it;return kKey(Q,k.t==='line'?'line':'ishape',f.id)}),...M.D.map(i=>'D'+i),...M.T.map(i=>'T'+i)];if(!keys.length){X().toast('何も選んでいません');return}
+  for(const k of keys){const ly=lyOfKey(k);lyOpen.add(ly);for(const U of lyUp(ly))lyOpen.add(U.id);const Q=k[0]==='P'?piece(k.slice(1)):k[0]==='K'?piece(k.slice(1).split('|')[0]):null;let g=Q&&Q.grp,n=0;while(g&&n++<30){lyOpen.add(g);g=(st.grpPar||{})[g]}}
+  lyActive=lyOfKey(keys[0]);lyHi.clear();for(const k of keys)lyHi.add(k);hiAnchor=keys[0];relayer();const r=[...el.querySelectorAll('.lyr')].find(x=>rowK(x)===keys[0]);if(r)r.scrollIntoView({block:'center'})}
+function ensureLayers(st){if(!st.layers||!st.layers.length)st.layers=[{id:'ly1',name:'レイヤー 1',color:LC[0]}];const ids=st.layers.map(L=>L.id);for(const L of st.layers)if(L.parent&&!ids.includes(L.parent))delete L.parent;if(!lyActive||!ids.includes(lyActive))lyActive=ids[0];let nw=false;for(const P of st.pieces)if(!P.lyr||!ids.includes(P.lyr)){P.lyr=lyActive;nw=true}/* 新しく描いた物は、いまのレイヤーの一番手前（上のレイヤーより奥）に入る */if(nw&&st.layers.length>1){const a=st.pieces.map(P=>P.id).join();sortByLayer(st);A().__zw=0;if(a!==st.pieces.map(P=>P.id).join())setTimeout(()=>PS.editor&&PS.editor.render(),0)}/* ガイドも入っているレイヤーを決めて書き込む（決めずにおくと、新しいレイヤーを作ったときにそちらへ勝手に移って見える） */for(const g of st.guides||[])if(!g.lyr||!ids.includes(g.lyr))g.lyr=lyActive;for(const T of st.texts||[])if(!T.lyr||!ids.includes(T.lyr))T.lyr=tLy(T);return st.layers}
 /* レイヤーの入っていないパーツ・ガイドを、いまのレイヤーに固定する。新規レイヤーを作ったり選び替えたりする前に呼ぶ（パネルを閉じていた間に作った物が、新しいレイヤーへ勝手に移らないように） */function pinLy(){const st=A()&&A().st;if(st&&st.pieces)try{ensureLayers(st)}catch(e){}}
 /* 重ね順：上のレイヤーほど前面（st.pieces は後ろ→前の順） */
-function sortByLayer(st){const ord=st.layers.map(L=>L.id);const ix=P=>ord.indexOf(P.lyr);const a=st.pieces.map((P,i)=>({P,i}));a.sort((p,q)=>ix(q.P)-ix(p.P)||p.i-q.i);st.pieces.splice(0,st.pieces.length,...a.map(x=>x.P))}
 /* 内部線（同じパスの線はまとめて）・内部図形の実体 */
 function kidItems(P,t,id){if(t==='line'){const L=P.lines||[],o=L.find(x=>x.id===id);return o&&o.path?L.filter(x=>x.path===o.path):o?[o]:[]}return(P.shapes||[]).filter(x=>x.id===id)}
 /* 同じ辺を2回縫っている縫製の警告（服が落ちたり、ねじれたりする原因） */
 let dupKey='',dupL=[];function dupWarn(st){const app=A();if(!app.dupSeams)return'';const k=JSON.stringify(st.seams)+st.pieces.length;if(k!==dupKey){dupKey=k;try{dupL=app.dupSeams()}catch(e){dupL=[]}}if(!dupL.length)return'';
   const nums=dupL.map(([a,b])=>`${st.seams.indexOf(a)+1}と${st.seams.indexOf(b)+1}`).join('、');return `<div class="lydup">⚠ 同じ辺を2回縫っています（${nums}）。服が落ちたり、ねじれたりする原因になります。<button class="btn sm" data-dupfix="1">古い方を消して直す</button></div>`}
 function sLen(st,x){try{return G().parts(x).reduce((t,q)=>{const P=st.pieces.find(p=>p.id===q.p),sp=P&&G().sidePts(P,q);return t+(sp?G().polyLen(sp):0)},0)}catch(e){return 0}}
-function layers(){saveOpen();if(PS.dockDraw&&!layers.__in){layers.__in=1;try{PS.dockDraw()}finally{layers.__in=0}}const el=$('#layers'),sT=$('#seamsTab');if(!el||el.dataset.ren||(sT&&sT.dataset.ren)||(el.hidden&&(!sT||sT.hidden)))return;const app=A(),st=app.st;if(!st)return;const s=app.sel,sel=s.type==='piece'?[s.p,...(s.multi||[])]:['point','edge'].includes(s.type)&&s.p?[s.p,...(s.more||[]).map(m=>m.p)]:[],/* 内部線・内部図形を選んでいるときはパーツは選ばない（イラレと同じ）。レイヤーの印だけ付ける */inSel=[...sel,...(s.p&&!sel.includes(s.p)?[s.p]:[]),...(s.xtra||[]).map(m=>m.p)];
-  const GS=new Set(PS.editor&&PS.editor.mixGet?PS.editor.mixGet(s).D:[]);const KS=new Set();if(s.type==='line'&&s.p)KS.add(s.p+'|'+s.l);if(s.type==='ishape'&&s.p)KS.add(s.p+'|'+s.s);for(const m of s.xtra||[])KS.add(m.p+'|'+(m.l||m.s));
-  /* 2Dで選び直したら、レイヤーの行のハイライトは消す（前に押した行が光ったまま残らないように） */{const sk=JSON.stringify([s.type,s.p,s.l,s.s,s.multi,s.more,s.xtra,s.gx,s.g]);if(layers.__sk!==undefined&&sk!==layers.__sk&&!window.__lyPress&&lyHi.size){lyHi.clear()}layers.__sk=sk}const LYS=ensureLayers(st);const SC=['#ff6b5b','#ffb84d','#5bc0ff','#7ddc7a','#c58bff','#ff7ac8','#4de0c8','#f2e35b'];const nm=id=>{const P=piece(id);return P?P.name:'?'};
+/* 2Dで選び直したら、行のハイライトを消して、選んだ物のレイヤーを今のレイヤーにする（イラレと同じ） */
+function trackSel(){const app=A(),s=app&&app.sel;if(!app||!app.st||!s)return;const sk=JSON.stringify([s.type,s.p,s.l,s.s,s.multi,s.more,s.xtra,s.gx,s.g,s.t,s.tx]);if(layers.__sk!==undefined&&sk!==layers.__sk&&!window.__lyPress){lyHi.clear();const M=selM(),k=M.K[0],Q=k?piece(k.p):null,it=k&&kidOf(k),ly=M.P.length?(piece(M.P[0])||{}).lyr:it?kLy(Q,it):M.D.length?(gdOf(M.D[0])||{}).lyr:M.T.length?(txOf(M.T[0])||{}).lyr:s.p?(piece(s.p)||{}).lyr:null;if(ly&&lyOf(ly)){lyActive=ly;lyHi.add('L'+ly);hiAnchor='L'+ly}}layers.__sk=sk}
+function layers(){saveOpen();trackSel();if(PS.dockDraw&&!layers.__in){layers.__in=1;try{PS.dockDraw()}finally{layers.__in=0}}const el=$('#layers'),sT=$('#seamsTab');if(!el||el.dataset.ren||(sT&&sT.dataset.ren)||(el.hidden&&(!sT||sT.hidden)))return;const app=A(),st=app.st;if(!st)return;const s=app.sel,sel=s.type==='piece'?[s.p,...(s.multi||[])]:['point','edge'].includes(s.type)&&s.p?[s.p,...(s.more||[]).map(m=>m.p)]:[],/* 内部線・内部図形を選んでいるときはパーツは選ばない（イラレと同じ）。レイヤーの印だけ付ける */inSel=[...sel,...(s.p&&!sel.includes(s.p)?[s.p]:[]),...(s.xtra||[]).map(m=>m.p)];
+  const LYS=ensureLayers(st);const SC=['#ff6b5b','#ffb84d','#5bc0ff','#7ddc7a','#c58bff','#ff7ac8','#4de0c8','#f2e35b'];const nm=id=>{const P=piece(id);return P?P.name:'?'};
   const car=(k,open)=>`<button class="lyc lyar${open?' open':''}" data-tg="${k}" title="${open?'中身をたたむ':'中身をひらく'}（Alt+クリックで全部）"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M3.2 1.8L6.6 5L3.2 8.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   const eye=(h,t)=>`<button class="lyb" data-v="hide" title="${h?'表示する':'隠す'}${t||''}">${h?'':svg('eye')}</button>`,lk=(l,t)=>`<button class="lyb${l?' act':''}" data-v="lock" title="${l?'ロック解除':'ロック'}${t||''}">${l?svg('lock'):''}</button>`;
-  const tgt=(on,c,k)=>`<span class="lytg${on?' on':''}" data-tgt="${k}" title="クリックで${k[0]==='L'?'このレイヤーの中身を全部':'これを'}選択"></span><span class="lysq${on?' on':''}" data-sq="1" title="この四角をドラッグして別のレイヤーやパーツへ移動（Altでコピー）" style="--lc:${c}"></span>`;
+  const tgt=(m,c,k)=>`<span class="lytg${m==='all'?' on':''}" data-tgt="1" title="クリックで${k[0]==='L'?'このレイヤーの中身を全部（ガイド・内部線・文字も）':'これを'}選択（Shiftで追加・解除）"></span><span class="lysq${m?' on':''}${m==='part'?' pt':''}" data-sq="1" title="この四角をドラッグして、選んでいる物を別のレイヤーへ移動（Altでコピー）" style="--lc:${c}"></span>`;
   const thumb=list=>{const pts=[];for(const P of list)for(const q of P.pts)pts.push([q.x+P.ox,q.y+P.oy]);if(!pts.length)return'<span class="lyth"></span>';const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0||1,hh=Math.max(...ys)-y0||1,k=16/Math.max(w,hh);
     return`<span class="lyth"><svg viewBox="-2 -2 20 20">${list.slice(0,12).map(P=>`<${P.kind==='line'&&P.open?'polyline':'polygon'} points="${P.pts.map(q=>`${((q.x+P.ox-x0)*k+(16-w*k)/2).toFixed(1)},${((q.y+P.oy-y0)*k+(16-hh*k)/2).toFixed(1)}`).join(' ')}" fill="${P.kind==='line'?'none':esc(P.color||'#888')}" fill-opacity=".55" stroke="${P.kind==='line'?esc(P.stroke||'#ddd'):'#ddd'}" stroke-width="${P.kind==='line'?1:.6}"/>`).join('')}</svg></span>`};
   let h=`<div class="lyh"><span>レイヤー</span><span class="lyhb"><button class="lyb" data-lm="1" title="パネルメニュー">${svg('menu')}</button></span></div><ul class="lyl lyrs-${X().store.get('lyRow','m')}">`;
@@ -94,149 +252,115 @@ function layers(){saveOpen();if(PS.dockDraw&&!layers.__in){layers.__in=1;try{PS.
   const lyTip=(L,ps,subs)=>{const nf=ps.filter(P=>P.kind!=='line').length,nl=ps.length-nf;return [`レイヤー「${L.name}」`,`パーツ ${nf} 枚・線 ${nl} 本${subs.length?`・サブレイヤー ${subs.length}`:''}`,[L.hidden?'非表示':'表示中',L.locked||L.template?'ロック中':'',L.template?'テンプレート':''].filter(Boolean).join('・'),'ダブルクリックでレイヤーオプション'].join('\n')};
   const pTip=P=>{try{const G=PS.G,b=G.bbox(G.flat(P.pts)),isL=P.kind==='line',ar=!isL&&!P.open?Math.abs(G.area(G.fl?G.fl(P):P.pts)):0,ns=(st.seams||[]).filter(m=>[m.a,m.b].some(x=>G.parts(x).some(q=>q.p===P.id))).length,L=LYS.find(x=>x.id===P.lyr);
     return [`${isL?'内部線':'パーツ'}「${P.name}」`,`幅 ${b.w.toFixed(1)} × 高さ ${b.h.toFixed(1)} cm${ar?`・面積 ${(ar/1e4).toFixed(3)} ㎡`:''}`,isL?`点 ${P.pts.length} 個${P.open?'（開いたパス）':'（閉じたパス）'}`:`縫い代 ${(+(P.sa??1)).toFixed(1)} cm・縫製 ${ns} 本${P.qty>1?`・${P.qty} 枚`:''}`,`レイヤー：${L?L.name:'-'}${P.hidden?'・非表示':''}${P.locked?'・ロック中':''}`,'ダブルクリックで名前を変える'].join('\n')}catch(e){return P.name}};
-  const lrow=(L,dep)=>{const ps=st.pieces.filter(P=>P.lyr===L.id).slice().reverse(),open=lyOpen.has(L.id)||lyOpen.has('*'),c=L.color||LC[0],anyS=ps.some(P=>inSel.includes(P.id))||(st.guides||[]).some(g=>GS.has(g.id)&&gLy(g)===L.id),subs=kidsOf(L.id);
-    h+=`<li class="lyr lyL${dep?' lySub d'+dep:''}${lyActive===L.id?' act':''}${L.hidden?' hid':''}${L.template?' tmpl':''}" data-ly="${L.id}" draggable="true" title="${esc(lyTip(L,ps,subs))}" style="--lc:${c}">${eye(L.hidden,'（レイヤー全体）')}${L.template?'<button class="lyb act" data-v="lock" title="テンプレートレイヤー（ロック中）">'+svg('lock')+'</button>':lk(L.locked,'（レイヤー全体）')}${car(L.id,open)}${thumb(ps)}<span class="lyn" title="ダブルクリックでレイヤーオプション（名前・カラー）">${L.template?'▦ ':''}${esc(L.name)}</span>${tgt(anyS,c,'L'+L.id)}</li>`;
-    if(!open)return;for(const S2 of subs)lrow(S2,dep+1);const seen=new Set();
-    const gRow=g=>{const gon=GS.has(g.id);
-      h+=`<li class="lyr lyGd lybar d${dep+1}${gon?' on':''}${g.hidden?' hid':''}" data-gd="${g.id}" draggable="true" title="ドラッグで別のレイヤーへ" style="--lc:${c}">${eye(g.hidden)}${lk(g.locked)}<span class="lyc"></span><span class="lyic">${svg('kline')}</span><span class="lyn">&lt;ガイド&gt;${g.k==='h'?'（水平）':g.k==='v'?'（垂直）':g.k==='a'?'（斜め）':''}</span>${tgt(gon,c,'D'+g.id)}</li>`};
-    /* イラレと同じ：グループの中のグループも、開くと入れ子で並ぶ */const GP=st.grpPar||{},topOf=g=>{let k=0;while(GP[g]&&k++<30)g=GP[g];return g};
-    const gRec=(g,d)=>{const G2=ps.filter(Q=>inG(Q,g)),go=lyOpen.has(g),gs=G2.some(Q=>sel.includes(Q.id));
-        h+=`<li class="lyr lyG lybar d${d}" data-g="${g}" style="--lc:${c}">${eye(G2.every(Q=>Q.hidden))}${lk(G2.every(Q=>Q.locked))}${car(g,go)}<span class="lyic">${svg('grp')}</span><span class="lyn">${esc((st.grpNames||{})[g]||'<グループ>')}</span>${tgt(gs,c,'G'+g)}</li>`;
-        if(!go)return;const done=new Set();for(const Q of G2){if(Q.grp===g){h+=prow(Q,d+1);continue}let x=Q.grp,k=0;while(x&&GP[x]!==g&&k++<30)x=GP[x];if(x&&!done.has(x)){done.add(x);gRec(x,d+1)}}};
-    const pRow=P=>{if(P.grp){const t=topOf(P.grp);if(seen.has(t))return;seen.add(t);gRec(t,dep+1)}
-      else h+=prow(P,dep+1)};
-    for(const Q of st.pieces.slice().reverse()){if(Q.lyr===L.id)continue;const fk=kidsAll(Q).filter(k=>kLy(Q,kidItems(Q,k.t,k.id)[0])===L.id);if(fk.length)h+=kidRows(Q,fk,dep+1)}
-    /* イラレと同じ：ガイドもパーツと同じ重ね順の中に並べる（上の物ほど上の行） */const GE=(st.guides||[]).filter(g=>gLy(g)===L.id).map(g=>({g,z:PS.editor&&PS.editor.gZ?PS.editor.gZ(g):1e9})),PE=ps.map(P=>({P,z:st.pieces.indexOf(P)}));for(const o of [...GE,...PE].sort((a,b)=>b.z-a.z)){if(o.g)gRow(o.g);else pRow(o.P)}};
+  const cur=['point','edge'].includes(s.type)?{P:inSel,K:[],D:[],T:[]}:selM(),CP=new Set(['point','edge'].includes(s.type)?inSel:cur.P),CK=new Set(cur.K.map(k=>k.id)),CD=new Set(cur.D),CT=new Set(cur.T||[]);{const F=s.type==='line'&&s.p&&piece(s.p);if(F)for(const it of kidItems(F,'line',s.l))CK.add(it.id)}
+  const hitN=M=>M.P.filter(i=>CP.has(i)).length+M.K.filter(k=>CK.has(k.id)||(CP.has(k.p)&&(it=>it&&kLy(piece(k.p),it)===piece(k.p).lyr)(kidOf(k)))).length+M.D.filter(i=>CD.has(i)).length+M.T.filter(i=>CT.has(i)).length;
+  /* 選択の印：丸の二重線＝中身が全部選ばれている、四角＝選ばれた物がある（一部だけなら小さい四角。イラレと同じ） */
+  const mark=k=>{const M=itemsOf(k),n=hitN(M);if(!n)return'';return n>=cntM(okM(M,1))?'all':'part'};
+  const ZA=new Map();for(const x of zList(st,true)){if(!ZA.has(x.ly))ZA.set(x.ly,[]);ZA.get(x.ly).unshift(x)}
+  const GP=st.grpPar||{},topOf=g=>{let k=0;while(GP[g]&&k++<30)g=GP[g];return g};
+  const row=(o)=>{const m=mark(o.k),hid=o.off||isV(o.k,'hidden');h+=`<li class="lyr ${o.cls}${m==='all'&&o.k[0]!=='L'?' on':''}${hid?' hid':''}" data-k="${o.k}" data-in="${o.in||''}"${o.gi?` data-gi="${o.gi}"`:''} ${o.data||''} title="${esc(o.tip||'')}" style="--lc:${o.c}">${eye(isV(o.k,'hidden'),o.et)}${o.lock||lk(isV(o.k,'locked'),o.et)}${o.car||'<span class="lyc"></span>'}${o.ic}<span class="lyn">${o.nm}</span>${o.ex||''}${tgt(m,o.c,o.k)}</li>`};
+  const lrow=(L,dep)=>{const items=ZA.get(L.id)||[],open=lyOpen.has(L.id)||lyOpen.has('*'),c=L.color||LC[0],subs=kidsOf(L.id),ps=items.filter(x=>x.t==='P').map(x=>x.o),off=!!lyUp(L.id).find(U=>U.hidden);
+    row({k:'L'+L.id,in:L.parent,cls:`lyL${dep?' lySub d'+dep:''}${lyActive===L.id?' act':''}${L.template?' tmpl':''}`,data:`data-ly="${L.id}"`,c,off,et:'（レイヤー全体）',tip:lyTip(L,ps,subs),lock:L.template?'<button class="lyb act" data-v="lock" title="テンプレートレイヤー（ロック中）">'+svg('lock')+'</button>':'',car:items.length||subs.length?car(L.id,open):'',ic:thumb(ps),nm:(L.template?'▦ ':'')+esc(L.name)});
+    if(!open)return;for(const S2 of subs)lrow(S2,dep+1);const gone=off||L.hidden,seenG=new Set(),seenK=new Set();
+    const krow=(x,d,gi)=>{const t=x.sh?'ishape':'line',f=x.o.path&&!x.sh?x.P.lines.find(l=>l.path===x.o.path):x.o,k=kKey(x.P,t,f.id);if(seenK.has(k))return;seenK.add(k);row({k,in:L.id,gi,cls:`lyK lybar d${d}`,data:`data-p="${x.P.id}" data-kt="${t}" data-kid="${f.id}"`,c,off:gone,ic:`<span class="lyic">${svg('kline')}</span>`,nm:esc(kLabel(x.P,t,f.id)),tip:`「${x.P.name}」の${kLabel(x.P,t,f.id)}`})};
+    const prow=(P,d,gi)=>row({k:'P'+P.id,in:L.id,gi,cls:`lyP lybar d${d}`,data:`data-p="${P.id}"`,c,off:gone,ic:thumb([P]),nm:esc(pLabel(P)),tip:pTip(P),ex:`${P.ctag?`<span class="lyct" style="background:${esc(P.ctag)}" title="カラーラベル"></span>`:''}${P.stopE?'<span class="lytag" title="ストップ位置あり">止</span>':''}${P.flat3?'<span class="lytag">平</span>':''}`});
+    const att=x=>x.t==='K'&&(x.sh||x.o.z==null)&&x.P.lyr===L.id&&x.P.grp;/* グループの中のパーツに付いている内部線はグループの中に出す */
+    const grow=(g,d,gi)=>{const go=lyOpen.has(g);row({k:'G'+g,in:L.id,gi,cls:`lyG lybar d${d}`,data:`data-g="${g}"`,c,off:gone,car:car(g,go),ic:`<span class="lyic">${svg('grp')}</span>`,nm:esc((st.grpNames||{})[g]||'<グループ>'),tip:'グループ'});if(!go)return;const done=new Set();
+      for(const x of items){const P=x.t==='P'?x.o:att(x)?x.P:null;if(!P||!inG(P,g))continue;if(P.grp===g){if(x.t==='P')prow(P,d+1,g);else krow(x,d+1,g);continue}let y=P.grp,n=0;while(y&&GP[y]!==g&&n++<30)y=GP[y];if(y&&!done.has(y)){done.add(y);grow(y,d+1,g)}}};
+    for(const x of items){const d=dep+1;if(x.t==='P'||att(x)){const P=x.t==='P'?x.o:x.P;if(P.grp){const t=topOf(P.grp);if(!seenG.has(t)){seenG.add(t);grow(t,d,null)}}else prow(P,d)}
+      else if(x.t==='K')krow(x,d);
+      else if(x.t==='D')row({k:'D'+x.o.id,in:L.id,cls:`lyGd lybar d${d}`,data:`data-gid="${x.o.id}"`,c,off:gone,ic:`<span class="lyic">${svg('gline')}</span>`,nm:esc(gLabel(x.o)),tip:'ガイド'});
+      else row({k:'T'+x.o.id,in:L.id,cls:`lyTx lybar d${d}`,data:`data-tx="${x.o.id}"`,c,off:gone,ic:`<span class="lyic">${svg('ltxt')}</span>`,nm:esc(tLabel(x.o)),tip:'文字'})}};
   for(const L of kidsOf(null))lrow(L,0);
-  function kidRows(P,kids,d){let r='';for(const k of kids){const kc=(LYS.find(L=>L.id===kLy(P,kidItems(P,k.t,k.id)[0]))||{}).color||LC[0],ko=kidItems(P,k.t,k.id).some(x=>KS.has(P.id+'|'+x.id)),kp=ko||sel.includes(P.id);r+=`<li class="lyr lyK lybar d${d}${ko?' on':''}" data-p="${P.id}" data-kt="${k.t}" data-kid="${k.id}" draggable="true" title="ドラッグで並べ替え・ほかのパーツやレイヤーへ移動" style="--lc:${kc}">${(()=>{const its=kidItems(P,k.t,k.id);return eye(its.every(x=>x.hidden))+lk(its.every(x=>x.locked))})()}<span class="lyc"></span><span class="lyic">${svg('kline')}</span><span class="lyn">${k.n}</span>${tgt(kp,kc,'K'+P.id+'|'+k.t+'|'+k.id)}</li>`}return r}
-  function kidsAll(P){return [...(()=>{const seen=new Set(),out=[];for(const l of P.lines||[]){if(l.path){if(seen.has(l.path))continue;seen.add(l.path);const c=P.lines.filter(x=>x.path===l.path).length;out.push({t:'line',id:l.id,n:c>1?`内部線（${c}本）`:'内部線'})}else out.push({t:'line',id:l.id,n:'内部線'})}return out})(),...(P.shapes||[]).map(x=>({t:'ishape',id:x.id,n:{rect:'内部長方形',ell:'内部楕円'}[x.k]||'内部図形'}))]}
-  function prow(P,d){const on=sel.includes(P.id),po=lyOpen.has(P.id),kids=kidsAll(P).filter(k=>kLy(P,kidItems(P,k.t,k.id)[0])===P.lyr);
-    let r=kidRows(P,kids,d);r+=`<li class="lyr lyP lybar d${d}${on?' on':''}${P.hidden?' hid':''}" data-p="${P.id}" draggable="true" title="${esc(pTip(P))}" style="--lc:${(LYS.find(L=>L.id===P.lyr)||{}).color||LC[0]}">${eye(P.hidden)}${lk(P.locked)}<span class="lyc"></span>${thumb([P])}<span class="lyn" title="ダブルクリックで名前を変える">${esc(P.kind==='line'&&/^(線|内部線( ?\d+)?|パス ?\d+)$/.test(P.name)?'内部線':P.name)}</span>${P.ctag?`<span class="lyct" style="background:${esc(P.ctag)}" title="カラーラベル"></span>`:''}${P.stopE?'<span class="lytag" title="ストップ位置あり">止</span>':''}${P.flat3?'<span class="lytag">平</span>':''}${tgt(on,(LYS.find(L=>L.id===P.lyr)||{}).color||LC[0],'P'+P.id)}</li>`;
-    return r}
   const sf=false;h+=`</ul>`;const hL=h;h=`<div class="lyh"><span>縫製</span></div><ul class="lyl"><li class="lyr lyL lyS${st.seamsHidden?' hid':''}" data-sall="1" style="--lc:#ff9f43">${eye(st.seamsHidden,'（縫い合わせ全部）')}${lk(st.seamsLocked,'（縫い合わせ全部）')}<button class="lyc lyar${sf?'':' open'}" data-fold="seam" title="${sf?'中身をひらく':'中身をたたむ'}"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M3.2 1.8L6.6 5L3.2 8.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="lyn">縫い合わせ</span><span class="cnt">${st.seams.length}</span></li></ul>${dupWarn(st)}<div class="smbar">${[['sew','縫製','N'],['msew','複数縫製','⇧N'],['fsew','自由縫製','⇧M'],['esew','縫製の編集','B']].map(([t,l,k])=>`<button class="btn${A().tool===t?' on':''}" data-smt="${t}" title="${l}（${k}）">${l}</button>`).join('')}<label class="smchk" title="長さの差が大きい縫製だけを出す（マーベラスの縫製の長さチェック）"><input type="checkbox" data-smf${A().opt.smOnlyBad?' checked':''}> 差のある縫製だけ</label></div><ul class="lyl"${sf?' hidden':''}>`;
   st.seams.forEach((m,k)=>{if(A().opt.smOnlyBad){if(m.kind&&m.kind!=='sew'||m.a.line||m.b.line)return;if(Math.abs(sLen(st,m.a)-sLen(st,m.b))<=(+A().opt.smTol||.5))return}const a=G().parts(m.a)[0],b=G().parts(m.b)[0],on=s.type==='seam'&&(s.s===m.id||(s.more||[]).includes(m.id));h+=`<li class="lyr${on?' on':''}${m.hidden?' hid':''}" data-s="${m.id}">${eye(m.hidden)}${lk(m.locked)}<span class="lyc"></span><span class="lysw sm" style="background:${SC[k%SC.length]}"></span><span class="lyn" data-snm="${m.id}">${m.name?esc(m.name):`${k+1}. ${esc(nm(a&&a.p))}${b&&b.p!==(a&&a.p)?' ⇄ '+esc(nm(b.p)):''}`}</span>${(()=>{if(m.kind&&m.kind!=='sew'||m.a.line||m.b.line)return'';const d=sLen(st,m.a)-sLen(st,m.b),bad=Math.abs(d)>(+A().opt.smTol||.5);return `<span class="smd${bad?' bad':''}" title="A側−B側の長さの差${bad?'（大きめ：いせ込みになります）':''}">${d>=0?'+':''}${d.toFixed(1)}</span>`})()}<span class="lyk"${!m.kind&&PS.seamfin&&PS.seamfin.label(m)?` title="${esc(PS.seamfin.label(m))}"`:''}>${m.kind&&m.kind!=='sew'?esc({dart:'ダーツ',tuck:'タック',pleat:'プリーツ',zipper:'ファスナー'}[m.kind]||m.kind):(PS.seamfin&&PS.seamfin.label(m)?esc(PS.seamfin.label(m).split('・').slice(-2).join('・')):'')}</span><button class="lymore" data-smm="${m.id}" title="この縫製のメニュー（編集・向きの反転・削除など）">…</button></li>`});
   h+=`</ul>`;const hS=h;h=hL;
-  h+=`<div class="lyft"><span>${LYS.length} レイヤー</span><span class="lyhb"><button class="lyb" data-ly="find" title="選んでいるものをパネルで探す">${svg('find')}</button><button class="lyb" data-ly="newsub" title="新規サブレイヤーを作成">${svg('lsub')}</button><button class="lyb" data-ly="new" title="新規レイヤー（Alt+クリックでオプション付き）">${svg('lnew')}</button><button class="lyb" data-ly="del" title="選んでいるレイヤーを中身ごと削除（ここへドラッグしても削除）">${svg('del')}</button></span></div>`;if(!el.hidden&&el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}if(!el.hidden)applyHi(el);if(sT&&!sT.hidden&&sT.dataset.h!==hS){sT.dataset.h=hS;sT.innerHTML=hS}}
+  h+=`<div class="lyft"><span>${LYS.length} レイヤー</span><span class="lyhb"><button class="lyb" data-ly="find" title="選んでいるものをパネルで探す">${svg('find')}</button><button class="lyb" data-ly="newsub" title="新規サブレイヤー（Alt+クリックでオプション付き）">${svg('lsub')}</button><button class="lyb" data-ly="new" title="新規レイヤー（Alt+クリックでオプション付き・⌘+クリックで一番上に・行をドラッグして複製）">${svg('lnew')}</button><button class="lyb" data-ly="del" title="ハイライトした行を削除（ここへドラッグしても削除）">${svg('del')}</button></span></div>`;if(!el.hidden&&el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}if(!el.hidden)applyHi(el);if(sT&&!sT.hidden&&sT.dataset.h!==hS){sT.dataset.h=hS;sT.innerHTML=hS}}
 
-/* イラレ式レイヤーオプション：名前・カラー・表示・ロック */
-function layerOpts(id){const app=A(),st=app.st,L=st.layers.find(x=>x.id===id);if(!L)return;document.querySelector('.dlg.lyo')?.remove();const d=document.createElement('div');d.className='dlg lyo';let col=L.color||LC[0];
-  d.innerHTML=`<form><h3>レイヤーオプション</h3><div class="row"><label for="lyo-n">名前</label><input type="text" id="lyo-n" value="${esc(L.name)}" style="width:190px"></div>
-   <div class="row"><label for="lyo-cs">カラー</label><select id="lyo-cs">${LCN.map(([c,n])=>`<option value="${c}"${c===col?' selected':''}>${n}</option>`).join('')}${LC.includes(col)?'':'<option value="'+col+'" selected>カスタム</option>'}</select></div><div class="row"><label></label><span class="lyosw">${LC.map(c=>`<button type="button" data-c="${c}" style="background:${c}"${c===col?' class="on"':''}></button>`).join('')}<input type="color" id="lyo-c" value="${col}" title="その他の色"></span></div>
-   <div class="row"><label for="lyo-v">表示</label><input type="checkbox" id="lyo-v"${L.hidden?'':' checked'}></div><div class="row"><label for="lyo-l">ロック</label><input type="checkbox" id="lyo-l"${L.locked?' checked':''}></div>
+/* イラレ式レイヤーオプション：名前・カラー・テンプレート・ロック・表示。onNew があれば新規（OK で作る・キャンセルなら作らない） */
+function layerOpts(id,onNew){const app=A(),st=app.st,L=onNew?id:st.layers.find(x=>x.id===id);if(!L)return;document.querySelector('.dlg.lyo')?.remove();const d=document.createElement('div');d.className='dlg lyo';let col=L.color||LC[0];
+  d.innerHTML=`<form><h3>${onNew?(L.parent?'新規サブレイヤー':'新規レイヤー'):'レイヤーオプション'}</h3><div class="row"><label for="lyo-n">名前</label><input type="text" id="lyo-n" value="${esc(L.name)}" style="width:190px"></div>
+   <div class="row"><label for="lyo-cs">カラー</label><select id="lyo-cs">${LCN.map(([c,n])=>`<option value="${c}"${c===col?' selected':''}>${n}</option>`).join('')}<option value="?"${LC.includes(col)?'':' selected'}>カスタム</option></select></div><div class="row"><label></label><span class="lyosw">${LC.map(c=>`<button type="button" data-c="${c}" style="background:${c}"${c===col?' class="on"':''}></button>`).join('')}<input type="color" id="lyo-c" value="${col}" title="その他の色"></span></div>
+   <div class="row"><label for="lyo-t">テンプレート</label><input type="checkbox" id="lyo-t"${L.template?' checked':''}></div><div class="row"><label for="lyo-l">ロック</label><input type="checkbox" id="lyo-l"${L.locked||L.template?' checked':''}${L.template?' disabled':''}></div><div class="row"><label for="lyo-v">表示</label><input type="checkbox" id="lyo-v"${L.hidden?'':' checked'}></div>
    <div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">OK</button></div></form>`;
-  document.body.appendChild(d);const f=d.querySelector('form'),close=()=>d.remove(),ni=f.querySelector('#lyo-n'),ci=f.querySelector('#lyo-c');ni.focus();ni.select();
-  const cs=f.querySelector('#lyo-cs');cs.onchange=()=>pick(cs.value);const pick=c=>{col=c;ci.value=c;if(LC.includes(c))cs.value=c;f.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
-  f.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)pick(b.dataset.c)});ci.oninput=()=>pick(ci.value);
-  d.querySelector('[data-x]').onclick=close;d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){d.querySelector('[data-x]').click()}});
-  /* プレビュー：名前と色を入力中から反映（キャンセルで元に戻す） */const o0={name:L.name,color:L.color};const pv=()=>{L.name=ni.value||o0.name;L.color=col;const el2=$('#layers');if(el2){el2.dataset.h='';layers()}PS.editor&&PS.editor.render()};ni.addEventListener('input',pv);f.addEventListener('click',()=>setTimeout(pv,0));ci.addEventListener('input',()=>setTimeout(pv,0));cs.addEventListener('change',()=>setTimeout(pv,0));
-  const close0=close;d.querySelector('[data-x]').onclick=()=>{L.name=o0.name;L.color=o0.color;close0();pv0()};const pv0=()=>{const el2=$('#layers');if(el2){el2.dataset.h='';layers()}PS.editor&&PS.editor.render()};
-  f.onsubmit=e=>{e.preventDefault();L.name=o0.name;L.color=o0.color;const nm=ni.value.trim()||o0.name,hid=!f.querySelector('#lyo-v').checked,lok=f.querySelector('#lyo-l').checked;close();
-    app.apply(()=>{L.name=nm;L.color=col;setLy(st,L,'hidden',hid);setLy(st,L,'locked',lok);return true});const el=$('#layers');if(el){el.dataset.h='';layers()}}}
+  document.body.appendChild(d);const f=d.querySelector('form'),ni=f.querySelector('#lyo-n'),ci=f.querySelector('#lyo-c'),cs=f.querySelector('#lyo-cs'),tp=f.querySelector('#lyo-t'),lo=f.querySelector('#lyo-l');ni.focus();ni.select();
+  const o0={name:L.name,color:L.color},show=()=>{relayer();PS.editor&&PS.editor.render()},back=()=>{L.name=o0.name;L.color=o0.color};
+  /* 名前と色は入力中から見せる（キャンセルで元に戻す） */const pv=()=>{if(onNew)return;L.name=ni.value||o0.name;L.color=col;show()};
+  const pick=c=>{col=c;ci.value=c;cs.value=LC.includes(c)?c:'?';f.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===c));pv()};
+  cs.onchange=()=>{if(cs.value!=='?')pick(cs.value)};f.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)pick(b.dataset.c)});ci.oninput=()=>pick(ci.value);ni.oninput=pv;tp.onchange=()=>{lo.disabled=tp.checked;if(tp.checked)lo.checked=true;else lo.checked=!!L.locked};
+  const cancel=()=>{back();d.remove();if(!onNew)show()};d.querySelector('[data-x]').onclick=cancel;d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')cancel()});
+  f.onsubmit=e=>{e.preventDefault();back();const nm=ni.value.trim()||o0.name,hid=!f.querySelector('#lyo-v').checked,tm=tp.checked,lok=lo.checked&&!tm;d.remove();
+    app.apply(()=>{if(onNew)onNew();L.name=nm;L.color=col;if(tm)L.template=true;else delete L.template;setLy(st,L,'hidden',hid);setLy(st,L,'locked',lok);return true});prune();relayer()}}
+/* 物の行のオプション：名前・ロック・表示（イラレのレイヤーパネルで行をダブルクリックしたときと同じ） */
+function objOpts(k){document.querySelector('.dlg.lyo')?.remove();const d=document.createElement('div');d.className='dlg lyo';d.innerHTML=`<form><h3>オプション</h3><div class="row"><label for="lyo-n">名前</label><input type="text" id="lyo-n" value="${esc(nameOf(k))}" style="width:190px"></div><div class="row"><label for="lyo-l">ロック</label><input type="checkbox" id="lyo-l"${isV(k,'locked')?' checked':''}></div><div class="row"><label for="lyo-v">表示</label><input type="checkbox" id="lyo-v"${isV(k,'hidden')?'':' checked'}></div><div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">OK</button></div></form>`;
+  document.body.appendChild(d);const n=d.querySelector('#lyo-n'),n0=n.value;n.focus();n.select();d.querySelector('[data-x]').onclick=()=>d.remove();d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')d.remove()});
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=n.value.trim(),l=d.querySelector('#lyo-l').checked,h=!d.querySelector('#lyo-v').checked;d.remove();if(v!==n0)A().apply(()=>{setName(k,v);return true});if(l!==isV(k,'locked'))setV([k],'locked',l);if(h!==isV(k,'hidden'))setV([k],'hidden',h);relayer()}}
 /* イラレと同じ：レイヤーを隠す／ロックすると中身（パーツ・内部線・ガイド・文字・サブレイヤー）も全部いっしょに。元から隠して／ロックしていた物はそのまま */
 function setLy(st,L,k,on){const fl=k==='hidden'?'hidL':'lockL';if(!!L[k]===on)return;if(on)L[k]=true;else delete L[k];const mark=o=>{if(on){if(!o[k]){o[k]=true;o[fl]=1}}else if(o[fl]){delete o[k];delete o[fl]}};
   for(const P of st.pieces){if(P.lyr===L.id)mark(P);else{for(const l of P.lines||[])if(l.lyr===L.id)mark(l);for(const S of P.shapes||[])if(S.lyr===L.id)mark(S)}}
-  for(const g of st.guides||[])if(gLy(g)===L.id)mark(g);for(const T of st.texts||[])if(T.lyr===L.id)mark(T);
+  for(const g of st.guides||[])if(gLy(g)===L.id)mark(g);for(const T of st.texts||[])if(tLy(T)===L.id)mark(T);
   for(const S of st.layers)if(S.parent===L.id&&S!==L){if(on){if(!S[k]){setLy(st,S,k,true);S[fl]=1}}else if(S[fl]){delete S[fl];setLy(st,S,k,false)}}}
 /* レイヤーを中身ごと複製（パーツ・ガイド・文字・サブレイヤーも）。新しいレイヤーの id を返す */
-function dupLy(app,st,src,at,parent){const nid=G().uid('ly'),NL={...src,id:nid,name:parent?src.name:src.name+' のコピー'};if(parent)NL.parent=parent;st.layers.splice(Math.max(0,at),0,NL);const gmap={};
-  for(const P of st.pieces.filter(P=>P.lyr===src.id)){const C=app.clonePiece(P,0,0);C.lyr=nid;if(P.grp){C.grp=gmap[P.grp]||(gmap[P.grp]=G().uid('gp'));if(st.grpNames&&st.grpNames[P.grp])st.grpNames[C.grp]=st.grpNames[P.grp]}st.pieces.push(C)}
+function dupLy(app,st,src,at,parent){const nid=G().uid('ly'),NL={...src,id:nid,name:parent?src.name:src.name+' のコピー'};if(parent)NL.parent=parent;st.layers.splice(Math.max(0,at),0,NL);const gmap={},hm={},cs=[];
+  for(const P of st.pieces.filter(P=>P.lyr===src.id)){const C=app.clonePiece(P,0,0);C.lyr=nid;hm[P.id]=C.id;cs.push(C);for(const l of C.lines||[])if(l.lyr===src.id)delete l.lyr;if(P.grp){C.grp=gmap[P.grp]||(gmap[P.grp]=G().uid('gp'));if(st.grpNames&&st.grpNames[P.grp])st.grpNames[C.grp]=st.grpNames[P.grp]}st.pieces.push(C)}for(const C of cs)if(C.host&&hm[C.host])C.host=hm[C.host];
   for(const g of (st.guides||[]).filter(g=>g.lyr===src.id)){const c=JSON.parse(JSON.stringify(g));c.id=G().uid('gd');c.lyr=nid;st.guides.push(c)}
   for(const T of (st.texts||[]).filter(T=>T.lyr===src.id&&!T.p)){st.texts.push({...JSON.parse(JSON.stringify(T)),id:G().uid('tx'),lyr:nid})}
-  for(const S of st.layers.filter(x=>x.parent===src.id&&x.id!==nid))dupLy(app,st,S,st.layers.indexOf(NL)+1,nid);return nid}
-/* パネルメニュー（≡） */
-/* レイヤーを中身ごと削除（イラレと同じ：サブレイヤーも一緒。⌘Zで戻せる） */
-function delLayer(id){const app=A(),st=app.st;const ids=new Set([id]);let grow=true;while(grow){grow=false;for(const L of st.layers)if(L.parent&&ids.has(L.parent)&&!ids.has(L.id)){ids.add(L.id);grow=true}}
-  if(st.layers.filter(L=>!ids.has(L.id)).length<1){X().toast('最後のレイヤーは削除できません');return false}const gone=new Set(st.pieces.filter(P=>ids.has(P.lyr)).map(P=>P.id)),nm=(st.layers.find(L=>L.id===id)||{}).name;
-  app.apply(()=>{st.layers=st.layers.filter(L=>!ids.has(L.id));st.pieces=st.pieces.filter(P=>!gone.has(P.id));st.seams=st.seams.filter(m=>![m.a,m.b].some(x=>G().parts(x).some(q=>gone.has(q.p))));if(app.sel&&gone.has(app.sel.p))app.sel={type:null};return true});
-  if(ids.has(lyActive))lyActive=(st.layers[0]||{}).id;X().toast(`「${nm}」を削除しました${gone.size?`（中身 ${gone.size} 個も）`:''}。⌘Zで戻せます`);return true}
-function delPiecesIds(ids){const app=A(),st=app.st,g=new Set(ids);app.apply(()=>{st.pieces=st.pieces.filter(P=>!g.has(P.id));st.seams=st.seams.filter(m=>![m.a,m.b].some(x=>G().parts(x).some(q=>g.has(q.p))));if(app.sel&&g.has(app.sel.p))app.sel={type:null};return true})}
-function lyMenu(btn,pos){document.querySelector('.lymenu')?.remove();const app=A(),st=app.st,L=st.layers.find(x=>x.id===lyActive)||st.layers[0],row=X().store.get('lyRow','m');
-  const items=[['new','新規レイヤー…'],['newsub',`「${L.name}」に新規サブレイヤー`],['tmpl',L.template?'テンプレートを解除':'テンプレート（下絵として薄く・ロック）'],['dup',`「${L.name}」を複製`],['del',`「${L.name}」を削除`],0,['opt',`「${L.name}」のオプション…`],0,['showall','すべてのレイヤーを表示'],['hideoth','ほかのレイヤーを隠す'],['lockoth','ほかのレイヤーをロック'],['unlockall','すべてのレイヤーのロックを解除'],0,['collect','選んだパーツを新規レイヤーに集める'],['merge','選んだパーツを「'+L.name+'」に移動'],0,['row-s','行の大きさ：小'+(row==='s'?' ✓':'')],['row-m','行の大きさ：中'+(row==='m'?' ✓':'')],['row-l','行の大きさ：大'+(row==='l'?' ✓':'')]];
-  const m=document.createElement('div');m.className='lymenu';m.innerHTML=items.map(x=>x?`<button data-m="${x[0]}">${esc(x[1])}</button>`:'<hr>').join('');document.body.appendChild(m);if(pos){m.style.top=Math.min(innerHeight-m.offsetHeight-6,pos.y)+'px';m.style.left=Math.min(innerWidth-m.offsetWidth-6,pos.x)+'px'}else{const r=btn.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(8,r.right-m.offsetWidth)+'px'}
-  const close=()=>{m.remove();document.removeEventListener('pointerdown',out,true)},out=e=>{if(!m.contains(e.target))close()};setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
-  m.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;close();const el=$('#layers'),redraw=()=>{el.dataset.h='';layers()},sel=app.sel.type==='piece'?[app.sel.p,...(app.sel.multi||[])]:[];
-    if(k==='new'){const n=st.layers.length+1,id=G().uid('ly');app.apply(()=>{st.layers.unshift({id,name:'レイヤー '+n,color:LC[(n-1)%LC.length]});return true});lyActive=id;redraw();layerOpts(id);return}
-    if(k==='newsub'){const n=st.layers.filter(x=>x.parent===L.id).length+1,id=G().uid('ly');app.apply(()=>{const i=st.layers.indexOf(L);st.layers.splice(i+1,0,{id,name:'サブレイヤー '+n,color:L.color,parent:L.id});return true});lyActive=id;lyOpen.add(L.id);redraw();return}
-    if(k==='tmpl'){app.apply(()=>{if(L.template)delete L.template;else L.template=true;return true});redraw();X().toast(L.template?'テンプレートレイヤーにしました（薄く表示・ロック・3Dには出ません）':'テンプレートを解除しました');return}
-    if(k==='dup'){let id=null;app.apply(()=>{id=dupLy(app,st,L,st.layers.indexOf(L),L.parent||null);if(L.parent){const N=st.layers.find(x=>x.id===id);if(N)N.name=L.name+' のコピー'}sortByLayer(st);return true});lyActive=id;redraw();X().toast('レイヤーを中身ごと複製しました');return}
-    if(k==='del'){el.querySelector('.lyhb [data-ly=del]')?.click();return}
-    if(k==='opt'){layerOpts(L.id);return}
-    if(k==='showall')app.apply(()=>{for(const O of st.layers)setLy(st,O,'hidden',false);return true});
-    if(k==='hideoth')app.apply(()=>{for(const O of st.layers)setLy(st,O,'hidden',O!==L);return true});
-    if(k==='lockoth')app.apply(()=>{for(const O of st.layers)setLy(st,O,'locked',O!==L);return true});
-    if(k==='unlockall')app.apply(()=>{for(const O of st.layers)setLy(st,O,'locked',false);return true});
-    if(k==='collect'){if(!sel.length){X().toast('先にパーツを選んでください');return}const id=G().uid('ly'),n=st.layers.length+1;app.apply(()=>{st.layers.unshift({id,name:'レイヤー '+n,color:LC[(n-1)%LC.length]});for(const i of sel){const P=piece(i);if(P)P.lyr=id}sortByLayer(st);return true});lyActive=id}
-    if(k==='merge'){if(!sel.length){X().toast('先にパーツを選んでください');return}app.apply(()=>{for(const i of sel){const P=piece(i);if(P)P.lyr=L.id}sortByLayer(st);return true})}
-    if(k.startsWith('row-'))X().store.set('lyRow',k.slice(4));
-    redraw()}}
-function wireLayers(){const el=$('#layers');if(!el||el.dataset.w)return;el.dataset.w=1;const redraw=()=>{el.dataset.h='';const sT=$('#seamsTab');if(sT)sT.dataset.h='';layers()};
-  /* ---------- イラレと同じ：Shift＋クリックは間の行を全部（ガイド・内部線・パーツ・レイヤーをまたいでも）、⌘＋クリックは1つずつ足す／外す ---------- */
-  let lastRowKey=null;const rowKey=r=>r.dataset.gd?'D'+r.dataset.gd:r.dataset.kt?'K'+r.dataset.p+'|'+r.dataset.kid:'P'+r.dataset.p;
-  function mixRowClick(row,e){const E=PS.editor,app=A(),st=app.st;if(!E||!E.mixGet)return false;const M=E.mixGet(app.sel),P=[...M.P],K=[...M.K],D=[...M.D];
-    const kids=r=>{const Q=piece(r.dataset.p);return Q?kidItems(Q,r.dataset.kt,r.dataset.kid).map(it=>({it,k:{p:Q.id,t:r.dataset.kt==='line'?'line':'shape',id:it.id}})):[]};
-    const has=r=>r.dataset.gd?D.includes(r.dataset.gd):r.dataset.kt?kids(r).some(o=>K.some(k=>k.id===o.k.id)):P.includes(r.dataset.p);
-    const add=r=>{if(r.dataset.gd){const g=(st.guides||[]).find(x=>x.id===r.dataset.gd);if(g&&!g.locked&&!g.hidden&&!D.includes(g.id))D.push(g.id);return}if(r.dataset.kt){for(const o of kids(r))if(!o.it.locked&&!o.it.hidden&&!K.some(k=>k.id===o.k.id))K.push(o.k);return}const Q=piece(r.dataset.p);if(Q&&!Q.locked&&!Q.hidden&&!P.includes(Q.id))P.push(Q.id)};
-    const rem=r=>{if(r.dataset.gd){const i=D.indexOf(r.dataset.gd);if(i>=0)D.splice(i,1);return}if(r.dataset.kt){const ids=new Set(kids(r).map(o=>o.k.id));for(let i=K.length-1;i>=0;i--)if(ids.has(K[i].id))K.splice(i,1);return}const i=P.indexOf(r.dataset.p);if(i>=0)P.splice(i,1)};
-    const rows=[...el.querySelectorAll('.lyr[data-gd],.lyr[data-p]')];
-    if(e.shiftKey&&!e.metaKey&&!e.ctrlKey){const a=rows.findIndex(r=>rowKey(r)===lastRowKey),b=rows.indexOf(row);if(a>=0&&b>=0)for(const r of rows.slice(Math.min(a,b),Math.max(a,b)+1))add(r);else{add(row);lastRowKey=rowKey(row)}}
-    else{if(has(row))rem(row);else add(row);lastRowKey=rowKey(row)}
-    app.select(E.mixMake({P,K,D}));return true}
-  /* 選んでいる物（パーツ・内部線・ガイドが混ざっていても）を、ドラッグした先のレイヤーへまとめて移す（Altでコピー） */
-  function dropMix(d,e){const E=PS.editor,app=A();if(!E||!E.mixGet)return false;const M=E.mixGet(app.sel);if(!(d.sq||M.K.length+M.D.length)||M.P.length+M.K.length+M.D.length<(d.sq?1:2))return false;
-    const inS=d.gd?M.D.includes(d.gd):d.kid?(()=>{const Q=piece(d.p);return!!Q&&kidItems(Q,d.kt,d.kid).some(it=>M.K.some(k=>k.id===it.id))})():d.p?M.P.includes(d.p):!!d.mixAll;if(!inS)return false;return dropItems(M,e)}
-  function delHi(){const app=A(),st=app.st,M=hiItems();if(!(M.P.length+M.K.length+M.D.length))return;const pi=new Set(M.P),gi=new Set(M.D);app.apply(()=>{for(const k of M.K){const Q=piece(k.p);if(!Q||pi.has(Q.id))continue;if(k.t==='line')Q.lines=(Q.lines||[]).filter(x=>x.id!==k.id);else Q.shapes=(Q.shapes||[]).filter(x=>x.id!==k.id)}st.pieces=st.pieces.filter(P=>!pi.has(P.id));st.seams=st.seams.filter(m=>![m.a,m.b].some(x=>G().parts(x).some(q=>pi.has(q.p))));st.guides=(st.guides||[]).filter(g=>!gi.has(g.id));app.sel={type:null};return true});lyHi.clear();X().toast('ハイライトした行を削除しました。⌘Zで戻せます')}
-  function dropItems(M,e){const E=PS.editor,app=A(),st=app.st;
-    const rl=e.target.closest('.lyr[data-ly]'),rk=e.target.closest('.lyr[data-kt]'),rp=e.target.closest('.lyr[data-p]'),rg=e.target.closest('.lyr[data-gd]');
-    const to=rl?rl.dataset.ly:rk?(()=>{const Q=piece(rk.dataset.p);return Q&&kLy(Q,kidItems(Q,rk.dataset.kt,rk.dataset.kid)[0])})():rp?(piece(rp.dataset.p)||{}).lyr:rg?gLy((st.guides||[]).find(x=>x.id===rg.dataset.gd)||{}):null;if(!to)return true;
-    const cp=e.altKey;let n=0;app.apply(()=>{const nP=[],nK=[],nD=[];
-      for(const id of M.P){const Q=piece(id);if(!Q)continue;if(cp&&app.clonePiece){const C=app.clonePiece(Q,0,0);C.name=Q.name+' のコピー';C.lyr=to;st.pieces.push(C);nP.push(C.id)}else{Q.lyr=to;nP.push(Q.id)}n++}
-      const T=rp&&!rk&&piece(rp.dataset.p);/* パーツの行へ落とした内部線は、そのパーツの中へ移る（イラレでグループへ入れるのと同じ） */
-      for(const k of M.K){const Q=piece(k.p);if(!Q)continue;const ar=k.t==='line'?(Q.lines||[]):(Q.shapes||[]),it=ar.find(x=>x.id===k.id);if(!it)continue;
-        if(T&&T!==Q&&T.kind!=='line'&&!M.P.includes(Q.id)&&!(st.seams||[]).some(sm=>JSON.stringify(sm).includes('"'+it.id+'"'))){let o=it;if(cp){o=JSON.parse(JSON.stringify(it));o.id=G().uid(k.t==='line'?'l':'sh')}else{if(k.t==='line')Q.lines=Q.lines.filter(x=>x!==it);else Q.shapes=Q.shapes.filter(x=>x!==it)}const dx=Q.ox-T.ox,dy=Q.oy-T.oy;if(k.t==='line'){for(const e2 of ['a','b'])if(o[e2]){o[e2].x+=dx;o[e2].y+=dy}if(o.pts)for(const q of o.pts){q.x+=dx;q.y+=dy}(T.lines||(T.lines=[])).push(o)}else{o.x+=dx;o.y+=dy;(T.shapes||(T.shapes=[])).push(o)}delete o.lyr;nK.push({p:T.id,t:k.t,id:o.id});n++;continue}
-        let o=it;if(cp){o=JSON.parse(JSON.stringify(it));o.id=G().uid(k.t==='line'?'l':'sh');ar.push(o)}if(to===Q.lyr)delete o.lyr;else o.lyr=to;nK.push({p:Q.id,t:k.t,id:o.id});n++}
-      for(const id of M.D){const g=(st.guides||[]).find(x=>x.id===id);if(!g)continue;let o=g;if(cp){o=JSON.parse(JSON.stringify(g));o.id=G().uid('gd');st.guides.push(o)}o.lyr=to;nD.push(o.id);n++}
-      sortByLayer(st);app.sel=E.mixMake({P:nP,K:nK,D:nD});return n>0});lyActive=to;X().toast(`${n}個（パーツ・内部線・ガイド）を「${(st.layers.find(L=>L.id===to)||{}).name}」へ${cp?'コピー':'移動'}しました`);return true}
-  const onClk=e=>{const app=A(),st=app.st;ensureLayers(st);
-    if(e.target.closest('[data-fold=seam]')){X().store.set('lySeamFold',!X().store.get('lySeamFold',false));redraw();return}
-    if(e.target.closest('[data-lm]')){lyMenu(e.target.closest('[data-lm]'));return}
-    const tg0=e.target.closest('[data-tgt]');if(tg0){const k=tg0.dataset.tgt,id=k.slice(1);let ids=[];if((e.shiftKey||e.metaKey||e.ctrlKey)&&'DKP'.includes(k[0])){/* イラレと同じ：Shift＋丸で、種類に関係なく選択に足す／外す */const r=tg0.closest('.lyr');if(r&&mixRowClick(r,{metaKey:true})){redraw();return}}if(k[0]==='D'){if(e.shiftKey&&app.sel.type==='guide'){const cur=[app.sel.g,...(app.sel.more||[])],L2=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id];app.select(L2.length?{type:'guide',g:L2[0],more:L2.slice(1)}:{type:null})}else app.select({type:'guide',g:id});redraw();return}if(k[0]==='K'){const [p,t,kid]=id.split('|');if(e.shiftKey||e.metaKey||e.ctrlKey){/* Shift＋丸：内部線を選択に追加／外す（イラレと同じ） */const S0=app.sel,P=piece(p);let X2=[...(S0.xtra||[])];const add=(pp,tt,iid)=>{for(const it of kidItems(piece(pp),tt,iid)){if(tt==='line'){for(const e2 of['a','b'])if(!X2.some(m=>m.l===it.id&&m.e===e2))X2.push({p:pp,l:it.id,e:e2})}else if(!X2.some(m=>m.s===it.id))X2.push({p:pp,s:it.id})}};
-        if(S0.type==='line'&&!X2.some(m=>m.l===S0.l))add(S0.p,'line',S0.l);if(S0.type==='ishape'&&!X2.some(m=>m.s===S0.s))add(S0.p,'shape',S0.s);
-        const ids=new Set(kidItems(P,t,kid).map(x=>x.id));if(X2.some(m=>ids.has(m.l||m.s)))X2=X2.filter(m=>!ids.has(m.l||m.s));else add(p,t,kid);
-        if(!X2.length)app.select({type:null});else{const f=X2.find(m=>m.l)||X2[0];app.select(f.l?{type:'line',p:f.p,l:f.l,xtra:X2}:{type:'ishape',p:f.p,s:f.s,xtra:X2})}redraw();return}
-      app.select(t==='line'?{type:'line',p,l:kid}:{type:'ishape',p,s:kid});redraw();return}if(k[0]==='L'){lyActive=id;ids=st.pieces.filter(P=>P.lyr===id&&!P.hidden&&!P.locked).map(P=>P.id)}else if(k[0]==='G')ids=st.pieces.filter(P=>inG(P,id)).map(P=>P.id);else ids=[id];
-      if(e.shiftKey&&app.sel.type==='piece'){const cur=[app.sel.p,...(app.sel.multi||[])];ids=[...new Set([...cur,...ids])]}app.select(ids.length?{type:'piece',p:ids[0],multi:ids.slice(1)}:{type:null});redraw();return}
-    const hb=e.target.closest('.lyhb [data-ly]');if(hb&&hb.dataset.ly==='find'){const s2=app.sel;const P=s2.p&&piece(s2.p);if(!P){X().toast('何も選んでいません');return}if(lyOpen.has('*')){lyOpen.delete('*');st.layers.forEach(L=>lyOpen.add(L.id))}lyOpen.add(P.lyr);if(P.grp)lyOpen.add(P.grp);redraw();setTimeout(()=>{const r=el.querySelector(`.lyr[data-p="${P.id}"]`);if(r){r.scrollIntoView({block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),900)}},30);return}
-    if(hb){if(hb.dataset.ly==='newsub'){const L=st.layers.find(x=>x.id===lyActive)||st.layers[0],n=st.layers.filter(x=>x.parent===L.id).length+1,id=G().uid('ly');app.apply(()=>{const i=st.layers.indexOf(L);st.layers.splice(i+1,0,{id,name:'サブレイヤー '+n,color:L.color,parent:L.id});return true});lyActive=id;lyOpen.add(L.id);redraw();return}if(hb.dataset.ly==='new'){const n=st.layers.length+1,id=G().uid('ly');app.apply(()=>{st.layers.unshift({id,name:'レイヤー '+n,color:LC[(n-1)%LC.length]});return true});lyActive=id;lyOpen.add(id)}
-      else if(lyHi.size){delHi()}else delLayer(lyActive);redraw();return}
-    const tg=e.target.closest('[data-tg]');if(tg){const k=tg.dataset.tg;if(lyOpen.has('*')){lyOpen.delete('*');st.layers.forEach(L=>lyOpen.add(L.id))}const op=!lyOpen.has(k);if(e.altKey){const all=[...st.layers.map(L=>L.id),...st.pieces.map(P=>P.id),...st.pieces.filter(P=>P.grp).map(P=>P.grp)];all.forEach(x=>op?lyOpen.add(x):lyOpen.delete(x))}else op?lyOpen.add(k):lyOpen.delete(k);redraw();return}
-    const row=e.target.closest('.lyr');if(!row)return;const v=e.target.closest('[data-v]');
+  for(const S of st.layers.filter(x=>x.parent===src.id&&x.id!==nid).reverse())dupLy(app,st,S,st.layers.indexOf(NL)+1,nid);return nid}
+/* 小さなメニュー：items＝[id,ラベル,使えるか]、0 は区切り線 */
+function popMenu(items,x,y,right,run){document.querySelector('.lymenu')?.remove();const m=document.createElement('div');m.className='lymenu';m.innerHTML=items.map(q=>q?`<button data-m="${q[0]}"${q[2]===false?' disabled':''}>${esc(q[1])}</button>`:'<hr>').join('');document.body.appendChild(m);
+  m.style.top=Math.max(6,Math.min(innerHeight-m.offsetHeight-6,y))+'px';m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,right?x-m.offsetWidth:x))+'px';
+  const close=()=>{m.remove();document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc2,true)},out=e=>{if(!m.contains(e.target))close()},esc2=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};setTimeout(()=>document.addEventListener('pointerdown',out,true),0);document.addEventListener('keydown',esc2,true);
+  m.onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;close();run(b.dataset.m)}}
+/* レイヤーの中身を全部ほかのレイヤーへ移す（結合用） */
+function pourLy(st,from,to){for(const P of st.pieces){if(P.lyr===from)P.lyr=to;for(const it of [...(P.lines||[]),...(P.shapes||[])])if(it.lyr===from){if(to===P.lyr)delete it.lyr;else it.lyr=to}else if(it.lyr&&it.lyr===P.lyr)delete it.lyr}for(const g of st.guides||[])if(g.lyr===from)g.lyr=to;for(const T of st.texts||[])if(T.lyr===from)T.lyr=to}
+function mergeLy(ids,to){const app=A(),st=app.st,all=new Set();for(const id of ids)for(const x of lyTree(id))all.add(x);all.delete(to);for(const U of lyUp(to))if(all.has(U.id)){to=U.id;all.delete(to);for(const x of lyTree(to))if(x!==to)all.add(x)}
+  app.apply(()=>{const T=lyOf(to);for(const L of st.layers)if(all.has(L.id)){/* レイヤーごと隠れて／ロックされていた物は、物ごとの状態として残す */for(const o of objsOfLayer(L.id)){delete o.hidL;delete o.lockL}}
+    /* 今の重ね順のまま1つのレイヤーに */for(const id of all)pourLy(st,id,to);st.layers=st.layers.filter(L=>!all.has(L.id));sortByLayer(st);for(const o of objsOfLayer(to))if(!o.hidL||!o.lockL)syncMark(o,to);return !!T});lyActive=to;lyHi.clear();lyHi.add('L'+to);prune();relayer()}
+const objsOfLayer=id=>zList(A().st,true).filter(x=>x.ly===id).map(x=>x.o);
+/* パネルメニュー（≡）：イラレのレイヤーパネルと同じ並び */
+function lyMenu(btn,pos){const app=A(),st=app.st,L=lyOf(lyActive)||st.layers[0],row=X().store.get('lyRow','m'),hi=[...lyHi].filter(k=>objsOf(k).length),keys=hi.length?hi:['L'+L.id],one=keys.length===1,nm=one?`「${nameOf(keys[0])}」`:'選択範囲',hL=keys.filter(k=>k[0]==='L').map(k=>k.slice(1)),onlyL=hL.length===keys.length;
+  const fam=new Set((onlyL?hL:[L.id]).flatMap(id=>[...lyTree(id),...lyUp(id).map(U=>U.id)])),oth=st.layers.filter(O=>!fam.has(O.id)),hidA=oth.length>0&&oth.every(O=>O.hidden),lkA=oth.length>0&&oth.every(O=>O.locked),sm=selM(),anySel=cntM(sm)>0||!!app.sel.p;
+  const items=[['new','新規レイヤー…'],['newsub','新規サブレイヤー…'],['dup',`${nm}を複製`],['del',`${nm}を削除`,!(onlyL&&st.layers.length-new Set(hL.flatMap(i=>[...lyTree(i)])).size<1)],0,['opt',`${nm}のオプション…`,one],0,['find','オブジェクトの位置',anySel],0,['merge','選択レイヤーを結合',onlyL&&hL.length>1],['flat','すべてのレイヤーを結合',st.layers.length>1],['collect','新規レイヤーに集める',hi.length>0||cntM(sm)>0],0,['rev','順序を反転',keys.length>1],0,['tmpl',L.template?'テンプレートを解除':'テンプレート'],hidA||st.layers.some(O=>O.hidden)&&!oth.length?['showall','すべてのレイヤーを表示']:['hideoth','その他のレイヤーを隠す',oth.length>0],lkA?['unlockall','すべてのレイヤーのロックを解除']:['lockoth','その他のレイヤーをロック',oth.length>0],...(!hidA&&oth.length&&st.layers.some(O=>O.hidden)?[['showall','すべてのレイヤーを表示']]:[]),...(!lkA&&st.layers.some(O=>O.locked)?[['unlockall','すべてのレイヤーのロックを解除']]:[]),0,['mvsel',`選んでいる物を「${L.name}」に移動`,cntM(sm)>0],0,...[['s','小'],['m','中'],['l','大']].map(([k,l])=>['row-'+k,'行の大きさ：'+l+(row===k?' ✓':'')])];
+  const r=btn&&btn.getBoundingClientRect();popMenu(items,pos?pos.x:r.right,pos?pos.y:r.bottom+4,!pos,k=>{
+    if(k==='new'){newLayer({opt:1});return}if(k==='newsub'){newLayer({sub:1,opt:1});return}
+    if(k==='dup'){dupKeys(keys);relayer();return}if(k==='del'){delKeys(keys);return}
+    if(k==='opt'){keys[0][0]==='L'?layerOpts(keys[0].slice(1)):objOpts(keys[0]);return}if(k==='find'){locate();return}
+    if(k==='merge'){mergeLy(hL,hL.includes(lyActive)?lyActive:hL[hL.length-1]);return}if(k==='flat'){mergeLy(st.layers.map(x=>x.id),lyUp(L.id).pop()?.id||L.id);return}
+    if(k==='collect'){const pick=hi.length?splitK(hi):{L:[],G:[],...sm};if(pick.L.length)lyActive=lyOf(pick.L[0]).id;newLayer({fill:N=>{for(const id of pick.L)lyOf(id).parent=N.id;if(pick.G.length||cntM(pick))reposition(st,pick,N.id,null,null,'up');sortByLayer(st)}});lyOpen.add(lyActive);relayer();return}
+    if(k==='rev'){app.apply(()=>{const M=splitK(keys),by=new Map();for(const id of M.L){const p=lyOf(id).parent||'';by.set(p,[...(by.get(p)||[]),id])}for(const ids of by.values()){const ix=ids.map(id=>st.layers.indexOf(lyOf(id))).sort((a,b)=>a-b),Ls=ix.map(i=>st.layers[i]).reverse();ix.forEach((i,j)=>st.layers[i]=Ls[j])}
+        const a=zList(st,new Set(M.K.map(q=>q.id))),me=x=>x.t==='P'?M.P.includes(x.o.id):x.t==='K'?M.K.some(q=>q.id===x.o.id):M[x.t].includes(x.o.id);for(const ly of new Set(a.filter(me).map(x=>x.ly))){const ix=a.map((x,i)=>me(x)&&x.ly===ly?i:-1).filter(i=>i>=0),R=ix.map(i=>a[i]).reverse();ix.forEach((i,j)=>a[i]=R[j])}zWrite(st,byLayer(st,a));return true});relayer();return}
+    if(k==='tmpl')app.apply(()=>{if(L.template)delete L.template;else L.template=true;return true});
+    if(k==='showall')app.apply(()=>{for(const O of st.layers)setLy(st,O,'hidden',false);return true});if(k==='unlockall')app.apply(()=>{for(const O of st.layers)setLy(st,O,'locked',false);return true});
+    if(k==='hideoth')app.apply(()=>{for(const O of oth)setLy(st,O,'hidden',true);return true});if(k==='lockoth')app.apply(()=>{for(const O of oth)setLy(st,O,'locked',true);return true});
+    if(k==='mvsel')dropKeys(sm,{k:'L'+L.id,side:'in'},false,true);if(k.startsWith('row-'))X().store.set('lyRow',k.slice(4));prune();relayer()})}
+function wireLayers(){const el=$('#layers');if(!el||el.dataset.w)return;el.dataset.w=1;const redraw=relayer;let noClk=0;
+  const rows=()=>[...el.querySelectorAll('.lyr[data-k]')];
+  /* 右の丸：その行の物（レイヤーなら、ガイド・内部線・文字・サブレイヤーも含めて中身を全部）を選ぶ。Shift／⌘ で足す・外す */
+  function target(k,add){const all=itemsOf(k),M=okM(all);lyActive=lyOfKey(k)||lyActive;if(!cntM(M)){const app=A();X().toast(!cntM(all)?'このレイヤーには何も入っていません':app.opt.glock&&cntM(okM(all,1))?'ガイドがロックされています。行の鍵を押すか ⌥⌘; でロックを解除すると選べます':all.D.length+all.P.length+all.K.length+all.T.length===1?(isV(k,'hidden')||lyOff(lyOfKey(k),'hidden')?'非表示の物は選べません（目を押すと表示されます）':'ロックされています（鍵を押すと解除できます）'):'中身が全部、非表示かロック中です');if(!add&&!cntM(all))app.select({type:null});redraw();return}
+    if(add){const C=selM(),N=joinM([C,M]);if(cntM(N)===cntM(C)){const ks=new Set(M.K.map(q=>q.id));setSel({P:C.P.filter(x=>!M.P.includes(x)),K:C.K.filter(q=>!ks.has(q.id)),D:C.D.filter(x=>!M.D.includes(x)),T:C.T.filter(x=>!M.T.includes(x))})}else setSel(N)}else setSel(M);redraw()}
+  /* 縫製タブの行 */
+  const onSeam=e=>{const app=A(),st=app.st,row=e.target.closest('.lyr');if(e.target.closest('[data-fold=seam]')){X().store.set('lySeamFold',!X().store.get('lySeamFold',false));redraw();return}if(!row)return;const v=e.target.closest('[data-v]');
     if(row.dataset.sall){if(v){app.apply(()=>{const k=v.dataset.v==='hide'?'seamsHidden':'seamsLocked';st[k]=!st[k];if(!st[k])delete st[k];return true})}return}
     if(row.dataset.s){const m=st.seams.find(x=>x.id===row.dataset.s);if(!m)return;if(v){app.apply(()=>{const k=v.dataset.v==='hide'?'hidden':'locked';m[k]=!m[k];if(!m[k])delete m[k];return true});return}if(m.locked||st.seamsLocked){X().toast('ロック中の縫い合わせです');return}if((e.shiftKey||e.metaKey||e.ctrlKey)&&app.sel.type==='seam'){/* Shift／⌘＋クリック：複数の縫い合わせを選ぶ */let cur=[app.sel.s,...(app.sel.more||[])];if(e.shiftKey&&!e.metaKey&&!e.ctrlKey){const rows=[...(row.closest('aside')||el).querySelectorAll('.lyr[data-s]')].map(r=>r.dataset.s),a=rows.indexOf(app.sel.s),b=rows.indexOf(row.dataset.s);if(a>=0&&b>=0){const rg=rows.slice(Math.min(a,b),Math.max(a,b)+1);cur=[...new Set([...cur,...rg])]}else if(!cur.includes(row.dataset.s))cur.push(row.dataset.s)}else cur=cur.includes(row.dataset.s)?cur.filter(x=>x!==row.dataset.s):[...cur,row.dataset.s];app.select(cur.length?{type:'seam',s:cur[0],more:cur.slice(1)}:{type:null});redraw();return}app.select({type:'seam',s:row.dataset.s});return}
-    if(!v&&(row.dataset.gd||row.dataset.p||row.dataset.g)){/* イラレと同じ：行のクリックはハイライトだけ（Shift で間の行を全部、⌘で1つずつ）。選ぶのは右の丸 */const k=rowK(row);
-      if(e.shiftKey&&hiAnchor){const rows=[...el.querySelectorAll('.lyr[data-gd],.lyr[data-p],.lyr[data-g]')],a=rows.findIndex(r=>rowK(r)===hiAnchor),b=rows.indexOf(row);if(a>=0&&b>=0){if(!e.metaKey&&!e.ctrlKey)lyHi.clear();for(const r of rows.slice(Math.min(a,b),Math.max(a,b)+1))lyHi.add(rowK(r))}else lyHi.add(k)}
-      else if(e.metaKey||e.ctrlKey){if(lyHi.has(k))lyHi.delete(k);else lyHi.add(k);hiAnchor=k}else{lyHi.clear();lyHi.add(k);hiAnchor=k}
-      {const g=row.dataset.gd&&(st.guides||[]).find(x=>x.id===row.dataset.gd),Q=row.dataset.p&&piece(row.dataset.p);if(g)lyActive=gLy(g);else if(Q)lyActive=Q.lyr||lyActive}applyHi(el);return}
-    if(row.dataset.gd){const g=(st.guides||[]).find(x=>x.id===row.dataset.gd);if(!g)return;if(v){app.apply(()=>{const k=v.dataset.v==='hide'?'hidden':'locked';g[k]=!g[k];if(!g[k])delete g[k];return true});redraw();return}
-      if(g.locked){X().toast('ロック中のガイドです（鍵をクリックで解除）');return}if((e.shiftKey||e.metaKey||e.ctrlKey)&&app.sel.type==='guide'){const cur=[app.sel.g,...(app.sel.more||[])],L2=cur.includes(g.id)?cur.filter(x=>x!==g.id):[...cur,g.id];app.select(L2.length?{type:'guide',g:L2[0],more:L2.slice(1)}:{type:null})}else app.select({type:'guide',g:g.id});lyActive=gLy(g);redraw();return}
-    if(row.dataset.ly){const L=st.layers.find(x=>x.id===row.dataset.ly);if(!L)return;
-      if(v&&e.altKey){/* Alt+クリック：ほかのレイヤーを全部 隠す／ロック（もう一度で元に戻す） */const k=v.dataset.v==='hide'?'hidden':'locked',others=st.layers.filter(x=>x!==L),on=!others.every(x=>x[k]);app.apply(()=>{for(const O of others)setLy(st,O,k,on);if(L[k])setLy(st,L,k,false);return true});return}
-      if(v){app.apply(()=>{const k=v.dataset.v==='hide'?'hidden':'locked';setLy(st,L,k,!L[k]);return true});return}
-      lyActive=L.id;if(!e.altKey){lyHi.clear();applyHi(el)}const ids=st.pieces.filter(P=>P.lyr===L.id&&!P.hidden).map(P=>P.id);if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey){/* Shift：今の選択に足す */let L2=ids;if(e.shiftKey&&app.sel.type==='piece')L2=[...new Set([app.sel.p,...(app.sel.multi||[]),...ids])];if(L2.length)app.select({type:'piece',p:L2[0],multi:L2.slice(1)})}redraw();return}
-    if(row.dataset.g){const L2=st.pieces.filter(P=>inG(P,row.dataset.g));if(v){app.apply(()=>{const k=v.dataset.v==='hide'?'hidden':'locked',on=!L2.every(P=>P[k]);for(const P of L2){if(on)P[k]=true;else delete P[k]}return true});return}
-      app.select({type:'piece',p:L2[0].id,multi:L2.slice(1).map(P=>P.id)});return}
-    const P=piece(row.dataset.p);if(!P)return;lyActive=P.lyr||lyActive;
-    if(row.dataset.kt&&v){const its=kidItems(P,row.dataset.kt,row.dataset.kid),k=v.dataset.v==='hide'?'hidden':'locked',on=!its.every(x=>x[k]);app.apply(()=>{for(const x of its){if(on)x[k]=true;else delete x[k]}return true});return}if(row.dataset.kt){if(e.shiftKey||e.metaKey||e.ctrlKey){/* Shift／⌘＋クリック：内部線・内部図形を複数選ぶ（まとめて動かす・消す） */const s0=app.sel,key=x=>x.l?'l'+x.l:'s'+x.s;let X2=[...(s0.xtra||[])];const addIt=(p,t,id)=>{const Q=piece(p);for(const it of kidItems(Q,t,id)){if(t==='line'){for(const e2 of['a','b'])if(!X2.some(m=>m.l===it.id&&m.e===e2))X2.push({p,l:it.id,e:e2})}else if(!X2.some(m=>m.s===it.id))X2.push({p,s:it.id})}};const remIt=(p,t,id)=>{const ids=new Set(kidItems(piece(p),t,id).map(x=>x.id));X2=X2.filter(m=>!ids.has(m.l||m.s))};
-        if(s0.type==='line'&&!X2.some(m=>m.l===s0.l))addIt(s0.p,'line',s0.l);if(s0.type==='ishape'&&!X2.some(m=>m.s===s0.s))addIt(s0.p,'shape',s0.s);
-        const has=X2.some(m=>(m.l||m.s)===row.dataset.kid);if(has&&!e.shiftKey)remIt(P.id,row.dataset.kt,row.dataset.kid);else if(e.shiftKey&&!e.metaKey&&!e.ctrlKey&&lastKid){const rows=[...el.querySelectorAll('.lyr[data-kt]')],a=rows.findIndex(r=>r.dataset.kid===lastKid),b=rows.indexOf(row);if(a>=0&&b>=0)for(const r of rows.slice(Math.min(a,b),Math.max(a,b)+1))addIt(r.dataset.p,r.dataset.kt,r.dataset.kid);else addIt(P.id,row.dataset.kt,row.dataset.kid)}else addIt(P.id,row.dataset.kt,row.dataset.kid);
-        lastKid=row.dataset.kid;if(!X2.length){app.select({type:null});return}const f=X2.find(m=>m.l)||X2[0];app.select(f.l?{type:'line',p:f.p,l:f.l,xtra:X2}:{type:'ishape',p:f.p,s:f.s,xtra:X2});redraw();return}
-      lastKid=row.dataset.kid;app.select(row.dataset.kt==='line'?{type:'line',p:P.id,l:row.dataset.kid}:{type:'ishape',p:P.id,s:row.dataset.kid});return}
-    if(v){app.apply(()=>{if(v.dataset.v==='hide'){P.hidden=!P.hidden;if(!P.hidden)delete P.hidden;delete P.hidL}else{P.locked=!P.locked;if(!P.locked)delete P.locked;delete P.lockL}return true});return}
-    if((e.shiftKey||e.metaKey||e.ctrlKey)&&app.sel.type==='piece'){/* イラレと同じ：Shift＋クリックは範囲でまとめて、⌘＋クリックは1つずつ追加／外す */let cur=[app.sel.p,...(app.sel.multi||[])];
-      if(e.shiftKey&&!e.metaKey&&!e.ctrlKey){const rows=[...el.querySelectorAll('.lyr[data-p]:not([data-kt])')].map(r=>r.dataset.p),a=rows.indexOf(lastP&&rows.includes(lastP)?lastP:app.sel.p),b=rows.indexOf(P.id);if(a>=0&&b>=0)cur=[...new Set([...cur,...rows.slice(Math.min(a,b),Math.max(a,b)+1)])];else if(!cur.includes(P.id))cur.push(P.id)}
-      else cur=cur.includes(P.id)?cur.filter(x=>x!==P.id):[...cur,P.id];app.select(cur.length?{type:'piece',p:cur[0],multi:cur.slice(1)}:{type:null})}
-    else{lastP=P.id;app.select({type:'piece',p:P.id})}};el.addEventListener('click',onClk);{const sT=$('#seamsTab');if(sT)sT.addEventListener('click',onClk)}
-  let lastN=null,lastP=null,lastKid=null;el.addEventListener('pointerdown',e=>{const row=e.target.closest('.lyr[data-p],.lyr[data-ly]'),n=e.target.closest('.lyn')||(row&&row.dataset.ly&&!e.target.closest('button')?row:null);if(!n||!row||row.dataset.kt||e.button!==0){lastN=null;return}const key=row.dataset.ly?'L'+row.dataset.ly:'P'+row.dataset.p,now=performance.now();
-    if(lastN&&lastN.k===key&&now-lastN.t<450){lastN=null;e.preventDefault();e.stopPropagation();const inl=!!e.target.closest('.lyn');setTimeout(()=>renameRow(key,inl),0);return}lastN={k:key,t:now}},true);
+  };
+  const onClk=e=>{const app=A(),st=app.st;if(noClk){noClk=0;return}ensureLayers(st);
+    if(e.target.closest('[data-lm]')){lyMenu(e.target.closest('[data-lm]'));return}
+    const hb=e.target.closest('.lyhb [data-ly]');if(hb){const a=hb.dataset.ly;if(a==='find')locate();else if(a==='newsub')newLayer({sub:1,opt:e.altKey});else if(a==='new')newLayer({top:e.metaKey||e.ctrlKey,opt:e.altKey});else delKeys(lyHi.size?[...lyHi]:['L'+lyActive]);return}
+    const row=e.target.closest('.lyr[data-k]');if(!row)return;const k=rowK(row);
+    if(e.target.closest('[data-tgt],[data-sq]')){target(k,e.shiftKey||e.metaKey||e.ctrlKey);return}
+    const tg=e.target.closest('[data-tg]');if(tg){const id=tg.dataset.tg;if(lyOpen.has('*')){lyOpen.delete('*');st.layers.forEach(L=>lyOpen.add(L.id))}const op=!lyOpen.has(id);if(e.altKey){/* Alt：その中身も全部ひらく／たたむ */const S=k[0]==='L'?lyTree(id):new Set(),gs=new Set([id]);for(const P of st.pieces)if(P.grp&&(S.has(P.lyr)||inG(P,id))){let g=P.grp,n=0;while(g&&n++<30){if(k[0]==='G'&&!inG({grp:g},id))break;gs.add(g);g=(st.grpPar||{})[g]}}for(const x of [...S,...gs])op?lyOpen.add(x):lyOpen.delete(x)}else op?lyOpen.add(id):lyOpen.delete(id);redraw();return}
+    const v=e.target.closest('[data-v]');if(v){const p=v.dataset.v==='hide'?'hidden':'locked';
+      if(e.altKey&&k[0]==='L'){/* Alt＋クリック：このレイヤー以外を全部 隠す／ロック（もう一度で元に戻す） */const L=lyOf(k.slice(1)),fam=new Set([...lyTree(L.id),...lyUp(L.id).map(U=>U.id)]),oth=st.layers.filter(O=>!fam.has(O.id)),on=!oth.every(O=>O[p]);app.apply(()=>{for(const O of oth)setLy(st,O,p,on);if(on)for(const O of [...lyUp(L.id).reverse(),L])setLy(st,O,p,false);return true});prune();redraw();return}
+      setV([k],p,!isV(k,p));redraw();return}
+    /* 行のクリックはハイライトだけ（Shift で間の行を全部、⌘ で1つずつ）。Alt＋クリックで中身を選ぶ */
+    if(e.altKey){target(k,e.shiftKey);return}
+    if(e.shiftKey&&hiAnchor){const R=rows().map(rowK),a=R.indexOf(hiAnchor),b=R.indexOf(k);if(a>=0&&b>=0){if(!e.metaKey&&!e.ctrlKey)lyHi.clear();for(const x of R.slice(Math.min(a,b),Math.max(a,b)+1))lyHi.add(x)}else lyHi.add(k)}
+    else if(e.metaKey||e.ctrlKey){if(lyHi.has(k))lyHi.delete(k);else lyHi.add(k);hiAnchor=k}else{lyHi.clear();lyHi.add(k);hiAnchor=k}
+    lyActive=lyOfKey(k)||lyActive;redraw()};
+  el.addEventListener('click',onClk);{const sT=$('#seamsTab');if(sT)sT.addEventListener('click',onSeam)}
+  /* ダブルクリック：名前の上ならその場で名前を変える、それ以外ならオプション */
+  let lastN=null;el.addEventListener('pointerdown',e=>{const row=e.target.closest('.lyr[data-k]');if(!row||e.button!==0||e.shiftKey||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('button,input,[data-tgt],[data-sq]')){lastN=null;return}const k=rowK(row),now=performance.now();
+    if(lastN&&lastN.k===k&&now-lastN.t<450){lastN=null;e.preventDefault();e.stopPropagation();noClk=1;setTimeout(()=>{noClk=0},400);const inl=!!e.target.closest('.lyn');addEventListener('pointerup',()=>setTimeout(()=>{noClk=0;inl?renameRow(k):k[0]==='L'?layerOpts(k.slice(1)):objOpts(k)},0),{once:true,capture:true});return}lastN={k,t:now}},true);
   el.addEventListener('dblclick',e=>{e.preventDefault()});
   /* 縫製の行：右クリックか「…」で 編集・向きの反転・縫い直し・隠す・ロック・削除（マーベラスの縫製リストと同じ使い方） */
   {const sT=$('#seamsTab');if(sT){const open=(id,x,y)=>{const app=A(),st=app.st,m=st.seams.find(q=>q.id===id);if(!m)return;app.select({type:'seam',s:m.id});document.querySelector('.lymenu')?.remove();const k=st.seams.indexOf(m)+1;
@@ -271,50 +395,44 @@ function wireLayers(){const el=$('#layers');if(!el||el.dataset.w)return;el.datas
       inp.addEventListener('keydown',q=>{q.stopPropagation();if(q.key==='Enter')fin(true);if(q.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true));inp.addEventListener('pointerdown',q=>q.stopPropagation())});
     sT.addEventListener('contextmenu',e=>{const r=e.target.closest('.lyr[data-s]');if(!r)return;e.preventDefault();e.stopPropagation();open(r.dataset.s,e.clientX,e.clientY)});
     sT.addEventListener('click',e=>{const b=e.target.closest('[data-smm]');if(!b)return;e.preventDefault();e.stopPropagation();const R=b.getBoundingClientRect();open(b.dataset.smm,R.left,R.bottom+2)},true)}}
-  el.addEventListener('contextmenu',e=>{const row=e.target.closest('.lyr[data-p]:not([data-kt]),.lyr[data-ly]');if(!row)return;e.preventDefault();e.stopPropagation();
-    if(row.dataset.ly){lyActive=row.dataset.ly;lyMenu(row,{x:e.clientX,y:e.clientY});return}
-    /* パスの行：イラレと同じく名前の変更・複製・削除・隠す・ロック */const app=A(),st=app.st,P=piece(row.dataset.p);if(!P)return;document.querySelector('.lymenu')?.remove();
-    const items=[['ren','名前を変更'],['dup',`「${P.name}」を複製`],['del',`「${P.name}」を削除`],0,['hide',P.hidden?'表示':'隠す'],['lock',P.locked?'ロックを解除':'ロック'],0,...st.layers.filter(L=>L.id!==P.lyr).slice(0,12).map(L=>['mv:'+L.id,`「${L.name}」に移動`])];
-    const m=document.createElement('div');m.className='lymenu';m.innerHTML=items.map(x=>x?`<button data-m="${x[0]}">${esc(x[1])}</button>`:'<hr>').join('');document.body.appendChild(m);m.style.top=Math.min(innerHeight-m.offsetHeight-6,e.clientY)+'px';m.style.left=Math.min(innerWidth-m.offsetWidth-6,e.clientX)+'px';
-    const close=()=>{m.remove();document.removeEventListener('pointerdown',out,true)},out=k=>{if(!m.contains(k.target))close()};setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
-    m.onclick=k=>{const b=k.target.closest('[data-m]');if(!b)return;const c=b.dataset.m;close();
-      if(c==='ren'){renameRow('P'+P.id);return}
-      if(c==='dup')app.apply(()=>{const C=app.clonePiece(P,2,2);C.name=P.name+' のコピー';st.pieces.splice(st.pieces.indexOf(P)+1,0,C);app.select({type:'piece',p:C.id});return true});
-      if(c==='del')app.apply(()=>{st.pieces=st.pieces.filter(q=>q!==P);st.seams=(st.seams||[]).filter(m2=>!JSON.stringify(m2).includes('"'+P.id+'"'));app.select({type:null});return true});
-      if(c==='hide')app.apply(()=>{P.hidden=!P.hidden;if(!P.hidden)delete P.hidden;return true});
-      if(c==='lock')app.apply(()=>{P.locked=!P.locked;if(!P.locked)delete P.locked;return true});
-      if(c.startsWith('mv:'))app.apply(()=>{P.lyr=c.slice(3);sortByLayer(st);return true});
-      el.dataset.h='';layers()}});
-  function renameRow(key,inl){/* イラレと同じ：名前をダブルクリックでその場で名前変更、それ以外の所はレイヤーオプション */if(key[0]==='L'&&!inl){layerOpts(key.slice(1));return}const row=el.querySelector(key[0]==='L'?`.lyr[data-ly="${key.slice(1)}"]`:`.lyr[data-p="${key.slice(1)}"]:not([data-kt])`),n=row&&row.querySelector('.lyn');if(!n)return;const st=A().st,O=key[0]==='L'?st.layers.find(L=>L.id===key.slice(1)):piece(key.slice(1));if(!O)return;el.dataset.ren=1;const inp=document.createElement('input');inp.value=O.name;inp.className='lyin';n.replaceWith(inp);inp.focus();inp.select();
-    inp.onpointerdown=k=>k.stopPropagation();inp.onclick=k=>k.stopPropagation();const orig=O.name;/* 入力中からキャンバス・3Dの名前に反映（プレビュー）。Esc で元に戻す */inp.oninput=()=>{O.name=inp.value||orig;PS.editor&&PS.editor.render()};const done=ok=>{delete el.dataset.ren;const nv=inp.value.trim();O.name=orig;if(ok&&nv&&nv!==orig)A().apply(()=>{O.name=nv;return true});else PS.editor&&PS.editor.render();redraw()};inp.onkeydown=k=>{k.stopPropagation();if(k.key==='Enter')inp.blur();if(k.key==='Escape'){inp.value=orig;inp.blur()}};inp.onblur=()=>done(true)}
-  /* ドラッグ：パーツ→別のパーツの位置（重ね順）やレイヤーの行（レイヤー移動）・レイヤー→レイヤー（レイヤーの順番） */
-  /* 右の四角をドラッグ：選んでいるもの全部（複数のガイド・パーツ・内部線も）を別のレイヤーへ。HTML のドラッグに頼らず、ポインターで動かす（どの環境でも動くように） */
-  el.addEventListener('mousedown',e=>{if(e.target.closest('[data-sq]'))e.preventDefault()},true);
-  el.addEventListener('pointerdown',e=>{const sq=e.target.closest('[data-sq]');if(!sq||e.button!==0)return;e.preventDefault();e.stopPropagation();const r0=sq.closest('.lyr');if(!r0)return;const x0=e.clientX,y0=e.clientY;let on=false,ghost=null,over=null;
-    const mv=ev=>{if(!on&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<4)return;on=true;if(!ghost){ghost=document.createElement('div');ghost.className='lyGhost';ghost.style.setProperty('--lc',getComputedStyle(sq).getPropertyValue('--lc'));document.body.appendChild(ghost)}ghost.style.left=(ev.clientX+6)+'px';ghost.style.top=(ev.clientY+6)+'px';ghost.classList.toggle('cp',ev.altKey);
-      clr();const t=document.elementFromPoint(ev.clientX,ev.clientY),r=t&&t.closest&&t.closest('#layers .lyr');over=r&&r!==r0?r:null;if(over)over.classList.add('dz')};
-    const up=ev=>{removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);ghost&&ghost.remove();clr();if(!on||!over)return;const app=A(),E=PS.editor;
-      let M=E&&E.mixGet?E.mixGet(app.sel):null;const tot=M?M.P.length+M.K.length+M.D.length:0;
-      const inSel=tot>0&&(r0.dataset.ly&&!r0.dataset.p&&!r0.dataset.gd?true:r0.dataset.gd?M.D.includes(r0.dataset.gd):r0.dataset.kid?M.K.some(k=>k.id===r0.dataset.kid):r0.dataset.p?M.P.includes(r0.dataset.p):false);
-      if(!inSel){const tg=r0.querySelector('[data-tgt]');if(tg)tg.click();M=E.mixGet(app.sel)}
-      if(M&&M.P.length+M.K.length+M.D.length){dropItems(M,{target:over,altKey:ev.altKey});redraw()}};
-    addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true)});
-  let drag=null;el.addEventListener('dragstart',e=>{const sq=e.target.closest('[data-sq]');/* 右の四角：選んでいるもの全部（ガイド・パーツ・内部線・図形の複数選択も）をまとめて別のレイヤーへ（イラレと同じ） */if(sq){const app=A(),M=PS.editor&&PS.editor.mixGet?PS.editor.mixGet(app.sel):null,tot=M?M.P.length+M.K.length+M.D.length:0,r0=sq.closest('.lyr');if(tot>0&&r0){const isL=!!r0.dataset.ly&&!r0.dataset.p&&!r0.dataset.gd,inSel=isL||(r0.dataset.gd?M.D.includes(r0.dataset.gd):r0.dataset.kid?M.K.some(k=>k.id===r0.dataset.kid):r0.dataset.p?M.P.includes(r0.dataset.p):false);if(inSel&&(tot>1||isL||M.D.length||M.K.length)){drag={all:1};e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','');return}}}{const r0=e.target.closest('.lyr');if(!sq&&r0&&!r0.dataset.ly&&lyHi.has(rowK(r0))&&lyHi.size>1){drag={hi:1};e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','');return}}if(sq&&sq.closest('.lyr[data-gd]')){drag={gd:sq.closest('.lyr').dataset.gd};e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','');return}if(sq&&sq.closest('.lyr[data-kt]')){const r0=sq.closest('.lyr');drag={p:r0.dataset.p,kt:r0.dataset.kt,kid:r0.dataset.kid};e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','');return}if(sq){const app=A(),st=app.st,r0=sq.closest('.lyr');let p=r0.dataset.p;if(!p&&app.sel.type==='piece'){p=app.sel.p}if(!p){e.preventDefault();return}drag={p,sq:1};e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','');return}const rg=e.target.closest('.lyr[data-gd]');if(rg){drag={gd:rg.dataset.gd};e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','');return}const rk=e.target.closest('.lyr[data-kt]');if(rk){drag={p:rk.dataset.p,kt:rk.dataset.kt,kid:rk.dataset.kid};e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','');return}const r=e.target.closest('.lyr[data-p]:not([data-kt]),.lyr[data-ly]');if(r){drag=r.dataset.ly?{ly:r.dataset.ly}:{p:r.dataset.p};e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','')}});
-  el.addEventListener('dragend',()=>{drag=null;altNow=false;el.querySelector('.lyb[data-ly=del]')?.classList.remove('dzt')});
-  const clr=()=>el.querySelectorAll('.lyr.dz,.lyr.dzi').forEach(x=>x.classList.remove('dz','dzi'));
-  el.addEventListener('dragover',e=>{if(!drag)return;e.preventDefault();clr();el.querySelector('.lyb[data-ly=del]')?.classList.toggle('dzt',!!e.target.closest('.lyb[data-ly=del]'));if(e.target.closest('.lyb[data-ly=del]'))return;const r=e.target.closest(drag.gd||drag.all?'.lyr[data-ly],.lyr[data-p],.lyr[data-gd]':drag.ly?'.lyr[data-ly]':drag.kid?'.lyr[data-p],.lyr[data-ly]':'.lyr[data-p]:not([data-kt]),.lyr[data-ly]');if(r)r.classList.add(r.dataset.ly&&drag.p?'dzi':'dz')});
-  el.addEventListener('drop',e0=>{clr();if(!drag)return;e0.preventDefault();const alt=e0.altKey||altNow||!!drag.alt0,e=alt&&!e0.altKey?new Proxy(e0,{get:(t,k)=>k==='altKey'?true:(typeof t[k]==='function'?t[k].bind(t):t[k])}):e0;const app=A(),st=app.st,d=drag;drag=null;
-    el.querySelector('.lyb[data-ly=del]')?.classList.remove('dzt');if(e.target.closest('.lyb[data-ly=del]')){/* ゴミ箱へドラッグ：レイヤーやパーツを削除（イラレと同じ） */if(d.hi){delHi();redraw();return}if(d.all){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',bubbles:true}));redraw();return}{const M=PS.editor&&PS.editor.mixGet?PS.editor.mixGet(app.sel):null;if(M&&M.K.length+M.D.length&&M.P.length+M.K.length+M.D.length>1&&(d.gd?M.D.includes(d.gd):d.kid?M.K.some(k=>k.id===d.kid||k.p===d.p):d.p?M.P.includes(d.p):false)){const ev=new KeyboardEvent('keydown',{key:'Delete',bubbles:true});document.body.dispatchEvent(ev);redraw();return}}if(d.gd){const ids=new Set(app.sel.type==='guide'&&[app.sel.g,...(app.sel.more||[])].includes(d.gd)?[app.sel.g,...(app.sel.more||[])]:[d.gd]);app.apply(()=>{st.guides=(st.guides||[]).filter(g=>!ids.has(g.id));app.sel={type:null};return true})}else if(d.kid){const P=piece(d.p),its=kidItems(P,d.kt,d.kid);app.apply(()=>{const ar=d.kt==='line'?P.lines:P.shapes;for(const x of its){const i=ar.indexOf(x);if(i>=0)ar.splice(i,1)}return its.length>0})}else if(d.ly)delLayer(d.ly);else if(d.p){const ids=app.sel.type==='piece'&&[app.sel.p,...(app.sel.multi||[])].includes(d.p)?[app.sel.p,...(app.sel.multi||[])]:[d.p];delPiecesIds(ids);X().toast(`${ids.length}つ削除しました。⌘Zで戻せます`)}redraw();return}
-    {const rp=e.target.closest('.lyr[data-p]'),Q1=d.p&&!d.kid&&piece(d.p),Q2=rp&&piece(rp.dataset.p);if(Q1&&Q2&&!d.sq&&Q1.lyr!==Q2.lyr&&app.sel.type==='piece'&&(app.sel.multi||[]).length)d.sq=1}
-    if(d.all){const M=PS.editor.mixGet(app.sel);if(M.P.length+M.K.length+M.D.length)dropItems(M,e);redraw();return}
-    if(d.hi){const M=hiItems();if(M.P.length+M.K.length+M.D.length){dropItems(M,e);lyHi.clear()}redraw();return}
-    if(!d.ly&&(d.sq||d.gd||d.kid||e.target.closest('.lyr[data-ly]'))&&dropMix(d,e)){redraw();return}
-    if(d.gd){dropGuide(d,e);redraw();return}if(d.kid){dropKid(d,e);redraw();return}if(d.ly&&e.altKey){/* Alt＋ドラッグ：レイヤーを中身ごと複製（イラレと同じ） */const r=e.target.closest('.lyr[data-ly]');const src=st.layers.find(L=>L.id===d.ly);if(!src)return;app.apply(()=>{const t=r?st.layers.findIndex(L=>L.id===r.dataset.ly):st.layers.indexOf(src);const nid=dupLy(app,st,src,t,src.parent||null);if(src.parent){const N=st.layers.find(x=>x.id===nid);if(N)N.name=src.name+' のコピー'}lyActive=nid;sortByLayer(st);return true});X().toast('レイヤーを中身ごと複製しました');redraw();return}
-    if(d.ly){const r=e.target.closest('.lyr[data-ly]');if(!r||r.dataset.ly===d.ly)return;app.apply(()=>{const a=st.layers,f=a.findIndex(L=>L.id===d.ly),t=a.findIndex(L=>L.id===r.dataset.ly);const [L]=a.splice(f,1);a.splice(t,0,L);sortByLayer(st);return true});redraw();return}
-    const rl=e.target.closest('.lyr[data-ly]');if(rl){const P=piece(d.p);const ids=app.sel.type==='piece'&&[app.sel.p,...(app.sel.multi||[])].includes(d.p)?[app.sel.p,...(app.sel.multi||[])]:[d.p];if(e.altKey&&app.clonePiece){const nw=[];app.apply(()=>{for(const id of ids){const Q=piece(id);if(!Q)continue;const C=app.clonePiece(Q,3,3);if(C){C.name=Q.name+' のコピー';C.lyr=rl.dataset.ly;st.pieces.push(C);nw.push(C.id)}}sortByLayer(st);if(nw.length)app.select({type:'piece',p:nw[0],multi:nw.slice(1)});return nw.length>0});X().toast(`${nw.length}つのパーツを複製して「${st.layers.find(L=>L.id===rl.dataset.ly).name}」に入れました`);redraw();return}app.apply(()=>{for(const id of ids){const Q=piece(id);if(Q)Q.lyr=rl.dataset.ly}sortByLayer(st);return true});lyActive=rl.dataset.ly;X().toast(`${ids.length}つのパーツを「${st.layers.find(L=>L.id===rl.dataset.ly).name}」へ移しました`);redraw();return}
-    const r=e.target.closest('.lyr[data-p]');if(!r||r.dataset.p===d.p)return;const a=st.pieces,from=a.findIndex(P=>P.id===d.p),to=a.findIndex(P=>P.id===r.dataset.p);
-    if(e.altKey){/* Alt＋ドラッグ：その位置に複製 */const src=a[from];if(!src)return;app.apply(()=>{const C=app.clonePiece(src,0,0);C.name=src.name+' のコピー';C.lyr=a[to].lyr;a.splice(to,0,C);sortByLayer(st);app.select({type:'piece',p:C.id});return true});redraw();return}
-    app.apply(()=>{const [P]=a.splice(from,1);P.lyr=a[to>from?to-1:to]?.lyr||P.lyr;a.splice(to,0,P);sortByLayer(st);return true});redraw()})}
+  /* 右クリック：レイヤーはパネルメニュー、物は名前・複製・削除・隠す・ロック・移動 */
+  el.addEventListener('contextmenu',e=>{const row=e.target.closest('.lyr[data-k]');if(!row)return;e.preventDefault();e.stopPropagation();const app=A(),st=app.st,k=rowK(row);if(!lyHi.has(k)){lyHi.clear();lyHi.add(k);hiAnchor=k}lyActive=lyOfKey(k)||lyActive;redraw();
+    if(k[0]==='L'){lyMenu(null,{x:e.clientX,y:e.clientY});return}
+    const keys=[...lyHi],n=keys.length>1?'選択範囲':`「${nameOf(k)}」`,h=isV(k,'hidden'),l=isV(k,'locked');
+    popMenu([['ren','名前を変更',keys.length===1],['dup',n+'を複製'],['del',n+'を削除'],0,['hide',h?'表示':'隠す'],['lock',l?'ロックを解除':'ロック'],0,['opt','オプション…',keys.length===1],...(st.layers.length>1?[0]:[]),...st.layers.filter(L=>L.id!==lyOfKey(k)).slice(0,12).map(L=>['mv:'+L.id,`「${L.name}」に移動`])],e.clientX,e.clientY,false,c=>{
+      if(c==='ren'){renameRow(k);return}if(c==='opt'){objOpts(k);return}if(c==='dup')dupKeys(keys);if(c==='del'){delKeys(keys);return}if(c==='hide')setV(keys,'hidden',!h);if(c==='lock')setV(keys,'locked',!l);if(c.startsWith('mv:'))dropKeys(keys,{k:'L'+c.slice(3),side:'in'},false);redraw()})});
+  /* その場で名前を変える：Enter で決定、Esc で取り消し、Tab で次の行 */
+  function renameRow(k){const row=rows().find(r=>rowK(r)===k),n=row&&row.querySelector('.lyn');if(!n)return;const orig=nameOf(k);el.dataset.ren=1;const inp=document.createElement('input');inp.value=orig;inp.className='lyin';n.replaceWith(inp);inp.focus();inp.select();
+    for(const ev of['pointerdown','click','dblclick'])inp.addEventListener(ev,q=>q.stopPropagation());let fin=false;const done=(ok,next)=>{if(fin)return;fin=true;delete el.dataset.ren;const nv=inp.value.trim();if(ok&&nv!==orig)A().apply(()=>{setName(k,nv);return true});redraw();if(next)renameRow(next)};
+    inp.onkeydown=q=>{q.stopPropagation();if(q.isComposing||q.keyCode===229)return;if(q.key==='Enter')done(true);if(q.key==='Escape')done(false);if(q.key==='Tab'){q.preventDefault();const R=rows().map(rowK);done(true,R[R.indexOf(k)+(q.shiftKey?-1:1)])}};inp.onblur=()=>done(true)}
+  /* ---------- ドラッグ ----------
+     目・鍵の列を縦になぞる：通った行をまとめて切り替え
+     行：並べ替え・別のレイヤーやグループへ（ハイライトした行は全部いっしょ）。右の四角：選んでいる物を移す。Alt でコピー */
+  const clr=()=>{for(const r of el.querySelectorAll('.dzu,.dzd,.dzi'))r.classList.remove('dzu','dzd','dzi');el.querySelectorAll('.dzt').forEach(b=>b.classList.remove('dzt'))};
+  const at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.closest&&el.contains(t)?t:null};
+  el.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('input'))return;const vb=e.target.closest('.lyr[data-k] [data-v]');
+    if(vb){if(e.altKey)return;const v=vb.dataset.v,p=v==='hide'?'hidden':'locked',k0=rowK(vb.closest('.lyr')),on=!isV(k0,p),S=new Set([k0]);vb.releasePointerCapture&&vb.hasPointerCapture&&vb.hasPointerCapture(e.pointerId)&&vb.releasePointerCapture(e.pointerId);
+      const mv=q=>{const t=at(q),r=t&&t.closest('.lyr[data-k]');if(!r)return;const k=rowK(r);if(k!==k0||S.size>1){S.add(k);const b=r.querySelector(`[data-v="${v}"]`),f=rows().find(x=>rowK(x)===k0).querySelector(`[data-v="${v}"]`);for(const y of[b,f])if(y)y.innerHTML=(p==='hidden')!==on?svg(p==='hidden'?'eye':'lock'):''}},up=q=>{removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);if(S.size<2)return;noClk=1;setTimeout(()=>{noClk=0},0);if(q.type==='pointerup'){const L=[...S];setV(L.filter(k=>isV(k,p)!==on),p,on)}redraw()};
+      addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);return}
+    const r0=e.target.closest('.lyr[data-k]');if(!r0||e.target.closest('button,[data-tgt]'))return;const sq=!!e.target.closest('[data-sq]'),k0=rowK(r0),x0=e.clientX,y0=e.clientY,touch=e.pointerType==='touch';let on=false,ready=!touch||sq,ghost=null,tg=null,keys=null,M=null,hov=null,hovT=0,last=e;
+    /* 指：長押しで持ち上げる（すぐ動かしたらスクロール） */const lp=ready?0:setTimeout(()=>{ready=true;r0.classList.add('lift')},350),stop=q=>{if(ready)q.preventDefault()};if(touch)el.addEventListener('touchmove',stop,{passive:false});
+    const begin=()=>{on=true;if(sq){M=selM();const mine=itemsOf(k0),n=joinM([M,mine]),has=k0[0]==='L'?cntM(M)>0&&M.P.concat(M.D,M.T).some(i=>mine.P.concat(mine.D,mine.T).includes(i))||M.K.some(q=>mine.K.some(z=>z.id===q.id)):cntM(mine)>0&&cntM(n)===cntM(M);if(!has){target(k0);M=selM()}if(!cntM(M))return false}
+      else{if(!lyHi.has(k0)){lyHi.clear();lyHi.add(k0);hiAnchor=k0;applyHi(el)}keys=[...lyHi]}
+      ghost=document.createElement('div');ghost.className='lyGhost'+(sq?'':' nm');if(!sq)ghost.textContent=keys.length>1?`${keys.length}個`:nameOf(k0);ghost.style.setProperty('--lc',getComputedStyle(r0).getPropertyValue('--lc'));document.body.appendChild(ghost);return true};
+    const zone=q=>{clr();tg=null;const t=at(q);if(!t)return;const b=t.closest('.lyb[data-ly=del],.lyb[data-ly=new]');if(b){b.classList.add('dzt');tg={btn:b.dataset.ly};return}const r=t.closest('.lyr[data-k]');if(!r)return;const k=rowK(r),B=r.getBoundingClientRect(),f=(q.clientY-B.top)/B.height,S=sq?{L:[],G:[],...M}:splitK(keys),hasL=S.L.length>0,pcs=S.G.length+S.P.length>0,obj=pcs||S.K.length+S.D.length+S.T.length>0,onlyK=S.K.length>0&&!pcs&&!hasL&&!S.D.length&&!S.T.length;let side;
+      if(k[0]==='L')side=sq||obj?'in':f<.25?'up':f>.75?(lyOpen.has(k.slice(1))&&r.querySelector('.lyar')?'in':'dn'):'in';else if(hasL){const lr=rows().find(x=>rowK(x)==='L'+r.dataset.in);if(!lr)return;lr.classList.add('dzi');tg={k:'L'+r.dataset.in,side:'in',row:{}};return}
+      else if(k[0]==='G')side=sq&&pcs?'in':pcs?(f<.25?'up':f>.75?(lyOpen.has(k.slice(1))?'in':'dn'):'in'):f<.5?'up':'dn';
+      else if(k[0]==='P'&&onlyK&&(piece(k.slice(1))||{}).kind!=='line'&&(sq||f>.3&&f<.7))side='in';else if(sq){const lr=rows().find(x=>rowK(x)==='L'+r.dataset.in);side='in';if(lr)lr.classList.add('dzi');tg={k:'L'+r.dataset.in,side,row:{}};return}else side=f<.5?'up':'dn';
+      if(!sq&&keys.includes(k)&&side!=='in'&&!q.altKey)return;if(side==='in'&&!sq&&keys.includes(k))return;r.classList.add({up:'dzu',dn:'dzd',in:'dzi'}[side]);tg={k,side,row:{gi:r.dataset.gi}};
+      /* 閉じたレイヤー・グループの上で少し待つと開く */const id=k.slice(1),op=(k[0]==='L'||k[0]==='G')&&!lyOpen.has(id)&&r.querySelector('.lyar')?k:null;if(op!==hov){clearTimeout(hovT);hov=op;if(op)hovT=setTimeout(()=>{lyOpen.add(id);redraw();zone(last)},700)}};
+    let sc=0;const box=()=>{let p=el;while(p&&p!==document.body){if(p.scrollHeight>p.clientHeight+2&&/auto|scroll/.test(getComputedStyle(p).overflowY))return p;p=p.parentElement}return null};
+    const mv=q=>{last=q;const d=Math.hypot(q.clientX-x0,q.clientY-y0);if(!on){if(!ready){if(d>8)end();return}if(d<4)return;if(!begin()){end();return}sc=setInterval(()=>{const s=box();if(!s)return;const b=s.getBoundingClientRect(),v=last.clientY<b.top+18?-8:last.clientY>b.bottom-44?8:0;if(v){s.scrollTop+=v;zone(last)}},30)}
+      ghost.style.left=(q.clientX+8)+'px';ghost.style.top=(q.clientY+8)+'px';ghost.classList.toggle('cp',q.altKey);zone(q)};
+    const end=()=>{clearTimeout(lp);clearTimeout(hovT);clearInterval(sc);r0.classList.remove('lift');ghost&&ghost.remove();clr();el.removeEventListener('touchmove',stop);removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',end,true);removeEventListener('keydown',key,true)};
+    const key=q=>{if(q.key==='Escape'&&on){q.preventDefault();q.stopPropagation();end();noClk=1;addEventListener('pointerup',()=>setTimeout(()=>{noClk=0},0),{once:true})}};
+    const up=q=>{const T=tg;end();if(!on)return;noClk=1;setTimeout(()=>{noClk=0},0);if(!T)return;
+      if(T.btn==='del'){if(sq)A().delSel?A().delSel():document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',code:'Delete',bubbles:true}));else delKeys(keys,true)}else if(T.btn==='new'){if(!sq)dupKeys(keys)}else dropKeys(sq?M:keys,T,q.altKey,sq);redraw()};
+    addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',end,true);addEventListener('keydown',key,true)})}
 
 function tabs(){const dock=$('#dock');if(!dock||$('#dtabs'))return;
   /* ===== イラレ式のパネルドック：上の段・下の段に分かれ、タブをドラッグで入れ替え。上のバーの « » でたたむ ===== */
@@ -446,45 +564,10 @@ function changes(){const el=$('#changes');if(!el||!PS.changes)return;const C=PS.
 function newsCheck(){if(!PS.changes)return;const v=PS.changes.done[0].v,seen=X().store.get('seenVer',null);if(seen===v)return;const d=document.querySelector('#dtabs .ndot');if(d)d.hidden=false;
   if(seen){X().toast(`v${v} に更新しました：${PS.changes.done[0].items.slice(0,2).join('・')}…（右の「更新」タブで一覧）`)}else X().store.set('seenVer',v)}
 function bar(){const cv=$('#cv');if(!cv||$('#cbar'))return;const b=document.createElement('div');b.id='cbar';b.className='cbar';cv.appendChild(b)}
-function init(){if(!window.__ps||!A().st){setTimeout(init,200);return}for(const ev of ['pointerdown','keydown','contextmenu','dragstart'])document.addEventListener(ev,pinLy,true);tabs();bar();wireCbar();wireLayers();folds();setTimeout(newsCheck,1500);
+function init(){if(!window.__ps||!A().st){setTimeout(init,200);return}for(const ev of ['pointerdown','keydown','contextmenu','dragstart'])document.addEventListener(ev,pinLy,true);{const app=A(),oc=app.commit;app.commit=function(snap,...r){try{zFix(snap)}catch(e){console.warn(e)}return oc.call(this,snap,...r)};app.sortByLayer=()=>sortByLayer(app.st)}tabs();bar();wireCbar();wireLayers();folds();setTimeout(newsCheck,1500);
   let last='';document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#layers,#seamsTab'))window.__lyPress=1},true);document.addEventListener('pointerup',()=>{setTimeout(()=>{window.__lyPress=0},0)},true);/* ドラッグで移したあとは pointerup が来ないことがあるので、ここでも押しっぱなし扱いを解く（パネルが固まらないように） */for(const ev of ['pointercancel','dragend','drop'])document.addEventListener(ev,()=>{setTimeout(()=>{window.__lyPress=0},0)},true);document.addEventListener('pointermove',e=>{if(window.__lyPress&&!e.buttons)window.__lyPress=0},true);document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#layers,#seamsTab'))window.__lyDrag=1},true);document.addEventListener('dragend',()=>{window.__lyDrag=0;window.__lyPress=0},true);document.addEventListener('drop',()=>{setTimeout(()=>{window.__lyDrag=0},0)},true);
-setInterval(()=>{if(document.hidden||window.__lyDrag||window.__lyPress)return;const app=A();if(!app.st)return;const k=JSON.stringify([app.sel,app.st.pieces.length,app.st.seams.length])+app.st.pieces.map(P=>P.name+P.hidden+P.locked+P.color+P.ox+P.oy+P.pts.length+P.lyr+P.grp+(P.lines||[]).length).join('|')+JSON.stringify(app.st.layers||0)+JSON.stringify(app.st.texts||0)+app.st.seams.map(m=>(m.hidden?1:0)+''+(m.locked?1:0)).join('')+app.st.seamsHidden+app.st.seamsLocked+(()=>{const P=app.sel&&app.sel.p&&app.st.pieces.find(q=>q.id===app.sel.p);if(!P)return'';let h=0;for(const q of P.pts)h=(h*31+q.x*7+q.y*13)%1e9;return'#'+h.toFixed(2)})();/* 何か変わったときだけ描き直す（毎回描き直すとカクつく） */if(k!==last){if(!(document.activeElement&&document.activeElement.closest('#cbar,#layers input'))){cbar();layers()}last=k}},250)}
+setInterval(()=>{if(document.hidden||window.__lyDrag||window.__lyPress)return;const app=A();if(!app.st)return;const k=JSON.stringify([app.sel,app.st.pieces.length,app.st.seams.length])+app.st.pieces.map(P=>P.name+P.hidden+P.locked+P.color+P.ox+P.oy+P.pts.length+P.lyr+P.grp+(P.lines||[]).length).join('|')+JSON.stringify(app.st.layers||0)+JSON.stringify(app.st.texts||0)+JSON.stringify((app.st.guides||[]).map(g=>[g.id,g.hidden,g.locked,g.lyr,g.z,g.name]))+JSON.stringify(app.st.grpNames||0)+JSON.stringify(app.st.grpPar||0)+!!app.opt.glock+app.st.pieces.map(P=>[...(P.lines||[]),...(P.shapes||[])].map(l=>[l.id,l.hidden,l.locked,l.lyr,l.z,l.name]).join()).join('|')+app.st.seams.map(m=>(m.hidden?1:0)+''+(m.locked?1:0)).join('')+app.st.seamsHidden+app.st.seamsLocked+(()=>{const P=app.sel&&app.sel.p&&app.st.pieces.find(q=>q.id===app.sel.p);if(!P)return'';let h=0;for(const q of P.pts)h=(h*31+q.x*7+q.y*13)%1e9;return'#'+h.toFixed(2)})();/* 何か変わったときだけ描き直す（毎回描き直すとカクつく） */if(k!==last){if(!(document.activeElement&&document.activeElement.closest('#cbar,#layers input'))){cbar();layers()}last=k}},250)}
 init();
-PS.layers={cbar,layers};
-/* ---------- 内部線・内部図形をレイヤーパネルでドラッグ（並べ替え・別パーツ／別レイヤーへ移す。Altでコピー） ---------- */
-function dropGuide(d,e){const app=A(),st=app.st;const ids=app.sel.type==='guide'&&[app.sel.g,...(app.sel.more||[])].includes(d.gd)?[app.sel.g,...(app.sel.more||[])]:[d.gd];
-  const rl=e.target.closest('.lyr[data-ly]'),rp=e.target.closest('.lyr[data-p]'),rg=e.target.closest('.lyr[data-gd]');let to=rl?rl.dataset.ly:rp?(piece(rp.dataset.p)||{}).lyr:rg?gLy((st.guides||[]).find(x=>x.id===rg.dataset.gd)||{}):null;if(!to)return;
-  const cp=e.altKey;app.apply(()=>{for(const id of ids){const g=(st.guides||[]).find(x=>x.id===id);if(!g)continue;if(cp){const c=JSON.parse(JSON.stringify(g));c.id=G().uid('gd');c.lyr=to;st.guides.push(c)}else g.lyr=to}return true});lyActive=to;
-  X().toast(`${ids.length}本のガイドを「${(st.layers.find(L=>L.id===to)||{}).name}」へ${cp?'コピー':'移動'}しました`)}
-function dropKid(d,e){const app=A(),st=app.st,P0=piece(d.p);if(!P0)return;
-  /* 動かすもの：ドラッグした行が選択に入っていれば、選んでいる内部線・内部図形を全部（Shift で複数選んだもの） */
-  const S0=app.sel,inSel=(S0.xtra||[]).some(m=>(m.l||m.s)===d.kid)||(S0.type==='line'&&S0.l===d.kid&&S0.p===d.p);const groups=new Map();
-  const addG=(P,t,it)=>{const k=P.id+'|'+t;if(!groups.has(k))groups.set(k,{P,t,its:[]});const g=groups.get(k);if(!g.its.includes(it))g.its.push(it)};
-  if(inSel&&(S0.xtra||[]).length){for(const m of S0.xtra){const P=piece(m.p);if(!P)continue;if(m.l){const L=(P.lines||[]).find(x=>x.id===m.l);if(L)addG(P,'line',L)}else{const Sh=(P.shapes||[]).find(x=>x.id===m.s);if(Sh)addG(P,'shape',Sh)}}}
-  else for(const it of kidItems(P0,d.kt,d.kid))addG(P0,d.kt==='line'?'line':'shape',it);
-  if(!groups.size)return;
-  const cp=e.altKey,rk=e.target.closest('.lyr[data-kt]'),rp=e.target.closest('.lyr[data-p]'),rl=e.target.closest('.lyr[data-ly]');
-  const midOf=(P,it,t)=>t==='line'?{x:(it.a.x+it.b.x)/2+P.ox,y:(it.a.y+it.b.y)/2+P.oy}:{x:it.x+it.w/2+P.ox,y:it.y+it.h/2+P.oy};
-  let fixedQ=null,before=null,toLayer=null;
-  if(rk){fixedQ=piece(rk.dataset.p);before=kidItems(fixedQ,rk.dataset.kt,rk.dataset.kid)[0]||null}else if(rp)fixedQ=piece(rp.dataset.p);else if(rl)toLayer=rl.dataset.ly;else return;
-  if(fixedQ&&fixedQ.kind==='line'){X().toast('内部線の中には入れられません。パーツの上に落としてください');return}
-  if(fixedQ&&fixedQ.locked){X().toast('移す先のパーツはロックされています');return}
-  const allIds=new Set([...groups.values()].flatMap(g=>g.its.map(x=>x.id)));
-  if(!cp&&(st.seams||[]).some(sm=>JSON.stringify(sm).split('"').some(t=>allIds.has(t)))&&(!toLayer&&[...groups.values()].some(g=>g.P!==fixedQ))){X().toast('縫い目に使われている内部線があるので移せません（Altでコピーはできます）');return}
-  let moved=[],madePaths=0,firstSel=null;
-  app.apply(()=>{for(const g of groups.values()){const P=g.P,key=g.t==='line'?'lines':'shapes';let list=g.its;
-      if(cp){const np=G().uid('pa');list=g.its.map(x=>{const c=JSON.parse(JSON.stringify(x));c.id=G().uid(g.t==='line'?'l':'sh');if(c.path)c.path=np;return c})}
-      else{const src=P[key];for(const x of g.its){const i=src.indexOf(x);if(i>=0)src.splice(i,1)}}
-      for(const it of list){let Q=fixedQ;
-        /* レイヤーへ落としたとき：内部線は独立したオブジェクトなので、パーツはそのままでレイヤーだけ移す（イラレと同じ） */
-        if(toLayer){Q=P;if(toLayer===P.lyr)delete it.lyr;else it.lyr=toLayer}
-        else if(rk){const ly=kLy(fixedQ,before||{});if(ly===fixedQ.lyr)delete it.lyr;else it.lyr=ly}else if(Q)delete it.lyr;
-        if(!Q){Q=P}
-        const dx=P.ox-Q.ox,dy=P.oy-Q.oy;if(Q!==P){if(g.t==='line'){for(const k of['a','b'])if(it[k]){it[k].x+=dx;it[k].y+=dy}}else{it.x+=dx;it.y+=dy}}
-        const dst=Q[key]||(Q[key]=[]);let at=before&&Q===fixedQ?dst.indexOf(before):-1;if(at<0)at=dst.length;dst.splice(at,0,it);moved.push(it);if(!firstSel)firstSel=g.t==='line'?{type:'line',p:Q.id,l:it.id}:{type:'ishape',p:Q.id,s:it.id}}}
-    if(typeof sortByLayer==='function')sortByLayer(st);return moved.length>0});
-  if(firstSel)app.select(firstSel);
-  const tn=toLayer?(st.layers.find(L=>L.id===toLayer)||{}).name:fixedQ&&fixedQ.name;X().toast(`${moved.length}本を「${tn}」へ${cp?'コピー':'移動'}しました${madePaths?`（パーツがない所は独立した線にしました）`:''}`)}
-
+PS.layers={cbar,layers,locate,itemsOf,okM};
+/* すべてを選択（2D）：表示中でロックしていない物を、種類に関係なく全部 */PS.selAll=()=>{const st=A().st;ensureLayers(st);const M=okM(joinM(st.layers.map(L=>itemsOf('L'+L.id))));if(A().opt.guides===false)M.D=[];if(A().opt.txtHide)M.T=[];setSel(M)};
 })();
-
