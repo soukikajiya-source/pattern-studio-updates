@@ -1,7 +1,7 @@
 {
- "version": "0.14.24",
+ "version": "0.14.25",
  "minShell": "0.5.0",
- "notes": "Google ドライブ連携：Google アカウントでログインして、型紙を iPad・パソコンで同期できるようにしました",
+ "notes": "iPadの数字キーで計算式・ボタンの移動・3D画面のボタンの途切れ・3Dペンがどこにでも描けるように",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "a4be0c9f1a4c6199e4c0133d5c19c5b258d252753a4e2aa68f4596005134e898"
+   "sha256": "b27517ec79660ac4ec231249984cfed6b1f7719874eeb39872db840204c06c75"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "8aab084827d844ef5f4159da7e3ce0659071f4d5b7e1b4cdce2110a25ace1867"
+   "sha256": "578eda72a21e7da057b6735ee306eef9156f802373e98353d0e5476aff72c092"
   },
   {
    "path": "js/assist.js",
@@ -49,11 +49,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "02a9221e4a941261f9443a20cc00805a71b8291ddba7c175c063eb7432767288"
+   "sha256": "4a9dd4c34b24a711e262366e9c5ad03f0b29860b8d832c1226a5009c8c6dabaa"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "cf42864287f91e15ff8a624dd1301654d4972f135545b343deb6fbbcf062212a"
+   "sha256": "02034d045c48ac293565b835ea6e1b469b5c24dc42516a7e5ab43db8fc8d6334"
   },
   {
    "path": "js/color.js",
@@ -177,7 +177,7 @@
   },
   {
    "path": "js/touch.js",
-   "sha256": "b68c79165c0e628e2126fcd2f6fa1d41eb3ba930f83cd6d77c6bca8b2a60df3f"
+   "sha256": "156bba5258ca70cca9f37b0da5c69a1a637b499a2a08e4749668ceb9d3140e79"
   },
   {
    "path": "js/tpl.js",
