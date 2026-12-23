@@ -1,7 +1,7 @@
 {
- "version": "0.14.23",
+ "version": "0.14.24",
  "minShell": "0.5.0",
- "notes": "Delete・ハンドル・⇧⌥のスナップ・カーソルをイラレと同じ動きにしました",
+ "notes": "Google ドライブ連携：Google アカウントでログインして、型紙を iPad・パソコンで同期できるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "6103649f2950ab3f189b86e8c222a31f472b8d9d44fe71dd51b778852359bb89"
+   "sha256": "a4be0c9f1a4c6199e4c0133d5c19c5b258d252753a4e2aa68f4596005134e898"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d6b65fe7d11914876df9498b8c7f291a60bb1b00e1d97af0e7d7436f9745a0af"
+   "sha256": "8aab084827d844ef5f4159da7e3ce0659071f4d5b7e1b4cdce2110a25ace1867"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f9610a09d921efb5e8eb8bdb5824e7be4e7b6af3353bbb262f3481280ee53777"
+   "sha256": "02a9221e4a941261f9443a20cc00805a71b8291ddba7c175c063eb7432767288"
   },
   {
    "path": "js/cloth.js",
@@ -74,6 +74,10 @@
   {
    "path": "js/filecollab.js",
    "sha256": "13c626c74702bb5836c071df21bac6bf877afa50ae2c93ab7de869b6be92f5d8"
+  },
+  {
+   "path": "js/gdrive.js",
+   "sha256": "cf43bf06cbd7d10a9087ccff5c3cdc9efb038023ee4579b12630b10863f8d94c"
   },
   {
    "path": "js/fit.js",
