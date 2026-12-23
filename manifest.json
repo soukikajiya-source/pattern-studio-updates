@@ -1,7 +1,7 @@
 {
- "version": "0.14.22",
+ "version": "0.14.23",
  "minShell": "0.5.0",
- "notes": "パターン修正で内部線・ガイドも突き合わせ、連結ツールをクリック2回に、内部線がパーツについて行くようにしました",
+ "notes": "Delete・ハンドル・⇧⌥のスナップ・カーソルをイラレと同じ動きにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "33ad6f231d1b077021a9aa68d0dbc9ac581b5f8208440c1777ef96f0cac945c4"
+   "sha256": "d6b65fe7d11914876df9498b8c7f291a60bb1b00e1d97af0e7d7436f9745a0af"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "459d2bc9e1a82644e13ca104ec65cf78106dd9195200a69c65af4ebabb99bf89"
+   "sha256": "f9610a09d921efb5e8eb8bdb5824e7be4e7b6af3353bbb262f3481280ee53777"
   },
   {
    "path": "js/cloth.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/cursor.js",
-   "sha256": "913dd4e8cea6cc60656a0d1939317d97036b2475e385d98a1b739364ed1b4f16"
+   "sha256": "41963af5f9a9b417d408ffa0546a4130792de596cc40b11f0ddcf73e1775929d"
   },
   {
    "path": "js/drafting.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "e56174fa9d740a7fda3325319446cddf3f938be73d80bd451588ea1fb1412507"
+   "sha256": "a38c29b1c93f89da79bb5a608f353370840fa25a48c9e22a21a4c0cbaef73add"
   },
   {
    "path": "js/filecollab.js",

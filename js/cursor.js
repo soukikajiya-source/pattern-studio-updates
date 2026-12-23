@@ -7,6 +7,8 @@ const o=(d,fill,sw)=>`<path d="${d}" fill="${fill||'none'}" stroke="${W}" stroke
 const ARROW='M4 3L4 21L8.6 16.6L11.6 23.4L14.4 22.2L11.4 15.6L17.6 15.6Z';
 const arrowB=`<path d="${ARROW}" fill="${K}" stroke="${W}" stroke-width="1.4" stroke-linejoin="round"/>`,arrowW=`<path d="${ARROW}" fill="${W}" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>`;
 const sqB=`<rect x="18.5" y="18.5" width="6" height="6" fill="${K}" stroke="${W}" stroke-width="1.2"/>`,sqW=`<rect x="18.5" y="18.5" width="6" height="6" fill="${W}" stroke="${K}" stroke-width="1.2"/>`;
+/* イラレと同じ考え方の小さい矢印：先が細くて、まわりがよく見える。右下のしるしで、いま何をさわっているかがわかる（□ アンカー・／ 辺や線・○ ハンドル・■ 塗り／物全体） */
+const sm=(w,mark)=>`<path d="${ARROW}" transform="translate(-1 -.4) scale(.74)" fill="${w?W:K}" stroke="${w?K:W}" stroke-width="1.7" stroke-linejoin="round"/>${mark||''}`,mkPt=`<rect x="14" y="13.5" width="5.5" height="5.5" fill="${W}" stroke="${W}" stroke-width="3.2"/><rect x="14" y="13.5" width="5.5" height="5.5" fill="${W}" stroke="${K}" stroke-width="1.3"/>`,mkOb=`<rect x="14" y="13.5" width="5" height="5" fill="${K}" stroke="${W}" stroke-width="1.2"/>`,mkEd=o('M13.5 19.5L20 13','none',1.8),mkHd=`<circle cx="16.5" cy="16.5" r="2.7" fill="${W}" stroke="${W}" stroke-width="3.2"/><circle cx="16.5" cy="16.5" r="2.7" fill="${W}" stroke="${K}" stroke-width="1.3"/>`;
 const plus=`${o('M22 18v8M18 22h8','none',1.4)}`,minus=`${o('M18 22h8','none',1.4)}`,dup=`${o('M17 21l3-3M17 21l3 3M27 21l-3-3M27 21l-3 3M17 21h10','none',1.1)}`;
 /* 細い十字（描く系）：真ん中は空けて、点を置く場所がよく見えるように */
 const cross=`${o('M16 3v9M16 20v9M3 16h9M20 16h9','none',1.1)}<circle cx="16" cy="16" r="1.1" fill="${K}" stroke="${W}" stroke-width=".8"/>`;
@@ -17,8 +19,8 @@ const G={rect:o('M1 1h9v7H1z','rgba(255,255,255,.9)',1.1),ell:o('M5.5 1a4.5 3.6 
   print:o('M1 1h9v9H1zM1 7l3-3 3 3 2-2 1 1','#fff',.9),pleat:o('M1 1v9M4 1l2 9M7 1v9M10 1l-2 9','none',1),tuck:o('M1 10L5.5 1 10 10','none',1.2),zip:o('M5.5 0v11M3.5 2h4M3.5 5h4M3.5 8h4','none',1),fsew:o('M1 9C3 1 8 10 10 2','none',1.2),guide:o('M5.5 0v11M0 5.5h11','none',1)+`<path d="M5.5 0v11M0 5.5h11" stroke="#3fd0ff" stroke-width="1"/>`};
 const penBody=(extra)=>`<g transform="translate(1 1)">${o('M3 3L13 7.5L10.5 10L13.5 13L13 13.5L10 10.5L7.5 13Z','#fff',1.2)}${o('M3 3L7.6 7.6','none',1)}<circle cx="8" cy="8" r="1.1" fill="${K}"/></g>${extra||''}`;
 const C={
-  arrowB:url(arrowB,4,3),arrowBobj:url(arrowB+sqB,4,3),arrowBpt:url(arrowB+sqW,4,3),arrowBdup:url(arrowB+dup,4,3),
-  arrowW:url(arrowW,4,3),arrowWpt:url(arrowW+sqW,4,3),arrowWpath:url(arrowW+sqB,4,3),arrowWdup:url(arrowW+dup,4,3),
+  arrowB:url(sm(0),2,2),arrowBobj:url(sm(0,mkOb),2,2),arrowBpt:url(sm(0,mkPt),2,2),arrowBed:url(sm(0,mkEd),2,2),arrowBdup:url(sm(0,`<g transform="translate(-3 -4)">${dup}</g>`),2,2),
+  arrowW:url(sm(1),2,2),arrowWpt:url(sm(1,mkPt),2,2),arrowWpath:url(sm(1,mkEd),2,2),arrowWobj:url(sm(1,mkOb),2,2),arrowWhd:url(sm(1,mkHd),2,2),arrowWdup:url(sm(1,`<g transform="translate(-3 -4)">${dup}</g>`),2,2),
   cross:url(cross,16,16,'crosshair'),
   pen:url(penBody(o('M18 18l7 7M25 18l-7 7','none',1.3)),2,2,'crosshair'),penDraw:url(penBody(),2,2,'crosshair'),
   text:url(o('M11 5h3.5M17.5 5H21M16 5v22M11 27h3.5M17.5 27H21','none',1.4),16,16,'text'),
@@ -43,11 +45,11 @@ const TT={lentool:'x_measure',lenlab:'x_measure',arealab:'x_measure',dim:'x_meas
 const GT2={grect:'grect',gell:'gell'};let alt=false,down=false,last=null;
 const pick=(t)=>{const app=window.__ps&&window.__ps.app,E=PS.editor;if(!app||!E)return null;const tool=GT2[app.toolRaw]||app.tool,dk=E.dragK&&E.dragK();
   if(E.isSpace&&E.isSpace())return down?C.handDown:C.hand;
-  if(dk){if(dk==='xbb'||dk==='bbs')return RS[resize(E.dragHk()||'e')];if(dk==='rot'||dk==='xrot'||dk==='mrot'||dk==='rotate')return C.rot;if(dk==='scl'||dk==='txscl')return C.scaleT;if(dk==='refl')return C.reflT;if(dk==='marq')return tool==='direct'?C.arrowW:tool==='select'?C.arrowB:null;if(['move','mix','pts','pt','guide','btn','lmove','sadrag'].includes(dk))return tool==='direct'?(alt?C.arrowWdup:C.arrowW):(alt?C.arrowBdup:C.arrowB)}
+  if(dk){if(dk==='xbb'||dk==='bbs')return RS[resize(E.dragHk()||'e')];if(dk==='rot'||dk==='xrot'||dk==='mrot'||dk==='rotate')return C.rot;if(dk==='scl'||dk==='txscl')return C.scaleT;if(dk==='refl')return C.reflT;if(dk==='marq')return tool==='direct'?C.arrowW:tool==='select'?C.arrowB:null;if(tool!=='select'){/* 動かしている間も、点・辺・ハンドルのどれを持っているかを出したままに */if(dk==='hd'||dk==='pull')return C.arrowWhd;if(!alt&&['pt','pts','cpt','lend','gpt'].includes(dk))return C.arrowWpt;if(['seg','gseg','bend'].includes(dk))return C.arrowWpath}if(['move','mix','pts','pt','guide','btn','lmove','sadrag'].includes(dk))return tool==='direct'?(alt?C.arrowWdup:C.arrowW):(alt?C.arrowBdup:C.arrowB)}
   const c=x=>t&&t.closest&&t.closest(x);
   if(tool==='select'||tool==='direct'||tool==='ptrans'){const bh=c('.bbh');if(bh)return RS[resize(bh.dataset.h)];if(c('.bbr'))return C.rot;
-    if(tool==='select'){if(c('.pt,.hd,.ctr,.ctr2'))return alt?C.arrowBdup:C.arrowBpt;if(c('.pc,.eh,.ilh,.ish,.glh,.gl,.memo,.bth,.prh,.sth,.nth,.smh,.sm'))return alt?C.arrowBdup:C.arrowBobj;return C.arrowB}
-    if(c('.pt,.hd,.ctr,.ctr2'))return alt?C.arrowWdup:C.arrowWpt;if(c('.eh,.ilh,.glh,.pc,.ish'))return alt?C.arrowWdup:C.arrowWpath;return C.arrowW}
+    const hk=E.hitKind?E.hitKind(t,lastQ):null;if(tool==='select'){if(hk==='pt'||c('.pt,.hd,.ctr,.ctr2'))return alt?C.arrowBdup:C.arrowBpt;if(hk==='eh')return alt?C.arrowBdup:C.arrowBed;if(c('.pc,.eh,.ilh,.ish,.glh,.gl,.memo,.bth,.prh,.sth,.nth,.smh,.sm'))return alt?C.arrowBdup:C.arrowBobj;return C.arrowB}
+    if(hk==='hd')return C.arrowWhd;if(hk==='pt'||c('.ctr,.ctr2'))return alt?C.arrowWhd:C.arrowWpt;if(hk==='eh')return alt?C.arrowWdup:C.arrowWpath;if(c('.pc'))return alt?C.arrowWdup:C.arrowWobj;return C.arrowW}
   if(tool==='pen')return E.isPen&&E.isPen()?C.penDraw:C.pen;
   if(tool==='text'){if(c('.memo'))return C.text;const ep=lastQ&&E.txEdgeAt?E.txEdgeAt(lastQ):null;if(ep)return ep.P.kind==='line'&&ep.P.open?C.textPath:C.textArea;return C.textNew}
   /* イラレと同じ：回転・拡大縮小・リフレクトはふだん細い十字、ドラッグ中だけ形が変わる */if(['rotate','scale','reflect','slant'].includes(tool))return C.cross;

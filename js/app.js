@@ -443,13 +443,15 @@ function doRedo(){if(!redo.length){toast('これ以上やり直せません');re
 function delSel(){const s=app.sel;/* イラレと同じ：パーツ・内部線・ガイドが混ざった選択は全部いっしょに消す */if(E.mixGet&&((s.gx||[]).length||(s.type==='piece'&&(s.xtra||[]).length)||(s.type==='guide'&&(s.xtra||[]).length))){const M=E.mixGet(s),pi=new Set(M.P),gi=new Set(M.D);app.apply(()=>{for(const k of M.K){const P=piece(k.p);if(!P||pi.has(P.id))continue;if(k.t==='line')P.lines=(P.lines||[]).filter(x=>x.id!==k.id);else P.shapes=(P.shapes||[]).filter(x=>x.id!==k.id)}app.st.pieces=app.st.pieces.filter(P=>!pi.has(P.id));app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>pi.has(q.p))));app.st.guides=(app.st.guides||[]).filter(g=>!gi.has(g.id));app.sel={type:null};return true});return}
   if(s.type==='text'){app.apply(()=>{app.st.texts=(app.st.texts||[]).filter(t=>t.id!==s.t);return true});app.select({type:null});return}
   if(s.type==='piece'&&(s.multi||[]).length){const ids=new Set([s.p,...s.multi]);app.apply(()=>{app.st.pieces=app.st.pieces.filter(P=>!ids.has(P.id));app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>ids.has(q.p))));app.sel={type:null};return true});return}
-  if(s.type==='ishape'){app.apply(()=>{const P=piece(s.p);P.shapes=(P.shapes||[]).filter(x=>x.id!==s.s);app.sel={type:'piece',p:P.id};return true});return}
+  if(s.type==='ishape'){app.apply(()=>{const P=piece(s.p);P.shapes=(P.shapes||[]).filter(x=>x.id!==s.s);app.sel={type:null};return true});return}
+  /* ガイドのパスの点を A で選んでいる時：その点とつながる辺だけ消す（残りはガイドのまま選ばれる） */
+  if(s.type==='guide'&&s.gp&&s.gp.g===s.g&&!(s.more||[]).length&&app.tool==='direct'){const g=(app.st.guides||[]).find(x=>x.id===s.g);if(g&&g.k==='path'&&!g.locked&&g.pts[s.gp.i]){const i=s.gp.i,R=(g.closed?[[...g.pts.slice(i+1),...g.pts.slice(0,i)]]:[g.pts.slice(0,i),g.pts.slice(i+1)]).filter(c=>c.length>1);app.apply(()=>{const N=R.map((pts,k)=>{const c=JSON.parse(JSON.stringify({...g,pts}));if(k)c.id=G.uid('gd');c.closed=false;delete c.pts[0].hi;delete c.pts[c.pts.length-1].ho;return c}),k=app.st.guides.indexOf(g);app.st.guides.splice(k,1,...N);app.sel=N.length?{type:'guide',g:N[0].id,more:N.slice(1).map(x=>x.id)}:{type:null};return true});return}}
   if(s.type==='guide'){app.apply(()=>{const gi=new Set([s.g,...(s.more||[])]);app.st.guides=(app.st.guides||[]).filter(g=>!gi.has(g.id));app.sel={type:null};return true});return}
   /* イラレと同じ：A で選んだ点・辺・内部線の端・内部図形を消す。点を消すとつながる辺も消えて開いたパスになる（形を保ったまま点だけ消すのはアンカー削除ツール「-」） */
   if(s.type==='edge'||((s.xtra||[]).length&&['point','line','ishape'].includes(s.type))||(s.type==='point'&&app.tool!=='adel'&&app.tool!=='curve'&&(app.opt.aiDelPt!==false||[{p:s.p},...(s.more||[])].every(m=>{const Q=piece(m.p);return Q&&Q.kind==='line'})))){const by={},add=(p,i)=>(by[p]||(by[p]=new Set())).add(i);
     if(s.type==='edge')for(const m of [{p:s.p,i:s.i},...(s.more||[])])add(m.p,m.i);
     if(s.type==='point')for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const P=piece(m.p);if(!P)continue;const n=P.pts.length;if(P.open){if(m.i>0)add(m.p,m.i-1);if(m.i<n-1)add(m.p,m.i)}else{add(m.p,(m.i-1+n)%n);add(m.p,m.i)}}
-    let made=0,lost=0,gone=0;
+    let made=0,lost=0,gone=0;const left=[];
     app.apply(()=>{for(const m of s.xtra||[]){const P=piece(m.p);if(!P)continue;if(m.l){const L=(P.lines||[]).find(x=>x.id===m.l);if(L){P.lines.splice(P.lines.indexOf(L),1);gone++}}else if(m.s){const k=(P.shapes||[]).findIndex(x=>x.id===m.s);if(k>=0){P.shapes.splice(k,1);gone++}}}
       if(s.type==='line'&&!(s.xtra||[]).some(m=>m.l===s.l)){const P=piece(s.p);if(P&&P.lines){const k=P.lines.findIndex(x=>x.id===s.l);if(k>=0){P.lines.splice(k,1);gone++}}}
       for(const [pid,D] of Object.entries(by)){const P=piece(pid);if(!P||P.locked)continue;const n=P.pts.length,ne=P.open?n-1:n,chains=[];let cur=null;
@@ -459,19 +461,19 @@ function delSel(){const s=app.sel;/* イラレと同じ：パーツ・内部線�
         const mk=ch=>{const ids=[...ch,(ch[ch.length-1]+1)%n];return ids.map((k,j)=>{const p=JSON.parse(JSON.stringify(P.pts[k]));if(j===0)delete p.hi;if(j===ids.length-1)delete p.ho;return p})};
         if(!chains.length){app.st.pieces=app.st.pieces.filter(q=>q!==P);gone++;continue}
         const base=JSON.parse(JSON.stringify(P)),toLine=Q=>{Q.open=true;if(Q.kind!=='line'){Q.kind='line';Q.fabric=null;Q.color='none'}};
-        P.pts=mk(chains[0]);toLine(P);made++;
-        for(const ch of chains.slice(1)){const Q=app.clonePiece?app.clonePiece(base,0,0):null;if(!Q)continue;Q.pts=mk(ch).map(p=>({...p,id:G.uid('p')}));toLine(Q);Q.name=P.name;delete Q.lines;app.st.pieces.splice(app.st.pieces.indexOf(P)+1,0,Q);made++}}
-      app.sel={type:null};return made+gone>0});
+        P.pts=mk(chains[0]);toLine(P);made++;left.push(P.id);
+        for(const ch of chains.slice(1)){const Q=app.clonePiece?app.clonePiece(base,0,0):null;if(!Q)continue;Q.pts=mk(ch).map(p=>({...p,id:G.uid('p')}));toLine(Q);Q.name=P.name;delete Q.lines;app.st.pieces.splice(app.st.pieces.indexOf(P)+1,0,Q);made++;left.push(Q.id)}}
+      /* イラレと同じ：残ったパスが選ばれた状態になり、もう一度 Delete で全部消える */app.sel=left.length?{type:'piece',p:left[0],multi:left.slice(1)}:{type:null};return made+gone>0});
     toast(`消しました${made?`（残りは ${made} 本の開いたパス）`:''}${lost?`。この型紙の縫い合わせ ${lost} 本も外れました`:''}。⌘Zで戻せます`);return}
   if(s.type==='point'&&(s.more||[]).length){/* 型紙の点を複数：形は閉じたまま点だけ消す */let bad=0;app.apply(()=>{const by={};for(const m of [{p:s.p,i:s.i},...s.more])(by[m.p]||(by[m.p]=[])).push(m.i);for(const [pid,I] of Object.entries(by)){const P=piece(pid);if(!P)continue;if(P.pts.length-I.length<3){bad++;continue}/* 縫い合わせは外さない：縫い目の端をとなりの点へ移す */for(const i of I.slice().sort((a,b)=>b-a))E.delAnchor(P,i,true)}app.sel={type:'piece',p:s.p};return true});if(bad)toast('点は3つ以上必要なので、消せないパーツがありました');return}
   if(s.type==='point')app.apply(()=>{const P=piece(s.p);if(P.pts.length<=((P.open||G.isLine(P))?2:3)){toast('点は3つ以上必要です');return false}/* 縫い合わせは外さない（縫い目の端をとなりの点へ） */if(E.delAnchor(P,s.i,true)===false)return false;app.sel={type:'piece',p:P.id};return true});
   else if(s.type==='seam')app.apply(()=>{const ids=new Set([s.s,...(s.more||[])]);app.st.seams=app.st.seams.filter(m=>!ids.has(m.id));app.sel={type:null};return true});
-  else if(s.type==='stitch')app.apply(()=>{const P=piece(s.p);P.stitches=(P.stitches||[]).filter(t=>t.id!==s.t);app.sel={type:'piece',p:P.id};return true});
-  else if(s.type==='prt')app.apply(()=>{const P=piece(s.p);P.prints=(P.prints||[]).filter(r=>r.id!==s.r);app.sel={type:'piece',p:P.id};return true});
+  else if(s.type==='stitch')app.apply(()=>{const P=piece(s.p);P.stitches=(P.stitches||[]).filter(t=>t.id!==s.t);app.sel={type:null};return true});
+  else if(s.type==='prt')app.apply(()=>{const P=piece(s.p);P.prints=(P.prints||[]).filter(r=>r.id!==s.r);app.sel={type:null};return true});
   else if(s.type==='tack')app.apply(()=>{app.st.tacks=(app.st.tacks||[]).filter(t=>t.id!==s.k);app.sel={type:null};return true});
-  else if(s.type==='btn')app.apply(()=>{const P=piece(s.p);P.buttons=(P.buttons||[]).filter(b=>b.id!==s.b);app.sel={type:'piece',p:P.id};return true});
-  else if(s.type==='notch')app.apply(()=>{const P=piece(s.p);P.notches=(P.notches||[]).filter(n=>n.id!==s.n);app.sel={type:'piece',p:P.id};return true});
-  else if(s.type==='line')app.apply(()=>{const P=piece(s.p),L0=P.lines.find(l=>l.id===s.l),ids=new Set(L0&&L0.path&&app.tool!=='direct'?P.lines.filter(l=>l.path===L0.path).map(l=>l.id):[s.l]);/* V で選んでいればパス全体、A なら1本だけ消す（イラレと同じ） */P.lines=P.lines.filter(l=>!ids.has(l.id));app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>ids.has(q.line))));app.sel={type:'piece',p:P.id};return true});
+  else if(s.type==='btn')app.apply(()=>{const P=piece(s.p);P.buttons=(P.buttons||[]).filter(b=>b.id!==s.b);app.sel={type:null};return true});
+  else if(s.type==='notch')app.apply(()=>{const P=piece(s.p);P.notches=(P.notches||[]).filter(n=>n.id!==s.n);app.sel={type:null};return true});
+  else if(s.type==='line')app.apply(()=>{const P=piece(s.p),L0=P.lines.find(l=>l.id===s.l),ids=new Set(L0&&L0.path&&app.tool!=='direct'?P.lines.filter(l=>l.path===L0.path).map(l=>l.id):[s.l]);/* A で端の点を選んでいる時は、その点につながる線を全部消す（イラレと同じ） */if(L0&&L0.path&&s.le&&app.tool==='direct'){const w=L0[s.le];for(const M of P.lines)if(M.path===L0.path&&['a','b'].some(k=>Math.abs(M[k].x-w.x)<1e-6&&Math.abs(M[k].y-w.y)<1e-6))ids.add(M.id)}/* V で選んでいればパス全体、A なら1本だけ消す（イラレと同じ） */P.lines=P.lines.filter(l=>!ids.has(l.id));app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>ids.has(q.line))));app.sel={type:null};return true});
   else if(s.type==='piece')app.apply(()=>{app.st.pieces=app.st.pieces.filter(p=>p.id!==s.p);app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>q.p===s.p)));app.sel={type:null};return true})}
 
 /* ---------- パネル ---------- */
