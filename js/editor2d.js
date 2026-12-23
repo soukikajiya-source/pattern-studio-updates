@@ -202,7 +202,9 @@ function render0a(){
   svg.classList.toggle('gdot',app.opt.guideStyle==='dot');svg.classList.toggle('grdot',app.opt.gridStyle==='dot');let GRID='';if(app.opt.gridBack===false){GRID=s;s=''}
   /* ドキュメント設定の用紙（イラレのアートボード） */
   {const D=st.doc;if(D&&D.show!==false&&D.w>0&&D.h>0)s+=`<rect class="paper" x="0" y="0" width="${D.w}" height="${D.h}" stroke-width="${sw(1)}"/>`}
-  if(E.avSil&&E.avSil.src)s+=`<image class="avsil" href="${E.avSil.src}" x="${E.avSil.x}" y="${E.avSil.y}" width="${E.avSil.w}" height="${E.avSil.h}" opacity="${E.avSil.op}" preserveAspectRatio="none" pointer-events="none"/>`;
+  /* アバターの影（何体でも）。頭の上のつまみでそれぞれ動かせる（タップで 前→横→後ろ） */
+  let SILH='';if(E.avSils&&E.avSils.list){const NM={front:'前',side:'横',back:'後ろ'};E.avSils.list.forEach((a,i)=>{const I=E.avSils.img[a.v];if(!I||!I.src)return;const x=I.x+(+a.dx||0),y=I.y+(+a.dy||0);s+=`<image class="avsil" href="${I.src}" x="${x}" y="${y}" width="${I.w}" height="${I.h}" opacity="${E.avSils.op}" preserveAspectRatio="none" pointer-events="none"/>`;
+    const lab=`✥ ${E.avSils.list.length>1?'影'+(i+1)+' ':''}${NM[a.v]}`,fs=11*u,hw=(lab.length*11+12)*u,hh=18*u,cx=x+I.w/2,ty=y-hh-3*u,on=E.silDrag&&E.silDrag.s===a;SILH+=`<g class="silh${on?' on':''}" data-si="${a.id}" style="cursor:move"><rect x="${cx-hw/2}" y="${ty}" width="${hw}" height="${hh}" rx="${4*u}" fill="${on?'#5bc0ff':'#5d6068'}" fill-opacity=".9" stroke="#fff" stroke-opacity=".6" stroke-width="${u}"/><text x="${cx}" y="${ty+hh/2}" font-size="${fs}" fill="#fff" text-anchor="middle" dominant-baseline="central" style="user-select:none">${lab}</text></g>`})}
   if(st.under&&st.under.src&&!st.under.hide)s+=`<image href="${st.under.src}" x="${st.under.x}" y="${st.under.y}" width="${st.under.w}" height="${st.under.h}" opacity="${st.under.op??.5}" preserveAspectRatio="none" pointer-events="none"/>`;
   /* 重ね順（イラレと同じ）：パーツと自由な線（ガイドのパス）は1つの重なりに並べる。パーツは配列の順、パスは z（その順番の間に入る小数） */
   const ZI=[];let GT='';/* 定規のガイド（水平・垂直・角度）はイラレと同じくいつも一番手前。パスのガイドと前後に出した内部線は重ね順（z）の位置 */
@@ -362,6 +364,7 @@ function render0a(){
     for(const P of st.pieces){if(P.hidden||skP.has(P.id))continue;for(const p of P.pts)add(p.x+P.ox,p.y+P.oy,0);const bb=G.bbox(G.flat(P.pts));add(bb.cx+P.ox,bb.cy+P.oy,1);for(const L of P.lines||[]){if(L.hidden||(drag.grp||[]).includes(L))continue;add(L.a.x+P.ox,L.a.y+P.oy,0);add(L.b.x+P.ox,L.b.y+P.oy,0);add((L.a.x+L.b.x)/2+P.ox,(L.a.y+L.b.y)/2+P.oy,1)}for(const Sh of P.shapes||[]){if(Sh.hidden||Sh===drag.B)continue;for(const t of shPts(Sh,P))add(t.x,t.y,t.k==='c'?1:0)}}
     for(const g of st.guides||[]){if(g.hidden||skG.has(g.id)||g.k!=='path'||!g.pts)continue;for(const p of g.pts)add(p.x,p.y,0);const bb=G.bbox(g.pts);add(bb.cx,bb.cy,1)}
     const a=3*u;for(const [x,y,c] of tg.slice(0,400))s+=c?`<path class="nearc" d="M${x-a} ${y-a}L${x+a} ${y+a}M${x+a} ${y-a}L${x-a} ${y+a}" stroke-width="${sw(1.2)}"/>`:`<rect class="neara" x="${x-a*.8}" y="${y-a*.8}" width="${a*1.6}" height="${a*1.6}" stroke-width="${sw(1)}"/>`}
+  s+=SILH;
   if(PS.draft)try{s+=PS.draft.svg({u,sw,fs,lw,v,S})}catch(er){console.warn(er)}
   if(hover&&hover.snapped)s+=`<circle class="snap" cx="${hover.x}" cy="${hover.y}" r="${sw(6)}" stroke-width="${sw(1.5)}"/>`;
   svg.innerHTML=`<defs><pattern id="fuseH" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.2" stroke="#ffffff" stroke-opacity=".35" stroke-width=".25"/></pattern><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a5a5a5"/></marker>${arDefs(st)}</defs>`+s;
@@ -1199,6 +1202,12 @@ E.init=(el,a)=>{svg=el;app=a;{const d=document.createElement('div');d.id='info2d
     if(!c&&pen&&pen.pts.length>2){const q=toSvg(e),f=pen.pts[0];if(Math.hypot(q.x-f.x,q.y-f.y)<snapR())c='close'}
     if((svg.dataset.pc||'')!==c){if(c)svg.dataset.pc=c;else delete svg.dataset.pc}};
   svg.addEventListener('pointermove',penCur);addEventListener('keydown',e=>{if((e.key==='Meta'||e.key==='Control')&&app.tool==='pen')svg.dataset.pc='sel'});addEventListener('keyup',e=>{if((e.key==='Meta'||e.key==='Control')&&svg.dataset.pc==='sel')delete svg.dataset.pc});
+  /* アバターの影のつまみ：ほかの道具より先につかむ（ドラッグで移動・動かさずに離すと 前→横→後ろ） */
+  svg.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.silh');if(!t||e.button!==0||!E.avSils)return;const a=E.avSils.list.find(x=>x.id===t.dataset.si);if(!a)return;e.stopPropagation();e.preventDefault();svg.setPointerCapture(e.pointerId);E.silDrag={s:a,q0:toSvg(e),o:{x:+a.dx||0,y:+a.dy||0},moved:false,pid:e.pointerId};render()},true);
+  svg.addEventListener('pointermove',e=>{const d=E.silDrag;if(!d||e.pointerId!==d.pid)return;e.stopPropagation();const q=toSvg(e);let nx=d.o.x+q.x-d.q0.x,ny=d.o.y+q.y-d.q0.y;if(!d.moved&&Math.hypot(q.x-d.q0.x,q.y-d.q0.y)<3*px())return;d.moved=true;
+    /* Shift：縦か横の一方だけ動かす。ふつうは 0.5cm きざみ */if(e.shiftKey){if(Math.abs(nx-d.o.x)>Math.abs(ny-d.o.y))ny=d.o.y;else nx=d.o.x}d.s.dx=Math.round(nx*2)/2;d.s.dy=Math.round(ny*2)/2;render()},true);
+  const silUp=e=>{const d=E.silDrag;if(!d||e.pointerId!==d.pid)return;e.stopPropagation();E.silDrag=null;if(!d.moved){const SEQ=['front','side','back'];app.silSet&&app.silSet(d.s.id,SEQ[(SEQ.indexOf(d.s.v)+1)%3])}else app.silSave&&app.silSave();render()};
+  svg.addEventListener('pointerup',silUp,true);svg.addEventListener('pointercancel',silUp,true);
   svg.addEventListener('pointerdown',down);svg.addEventListener('pointermove',e=>{inMove=true;try{move(e)}finally{inMove=false}});svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   svg.addEventListener('contextmenu',e=>e.preventDefault());
   svg.addEventListener('dblclick',e=>{const h=H(e);if(['rotate','scale'].includes(app.tool)&&app.sel.type){app.tfDlg(app.tool);return}if(app.tool==='curve'){if(cdraft){cdraft.pts.pop();E.curveDone();return}
