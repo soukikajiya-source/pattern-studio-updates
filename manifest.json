@@ -1,7 +1,7 @@
 {
- "version": "0.14.25",
+ "version": "0.14.26",
  "minShell": "0.5.0",
- "notes": "iPadの数字キーで計算式・ボタンの移動・3D画面のボタンの途切れ・3Dペンがどこにでも描けるように",
+ "notes": "内部線のカットがどの角度・カーブでも切れるように。はさみはペンのように切る線を描けます",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "578eda72a21e7da057b6735ee306eef9156f802373e98353d0e5476aff72c092"
+   "sha256": "d139f3c6c1dd6c398119744b3c36a0e9361c5559c358fd133efc528fd62aafe1"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "4a9dd4c34b24a711e262366e9c5ad03f0b29860b8d832c1226a5009c8c6dabaa"
+   "sha256": "fc68a487cae879c7ba3c18eead61064aed7fd27a77c873cf20b13b08bdcee657"
   },
   {
    "path": "js/cloth.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/cursor.js",
-   "sha256": "41963af5f9a9b417d408ffa0546a4130792de596cc40b11f0ddcf73e1775929d"
+   "sha256": "e7196c697537b96713fec8cda46b8898f0de67561746a7c77f1fcc0e786061f2"
   },
   {
    "path": "js/drafting.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "a38c29b1c93f89da79bb5a608f353370840fa25a48c9e22a21a4c0cbaef73add"
+   "sha256": "9ed2c47df8891c01eb7d0cd22a1bd651bc0b6cff86cbf9eeb6de45e259683e10"
   },
   {
    "path": "js/filecollab.js",
@@ -85,15 +85,15 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "69597ee24adf9f3e642281a691c904f886782f99636cd59cb7243cf29fbd637f"
+   "sha256": "9e8337e461ea02d818f2e12bc89566dd10148397f27a99f23733a89344e26260"
   },
   {
    "path": "js/help.js",
-   "sha256": "9b44da4e8f5f660fd9746e7b069d1dd620dc110aa32db5e367aacaf12394e479"
+   "sha256": "11f2be9abedb4490f5395c22ae345064f6361141fd40a47049f49aba42912efb"
   },
   {
    "path": "js/i18n.js",
-   "sha256": "fdb04bfcc942826a68201780111f88fdfee33e87725413f617e4c7684d347c9e"
+   "sha256": "b36b3cb92d346892961a2cafaeab369245a38bcae0f5284c79a36c23bff8a147"
   },
   {
    "path": "js/imgtrace.js",
