@@ -1,7 +1,7 @@
 {
- "version": "0.14.21",
+ "version": "0.14.22",
  "minShell": "0.5.0",
- "notes": "仕様書：型紙の全寸法が入る寸法指示図、生地・段階の候補追加、数量の＋−、納期のカレンダーを付けました",
+ "notes": "パターン修正で内部線・ガイドも突き合わせ、連結ツールをクリック2回に、内部線がパーツについて行くようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2e0de2222d8fd80ff856fe84dccf885a040a238ed9bd048b5db3bbb147a2cec8"
+   "sha256": "33ad6f231d1b077021a9aa68d0dbc9ac581b5f8208440c1777ef96f0cac945c4"
   },
   {
    "path": "js/assist.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "2fc4ec1eb4e1ab19a0dd7deafdc599040900e55a873db87e2ab4eac36e653fb9"
+   "sha256": "459d2bc9e1a82644e13ca104ec65cf78106dd9195200a69c65af4ebabb99bf89"
   },
   {
    "path": "js/cloth.js",
@@ -65,11 +65,11 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "bcf1dcff39730f27d42207551a030995d3a4289b6fcf7a079a6e8598cf135444"
+   "sha256": "837ed58bf4025b0132b7c5c75340784d658f6f97e89370cf6e2ca3cffc358ad4"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "2dca0ca0aebd5d9c84d0fa97ba447a0593ffb42f1aaa0d7f378eb4abb3314242"
+   "sha256": "e56174fa9d740a7fda3325319446cddf3f938be73d80bd451588ea1fb1412507"
   },
   {
    "path": "js/filecollab.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "53091bea7a04399549507dc6974637e195b124fac8c3a319ec67ec856cf6390e"
+   "sha256": "69597ee24adf9f3e642281a691c904f886782f99636cd59cb7243cf29fbd637f"
   },
   {
    "path": "js/help.js",
