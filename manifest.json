@@ -1,7 +1,7 @@
 {
- "version": "0.14.19",
+ "version": "0.14.20",
  "minShell": "0.5.0",
- "notes": "内部線などのプロパティを変えたあと Delete キーで消せなかったのを直しました",
+ "notes": "仕様書：型紙の全寸法が入る寸法指示図、生地・段階の候補追加、数量の＋−、納期のカレンダーを付けました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "5131f58f33d2f795ce4bd4881d10de3e5b82d6f820ad32280a38edcfb86bc67e"
+   "sha256": "e3503cc35ed39e7df0671a0e91ae2ff4d7a95203077cac03d09bc36708ddbd9a"
   },
   {
    "path": "js/cloth.js",
@@ -161,7 +161,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "fc08cdb34e97faa6066657f237445ff785d451642d6c4453d6900f56c86a3e13"
+   "sha256": "5db4ddb6a9e341d26beae9662dde3a91882f10fd660b8c35548b713b33d27eac"
   },
   {
    "path": "js/text.js",

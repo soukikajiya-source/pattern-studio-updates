@@ -6,13 +6,32 @@ const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const today=()=>{const d=new Date();return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`};
 const INFO={style:'',name:'',brand:'',season:'',category:'',gender:'',date:'',designer:'',patternMaker:'',factory:'',sizes:'',base:'',sample:'',fabric:'',status:'1st サンプル',rev:'1',delivery:'',qty:''};
 const FIELDS=[['style','品番'],['name','品名'],['brand','ブランド'],['season','シーズン'],['category','アイテム'],['gender','対象'],['sizes','サイズ展開'],['base','基準サイズ'],['sample','サンプルサイズ'],['fabric','主な生地'],['designer','デザイナー'],['patternMaker','パタンナー'],['factory','工場'],['qty','予定数量'],['delivery','納期'],['status','段階'],['rev','版（Rev）'],['date','日付']];
-const STAT=['1st サンプル','2nd サンプル','SMS（セールスサンプル）','PP（量産前サンプル）','量産','修正'];
+/* 見出しつきの選択肢：[見出し,[候補…]] */
+const STAT=[
+  ['企画・デザイン',['企画','デザイン検討中','デザイン決定','生地・素材選び','仕様書作成中','見積もり依頼中','見積もり確認済み']],
+  ['パターン',['パターン作成中','トワル（シーチング）チェック','パターン修正中','パターン決定','グレーディング','マーキング（用尺出し）']],
+  ['サンプル',['プロトタイプ（試作）','1st サンプル','2nd サンプル','3rd サンプル','4th サンプル','ファイナルサンプル','修正','フィッティング（試着確認）','色・プリント・刺繍サンプル','洗い・加工サンプル','SMS（セールスサンプル）','展示会サンプル','撮影用サンプル','サイズセットサンプル']],
+  ['承認・量産前',['サンプル承認待ち','承認サンプル（ゴールドサンプル）','PP（量産前サンプル）','生地・付属の検査','物性・品質試験','受注・数量確定','生地・付属の手配']],
+  ['量産・納品',['量産準備','裁断中','縫製中','仕上げ・プレス','TOP（量産の先上げサンプル）','量産','検品中','船積み見本（シップメント）','出荷準備','出荷済み','納品済み']],
+  ['その他',['追加生産（リピート）','保留','中止','完了']]];
+const FABRICS=[
+  ['綿（コットン）',['コットン ブロード','コットン ローン','コットン ボイル','コットン シーチング','コットン オックスフォード','シャンブレー','ダンガリー','ギンガム','コットン ツイル（綾）','チノクロス','ギャバジン（綿）','コットン サテン','ピケ','ドビー','ジャカード（綿）','シアサッカー（リップル）','ワッフル（織り）','ダブルガーゼ','キャンバス（帆布）','タイプライター','ベンタイル','コーデュロイ','別珍（ベルベティーン）','フランネル（綿ネル）']],
+  ['デニム',['デニム 6oz','デニム 8oz','デニム 10oz','デニム 12oz','デニム 14oz','ストレッチデニム','ブラックデニム','ヒッコリー']],
+  ['麻',['リネン','リネン キャンバス','ラミー','綿麻（コットンリネン）','レーヨン麻','ヘンプ']],
+  ['ウール・獣毛',['ウール ギャバジン','ウール サージ','ウール トロピカル（サマーウール）','ウール フラノ','ウール ツイード','ヘリンボーン','ウール メルトン','モッサ','ビーバー','圧縮ウール','ウール ジョーゼット','カシミヤ','アルパカ','モヘア','キャメル','グレンチェック','タータンチェック']],
+  ['シルク・とろみ・フォーマル',['シルク','シルク シャンタン','シルク オーガンジー','シフォン','ジョーゼット','デシン（クレープデシン）','サテン','バックサテン','タフタ','ベルベット','ブロケード','ふくれ織り']],
+  ['レーヨン・再生繊維',['レーヨン','レーヨン ツイル','キュプラ','テンセル（リヨセル）','モダール','トリアセテート','アセテート']],
+  ['化学繊維・機能素材',['ポリエステル ツイル','ポリエステル タフタ','ポリエステル ポンジー','T/C ブロード（ポリエステル綿）','T/R ストレッチ（ポリエステルレーヨン）','ナイロン タフタ','ナイロン リップストップ','ナイロン オックス','コーデュラナイロン','マイクロファイバー','撥水・防水生地（3レイヤー）','ストレッチ ツイル','吸汗速乾メッシュ','ネオプレン風（ボンディング）']],
+  ['ニット・カットソー',['コットン 天竺','度詰め天竺','ベア天竺（ストレッチ）','フライス','テレコ','スムース','カノコ（鹿の子）','ワッフル（ニット）','ニット（ポンチ）','ミラノリブ','リブニット','ジャージー（トリコット）','ダンボールニット','裏毛（ミニ裏毛）','裏起毛（スウェット）','パイル','ジャカードニット','ケーブル編み','水着用 2WAY トリコット']],
+  ['起毛・ファー・キルト',['フリース','ボア（シープボア）','フェイクファー','ベロア','フェルト','キルティング','ダウン・中綿入り']],
+  ['レース・透ける生地',['チュール','オーガンジー','ラッセルレース','コードレース','ケミカルレース','コットンレース（アイレット）','パワーネット','メッシュ']],
+  ['革・合皮',['本革（牛）','本革（羊・ラム）','本革（豚）','スエード','合成皮革（PU）','フェイクスエード','エナメル','PVC（ビニール）']],
+  ['サステナブル素材',['オーガニックコットン','リサイクルコットン','リサイクルポリエステル','リサイクルナイロン','リサイクルウール']]];
 /* 選択肢（入力欄をクリックすると候補が出る。自由に書いてもいい） */
 const OPTS={season:['2026SS','2026AW','2027SS','2027AW','通年'],category:['Tシャツ','カットソー','シャツ','ブラウス','ワンピース','スカート','パンツ','ショートパンツ','ジャケット','コート','ベスト','ニット','パーカー'],gender:['メンズ','レディース','ユニセックス','キッズ'],
-  sizes:['S・M・L','XS〜XL','F（フリー）','1・2・3','36・38・40','90〜150（キッズ）'],base:['S','M','L','F','2','38'],sample:['S','M','L','F','2','38'],fabric:['コットン ブロード','コットン 天竺','デニム 12oz','リネン','ウール ギャバジン','ポリエステル ツイル','レーヨン','ナイロン タフタ','ニット（ポンチ）'],
-  status:null,rev:['1','2','3','4','5'],qty:['50','100','300','500','1000'],
+  sizes:['S・M・L','XS〜XL','F（フリー）','1・2・3','36・38・40','90〜150（キッズ）'],base:['S','M','L','F','2','38'],sample:['S','M','L','F','2','38'],fabric:FABRICS,status:STAT,rev:['1','2','3','4','5'],
   'pom.tol':['0.3','0.5','1.0','1.5','2.0'],'pom.how':['いちばん広い所を水平に測る','上端から下端まで垂直に測る','縫い線に沿って測る','脇下2.5cmの位置で水平に測る','肩先から袖口まで測る','ウエスト位置で一周測る','ヒップ（いちばん広い所）で一周測る','HPS（首の付け根）から裾まで測る'],
-  'bom.item':['表地','裏地','別布','接着芯','ボタン','ファスナー','スナップ','ホック','ゴムテープ','綾テープ','縫い糸（本縫い）','縫い糸（ロック）','ネームラベル','サイズラベル','洗濯表示・品質表示','下げ札','OPP袋'],'bom.unit':['m／枚','cm／枚','個','本','枚','式'],
+  'bom.item':['表地','裏地','別布','配色布','袖裏','スレーキ（ポケット袋布）','リブ','メッシュ','レース','キルティング','中綿','ダウン','接着芯','毛芯','衿芯','ベルト芯','不織布芯','伸び止めテープ','肩パッド','ゆき綿（袖山）','ボタン','足つきボタン','くるみボタン','力ボタン','予備ボタン','トグルボタン','タックボタン','ファスナー','コンシールファスナー','オープンファスナー','ダブルファスナー','ビスロンファスナー','スライダー引き手','スナップ','ホック','カギホック','スプリングホック','前カン','面ファスナー（マジックテープ）','リベット','ハトメ','バックル','Dカン・角カン','アジャスター','コードストッパー','ゴムテープ','平ゴム','丸ゴム','綾テープ','バイアステープ','パイピングテープ','グログランテープ','ストレッチテープ','リボン','サテンリボン','レーステープ','フリンジ','ブレード','ひも・コード','ドローコード','スピンドル','縫い糸（本縫い）','縫い糸（ロック）','ステッチ糸','刺繍糸','ボタン付け糸','ワッペン','刺繍','プリント','スパンコール','ビーズ','ラインストーン','ネームラベル','サイズラベル','洗濯表示・品質表示','ピスネーム','革パッチ','下げ札','下げ札のひも・ロックス','OPP袋','ハンガー','たたみ台紙','段ボール箱','乾燥剤'],'bom.unit':['m／枚','cm／枚','個','本','枚','式'],
   'bom.comp':['綿100%','ポリエステル100%','綿60% ポリエステル40%','麻100%','ウール100%','レーヨン100%','ナイロン100%','綿95% ポリウレタン5%'],'bom.size':['巾110cm','巾140cm','巾150cm','11.5mm','15mm','20mm','#3','#5'],'bom.place':['全体','身頃','衿','カフス','前立て','ポケット','見返し','後ろ中心','左脇'],
   'sew.stitch':['301 本縫い','301 本縫い ＋ 504 ロック（割り）','504 3本ロック','514 4本ロック','516 5本ロック（安全縫い）','401 二重環縫い','401 二重環縫い（折り伏せ）','406 カバーステッチ','602 偏平縫い','607 フラットシーマ','301 本縫い（袋縫い）','301 本縫い（パイピング）','301 本縫い（端ミシン・押さえ）','304 ジグザグ'],
   'sew.spi':['10針／3cm','12針／3cm','13〜14針／3cm','15針／3cm','16針／3cm'],'sew.sa':['—','0.5','0.7','1.0','1.5','2.0','2.5','3.0','4.0'],'sew.fin':['割る（縫い代を左右に開く）','片倒し・前高（縫い代は後ろへ）','片倒し・後ろ高（縫い代は前へ）','折り伏せ縫い','袋縫い','三つ巻き縫い（巻き伏せ）','三つ折り＋まつり縫い','三つ折り＋ステッチ','ロック＋折り返し＋まつり縫い','ロック＋折り返し＋ステッチ','三つ巻き','ロック始末','パイピング（バインダー）','裁ち切り（始末なし）'],'sew.thread':['#30','#50','#60','#80','#90'],
@@ -251,34 +270,75 @@ function callouts(S,arts,sewRows){const st=A().st,out=[],used=new Set();
   const hem=sewRows.find(r=>/裾/.test(r.part||'')&&!r.fe);if(hem&&arts.F&&!used.has(hem.no)){let lo=null;const ks=S.pieces.map((pp,k)=>k);for(const k of ks){const pp=S.pieces[k];for(let i=pp.start;i<pp.end;i++){const p=[S.x[i],S.y[i],S.z[i]];if(p[0]>.02&&arts.F.vis(p)&&(!lo||p[1]<lo[1]))lo=p}}if(lo){const [u,v]=arts.F.uv([lo[0],lo[1]+.01,lo[2]]);out.push({no:hem.no,view:'F',u,v})}}
   return out}
 
-/* ---------- 寸法指示図：パーツごとに幅・丈の矢印とコード（寸法表のコードと同じ） ---------- */
-function flatSVG(){const s=spec(),L=fabs();if(!L.length)return '<p class="spmut">型紙がまだありません</p>';
-  const lab=(P,d)=>{const r=s.pom.find(x=>x.pc===P.id&&x.dim===d);return r?r.code:''};
-  const items=L.map(P=>{const F=G().flat(P.pts),b=G().bbox(F);return{P,F,b}}),gap=14,W=1000,H=520;
-  /* 行に並べる（縮尺はすべて同じ） */const tw=items.reduce((t,o)=>t+o.b.w+gap,0),mh=Math.max(...items.map(o=>o.b.h));let rows=1,sc=0;
-  for(let r=1;r<=4;r++){const per=Math.ceil(items.length/r),rw=Math.max(...Array.from({length:r},(_,k)=>items.slice(k*per,(k+1)*per).reduce((t,o)=>t+o.b.w+gap*1.6,0))),k2=Math.min((W-40)/rw,(H-30*r)/(mh*r+gap*r));if(k2>sc){sc=k2;rows=r}}
-  const per=Math.ceil(items.length/rows);let out='',y=14;const ar=`<marker id="spa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>`;
-  for(let r=0;r<rows;r++){const row=items.slice(r*per,(r+1)*per);let x=20;const rh=Math.max(...row.map(o=>o.b.h))*sc;
-    for(const o of row){const {P,F,b}=o,tx=v=>x+(v-b.x0)*sc,ty=v=>y+(v-b.y0)*sc,d=F.map((p,k)=>`${k?'L':'M'}${tx(p.x).toFixed(1)} ${ty(p.y).toFixed(1)}`).join('')+'Z';
-      const bx0=tx(b.x0),bx1=tx(b.x0+b.w),by0=ty(b.y0),by1=ty(b.y0+b.h),cx=(bx0+bx1)/2,cy=(by0+by1)/2,wl=lab(P,'w'),hl=lab(P,'h');
-      out+=`<path d="${d}" fill="#f4f4f4" stroke="#222" stroke-width="1.2"/>`;
-      for(const L2 of P.lines||[])out+=`<line x1="${tx(L2.a.x)}" y1="${ty(L2.a.y)}" x2="${tx(L2.b.x)}" y2="${ty(L2.b.y)}" stroke="#555" stroke-dasharray="4 3"/>`;
-      if(P.grain!=null||true){const g=(P.grain||0)*Math.PI/180,l=Math.min(b.h,b.w*2)*sc*.28;out+=`<line x1="${cx-Math.sin(g)*l}" y1="${cy-Math.cos(g)*l}" x2="${cx+Math.sin(g)*l}" y2="${cy+Math.cos(g)*l}" stroke="#888" marker-start="url(#spa)" marker-end="url(#spa)" opacity=".5"/>`}
-      const wy=by1+12;out+=`<line x1="${bx0}" y1="${wy}" x2="${bx1}" y2="${wy}" stroke="#c0392b" stroke-width="1.1" marker-start="url(#spa)" marker-end="url(#spa)"/><line x1="${bx0}" y1="${by1+3}" x2="${bx0}" y2="${wy+4}" stroke="#c0392b" stroke-width=".6"/><line x1="${bx1}" y1="${by1+3}" x2="${bx1}" y2="${wy+4}" stroke="#c0392b" stroke-width=".6"/>`;
-      if(wl)out+=`<circle cx="${cx}" cy="${wy}" r="8" fill="#fff" stroke="#c0392b"/><text x="${cx}" y="${wy+3.5}" class="spc">${esc(wl)}</text>`;
-      const hx=bx1+12;out+=`<line x1="${hx}" y1="${by0}" x2="${hx}" y2="${by1}" stroke="#c0392b" stroke-width="1.1" marker-start="url(#spa)" marker-end="url(#spa)"/><line x1="${bx1+3}" y1="${by0}" x2="${hx+4}" y2="${by0}" stroke="#c0392b" stroke-width=".6"/><line x1="${bx1+3}" y1="${by1}" x2="${hx+4}" y2="${by1}" stroke="#c0392b" stroke-width=".6"/>`;
-      if(hl)out+=`<circle cx="${hx}" cy="${cy}" r="8" fill="#fff" stroke="#c0392b"/><text x="${hx}" y="${cy+3.5}" class="spc">${esc(hl)}</text>`;
-      out+=`<text x="${cx}" y="${cy-6}" class="spn">${esc(P.name)}</text><text x="${cx}" y="${cy+8}" class="spn2">${P.mirror?'左右 2枚':'1枚'}${P.fabric?' ・ '+esc((PS.cloth.FAB[P.fabric]||{}).name||''):''}</text>`;
-      x+=b.w*sc+gap*1.6*sc+26}
-    y+=rh+40}
-  return `<svg class="spflat" viewBox="0 0 ${W} ${Math.max(y,200)}" xmlns="http://www.w3.org/2000/svg"><defs>${ar}</defs>${out}</svg>`}
+/* ---------- 寸法指示図：型紙（2D）の全部の寸法 ----------
+   外形の辺（角から角まで・曲線は線に沿った長さ）、内部線、パーツ全体の幅・丈を、今の型紙からそのつど測って描く。
+   書き方は2通り：val＝線の近くに「24.5cm」、code＝線には記号（1A・1B…）だけ書いて、横の一覧に「1A＝24.5cm」 */
+const dimMode=()=>spec().dimMode==='code'?'code':'val';
+const cmOf=v=>v==null||v===''?'':isFinite(+v)?n1(+v)+'cm':String(v);
+const dimSwitch=()=>`<div class="spui spdim"><span>寸法の書き方</span>${[['val','線の近くに「24.5cm」'],['code','記号（A・B…）と一覧']].map(([k,t])=>`<button type="button" class="${dimMode()===k?'on':''}" data-dim="${k}" aria-pressed="${dimMode()===k}">${t}</button>`).join('')}</div>`;
+/* 線を寸法の単位に分ける。角・縫い目の端・まっすぐな辺どうしの点で切り、なめらかに続く曲線は1本にまとめる */
+function edgesOf(P,keep){const g=G(),n=P.pts.length,m=P.open?n-1:n;if(n<2)return [];const segs=[];for(let i=0;i<m;i++)segs.push([...g.segPts(P.pts,i),P.pts[(i+1)%n]]);
+  const dir=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),brk=i=>{if(P.open&&(i===0||i===n-1))return true;const a=segs[(i+m-1)%m],b=segs[i%m];if(keep&&keep.has(P.pts[i].id))return true;if(a.length<3&&b.length<3)return true;
+    const d=Math.abs(Math.atan2(Math.sin(dir(b[0],b[1])-dir(a[a.length-2],a[a.length-1])),Math.cos(dir(b[0],b[1])-dir(a[a.length-2],a[a.length-1]))));return d>.26};
+  let st=0;if(!P.open){st=P.pts.findIndex((_,i)=>brk(i));if(st<0)return [{pts:segs.flat(),closed:true}]}
+  const out=[];let cur=null;for(let k=0;k<m;k++){const i=(st+k)%m;if(!cur||brk(i)){cur={pts:segs[i].slice()};out.push(cur)}else cur.pts.push(...segs[i].slice(1))}
+  return out}
+function dimsOf(P0,size){const g=G(),st=A().st,P=size?g.graded(P0,size):P0,keep=new Set();
+  for(const m of st.seams||[])for(const x of [m.a,m.b])if(x)for(const q of g.parts(x))if(q.p===P.id){keep.add(q.from);keep.add(q.to)}
+  const mk=(e,k)=>({k,pts:e.pts,closed:e.closed,len:g.polyLen(e.pts)}),F=g.flat(P.pts,P.open),R=edgesOf(P,keep).map(e=>mk(e,'edge'));
+  /* パーツの中の内部線：続いている線はまとめる */let run=null;for(const L of P.lines||[]){if(!L.a||!L.b)continue;const z=run&&run[run.length-1],y=run&&run[run.length-2];
+    if(z&&g.dist(z,L.a)<.01&&Math.abs(Math.sin((Math.atan2(L.b.y-L.a.y,L.b.x-L.a.x)-Math.atan2(z.y-y.y,z.x-y.x))/2))<.13){run.push(L.b);continue}if(run)R.push(mk({pts:run},'line'));run=[L.a,L.b]}if(run)R.push(mk({pts:run},'line'));
+  /* このパーツの上に乗っている内部線（別に描いた線・ポケット位置など） */for(const O0 of st.pieces){if(!g.isLine(O0)||O0.hidden||!O0.pts||O0.pts.length<2)continue;const O=size?g.graded(O0,size):O0,W=g.fl(O),m=W[Math.floor(W.length/2)],at=q=>({x:q.x+O.ox-P.ox,y:q.y+O.oy-P.oy});if(hostOf(m.x+O.ox,m.y+O.oy)!==P0.id)continue;
+    for(const e of edgesOf(O))R.push(mk({pts:e.pts.map(at),closed:e.closed},'line'))}
+  return{F,b:g.bbox(F),dims:R.filter(e=>e.len>=.15)}}
+const hostOf=(x,y)=>{const L=fabs();for(let i=L.length-1;i>=0;i--)if(G().inside(G().flat(L[i].pts),x-L[i].ox,y-L[i].oy))return L[i].id;return null};
+const PER=4,LEGN=66;/* 1ページのパーツ数と、一覧に入る行数 */
+function dimPages(){const g=G(),s=spec(),sz=sizesOf(),size=sz[baseIdx()],mode=dimMode();
+  /* 左右の対のパーツは寸法が同じなので1つにまとめる */const L=[],LR=/[（(]?(左|右)[)）]?/g,sig=o=>o.dims.map(d=>n1(d.len)).sort().join()+'|'+n1(o.b.w)+'|'+n1(o.b.h);
+  for(const P of fabs()){const o={P,...dimsOf(P,size)},nm=P.name||'',tw=L.find(q=>!q.twin&&((P.link&&q.P.link===P.link)||(/左|右/.test(nm)&&/左|右/.test(q.P.name||'')&&nm.replace(LR,'')===(q.P.name||'').replace(LR,'')))&&sig(q)===sig(o));if(tw)tw.twin=true;else L.push(o)}
+  if(!L.length)return [dimSwitch()+'<p class="spmut">型紙がまだありません</p>'];
+  L.forEach((o,i)=>{o.no=i+1;o.name=(o.twin?(o.P.name||'').replace(LR,'')+'（左右）':o.P.name)||'パーツ';o.dims.forEach((d,k)=>{d.code=o.no+code(k);d.name=d.k==='line'?'内部線':d.closed?'周囲':d.len>g.dist(d.pts[0],d.pts[d.pts.length-1])*1.002?'曲線':'直線'});
+    const pc=d=>{const r=s.pom.find(x=>x.pc===o.P.id&&x.dim===d);return r&&r.code};o.all=[...o.dims,{k:'w',len:o.b.w,code:pc('w')||o.no+code(o.dims.length),name:'全体の幅'},{k:'h',len:o.b.h,code:pc('h')||o.no+code(o.dims.length+1),name:'全体の丈'}]});
+  const out=[],pages=[];let rows=0;for(const o of L){const n=o.all.length+2,z=pages[pages.length-1];if(z&&z.length<PER&&(mode!=='code'||rows+n<=LEGN)){z.push(o);rows+=n}else{pages.push([o]);rows=n}}
+  for(const pg of pages){const nr=pg.reduce((t,o)=>t+o.all.length+2,0);
+    out.push(`${dimSwitch()}<div class="spdims${mode==='code'?' code':''}"><div class="spflatw">${dimSVG(pg,mode)}</div>${mode==='code'?`<div class="spdleg"${nr>LEGN+6?` style="font-size:${Math.max(4,9.5*LEGN/nr).toFixed(1)}px"`:''}>${pg.map(o=>`<div class="spdl1"><b>${o.no}. ${esc(o.name)}</b></div>${o.all.map(d=>`<div><i class="k${d.k}">${esc(d.code)}</i>${d.name}<em>${n1(d.len)}cm</em></div>`).join('')}`).join('')}</div>`:''}</div>
+      <p class="spmut"><span style="color:#1f55b5">青＝外形の辺</span>、<span style="color:#1b7f3b">緑＝内部線</span>、<span style="color:#c0392b">赤＝パーツ全体の幅・丈</span>。型紙のできあがり線の寸法で、縫い代は入りません${size?`（基準サイズ ${esc(size)}）`:''}。曲線は線に沿った長さです。黒い点が寸法の区切りです。</p>`)}
+  return out}
+const DCOL={edge:'#1f55b5',line:'#1b7f3b',w:'#c0392b',h:'#c0392b'};
+function dimSVG(pg,mode){const g=G(),W=mode==='code'?780:1060,H=580,MG=46,HX=mode==='code'?32:54,MR=HX+(mode==='code'?16:24);/* 左・上下の余白、丈の矢印の位置、右の余白 */
+  const fit=(o,cw,ch)=>Math.min((cw-MG-MR)/Math.max(o.b.w,1),(ch-MG*2-14)/Math.max(o.b.h,1),14);
+  /* いちばん大きく描ける並べ方（横に何個）を選ぶ */let best=null;for(let c=1;c<=pg.length;c++){const r=Math.ceil(pg.length/c),cw=W/c,ch=H/r,ks=pg.map(o=>fit(o,cw,ch)),sum=Math.min(...ks)*10+ks.reduce((t,v)=>t+v,0);if(!best||sum>best.sum)best={sum,c,cw,ch}}
+  const f=v=>v.toFixed(1);let out='';
+  pg.forEach((o,i)=>{const {c,cw,ch}=best,x0=(i%c)*cw,y0=Math.floor(i/c)*ch,b=o.b,k=fit(o,cw,ch),ox=x0+MG+(cw-MG-MR-b.w*k)/2,oy=y0+14+(ch-14-b.h*k)/2,X=p=>ox+(p.x-b.x0)*k,Y=p=>oy+(p.y-b.y0)*k,path=pts=>pts.map((p,j)=>`${j?'L':'M'}${f(X(p))} ${f(Y(p))}`).join('');
+    const x1=ox+b.w*k,y1=oy+b.h*k,boxes=[],FS=mode==='code'?10:10.5;let top='';
+    const sz2=t=>({w:t.length*FS*.6+5,h:FS+3.5}),hit=(q,r)=>Math.max(0,Math.min(q.x+q.w,r.x+r.w)-Math.max(q.x,r.x))*Math.max(0,Math.min(q.y+q.h,r.y+r.h)-Math.max(q.y,r.y));
+    out+=`<path d="${path(o.F)}Z" fill="#f6f6f4" stroke="#222" stroke-width="1.3"/>`;
+    const lab=(d,cx,cy)=>{const t=mode==='code'?d.code:n1(d.len)+'cm',z=sz2(t),r={x:cx-z.w/2,y:cy-z.h/2,...z};boxes.push(r);top+=`<rect x="${f(r.x)}" y="${f(r.y)}" width="${f(r.w)}" height="${f(r.h)}" rx="3" fill="#fff" fill-opacity=".93"${mode==='code'?` stroke="${DCOL[d.k]}" stroke-width=".8"`:''}/><text x="${f(cx)}" y="${f(cy+FS*.36)}" font-size="${FS}" font-weight="700" fill="${DCOL[d.k]}" text-anchor="middle" font-family="sans-serif">${esc(t)}</text>`};
+    /* 全体の幅・丈（下と右） */const wy=y1+32,hx=x1+HX,dw=o.all[o.all.length-2],dh=o.all[o.all.length-1],red=(a,b2,c2,d2,w,m)=>`<line x1="${f(a)}" y1="${f(b2)}" x2="${f(c2)}" y2="${f(d2)}" stroke="#c0392b" stroke-width="${w}"${m?' marker-start="url(#spa)" marker-end="url(#spa)"':''}/>`;
+    out+=red(ox,wy,x1,wy,1.1,1)+red(ox,y1+3,ox,wy+4,.5)+red(x1,y1+3,x1,wy+4,.5)+red(hx,oy,hx,y1,1.1,1)+red(x1+3,oy,hx+4,oy,.5)+red(x1+3,y1,hx+4,y1,.5);lab(dw,(ox+x1)/2,wy);lab(dh,hx,(oy+y1)/2);
+    const nm=`${o.no}. ${o.name}`;top+=`<text x="${f(x0+cw/2)}" y="${f(Math.max(y0+11,oy-MG+16))}" font-size="11.5" font-weight="700" fill="#222" text-anchor="middle" font-family="sans-serif">${esc(nm)}</text>`;boxes.push({x:x0+cw/2-nm.length*6,y:Math.max(y0,oy-MG+4),w:nm.length*12,h:15});
+    const poly=o.F.map(p=>({x:X(p),y:Y(p)})),lines=o.dims.map(d=>d.pts.map(p=>({x:X(p),y:Y(p)}))),over=r=>{let n=0;for(const l of lines)for(let j=0;j<l.length-1;j++){const a=l[j],b2=l[j+1];for(let u=0;u<=8;u++){const x=a.x+(b2.x-a.x)*u/8,y=a.y+(b2.y-a.y)*u/8;if(x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h){n++;break}}}return n};
+    /* 短い辺から順に、重ならない所へ文字を置く。離れたら引き出し線を付ける */
+    o.dims.forEach((d,j)=>{const l=lines[j];if(d.k==='line')out+=`<path d="${path(d.pts)}" fill="none" stroke="#1b7f3b" stroke-width="1" stroke-dasharray="4 3"/>`;for(const e of d.closed?[l[0]]:[l[0],l[l.length-1]])out+=`<circle cx="${f(e.x)}" cy="${f(e.y)}" r="${d.k==='line'?1.5:2}" fill="${d.k==='line'?'#1b7f3b':'#222'}"/>`});
+    for(const d of o.dims.slice().sort((a,b2)=>a.len-b2.len)){const l=lines[o.dims.indexOf(d)],z=sz2(mode==='code'?d.code:n1(d.len)+'cm'),S=g.sample(l,41);let bst=null;
+      for(const u of [20,16,24,12,28,8,32]){const a=S[u-1],c2=S[u+1],p=S[u],q=Math.hypot(c2.x-a.x,c2.y-a.y)||1;let nx=(c2.y-a.y)/q,ny=-(c2.x-a.x)/q;if(d.k==='edge'&&g.inside(poly,p.x+nx*2,p.y+ny*2)){nx=-nx;ny=-ny}
+        for(const sg of [1,-1])for(const gap of [3,10,20,32]){const off=gap+Math.abs(nx)*z.w/2+Math.abs(ny)*z.h/2,cx=p.x+nx*sg*off,cy=p.y+ny*sg*off,r={x:cx-z.w/2,y:cy-z.h/2,...z};
+          let cost=gap*.5+Math.abs(u-20)*.35+(d.k==='edge'&&sg<0?5:0)+over(r)*14+boxes.reduce((t,q2)=>t+hit(r,q2),0)*3;if(r.x<x0+1||r.x+r.w>x0+cw-1||r.y<y0+1||r.y+r.h>y0+ch-1)cost+=400;if(!bst||cost<bst.cost)bst={cost,cx,cy,gap,p}}}
+      if(bst.gap>=10)out+=`<line x1="${f(bst.p.x)}" y1="${f(bst.p.y)}" x2="${f(bst.cx)}" y2="${f(bst.cy)}" stroke="${DCOL[d.k]}" stroke-width=".6"/>`;lab(d,bst.cx,bst.cy)}
+    out+=top});
+  return `<svg class="spflat" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><marker id="spa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker></defs>${out}</svg>`}
+/* 測り方の図（ハンガーイラスト）の記号の一覧 */
+const howLegend=()=>{const s=spec(),bi=baseIdx(),on=new Set(((s.flat3||{}).pom||[]).map(q=>q.code0));return `<div class="sphleg">${s.pom.filter(r=>on.has(r.code0)).map(r=>`<span><b>${esc(r.code)}</b>${esc(r.name)}＝${esc(cmOf((r.v||[])[bi])||'—')}</span>`).join('')}</div>`};
 
 /* 3Dの線画の上に、寸法の矢印と記号（寸法表と同じ記号）を重ねる＝「測り方の図（How to measure）」 */
-function howSVG(vw){const s=spec(),f=s.flat3&&s.flat3[vw],u=s.imgs[vw==='B'?'flatB':'flatF'];if(!f||!u)return '';const W=f.w,H=f.h,M=80;
-  const ar=`<marker id="sph${vw}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>`;let o='';
+function howSVG(vw){const s=spec(),f=s.flat3&&s.flat3[vw],u=s.imgs[vw==='B'?'flatB':'flatF'];if(!f||!u)return '';const W=f.w,H=f.h,M=80,val=dimMode()==='val',bi=baseIdx();
+  const ar=`<marker id="sph${vw}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>`;let o='',top='';const used=[];
   for(const r of s.pom){const g=(s.flat3.pom||[]).find(q=>q.code0===r.code0&&q.view===vw);if(!g)continue;const x1=g.a[0]*W,y1=g.a[1]*H,x2=g.b[0]*W,y2=g.b[1]*H,mx=(x1+x2)/2,my=(y1+y2)/2;
-    o+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#c0392b" stroke-width="${W*.0025}" marker-start="url(#sph${vw})" marker-end="url(#sph${vw})"/><circle cx="${mx}" cy="${my}" r="${W*.02}" fill="#fff" stroke="#c0392b" stroke-width="2.4"/><text x="${mx}" y="${my+W*.009}" font-size="${W*.024}" font-weight="700" fill="#c0392b" text-anchor="middle" font-family="sans-serif">${esc(r.code)}</text>`}
-  return `<svg viewBox="${-M} 0 ${W+M*2} ${H}" xmlns="http://www.w3.org/2000/svg" class="sphow"><defs>${ar}</defs><image href="${u}" x="0" y="0" width="${W}" height="${H}"/>${o}<text x="${W/2}" y="${H-8}" font-size="${W*.024}" text-anchor="middle" fill="#555" font-family="sans-serif">${vw==='B'?'後ろ':'前'}</text></svg>`}
+    o+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#c0392b" stroke-width="${W*.0025}" marker-start="url(#sph${vw})" marker-end="url(#sph${vw})"/>`;const t=val?cmOf((r.v||[])[bi]):r.code,fs=W*(val?.026:.024),tw=val?fs*(t.length*.6+.5):W*.042,th=val?fs*1.35:W*.042;if(!t)continue;
+    /* 記号・数字が重ならない所を探す：まず線の上をずらし、だめなら線から離して引き出し線を付ける */const free=(x,y)=>!used.some(q=>Math.abs(q.x-x)<(q.w+tw)/2&&Math.abs(q.y-y)<th),ln=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/ln,ny=(x2-x1)/ln,at=(u,d)=>[x1+(x2-x1)*u+nx*d,y1+(y2-y1)*u+ny*d];
+    const cand=[...[.5,.35,.65,.22,.78].filter(u=>u===.5||ln>tw*1.5).map(u=>[u,0]),...[1.2,-1.2,2.4,-2.4,3.6,-3.6].map(m=>[.5,m*(Math.abs(nx)*tw+Math.abs(ny)*th)])],hit=cand.find(c=>free(...at(...c)))||cand[0],[px,py]=at(...hit);used.push({x:px,y:py,w:tw});if(hit[1])o+=`<line x1="${mx}" y1="${my}" x2="${px}" y2="${py}" stroke="#c0392b" stroke-width="${W*.0015}"/>`;
+    top+=(val?`<rect x="${(px-tw/2).toFixed(1)}" y="${(py-fs*.65).toFixed(1)}" width="${tw.toFixed(1)}" height="${(fs*1.3).toFixed(1)}" rx="${fs*.25}" fill="#fff" stroke="#c0392b" stroke-width="1.4"/>`:`<circle cx="${px}" cy="${py}" r="${W*.02}" fill="#fff" stroke="#c0392b" stroke-width="2.4"/>`)+`<text x="${px.toFixed(1)}" y="${(py+fs*.36).toFixed(1)}" font-size="${fs}" font-weight="700" fill="#c0392b" text-anchor="middle" font-family="sans-serif">${esc(t)}</text>`}
+  return `<svg viewBox="${-M} 0 ${W+M*2} ${H}" xmlns="http://www.w3.org/2000/svg" class="sphow"><defs>${ar}</defs><image href="${u}" x="0" y="0" width="${W}" height="${H}"/>${o}${top}<text x="${W/2}" y="${H-8}" font-size="${W*.024}" text-anchor="middle" fill="#555" font-family="sans-serif">${vw==='B'?'後ろ':'前'}</text></svg>`}
 /* 縫製指示図：線画に番号の丸と引き出し線、横に縫い方の文字 */
 function callSVG(){const s=spec(),f3=s.flat3,uF=s.imgs.flatF,uB=s.imgs.flatB;if(!f3||!f3.F||!uF)return '';const WF=f3.F.w,WB=f3.B&&uB?f3.B.w:0,H=f3.F.h,fs=H*.026,M=Math.round(fs*19),GAP=fs*2,xB=WF+GAP;let o='';
   /* 前の番号は左へ、後ろの番号は右へ引き出す（左右対称なので、近い側に写した位置に置く） */
@@ -296,17 +356,78 @@ function fitTable(){const s=spec(),bi=baseIdx(),sz=sizesOf();if(!s.pom.length)re
   const jd=(r,k)=>{const a=parseFloat(((s.fit||{})[r.code]||{})[k]),sp=parseFloat((r.v||[])[bi]),t=parseFloat(r.tol)||0;if(!isFinite(a)||!isFinite(sp))return '<td></td><td></td>';const d=a-sp,ok=Math.abs(d)<=t+1e-9;return `<td class="spg">${d>=0?'+':''}${n1(d)}</td><td class="spg" style="color:${ok?'#1b7f3b':'#c0392b'};font-weight:700">${ok?'OK':'NG'}</td>`};
   return `<table class="sptb"><thead><tr><th style="width:40px">記号</th><th style="width:22%">測る所</th><th style="width:58px">仕様 ${esc(sz[bi]||'')}</th><th style="width:44px">±</th><th>1st 実寸</th><th style="width:44px">差</th><th style="width:40px">判定</th><th>2nd 実寸</th><th style="width:44px">差</th><th style="width:40px">判定</th><th style="width:24%">修正指示</th></tr></thead><tbody>${s.pom.map(r=>`<tr><td class="spcd">${esc(r.code)}</td><td>${esc(r.name)}</td><td class="spg">${esc((r.v||[])[bi]??'')}</td><td class="spg">${esc(r.tol)}</td>${cell(r,'a1')}${jd(r,'a1')}${cell(r,'a2')}${jd(r,'a2')}${cell(r,'note')}</tr>`).join('')}</tbody></table>`}
 
+/* ---------- 選ぶ小窓（一覧・カレンダー）と数量の増減 ---------- */
+let pop=null;
+function closePop(ok=true){if(!pop)return;const p=pop;pop=null;p.el.remove();document.removeEventListener('pointerdown',p.out,true);document.removeEventListener('keydown',p.key,true);removeEventListener('resize',p.rs);if(p.done)p.done(ok)}
+function openPop(inp,cls,html,done){closePop();css();const el=document.createElement('div');el.className='sppop '+cls;el.innerHTML=html;document.body.appendChild(el);
+  const box=inp.closest('.spv')||inp,place=()=>{const r=box.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,below=innerHeight-r.bottom-8,y=h<=below||below>=r.top?r.bottom+3:r.top-h-3;el.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';el.style.top=Math.max(6,Math.min(y,innerHeight-h-6))+'px'};
+  const p={el,inp,done,place,rs:()=>place(),out:e=>{if(!el.contains(e.target)&&!box.contains(e.target))closePop()},key:e=>{if(e.key==='Escape'){e.stopPropagation();closePop(false)}}};
+  document.addEventListener('pointerdown',p.out,true);document.addEventListener('keydown',p.key,true);addEventListener('resize',p.rs);pop=p;place();return p}
+const fire=inp=>inp.dispatchEvent(new Event('change',{bubbles:true}));
+/* 候補の一覧：▼ か欄のクリックで全部、字を打つと絞り込み。自由に書いてもいい */
+function openList(inp,q=''){const k=inp.dataset.info,o=OPTS[k];if(!o)return;let gs=typeof o[0]==='string'?[['',o]]:o;
+  if(k==='fabric'){const F=PS.cloth.FAB||{},u=[...new Set(fabs().map(P=>(F[P.fabric]||{}).name).filter(Boolean))];if(u.length)gs=[['この型紙で使っている生地',u],...gs]}
+  const nz=t=>half(t).toLowerCase().replace(/[\s（）()・]/g,''),w=nz(q);gs=gs.map(([h,L])=>[h,w&&!nz(h).includes(w)?L.filter(t=>nz(t).includes(w)):L]).filter(x=>x[1].length);if(!gs.length){closePop();return}
+  const html=gs.map(([h,L])=>`${h?`<h5>${esc(h)}</h5>`:''}${L.map(t=>`<button type="button" data-v="${esc(t)}"${t===inp.value?' class="on"':''}>${esc(t)}</button>`).join('')}`).join('');
+  if(pop&&pop.inp===inp&&pop.el.classList.contains('splist')){pop.el.innerHTML=html;pop.place();return}
+  const {el}=openPop(inp,'splist',html);el.addEventListener('mousedown',e=>e.preventDefault());el.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;inp.value=b.dataset.v;closePop();fire(inp)});
+  const on=el.querySelector('.on');if(on)el.scrollTop=on.offsetTop-el.clientHeight/2}
+/* 納期：カレンダーと、年・月・日を回して選ぶドラム。どちらを動かしてももう一方が付いてくる */
+const parseD=t=>{const m=/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(half(t||''));if(!m)return null;const y=+m[1],mo=+m[2]-1,d=new Date(y,mo,+m[3]);return d.getMonth()===mo?d:null};
+const fmtD=d=>`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+const RH=32;/* ドラムの1段の高さ */
+function openCal(inp){const v0=inp.value,now=new Date(),d0=parseD(v0),cur=d0||now;let y=cur.getFullYear(),m=cur.getMonth(),d=cur.getDate(),picked=!!d0;
+  const Y0=Math.min(now.getFullYear()-5,y),Y1=Math.max(now.getFullYear()+15,y),YS=Array.from({length:Y1-Y0+1},(_,i)=>Y0+i),dim=()=>new Date(y,m+1,0).getDate();
+  const {el}=openPop(inp,'spcal',`<div class="spcA"><div class="spcH"><button type="button" data-mv="-1" aria-label="前の月">‹</button><b></b><button type="button" data-mv="1" aria-label="次の月">›</button></div><div class="spcG"></div></div>
+    <div class="spcW"><div class="spcS"></div>${[['y','年'],['m','月'],['d','日']].map(([k,t])=>`<div class="spcR" data-w="${k}" tabindex="0" role="listbox" aria-label="${t}"></div>`).join('')}</div>
+    <div class="spcF"><button type="button" data-c="today">今日</button><button type="button" data-c="clear">消す</button><span></span><button type="button" class="ok" data-c="ok">決定</button></div>`,ok=>{if(!ok)inp.value=v0;else if(inp.value!==v0)fire(inp)});
+  const R={y:el.querySelector('[data-w=y]'),m:el.querySelector('[data-w=m]'),d:el.querySelector('[data-w=d]')},mk=(L,u)=>L.map(n=>`<div data-n="${n}">${n}${u}</div>`).join('');R.y.innerHTML=mk(YS,'年');R.m.innerHTML=mk([1,2,3,4,5,6,7,8,9,10,11,12],'月');
+  const idx=k=>k==='y'?y-Y0:k==='m'?m:d-1,mark=()=>{for(const k in R)[...R[k].children].forEach((c,i)=>c.classList.toggle('on',i===idx(k)))};
+  const grid=()=>{el.querySelector('.spcH b').textContent=`${y}年 ${m+1}月`;const f=new Date(y,m,1).getDay();let h=['日','月','火','水','木','金','土'].map((t,i)=>`<i class="w${i}">${t}</i>`).join('')+'<i></i>'.repeat(f);for(let k=1;k<=dim();k++)h+=`<button type="button" data-d="${k}" class="w${(f+k-1)%7}${k===d&&picked?' on':''}${y===now.getFullYear()&&m===now.getMonth()&&k===now.getDate()?' td':''}">${k}</button>`;el.querySelector('.spcG').innerHTML=h};
+  /* skip：今まわしているドラムは動かさない */const show=skip=>{const n=dim();d=Math.min(d,n);if(R.d.children.length!==n)R.d.innerHTML=mk(Array.from({length:n},(_,i)=>i+1),'日');grid();mark();for(const k in R)if(k!==skip)R[k].scrollTop=idx(k)*RH};
+  const set=(ny,nm,nd,skip)=>{const t=new Date(ny,nm,1);y=Math.max(Y0,Math.min(Y1,t.getFullYear()));m=t.getMonth();d=nd;picked=true;show(skip);inp.value=fmtD(new Date(y,m,d))};
+  const spin=(k,i,skip)=>{if(!el.isConnected)return;i=Math.max(0,Math.min(R[k].children.length-1,i));if(i===idx(k)&&picked)return;set(k==='y'?Y0+i:y,k==='m'?i:m,k==='d'?i+1:d,skip)};
+  for(const k in R){let acc=0;R[k].addEventListener('scroll',()=>{const i=Math.round(R[k].scrollTop/RH);if(i!==idx(k))spin(k,i,k)});
+    R[k].addEventListener('wheel',e=>{e.preventDefault();acc+=e.deltaMode?e.deltaY*RH:e.deltaY;if(Math.abs(acc)<24)return;const n=Math.sign(acc);acc=0;spin(k,idx(k)+n)},{passive:false});
+    R[k].addEventListener('keydown',e=>{const n=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(n){e.preventDefault();e.stopPropagation();spin(k,idx(k)+n)}})}
+  el.addEventListener('click',e=>{const t=e.target,c=t.closest('[data-c]'),mv=t.closest('[data-mv]'),dd=t.closest('[data-d]'),n=t.closest('[data-n]');
+    if(mv)set(y,m+ +mv.dataset.mv,d);else if(dd)set(y,m,+dd.dataset.d);else if(n){const w=n.parentNode;spin(w.dataset.w,[...w.children].indexOf(n))}
+    else if(c){const a=c.dataset.c;if(a==='today')set(now.getFullYear(),now.getMonth(),now.getDate());else{if(a==='clear')inp.value='';closePop()}}});
+  show()}
+/* 予定数量：1つずつ増減（押したままで連続）。「120枚」のように単位が付いていても数字だけ動かす。続けて押した分はまとめて1回で記録する */
+const half=t=>String(t??'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+let qtyT=0,qtyV=null;
+const flushQty=()=>{clearTimeout(qtyT);if(qtyV==null)return;const v=qtyV;qtyV=null;if(v!==(spec().info.qty??''))commit(s=>{s.info.qty=v})};
+const setQty=(inp,v)=>{inp.value=v;inp.setAttribute('value',v);qtyV=v;clearTimeout(qtyT);qtyT=setTimeout(flushQty,400)};
+const stepQty=(inp,n)=>{const v=half(inp.value).trim(),m=/\d[\d,]*/.exec(v);if(!m){setQty(inp,String(Math.max(0,n))+v);return}const c=m[0].includes(','),k=Math.max(0,+m[0].replace(/,/g,'')+n);setQty(inp,v.slice(0,m.index)+(c?k.toLocaleString('en-US'):k)+v.slice(m.index+m[0].length))};
+function bindPick(el){let rep=0;const stop=()=>{clearTimeout(rep);rep=0};const inpOf=t=>t.closest('.spv').querySelector('input[data-info]');
+  el.addEventListener('mousedown',e=>{if(e.target.closest('.spv .spui'))e.preventDefault()});
+  el.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-step]');if(!b||e.button)return;const inp=inpOf(b),n=+b.dataset.step,go=()=>{if(!inp.isConnected)return;stepQty(inp,n);rep=setTimeout(go,60)};stop();stepQty(inp,n);rep=setTimeout(go,450)});
+  for(const ev of ['pointerup','pointercancel','blur'])addEventListener(ev,stop);
+  el.addEventListener('contextmenu',e=>{if(e.target.closest('[data-step]'))e.preventDefault()});
+  el.addEventListener('click',e=>{const t=e.target,st=t.closest('[data-step]');if(st){if(e.detail===0)stepQty(inpOf(st),+st.dataset.step);return}
+    const b=t.closest('[data-list],[data-cal]');if(b){const inp=inpOf(b);if(pop&&pop.inp===inp){closePop();return}b.dataset.cal?openCal(inp):openList(inp);return}
+    if(t.matches('.spv input[data-info]')&&OPTS[t.dataset.info]&&!(pop&&pop.inp===t))openList(t)});
+  el.addEventListener('input',e=>{const t=e.target;if(t.dataset.info&&OPTS[t.dataset.info])openList(t,t.value)});
+  el.addEventListener('keydown',e=>{const t=e.target;if(t.dataset.info==='qty'&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!e.isComposing){e.preventDefault();stepQty(t,e.key==='ArrowUp'?1:-1)}
+    if(e.key==='Tab'||(e.key==='Enter'&&!e.isComposing&&t.dataset.info))closePop()});
+  el.addEventListener('scroll',()=>closePop(),{passive:true})}
+
+
 /* ---------- 画面 ---------- */
 const img=(k,label,big)=>{const u=spec().imgs[k];return `<figure class="spimg${big?' big':''}" data-img="${k}">${u?`<img src="${u}" alt="${esc(label)}">`:`<div class="spph">${esc(label)}<small>上の「取り込む」か、ここに画像をドロップ</small></div>`}<figcaption>${esc(label)}${u?`<button class="spx" data-rm="${k}" title="外す">×</button>`:''}</figcaption></figure>`};
-const optsOf=k=>k==='status'?STAT:OPTS[k];
-const fld=f=>{const s=spec(),v=s.info[f.k]??'',o=optsOf(f.k);return `<div class="spk"><input class="splab" data-flab="${f.k}" value="${esc(f.label)}" title="項目名（書き換えられます）"><button class="spx" data-fdel="${f.k}" title="この項目を消す">×</button></div><div class="spv"><input data-info="${f.k}" value="${esc(v)}"${o?` list="spdl-${f.k}"`:''} placeholder="${o?'選ぶか書く':''}"></div>`};
-function dls(){let h='';for(const [k,o] of Object.entries({...OPTS,status:STAT}))if(o)h+=`<datalist id="spdl-${k.replace('.','-')}">${o.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;return h}
+const GEAR=k=>{/* 欄の横に付ける操作ボタン（印刷・PDFには出ない） */
+  if(k==='qty')return `<button type="button" class="spui spstp" data-step="-1" title="1つ減らす（押したままで続けて減る）" aria-label="1つ減らす">−</button><button type="button" class="spui spstp" data-step="1" title="1つ増やす（押したままで続けて増える）" aria-label="1つ増やす">＋</button>`;
+  if(k==='delivery')return `<button type="button" class="spui sparr" data-cal="${k}" title="カレンダーを開く" aria-label="カレンダーを開く">▼</button>`;
+  return `<button type="button" class="spui sparr" data-list="${k}" title="一覧から選ぶ" aria-label="一覧から選ぶ">▼</button>`};
+const fld=f=>{const s=spec(),v=s.info[f.k]??'',o=OPTS[f.k],num=f.k==='qty',cal=f.k==='delivery',ph=num?'数字を打つか ＋−':cal?'▼ で日付を選ぶ':o?'選ぶか書く':'';return `<div class="spk"><input class="splab" data-flab="${f.k}" value="${esc(f.label)}" title="項目名（書き換えられます）"><button class="spx" data-fdel="${f.k}" title="この項目を消す">×</button></div><div class="spv"><input data-info="${f.k}" value="${esc(v)}"${num?' inputmode="numeric"':''} autocomplete="off" placeholder="${ph}">${o||num||cal?GEAR(f.k):''}</div>`};
+function dls(){let h='';for(const [k,o] of Object.entries(OPTS))if(k.includes('.'))h+=`<datalist id="spdl-${k.replace('.','-')}">${o.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;return h}
 function tbl(key,cols0,rows,o={}){const s=spec(),H=s.colh[key]||{},X=s.colx[key]||{};let cols=cols0.filter((c,i)=>i===0||!X[c[0]]).map(c=>[c[0],H[c[0]]??c[1],c[2],c[3]]);const xc=(s.xc[key]||[]).map(c=>[c.k,H[c.k]??c.label,null,'']);
   const gi=cols.findIndex(c=>c[0]==='_grade');if(gi>=0)cols.splice(gi,0,...xc);else cols=cols.concat(xc);
   return `<table class="sptb" data-tb="${key}"><thead><tr>${cols.map((c,i)=>`<th${c[2]?` style="width:${c[2]}"`:''}${c[3]?' class="'+c[3]+'"':''}>${/^v\d+$/.test(c[0])||c[0]==='_grade'?esc(c[1]):`<input class="spth" data-colh="${key}:${c[0]}" value="${esc(c[1])}" title="列の名前（書き換えられます）">${i?`<button class="spx spxh" data-coldel="${key}:${c[0]}" title="この列を消す">×</button>`:''}`}</th>`).join('')}<th class="spop"><button class="spx spcadd" data-coladd="${key}" title="列を足す">＋</button></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(([k,,,cl])=>{if(k==='_grade'){const v=(r.v||[]).map(parseFloat);const d=v.length>1&&v.every(isFinite)?v.slice(1).map((x,j)=>x-v[j]):[];const avg=d.length?d.reduce((a,b)=>a+b,0)/d.length:null;return `<td class="spg">${avg==null?'':(avg>=0?'+':'')+n1(avg)}</td>`}
       const v=/^v\d+$/.test(k)&&Array.isArray(r.v)?r.v[+k.slice(1)]:r[k];const dl=OPTS[key+'.'+k]?` list="spdl-${key}-${k}"`:'';return `<td${cl?' class="'+cl+'"':''}><input data-r="${i}" data-c="${k}" value="${esc(v)}"${dl}></td>`}).join('')}<td class="spop"><button class="spx" data-del="${key}:${i}" title="行を削除">×</button></td></tr>`).join('')}</tbody></table><button class="btn spadd" data-add="${key}">＋ 行を追加</button>`}
 const area=(k,cls)=>`<textarea class="spnote ${cls||''}" data-txt="${k}">${esc(spec()[k])}</textarea>`;
-const PAGES=['表紙・デザイン','寸法指示図（測り方）','寸法表・グレーディング','資材（BOM）','裁断指示（パーツ一覧）','縫製仕様','縫製指示図','縫製工程（縫う順番）','ラベル・付属位置','洗濯表示・たたみ・改訂履歴','型紙（サイズ展開）','マーキング（用尺）','サンプル検品・修正指示'];
+const PAGES=['表紙・デザイン','寸法指示図（測り方）','寸法指示図（型紙の全寸法）','寸法表・グレーディング','資材（BOM）','裁断指示（パーツ一覧）','縫製仕様','縫製指示図','縫製工程（縫う順番）','ラベル・付属位置','洗濯表示・たたみ・改訂履歴','型紙（サイズ展開）','マーキング（用尺）','サンプル検品・修正指示'];
 /* 型紙のサイズ展開：パーツごとに全サイズの外形を重ねて描く（基準サイズは太線） */
 const SZC=['#2f6fd6','#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#a6761d','#e6ab02'];
 function sizePatSVG(){const g=G(),st=A().st,sz=sizesOf(),bi=baseIdx(),ps=(st.pieces||[]).filter(P=>!P.hidden);if(!ps.length)return'<p class="spmut">パーツがありません</p>';
@@ -335,19 +456,20 @@ function procPage(){const app=A();let L=[];try{L=(Array.isArray(app.st.sewOrder)
   return `<table class="sptb spproc"><tr><th style="width:44px">工程</th><th>作業</th><th>部位</th><th style="width:30%">注意点（工場への指示）</th></tr>${L.map((x,i)=>`<tr><td class="spcd">${i+1}</td><td><b>${esc(x.what)}</b></td><td>${esc(x.detail||'')}${x.len?`（${(+x.len).toFixed(1)} cm）`:''}</td><td><input class="spin" data-txt="procN${i}" value="${esc(spec()['procN'+i]||'')}" placeholder="例：縫い代は前側へ倒す" style="width:100%;border:0;background:transparent"></td></tr>`).join('')}</table><h4>工程の注意点</h4><textarea class="spnote sm" data-txt="procNote">${esc(spec().procNote||'')}</textarea><p class="spmut">順番は 2D の右クリック →「縫う順番…」で並べ替えて保存できます。縫い方（ステッチ・始末・針目）は「縫製仕様」、場所は「縫製指示図」の番号を見てください。</p>`}
 function markPage(){const W=+(A().opt.fabW||145),R=PS.pro&&PS.pro.marker?PS.pro.marker(W):null;if(!R||!R.length)return'<p class="spmut">パーツがありません</p>';
   return `<p class="spmut">有効布幅 ${W}cm で自動配置した目安のマーキングです（縫い代込み・1枚ずつ）。布幅は 用尺（マーカー）画面で変えられます。</p><div class="spmk">${R.map(m=>m.err?`<p class="spmut">${esc(m.fab)}：${esc(m.err)}</p>`:`<div><h4>${esc(m.name)}：用尺 ${(m.len/100).toFixed(2)} m（効率 ${Math.round(m.eff*100)}%）</h4>${PS.pro.markerSVG(m)}</div>`).join('')}</div>`}
-function draw(){const el=$('#spec');if(!el||!A()||!A().st)return;const s=spec(),I=s.info,sz=sizesOf(),bi=baseIdx(),N=PAGES.length;
-  const head=(n)=>`<header class="sphd"><div class="spbr">${esc(I.brand||'BRAND')}<small>${esc(I.season||'シーズン')}</small></div>
-      <div class="spttl"><b>${n+1}. ${esc(PAGES[n])}</b><small>TECH PACK ／ 仕様書</small></div>
+function draw(){const el=$('#spec');if(!el||!A()||!A().st)return;flushQty();closePop();const s=spec(),I=s.info,sz=sizesOf(),bi=baseIdx();
+  const head=(n,t)=>`<header class="sphd"><div class="spbr">${esc(I.brand||'BRAND')}<small>${esc(I.season||'シーズン')}</small></div>
+      <div class="spttl"><b>${n+1}. ${esc(t)}</b><small>TECH PACK ／ 仕様書</small></div>
       <table class="sphdt"><tr><th>品番</th><td>${esc(I.style||'—')}</td><th>品名</th><td>${esc(I.name||'—')}</td></tr><tr><th>段階</th><td>${esc(I.status)}</td><th>版</th><td>Rev.${esc(I.rev||'1')}　${esc(I.date)}</td></tr></table></header>`;
-  const foot=n=>`<footer class="spft"><span>社外秘 ・ 無断転載禁止</span><span>寸法の単位：cm</span><span>${n+1} / ${N}</span></footer>`;
-  const page=(n,body)=>`<section class="sppage">${head(n)}<div class="spbody">${body}</div>${foot(n)}</section>`;
+  const foot=(n,N)=>`<footer class="spft"><span>社外秘 ・ 無断転載禁止</span><span>寸法の単位：cm</span><span>${n+1} / ${N}</span></footer>`;
+  const page=(n,N,t,body)=>`<section class="sppage">${head(n,t)}<div class="spbody">${body}</div>${foot(n,N)}</section>`;
   const cws=(A().st.colorways||[]);
   const p1=`<div class="spcov"><div class="spinfo">${s.flist.map(fld).join('')}<button class="btn spadd spfadd" data-fadd="1">＋ 項目を追加</button></div>
       <div class="spimgs">${img('flatF','前（フラット図）')}${img('flatB','後ろ（フラット図）')}${img('sketch','デザイン画・参考')}</div></div>
     <div class="spcw"><b>カラー</b>${cws.length?cws.map(c=>`<span>${[...new Set(Object.values(c.map).map(v=>v.color))].slice(0,4).map(col=>`<i style="background:${col}"></i>`).join('')}${esc(c.name)}</span>`).join(''):`<span>${[...new Set(fabs().map(P=>P.color))].slice(0,6).map(col=>`<i style="background:${col}"></i>`).join('')}現在の色</span>`}</div>
     <table class="spappr"><tr>${['デザイナー','パタンナー','生産管理','工場','品質（QC）'].map(k=>`<td><div class="spak">${k}</div><input data-appr="${k}" value="${esc(s.appr[k]||'')}" placeholder="署名・日付"></td>`).join('')}</tr></table>`;
   const has3=s.flat3&&s.flat3.F&&s.imgs.flatF&&/^data:image\/png/.test(s.imgs.flatF);
-  const p2=has3?`<div class="sp2h">${howSVG('F')}${howSVG('B')}</div><p class="spmut">3Dで着せた服から描いたハンガーイラストに、寸法表の記号（A・B…）の矢印を重ねています。幅は平置きで測った半分の寸法（身幅・裾幅など）。HPS＝首の付け根の肩の点、肩先＝袖付けの縫い目の上。</p>`:`<div class="spflatw">${flatSVG()}</div><p class="spmut">赤い矢印の記号（A・B…）は「寸法表」の記号と同じです。灰色の両矢印は地の目。点線は内部線（ダーツ・ポケット位置など）。3Dで着せてから「型紙・3Dから全部取り込む」を押すと、ハンガーイラストの上に測り方の矢印が出ます。</p>`;
+  const p2=has3?`${dimSwitch()}<div class="sp2h">${howSVG('F')}${howSVG('B')}</div>${dimMode()==='code'?howLegend():''}<p class="spmut">3Dで着せた服から描いたハンガーイラストに、寸法表の寸法を矢印で重ねています${sz.length>1?`（基準サイズ ${esc(sz[bi])}）`:''}。幅は平置きで測った半分の寸法（身幅・裾幅など）。HPS＝首の付け根の肩の点、肩先＝袖付けの縫い目の上。</p>`:null;
+  const pD=dimPages();
   const p3=`${tbl('pom',[['code','記号','46px','spcd'],['name','測る所','22%'],['how','測り方','20%'],['tol','許容差 ±','58px'],...sz.map((z,i)=>['v'+i,z||'寸法',null,i===bi&&sz.length>1?'spbase':'']),['_grade','ピッチ','52px']],s.pom)}<p class="spmut">${sz.length>1?`色の付いた列が基準サイズ（${esc(sz[bi])}）。ピッチはサイズ間の平均の差です。`:'グレーディングを設定すると、サイズごとの列が自動で出ます。'}</p>`;
   const p4=tbl('bom',[['place','使う所','16%'],['item','資材','11%'],['material','品名・素材','15%'],['comp','組成','9%'],['supplier','仕入れ先','10%'],['art','品番','8%'],['color','色','9%'],['size','巾・サイズ','8%'],['qty','用尺・数量','7%'],['unit','単位','7%']],s.bom)+'<p class="spmut">生地の用尺は有効巾 145cm・ロス 18% で計算した目安です。マーキング後に確定してください。</p>';
   const p5=tbl('sew',[['no','No.','38px'],['part','縫う所','20%'],['stitch','ステッチ（ISO 4915）','22%'],['fin','縫い代の始末','17%'],['spi','針目','11%'],['sa','縫い代','58px'],['thread','糸','50px'],['note','注意点','']],s.sew)+`<h4>全体の注意点</h4>${area('notes','sm')}`;
@@ -356,11 +478,12 @@ function draw(){const el=$('#spec');if(!el||!A()||!A().st)return;const s=spec(),
   const p8=sizePatSVG(),p9=markPage(),pCut=cutPage(),pProc=procPage();
   const pC=has3?`<div class="spflatw">${callSVG()}</div><p class="spmut">青い番号は「縫製仕様」の No. と同じです。線の決まり：外形＝太線、縫い目・切り替え＝細線、ステッチ＝点線。</p>`:'<p class="spmut">3Dで着せてから「型紙・3Dから全部取り込む」を押すと、ハンガーイラストに縫い方の番号と引き出し線が付きます。</p>';
   const pF=`${fitTable()}<p class="spmut">届いたサンプルを平置きで測って「実寸」に入れると、仕様との差と、許容差（±）の中かどうか（OK／NG）が出ます。</p><h4>フィット・修正のコメント</h4>${area('fitNote','sm')}`;
+  const L=[p1,p2,pD,p3,p4,pCut,p5,pC,pProc,p6,p7,p8,p9,pF].flatMap((b,i)=>b==null?[]:(Array.isArray(b)?b:[b]).map((x,k)=>[PAGES[i]+(Array.isArray(b)&&b.length>1?` ${k+1}/${b.length}`:''),x]));
   el.innerHTML=`<div class="spbar"><b>仕様書（テックパック）</b><span class="spsp"></span>
     <label class="btn" style="cursor:pointer" title="ハンガーイラストを左右対称に描く"><input type="checkbox" data-sym${s.flatSym!==false?' checked':''}> 左右対称</label><button class="btn" data-act="pat" title="3Dで着せた服から、ハンガーイラスト・測り方の図・寸法表・縫製指示図を作ります">型紙・3Dから全部取り込む</button>
     <label class="btn" style="cursor:pointer">デザイン画を追加<input type="file" accept="image/*" data-file="sketch" hidden></label>
     <button class="btn" data-act="print">印刷</button><button class="btn primary" data-act="pdf">PDFで保存</button></div>
-  <div class="sppages">${[p1,p2,p3,p4,pCut,p5,pC,pProc,p6,p7,p8,p9,pF].map((b,i)=>page(i,b)).join('')}</div>${dls()}`}
+  <div class="sppages">${L.map(([t,b],i)=>page(i,L.length,t,b)).join('')}</div>${dls()}`}
 
 /* 3Dの画像のまわりの白い余白を切り落として、服を大きく見せる */
 function trim(url){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
@@ -380,15 +503,16 @@ function fromPattern(){const u=patternURL();const keep=(arr,auto)=>[...auto,...a
 function readImg(file,k){if(!file||!/^image\//.test(file.type))return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,1600/Math.max(im.width,im.height));c.width=im.width*sc;c.height=im.height*sc;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.88);commit(s=>{s.imgs[k]=u});draw()};im.src=fr.result};fr.readAsDataURL(file)}
 /* PDF：入力欄を文字に置き換えた、きれいなページだけのHTMLを作る */
 function cleanHTML(){const src=$('#spec .sppages');if(!src)return '';const c=src.cloneNode(true);
-  c.querySelectorAll('.spadd,.spx,.spop,.spph small').forEach(e=>e.remove());
+  c.querySelectorAll('.spui,.spadd,.spx,.spop,.spph small').forEach(e=>e.remove());
   c.querySelectorAll('input,select,textarea').forEach(e=>{const o=src.querySelector(`[data-info="${e.dataset.info}"]`);const v=e.tagName==='SELECT'?(e.querySelector('option[selected]')||e.options[0]||{}).textContent||'':e.tagName==='TEXTAREA'?e.textContent:e.getAttribute('value')||'';const s=document.createElement(e.tagName==='TEXTAREA'?'div':'span');s.className=e.tagName==='TEXTAREA'?'sptxt':'spval';s.textContent=v;e.replaceWith(s)});
   return c.outerHTML}
 async function savePDF(){draw();const body=cleanHTML(),css=CSS+'.sppages{padding:0!important;gap:0!important;display:block!important}.sppage{box-shadow:none!important;margin:0!important;page-break-after:always}.spval,.sptxt{display:block;white-space:pre-wrap}';
   if(window.desktop&&window.desktop.exportPDF){try{const r=await window.desktop.exportPDF(`<svg width="29.7cm" height="21cm" style="display:none"></svg><style>${css}body{margin:0}</style>${body}`);if(r){X().toast('PDFを保存しました：'+r);return}return}catch(e){}}
   document.body.classList.add('printSpec');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printSpec'),400)},50)}
 
-function bind(){const el=$('#spec');if(!el||el.__b)return;el.__b=1;
-  el.addEventListener('click',e=>{const t=e.target,a=t.closest('[data-act]');if(a){const k=a.dataset.act;if(k==='cap3d')capture();if(k==='pat')fromPattern();if(k==='pdf')savePDF();if(k==='print'){document.body.classList.add('printSpec');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printSpec'),400)},50)}return}
+function bind(){const el=$('#spec');if(!el||el.__b)return;el.__b=1;bindPick(el);
+  el.addEventListener('click',e=>{const t=e.target,a=t.closest('[data-act]');const dm=t.closest('[data-dim]');if(dm){const v=dm.dataset.dim;if(v!==dimMode()){commit(s=>{s.dimMode=v});draw()}return}
+    if(a){const k=a.dataset.act;if(k==='cap3d')capture();if(k==='pat')fromPattern();if(k==='pdf')savePDF();if(k==='print'){document.body.classList.add('printSpec');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printSpec'),400)},50)}return}
     const ad=t.closest('[data-add]');if(ad){const k=ad.dataset.add,sz=sizesOf();commit(s=>{s[k].push(k==='pom'?{code:code(s.pom.length),name:'',how:'',tol:'0.5',v:sz.map(()=>'')}:k==='rev'?{r:String((+s.info.rev||1)+(s.rev.length?1:0)),date:today(),what:'',by:''}:{no:String(s[k].length+1)})});draw();return}
     const fa=t.closest('[data-fadd]');if(fa){commit(s=>{s.flist.push({k:'f'+Date.now().toString(36),label:'新しい項目'})});draw();return}
     const fd=t.closest('[data-fdel]');if(fd){const k=fd.dataset.fdel;commit(s=>{s.flist=s.flist.filter(f=>f.k!==k)});draw();return}
@@ -397,7 +521,7 @@ function bind(){const el=$('#spec');if(!el||el.__b)return;el.__b=1;
     const dl=t.closest('[data-del]');if(dl){const [k,i]=dl.dataset.del.split(':');commit(s=>{s[k].splice(+i,1)});draw();return}
     const rm=t.closest('[data-rm]');if(rm){commit(s=>{delete s.imgs[rm.dataset.rm]});draw();return}});
   el.addEventListener('change',e=>{const t=e.target;if(t.dataset.file){readImg(t.files[0],t.dataset.file);return}
-    if(t.dataset.info){const k=t.dataset.info,v=t.value;commit(s=>{s.info[k]=v});draw();return}
+    if(t.dataset.info){const k=t.dataset.info;if(k==='qty'){setQty(t,half(t.value).trim());flushQty();return}const v=t.value;commit(s=>{s.info[k]=v});draw();return}
     if(t.dataset.flab){const k=t.dataset.flab,v=t.value;commit(s=>{const f=s.flist.find(f=>f.k===k);if(f)f.label=v});return}
     if(t.dataset.colh){const [tb,k]=t.dataset.colh.split(':'),v=t.value;commit(s=>{(s.colh[tb]=s.colh[tb]||{})[k]=v});return}
     if(t.dataset.fit){const [c,k]=t.dataset.fit.split(':'),v=t.value;commit(s=>{s.fit=s.fit||{};(s.fit[c]=s.fit[c]||{})[k]=v});draw();return}
@@ -408,7 +532,17 @@ function bind(){const el=$('#spec');if(!el||el.__b)return;el.__b=1;
   el.addEventListener('dragover',e=>{if(e.target.closest('[data-img]'))e.preventDefault()});
   el.addEventListener('drop',e=>{const f=e.target.closest('[data-img]');if(!f)return;e.preventDefault();readImg(e.dataTransfer.files[0],f.dataset.img)})}
 
-const CSS2='.sp2h{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}.sphow{width:100%;height:100%;max-height:610px;border:1px solid #ddd;background:#fff}.spflatw .sphow{border:0}.spleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin:0 0 4px}.spleg i{display:inline-block;width:14px;height:3px;margin-right:4px;vertical-align:middle}.spmk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.spmk svg{max-height:110mm!important}';
+const CSS2=`.spv{display:flex;align-items:stretch;min-width:0}.spv input{flex:1;min-width:0}.spv .spui{flex:none;border:0;border-left:1px solid #ddd;background:#f3f3f3;color:#444;cursor:pointer;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}.spv .spui:hover{background:#dfe8f8}.spv .sparr{width:24px;font-size:9px}.spv .spstp{width:28px;font-size:14px;font-weight:700;line-height:1}
+.sppop{position:fixed;z-index:200;box-sizing:border-box;background:#fff;color:#1a1a1a;border:1px solid #999;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:13px/1.4 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}.sppop button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.splist{width:280px;max-width:calc(100vw - 12px);max-height:min(340px,70vh);overflow:auto;padding:0 0 4px;overscroll-behavior:contain}.splist h5{position:sticky;top:0;margin:0;padding:5px 12px;font-size:11px;font-weight:700;color:#555;background:#eee}.splist button{display:block;width:100%;text-align:left;padding:6px 14px}.splist button:hover{background:#e6eefb}.splist button.on{background:#2f6fd6;color:#fff}
+.spcal{padding:10px;display:grid;grid-template-columns:auto auto;gap:8px 14px;max-width:calc(100vw - 12px)}.spcH{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.spcH button{width:32px;height:28px;font-size:18px;border-radius:6px}.spcH button:hover,.spcF button:hover{background:#eee}.spcG{display:grid;grid-template-columns:repeat(7,32px);text-align:center}.spcG i{font-style:normal;font-size:10px;color:#777;line-height:20px}.spcG button{height:30px;padding:0;border-radius:50%}.spcG button:hover{background:#e6eefb}.spcG .w0{color:#c0392b}.spcG .w6{color:#2f6fd6}.spcG .td{box-shadow:inset 0 0 0 1px #2f6fd6}.spcG button.on{background:#2f6fd6;color:#fff}
+.spcW{position:relative;display:flex;height:160px;align-self:center}.spcS{position:absolute;left:0;right:0;top:64px;height:32px;background:#e6eefb;border-radius:6px}.spcR{position:relative;width:62px;height:160px;box-sizing:border-box;padding:64px 0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:0;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}.spcR::-webkit-scrollbar{display:none}.spcR:focus-visible{box-shadow:inset 0 0 0 1px #2f6fd6}.spcR div{height:32px;line-height:32px;text-align:center;scroll-snap-align:center;color:#888;cursor:pointer}.spcR div.on{color:#1a1a1a;font-weight:700}
+.spcF{grid-column:1/-1;display:flex;gap:6px;border-top:1px solid #ddd;padding-top:8px}.spcF span{flex:1}.spcF button{padding:5px 14px;border-radius:6px}.spcF .ok{background:#2f6fd6!important;color:#fff}@media(max-width:480px){.spcal{grid-template-columns:auto;justify-items:center}.spcF{width:100%}}
+.spdim{display:flex;gap:0;align-items:center;margin:0 0 6px;font-size:11px}.spdim span{margin-right:8px;color:#555}.spdim button{font:inherit;padding:4px 12px;border:1px solid #999;background:#fff;color:#333;cursor:pointer}.spdim button+button{border-left:0}.spdim button.on{background:#1a1a1a;color:#fff}
+.spdims{flex:1;min-height:0;display:flex}.spdims .spflatw{min-width:0}.spdims.code{display:grid;grid-template-columns:1fr 264px;grid-template-rows:minmax(0,1fr);gap:8px}.spdleg{min-height:0;overflow:hidden;column-count:2;column-gap:8px;column-fill:auto;font-size:9.5px;line-height:1.45}.spdleg div{display:flex;align-items:baseline;gap:3px;border-bottom:1px solid #eee;break-inside:avoid;white-space:nowrap}.spdleg .spdl1{border-bottom:1px solid #1a1a1a;break-after:avoid;overflow:hidden;margin-top:3px}.spdleg i{font-style:normal;font-weight:700;color:#1f55b5;min-width:22px}.spdleg i.kline{color:#1b7f3b}.spdleg i.kw,.spdleg i.kh{color:#c0392b}.spdleg em{font-style:normal;font-weight:700;margin-left:auto}
+.sphleg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:10px;margin-top:5px}.sphleg b{color:#c0392b;margin-right:4px}
+@media print{.spui,.sppop{display:none!important}.spv input::placeholder{color:transparent}}
+`+'.sp2h{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}.sphow{width:100%;height:100%;max-height:610px;border:1px solid #ddd;background:#fff}.spflatw .sphow{border:0}.spleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin:0 0 4px}.spleg i{display:inline-block;width:14px;height:3px;margin-right:4px;vertical-align:middle}.spmk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.spmk svg{max-height:110mm!important}';
 const CSS=CSS2+`.sppage{width:1123px;height:794px;box-sizing:border-box;background:#fff;color:#1a1a1a;padding:22px 28px 16px;box-shadow:0 4px 18px rgba(0,0,0,.45);font:11px/1.4 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;flex-direction:column;overflow:hidden}
 .sphd{display:grid;grid-template-columns:200px 1fr 400px;align-items:stretch;border:1.5px solid #1a1a1a;margin-bottom:10px}
 .spbr{font-size:17px;font-weight:800;letter-spacing:.06em;padding:6px 10px;border-right:1.5px solid #1a1a1a;display:flex;flex-direction:column;justify-content:center}.spbr small{font-size:10px;font-weight:500;color:#666;letter-spacing:0}
@@ -438,5 +572,5 @@ const CSS=CSS2+`.sppage{width:1123px;height:794px;box-sizing:border-box;backgrou
 .sppage .spnote{width:100%;box-sizing:border-box;min-height:120px;border:1px solid #ccc;border-radius:0;padding:6px;font:inherit;color:#111;background:#fff;resize:vertical}.sppage .spnote.sm{min-height:70px}.sptxt{border:1px solid #ccc;padding:6px;min-height:60px}
 .sp2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;flex:1;min-height:0}.sp3{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}.sp3>div{display:flex;flex-direction:column;min-height:0}`;
 function css(){if(document.getElementById('spec-css'))return;const s=document.createElement('style');s.id='spec-css';s.textContent=CSS;document.head.appendChild(s)}
-PS.spec={open(){css();bind();draw()},draw,flatSVG,cleanHTML,CSS,read3D,cut3};
+PS.spec={open(){css();bind();draw()},draw,dimsOf,cleanHTML,CSS,read3D,cut3};
 })();
