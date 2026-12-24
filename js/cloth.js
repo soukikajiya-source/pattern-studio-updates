@@ -150,7 +150,7 @@ function build(st,F,opt){
     /* 縦地（たて）と横地（よこ）で伸びにくさを分ける：地の目が横向きなら入れ替え */
     const ph=pc.phys||{},ps=pc.fuse?fab.stretch:ph.stretch;let kX=ph.stretchX??ps??fab.stretchX??fab.stretch,kY=ph.stretchY??ps??fab.stretchY??fab.stretch;if(Math.abs(sg)>.7)[kX,kY]=[kY,kX];const TB=(PS.cloth.TUNE||{}).bend||1;let bX=Math.min(1,(pc.fuse||pc.strong?fab.bend:(ph.bendX??ph.bend??fab.bend))*TB),bY=Math.min(1,(pc.fuse||pc.strong?fab.bend:(ph.bendY??ph.bend??fab.bend))*TB);if(Math.abs(sg)>.7)[bX,bY]=[bY,bX];
     /* バイアス：地の目が斜めの時は、網目のたて・よこが布のバイアス方向になる（よく伸びる）。斜めの糸が、たて糸・よこ糸の硬さになる */
-    const bw=Math.sin(2*gr)**2,kS=fab.shear+((kX+kY)/2-fab.shear)*bw,kD=Math.min(kX,kY,fab.shear*.6);if(bw>.02){kX+=(kD-kX)*bw;kY+=(kD-kY)*bw}
+    const bw=G.grainOn&&!G.grainOn(pc)?0:Math.sin(2*gr)**2,kS=fab.shear+((kX+kY)/2-fab.shear)*bw,kD=Math.min(kX,kY,fab.shear*.6);if(bw>.02){kX+=(kD-kX)*bw;kY+=(kD-kY)*bw}
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=Gi(i,j),b=Gi(i+1,j),c=Gi(i,j+1),d=Gi(i+1,j+1);
       if(a>=0){add(a,b,kX);add(a,c,kY);add(a,d,kS);add(a,Gi(i-1,j+1),kS);add(a,Gi(i+2,j),bX);add(a,Gi(i,j+2),bY);
         if(fab.limit&&bw>.5)for(const q of [3,7]){let o1=1,o2=1;for(let r=1;r<=q;r++){if(Gi(i+r,j+r)<0)o1=0;if(Gi(i-r,j+r)<0)o2=0}if(o1)add(a,Gi(i+q,j+q),-1);if(o2)add(a,Gi(i-q,j+q),-1)}

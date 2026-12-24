@@ -34,6 +34,9 @@ const along=(pts,d)=>{let acc=0;for(let k=0;k<pts.length-1;k++){const l=G.dist(p
 
 /* 地の目の線。P.gl があれば地の目ツールで引いた場所と長さ（重心から地の目に沿って u・横に s） */
 const cen=P=>{let x=0,y=0;for(const p of P.pts){x+=p.x;y+=p.y}const n=P.pts.length||1;return{x:x/n,y:y/n}};
+/* 斜めの地の目の線は、自分で決めた時（地の目ツールで引いた・プロパティやコマンドで角度を入れた）だけ出す。
+   パーツを回しただけで斜めになった物には出さず、3Dの布もバイアスとして扱わない */
+G.grainOn=P=>!!(P.gl||P.gs)||Math.abs(P.grain%90||0)<.5||Math.abs(P.grain%90||0)>89.5;
 G.grainSeg=(P,b)=>{b=b||G.bbox(G.flat(P.pts));const D=down(P);let c={x:b.cx,y:b.cy+b.h*.12},l=Math.min(b.h*.5,30);
   if(P.gl){c=add(add(cen(P),D,P.gl.u),perp(D),P.gl.s);l=P.gl.l}return[add(c,D,-l/2),add(c,D,l/2)]};
 
@@ -90,9 +93,9 @@ function lineMark(out,P,L,k,first){const K=LINES[L.mk];if(!K)return;const T=unit
   if(L.mk==='div'){divMark(out,L.a,L.b,Math.max(2,Math.min(20,Math.round(L.n||2))),k);return}
   out.push({pts:[L.a,L.b],w:K.d==='t'||K.d==='thin'?'t':'b',d:K.d==='b'||K.d==='t'?null:K.d});if(K.t&&first)label(out,K.t,L.a,L.b,Math.abs(T.y)>.7?.5:.12,.8*k)}
 
-/* 直角の印：外周の角と、内部線が外周に当たる所。90°になっていれば自動で付く */
+/* 直角の印（角の内側に、辺に触れない小さな L）：外周の角と、内部線が外周に当たる所。90°になっていれば自動で付く */
 const SQ=.5*RAD;
-const rightAt=(out,p,u,v,room,k)=>{if(Math.abs(Math.PI/2-Math.acos(Math.max(-1,Math.min(1,dot(u,v)))))>SQ)return;const s=Math.min(.7*k,room*.3);if(s<.12)return;out.push({pts:[add(p,u,s),add(add(p,u,s),v,s),add(p,v,s)],w:'t',sq:1})};
+const rightAt=(out,p,u,v,room,k)=>{if(Math.abs(Math.PI/2-Math.acos(Math.max(-1,Math.min(1,dot(u,v)))))>SQ)return;const z=Math.min(k,2,room*.6);if(z<.25)return;const c=add(add(p,u,.2*z),v,.2*z),s=.32*z;out.push({pts:[add(c,u,s),c,add(c,v,s)],w:'t',sq:1})};
 function rightMarks(out,P,skip,k){const n=P.pts.length;if(n<3)return;const F=G.flat(P.pts);
   /* 角での辺の向き：カーブの辺はハンドルの向き（接線） */
   const dirOut=i=>{const p=P.pts[i],q=P.pts[(i+1)%n];if(p.ho&&hyp(p.ho.x,p.ho.y)>1e-3)return unit(p.ho);if(q.hi)return unit({x:q.x+q.hi.x-p.x,y:q.y+q.hi.y-p.y});return unit(sub(q,p))};
@@ -116,8 +119,8 @@ function prims(P,st,o){o=o||{};const k=o.k||1,out=[];if(!P.pts)return out;
     if(L.mk)lineMark(out,P,L,k,first);else if(L.fold&&L.kind!=='tuck'&&L.kind!=='pleat')lineMark(out,P,{...L,mk:'fold'},k,first)}
   for(const B of P.buttons||[])buttonMark(out,B);
   if(!P.open&&opt().mkSq!==false)rightMarks(out,P,skip,k);
-  /* バイアス・毛並みの文字（矢印の線は地の目の線として別に描く） */
-  {const g=G.grainSeg(P),b45=Math.abs(Math.abs(((P.grain||0)%90+90)%90)-45)<10,t=P.nap==='nade'?'なで毛':P.nap==='gyaku'?'逆毛':b45?'バイアス':'';if(t&&P.pts.length>2)label(out,t,g[0],g[1],.5,.8*k)}
+  /* 毛並みの文字（矢印の線は地の目の線として別に描く） */
+  {const g=G.grainSeg(P),t=P.nap==='nade'?'なで毛':P.nap==='gyaku'?'逆毛':'';if(t&&P.pts.length>2&&G.grainOn(P))label(out,t,g[0],g[1],.5,.8*k)}
   return out}
 
 /* ---------- 描く（2D・SVG・DXF） ---------- */

@@ -135,7 +135,7 @@ function hpgl(o){const a=A(),g=G(),ps=a.st.pieces.filter(P=>!P.hidden&&!(g.isLin
   ps.forEach((P,i)=>{const F=g.flat(P.pts).map(p=>T(P,p));if(o.sa!=='none'){poly(g.saPoly(P).map(p=>T(P,p)),true,1);poly(F,true,2)}else poly(F,true,1);
     for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);poly([T(P,q),T(P,{x:q.x+q.nx*L,y:q.y+q.ny*L})],false,1)}}
     for(const L of P.lines||[])poly([T(P,L.a),T(P,L.b)],false,2);
-    if(o.txt!=='no'){const b=g.bbox(F),gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2;poly([{x:b.cx-gx,y:b.cy-gy},{x:b.cx+gx,y:b.cy+gy}],false,2);
+    if(o.txt!=='no'){const b=g.bbox(F),gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2;if(g.grainOn(P))poly([{x:b.cx-gx,y:b.cy-gy},{x:b.cx+gx,y:b.cy+gy}],false,2);
       out.push('SP2;',`PU${C({x:b.cx-b.w*.25,y:b.cy-b.h*.15})};`,'SI0.4,0.6;',`LB${'P'+(i+1)+(asc(P.name)?' '+asc(P.name):'')}${String.fromCharCode(3)}`,'PU;')}});
   out.push('SP0;');const txt=out.join('\n');if(o.noSave)return txt;dl(fsafe(a.docName||'pattern')+'.plt',txt,'application/vnd.hp-HPGL');toast(`HPGL（.plt）を書き出しました（${ps.length} パーツ・1cm＝400 単位）。パーツ名は P1・P2… の番号で描きます`);return txt}
 

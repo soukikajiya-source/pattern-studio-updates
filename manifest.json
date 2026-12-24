@@ -1,7 +1,7 @@
 {
- "version": "0.14.30",
+ "version": "0.14.31",
  "minShell": "0.5.0",
- "notes": "⌘・⌥・⇧の動きをイラレにそろえました（⌘で一時的に選択ツール、⌘Spaceで拡大、⌘Dの繰り返し、⌘L など）",
+ "notes": "勝手に付いていた「バイアス」の印をなくし、直角の印を小さな L の形にしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/ai.js",
-   "sha256": "df5c5d989d56bc794ff5f3bfdbfeddfd21ce69be5ecd79ecf86d725e3bca983e"
+   "sha256": "d6da98e2979d1f41eb8cc2e76a607de3d9091b868eb043c4d58ac0b27048c4ad"
   },
   {
    "path": "js/app.js",
-   "sha256": "cf453e77f3fbd950672d2042b8dda402ba9b0de30cf03bc6e92898d932c84dd3"
+   "sha256": "1032e0afee63517cb0e441196e8e73a1a4b5ab46d63be4f83ed4fec99ad14e63"
   },
   {
    "path": "js/assist.js",
@@ -53,11 +53,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "494b6875338772197d19d51dba24235e13c4f649cbf7ec2f56c1dbf4ff0b00eb"
+   "sha256": "1d7f396ffb05de432f4649ab7886883651fdfe3e82105c82a04066543698a999"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "d40c3fb3df4dc71621dcacd0eda604fe1d821816980d50374551c0590835c9cc"
+   "sha256": "3fd523a0175f5048181f56be54aed6da455502aee1f3c04147f560e5209295fd"
   },
   {
    "path": "js/color.js",
@@ -73,11 +73,11 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "14e4c6e1d147e3aa911fea9ef77d1448833ce5475d64a40dd932962febd8e1be"
+   "sha256": "c428e82ea6374685b8323914d0c3cb53f264b4221da306e9506d0c0da795a39d"
   },
   {
    "path": "js/filecollab.js",
-   "sha256": "13c626c74702bb5836c071df21bac6bf877afa50ae2c93ab7de869b6be92f5d8"
+   "sha256": "1f98b6c01b53962fc1a6958d9a899157af1ab636251021c2aa9d3f1c46f2cfe5"
   },
   {
    "path": "js/fit.js",
@@ -116,8 +116,12 @@
    "sha256": "75854a69f26d3fb6538987d8ddd44287b9bbf10306ad1893fea8eaa39b81ccd5"
   },
   {
+   "path": "js/marker.js",
+   "sha256": "c9e2e5f5fb7ced1e0962df0cb62f339a4e4bffc54f645ecbde63ac0ca0feabac"
+  },
+  {
    "path": "js/marks.js",
-   "sha256": "700005e533e950dbbfbfc34d932ac58cc6e21cb5a972b19b020489d7d4342020"
+   "sha256": "553a18d14383bb11a77f3155347f7a7a298e5fb9c3dd716a9c905912ee8a91cd"
   },
   {
    "path": "js/menu.js",
@@ -156,12 +160,8 @@
    "sha256": "e36b8c751349a62b92340dfde3c54d48670af8e614cb33931cb243f0c9426f5d"
   },
   {
-   "path": "js/marker.js",
-   "sha256": "c9e2e5f5fb7ced1e0962df0cb62f339a4e4bffc54f645ecbde63ac0ca0feabac"
-  },
-  {
    "path": "js/pro.js",
-   "sha256": "82c8974d59b521acfbf31353a3e70299a5d7ed7784f6e5c86feb2e978c6183ec"
+   "sha256": "3329c66e4345d6d754cea8046599ab0f8803a0a2edcb79f6ea4997565cf844b8"
   },
   {
    "path": "js/rbhead.js",

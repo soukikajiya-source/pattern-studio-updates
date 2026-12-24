@@ -27,7 +27,7 @@ function shapes(o){o=o||{};const g=G(),ps=pieces();if(!ps.length)return null;con
     /* わ（折り山）の辺 */const folds=[];for(let i=0;i<n;i++){const a=P.pts[i];if(!(P.foldE||{})[a.id])continue;folds.push([...g.segPts(P.pts,i),P.pts[(i+1)%n]].map(T))}FL.forEach(ext);SP.forEach(ext);
     const b=g.bbox(FL),GS=g.grainSeg(P).map(T);
     const notches=[];for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);notches.push([T(q),T({x:q.x+q.nx*L,y:q.y+q.ny*L})])}}
-    out.push({P,folds,start:T(P.pts[0]),segs,cut:SP,lines:(P.lines||[]).filter(L=>!L.mk).map(L=>[T(L.a),T(L.b)]),marks:PS.marks.exp(P,X().app.st,T),notches,grain:GS,name:{x:b.cx,y:b.cy-b.h*.08,s:P.name||'',h:Math.max(.8,Math.min(1.6,b.w/Math.max(4,(P.name||'').length)*1.2))},
+    out.push({P,folds,start:T(P.pts[0]),segs,cut:SP,lines:(P.lines||[]).filter(L=>!L.mk).map(L=>[T(L.a),T(L.b)]),marks:PS.marks.exp(P,X().app.st,T),notches,grain:g.grainOn(P)?GS:null,name:{x:b.cx,y:b.cy-b.h*.08,s:P.name||'',h:Math.max(.8,Math.min(1.6,b.w/Math.max(4,(P.name||'').length)*1.2))},
       sub:{x:b.cx,y:b.cy-b.h*.08+2,s:labelOf(P,b)}})}
   const m=2;return{list:out,x0:x0-m,y0:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}
 
@@ -45,7 +45,7 @@ function pdfBytes(opt){opt=opt||{};const D=shapes(opt);if(!D)return null;const W
     if(cs.notch)for(const [a,b] of S.notches)cs.notch.push(`${P_(a)} m ${P_(b)} l S`);
     if(cs.mark)for(const m of S.marks){if(m.s!=null){const fs=m.h*K,r=-(m.rot||0)*Math.PI/180,co=Math.cos(r),si=Math.sin(r),w=textW(m.s)*fs/2,x=(m.x-D.x0)*K-w*co+fs*.35*si,y=(D.y0+D.h-m.y)*K-w*si-fs*.35*co;cs.mark.push(`BT /F1 ${f(fs)} Tf ${co.toFixed(4)} ${si.toFixed(4)} ${(-si).toFixed(4)} ${co.toFixed(4)} ${f(x)} ${f(y)} Tm ${hex(m.s)} Tj ET`);continue}
       const q=m.c?Array.from({length:25},(_,i)=>({x:m.c.x+m.r*Math.cos(i*Math.PI/12),y:m.c.y+m.r*Math.sin(i*Math.PI/12)})):m.pts;cs.mark.push(`${m.w==='b'?'1.2':'0.5'} w [${m.d?PS.marks.DASH[m.d].map(v=>f(v*K)).join(' '):''}]0 d ${q.map((p,i)=>P_(p)+(i?' l':' m')).join(' ')} S`)}
-    {const [a,b]=S.grain,dx=b.x-a.x,dy=b.y-a.y,L2=Math.hypot(dx,dy)||1,ux=dx/L2,uy=dy/L2,h=.8,w2=.35;const head=(t,s)=>`${P_({x:t.x-s*ux*h+uy*w2,y:t.y-s*uy*h-ux*w2})} m ${P_(t)} l ${P_({x:t.x-s*ux*h-uy*w2,y:t.y-s*uy*h+ux*w2})} l S`;
+    if(S.grain){const [a,b]=S.grain,dx=b.x-a.x,dy=b.y-a.y,L2=Math.hypot(dx,dy)||1,ux=dx/L2,uy=dy/L2,h=.8,w2=.35;const head=(t,s)=>`${P_({x:t.x-s*ux*h+uy*w2,y:t.y-s*uy*h-ux*w2})} m ${P_(t)} l ${P_({x:t.x-s*ux*h-uy*w2,y:t.y-s*uy*h+ux*w2})} l S`;
       cs.grain&&cs.grain.push(`${P_(a)} m ${P_(b)} l S${S.P.nap==='gyaku'?'':'\n'+head(b,1)}${S.P.nap==='nade'?'':'\n'+head(a,-1)}`)}
     if(cs.text)for(const t of [S.name,{...S.sub,h:S.name.h*.6}]){const fs=t.h*K,w=textW(t.s)*fs;cs.text.push(`BT /F1 ${f(fs)} Tf ${f((t.x-D.x0)*K-w/2)} ${f((D.y0+D.h-t.y)*K)} Td ${hex(t.s)} Tj ET`)}}
   const style={mark:'0 0 0 RG 0 0 0 rg 0.5 w []0 d',fold:'0 0 0 RG 1.2 w [10 5]0 d',cut:'0 0 0 RG 0.6 w []0 d',sew:'0.2 0.2 0.2 RG 0.4 w [3 2]0 d',int:'0 0.35 0.8 RG 0.4 w [4 2]0 d',notch:'0.85 0.1 0.1 RG 0.6 w []0 d',grain:'0.3 0.3 0.3 RG 0.4 w []0 d',text:'0 0 0 rg'};
@@ -128,7 +128,7 @@ function svgLayered(){const D=shapes();if(!D){toast('パーツがありません
     if(S.cut.length){o.CUT.push(`<path data-name="${id}" d="M${S.cut.map(P_).join('L')}Z"/>`);o.SEW.push(`<path data-name="${id}" d="${d}"/>`)}else o.CUT.push(`<path data-name="${id}" d="${d}"/>`);
     for(const [a,b] of S.lines)o.INTERNAL.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}"/>`);
     for(const [a,b] of S.notches)o.NOTCH.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}"/>`);
-    {const [a,b]=S.grain;o.GRAIN.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" ${S.P.nap==='nade'?'':'marker-start="url(#ar)"'} ${S.P.nap==='gyaku'?'':'marker-end="url(#ar)"'}/>`)}
+    if(S.grain){const [a,b]=S.grain;o.GRAIN.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" ${S.P.nap==='nade'?'':'marker-start="url(#ar)"'} ${S.P.nap==='gyaku'?'':'marker-end="url(#ar)"'}/>`)}
     for(const F of S.folds){const m=F[Math.floor(F.length/2)];o.FOLD.push(`<polyline points="${F.map(p=>f(p.x)+','+f(p.y)).join(' ')}"/><text x="${f(m.x)}" y="${f(m.y)}" font-size="1.1" stroke="none" fill="#000">わ</text>`)}
     o.MARK.push(PS.marks.svgOut(S.marks));
     o.TEXT.push(`<text x="${f(S.name.x)}" y="${f(S.name.y)}" font-size="${f(S.name.h)}">${esc(S.name.s)}</text><text x="${f(S.sub.x)}" y="${f(S.sub.y)}" font-size="${f(S.name.h*.6)}">${esc(S.sub.s)}</text>`)}
@@ -355,7 +355,7 @@ function linkSVG(){const st=X().app.st,g=G(),ps=(st.pieces||[]).filter(P=>!P.hid
     for(const l of P.lines||[]){const a=T(l.a),c=T(l.b);L.INTERNAL.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(c.x)}" y2="${f(c.y)}"/>`)}
     const SP=(P.sa>0||Object.keys(P.saE||{}).length)?g.saPoly(P).map(T):[];if(SP.length)L.SA.push(`<path d="M${SP.map(P_).join('L')}Z"/>`);
     for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const Lq=Math.max(.7,P.sa||0),a=T(q),c=T({x:q.x+q.nx*Lq,y:q.y+q.ny*Lq});L.NOTCH.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(c.x)}" y2="${f(c.y)}"/>`)}}
-    const [ga,gb]=g.grainSeg(P).map(T);L.GRAIN.push(`<line x1="${f(ga.x)}" y1="${f(ga.y)}" x2="${f(gb.x)}" y2="${f(gb.y)}"/>`);
+    const [ga,gb]=g.grainSeg(P).map(T);if(g.grainOn(P))L.GRAIN.push(`<line x1="${f(ga.x)}" y1="${f(ga.y)}" x2="${f(gb.x)}" y2="${f(gb.y)}"/>`);
     L.TEXT.push(`<text x="${f(b.cx)}" y="${f(b.cy-b.h*.08)}" font-size="1.4">${esc(P.name)}</text>`)}
   const m=3;x0-=m;y0-=m;x1+=m;y1+=m;const W=x1-x0,H=y1-y0;
   const st2={PATTERN:'fill="none" stroke="#000" stroke-width="0.03"',INTERNAL:'fill="none" stroke="#0a5ad0" stroke-width="0.02" stroke-dasharray="0.4 0.2"',SA:'fill="none" stroke="#999" stroke-width="0.02" stroke-dasharray="0.3 0.2"',NOTCH:'stroke="#d01a1a" stroke-width="0.03"',GRAIN:'stroke="#555" stroke-width="0.02"',TEXT:'fill="#000" text-anchor="middle" font-family="Hiragino Sans, Kozuka Gothic Pr6N, sans-serif"'};

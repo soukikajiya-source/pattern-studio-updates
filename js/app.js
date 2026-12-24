@@ -826,7 +826,7 @@ function onPanel(e,final){
     t.value=app.body[kk];
     if(kk==='skin'){skinMat();scheduleBody()}else if(kk==='hairColor'){hairColorSet()}else if(PK.includes(kk)&&!app.opt.poseKeep&&previewBody()){scheduleBody()}else scheduleBody();return}
   if(k.startsWith('m.')){if(!final)return;app.sim[k.slice(2)]=v;store.set('sim',app.sim);scheduleRebuild(false);return}
-  if(t.type==='range'&&!final){const P=piece(app.sel.p);if(P&&(k==='grain'||k==='sa')){P[k]=v;E.render()}return}
+  if(t.type==='range'&&!final){const P=piece(app.sel.p);if(P&&(k==='grain'||k==='sa')){P[k]=v;if(k==='grain')P.gs=1;E.render()}return}
   const s=app.sel,P=piece(s.p);
   if(k.startsWith('gr.')){app.apply(()=>{const gr=app.st.grading,kk=k.slice(3);if(kk==='sizes'){const z=String(v).split(/[\s,、]+/).filter(Boolean);if(!z.length)return false;gr.sizes=[...new Set(z)];if(!gr.sizes.includes(gr.base))gr.base=gr.sizes[0];if(!gr.sizes.includes(gr.active))gr.active=gr.base}else gr[kk]=v;return true});return}
   if(k.startsWith('g.')){const [,z,ax]=k.split('.'),P2=piece(s.p),p=P2&&P2.pts[s.i];if(p)app.apply(()=>{p.g=p.g||{};p.g[z]=p.g[z]||{x:0,y:0};p.g[z][ax]=v;return true});return}
@@ -890,7 +890,7 @@ function onPanel(e,final){
     if(k==='edge.bulge')return G.setBulge(P,s.i,+v);
     if(k==='edge.off'){if(!v)return false;return G.segOffset(P,s.i,+v)}
     if(k==='edge.div'){app.opt.segDiv=Math.max(2,Math.min(50,Math.round(+v)||2));return false}
-    /* 外観（生地・柄・色など）は選んでいるパーツ全部に入れる（範囲選択した全部に柄が入る） */if(['fabric','print','color','texCm','nrmCm','nrmK','grain','backColor','prS','prA','gloss','op3'].includes(k)){for(const Q of selIds().map(piece).filter(Boolean))Q[k]=v;return true}
+    /* 外観（生地・柄・色など）は選んでいるパーツ全部に入れる（範囲選択した全部に柄が入る） */if(['fabric','print','color','texCm','nrmCm','nrmK','grain','backColor','prS','prA','gloss','op3'].includes(k)){for(const Q of selIds().map(piece).filter(Boolean)){Q[k]=v;if(k==='grain')Q.gs=1}return true}
     if(k!=='name'){for(const Q of selIds().map(piece).filter(Boolean))Q[k]=v;return true}
     P[k]=v;return true});
   if(k==='color'||k==='print'||k==='grain'||k==='fabric'||k==='texCm'||k==='nrmCm'||k==='nrmK'||k==='prS'||k==='prA'||k==='gloss'||k==='op3')refreshMats();
@@ -1626,7 +1626,7 @@ function run(line){const a=line.trim().split(/\s+/),c=(a[0]||'').toLowerCase(),n
     case'del':case'delete':{if(!app.sel.type)throw '先に選択してください';delSel();return'削除しました'}
     case'len':case'length':{const s=app.sel;if(s.type!=='edge')throw 'ダイレクト選択で辺を選んでください';const v=n[0];if(!(v>0))throw '使い方：len 長さ';const p=piece(s.p),m=p.pts.length,A=p.pts[s.i],B=p.pts[(s.i+1)%m],L=G.polyLen([...G.segPts(p.pts,s.i),B])||1;app.apply(()=>{B.x=A.x+(B.x-A.x)*v/L;B.y=A.y+(B.y-A.y)*v/L;return true});return`辺の長さ ${v} cm`}
     case'sa':{const p=need();if(!(n[0]>=0))throw '使い方：sa 縫い代cm';app.apply(()=>{p.sa=n[0];return true});return`縫い代 ${n[0]} cm`}
-    case'grain':{const p=need();app.apply(()=>{p.grain=n[0]||0;return true});refreshMats();return`地の目 ${n[0]||0}°`}
+    case'grain':{const p=need();app.apply(()=>{p.grain=n[0]||0;p.gs=1;return true});refreshMats();return`地の目 ${n[0]||0}°`}
     case'name':{const p=need(),nm=a.slice(1).join(' ');if(!nm)throw '使い方：name 名前';app.apply(()=>{p.name=nm;return true});return`名前を「${nm}」に`}
     case'fabric':{const p=need(),f=(a[1]||'').toLowerCase();if(!C.FAB[f])throw '生地：'+Object.keys(C.FAB).join(' ');app.apply(()=>{p.fabric=f;return true});refreshMats();return`生地：${C.FAB[f].name}`}
     case'dart':{if(n[0]>0)app.opt.dartW=n[0];if(n[1]>0)app.opt.dartD=n[1];store.set('opt',app.opt);setTool('dart');return`ダーツ 幅${app.opt.dartW} 長さ${app.opt.dartD} cm：辺をクリック`}
@@ -2846,7 +2846,7 @@ function svgString(){const GR=app.st.grading,ps=GR?app.st.pieces.map(P=>G.graded
     if(GR&&app.opt.nest){const src=app.st.pieces.find(Q=>Q.id===P.id);GR.sizes.forEach(z=>{if(z===GR.active)return;const Q=G.graded(src,z);if(Q!==src||z===GR.base)s+=`<path d="${E.pathD(Q.pts.map(p=>({...p,x:p.x+tx,y:p.y+ty})),true)}" fill="none" stroke="#888" stroke-width="0.02"/>`})}
     for(const L of P.lines||[])if(!L.mk)s+=`<line x1="${f(L.a.x+tx)}\" y1="${f(L.a.y+ty)}" x2="${f(L.b.x+tx)}" y2="${f(L.b.y+ty)}" stroke="#000" stroke-width="0.03" stroke-dasharray="0.4 0.2"/>`;
     const [gA,gB]=G.grainSeg(P,b).map(p=>({x:p.x+tx,y:p.y+ty})),gd={x:(gB.x-gA.x)/(G.dist(gA,gB)||1),y:(gB.y-gA.y)/(G.dist(gA,gB)||1)},gh=(p,k)=>`M${f(p.x-k*gd.x*.8-gd.y*.35)} ${f(p.y-k*gd.y*.8+gd.x*.35)}L${f(p.x)} ${f(p.y)}L${f(p.x-k*gd.x*.8+gd.y*.35)} ${f(p.y-k*gd.y*.8-gd.x*.35)}`;
-    s+=`<path d="M${f(gA.x)} ${f(gA.y)}L${f(gB.x)} ${f(gB.y)}${P.nap==='gyaku'?'':gh(gB,1)}${P.nap==='nade'?'':gh(gA,-1)}" fill="none" stroke="#000" stroke-width="0.05"/><text x="${f(b.cx+tx)}" y="${f(b.cy+ty-b.h*.08)}" font-size="2" text-anchor="middle" font-family="sans-serif">${esc(P.name)}</text>`}
+    s+=(G.grainOn(P)?`<path d="M${f(gA.x)} ${f(gA.y)}L${f(gB.x)} ${f(gB.y)}${P.nap==='gyaku'?'':gh(gB,1)}${P.nap==='nade'?'':gh(gA,-1)}" fill="none" stroke="#000" stroke-width="0.05"/>`:'')+`<text x="${f(b.cx+tx)}" y="${f(b.cy+ty-b.h*.08)}" font-size="2" text-anchor="middle" font-family="sans-serif">${esc(P.name)}</text>`}
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}cm" height="${f(H)}cm" viewBox="0 0 ${f(W)} ${f(H)}">${s}</svg>`}
 app.svgString=svgString;
 /* 型紙を画像（PNG・JPG）で書き出す：実寸の SVG を 150dpi で描いて保存 */

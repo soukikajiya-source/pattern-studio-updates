@@ -28,7 +28,7 @@ function dxf(o){o=o||{};const ps=pieces();if(!ps.length){toast('パーツがあ�
     for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);line(T(q),T({x:q.x+q.nx*L,y:q.y+q.ny*L}),'NOTCH')}}
     for(const L of P.lines||[])if(!L.mk)line(T(L.a),T(L.b),'INTERNAL');
     for(const B of P.buttons||[]){const c=T(B);line({x:c.x-.3,y:c.y},{x:c.x+.3,y:c.y},'DRILL');line({x:c.x,y:c.y-.3},{x:c.x,y:c.y+.3},'DRILL')}
-    {const [ga,gb]=g.grainSeg(P).map(T);line(ga,gb,'GRAIN')}PS.marks.dxfOut(PS.marks.exp(P,X.app.st,T),{line:(a,c)=>line(a,c,'MARK'),poly:(q,c)=>poly(q,'MARK',c),text:(p,h,s)=>text(p,h,s,'MARK')});
+    {const [ga,gb]=g.grainSeg(P).map(T);if(g.grainOn(P))line(ga,gb,'GRAIN')}PS.marks.dxfOut(PS.marks.exp(P,X.app.st,T),{line:(a,c)=>line(a,c,'MARK'),poly:(q,c)=>poly(q,'MARK',c),text:(p,h,s)=>text(p,h,s,'MARK')});
     text({x:b.cx,y:b.cy-b.h*.08},1.5,P.name,'TEXT');text({x:b.cx,y:b.cy-b.h*.08+2.2},1,`${(C().FAB[P.fabric]||{}).name||''}　${PS.ai&&PS.ai.labelOf?PS.ai.labelOf(P0,b):''}`,'TEXT')}
   w(0,'ENDSEC');w(0,'EOF');download(out.join('\r\n'),fname('dxf'),'application/dxf')}
 
@@ -50,7 +50,7 @@ function dxfAAMA(o){o=o||{};const ps=pieces();if(!ps.length){toast('パーツが
     for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);line(T(q),T({x:q.x+q.nx*L,y:q.y+q.ny*L}),4)}}
     for(const L of P.lines||[])if(!L.mk)line(T(L.a),T(L.b),8);
     for(const B of P.buttons||[])pt(T(B),13);
-    {const [ga,gb]=g.grainSeg(P).map(T);line(ga,gb,7)}PS.marks.dxfOut(PS.marks.exp(P,X.app.st,T),{line:(a,c)=>line(a,c,8),poly:(q,c)=>poly(q,8,c),text:(p,h,s)=>text(p,s,8,h)});
+    {const [ga,gb]=g.grainSeg(P).map(T);if(g.grainOn(P))line(ga,gb,7)}PS.marks.dxfOut(PS.marks.exp(P,X.app.st,T),{line:(a,c)=>line(a,c,8),poly:(q,c)=>poly(q,8,c),text:(p,h,s)=>text(p,s,8,h)});
     const tl={x:b.cx-b.w*.3,y:b.cy-b.h*.2};[`Piece Name: ${P.name||'P'+(k+1)}`,`Size: ${size}`,`Quantity: ${qty(P)}`,`Material: ${(C().FAB[P.fabric]||{}).name||P.fabric||''}`,`Category: ${P.cutM||'main'}`].forEach((t,i)=>text({x:tl.x,y:tl.y+i*1.6},t,1));
     w(0,'ENDBLK');w(8,0)});
   w(0,'ENDSEC');w(0,'SECTION');w(2,'ENTITIES');
