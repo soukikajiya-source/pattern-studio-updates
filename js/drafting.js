@@ -251,16 +251,19 @@ let JN=null,JN2=null;
 function jnFind(q){const s=pjFind(q,{noGuide:true});if(!s)return null;const P=pjPc(s.p);if(pjLk(P)||s.t==='l'&&pjLk(pjLine(P,s.l)))return{no:'ロックされています'};
   const nr=(a,b)=>Math.hypot(a.x-q.x,a.y-q.y)<=Math.hypot(b.x-q.x,b.y-q.y)?0:1;
   if(s.t==='l'){const L=pjLine(P,s.l),e=lnEnds(pjGrp(P,L));if(!e)return{no:'閉じた線には端がないので、つなげません'};const w=e.map(p=>W(P,p)),k=nr(w[0],w[1]);return{t:'e',p:P.id,l:e[k].L.id,k:e[k].k,x:w[k].x,y:w[k].y}}
-  if(P.kind==='line'){if(!P.open)return{no:'閉じた線には端がないので、つなげません'};const n=P.pts.length-1,k=nr(W(P,P.pts[0]),W(P,P.pts[n])),w=W(P,P.pts[k?n:0]);return{t:'e',p:P.id,i:k?n:0,x:w.x,y:w.y}}
-  if(P.open)return{no:'開いたパーツの辺はつなげません'};return s}
+  if(P.kind==='line'&&P.open){const n=P.pts.length-1,k=nr(W(P,P.pts[0]),W(P,P.pts[n])),w=W(P,P.pts[k?n:0]);return{t:'e',p:P.id,i:k?n:0,x:w.x,y:w.y,ids:s.ids}}
+  /* 閉じた線・開いたパーツも、辺どうしでつなげる（開いた所は joinSides が閉じる） */if(P.pts.length<3)return{no:'まっすぐな線1本は辺どうしでつなげません'};return s}
 const jnOk=s=>!!s&&(s.t==='p'?pjOk(s):!!pjPc(s.p)&&(s.l?!!pjLine(pjPc(s.p),s.l):s.i<pjPc(s.p).pts.length));
-function jnClick(q){const A=app();if(JN&&!jnOk(JN)){JN=null;JN2=null}if(JN2&&!jnOk(JN2))JN2=null;const s=jnFind(q);if(!s||s.no){A.hint(s?s.no:JN?'相手の線（または辺）をクリックしてください（Esc でやめる）':'連結：つなぎたい線、またはパーツの辺をクリックしてください');return true}
+function jnClick(q){const A=app();if(JN&&!jnOk(JN)){JN=null;JN2=null}if(JN2&&!jnOk(JN2))JN2=null;let s=jnFind(q);if(!s||s.no){A.hint(s?s.no:JN?'相手の線（または辺）をクリックしてください（Esc でやめる）':'連結：つなぎたい線、またはパーツの辺をクリックしてください');return true}
   if(!JN){JN=s;A.hint(s.t==='e'?'線の端を選びました。つなぐ相手の線をクリック（同じ線の反対の端をクリックすると閉じます）':`「${pjPc(s.p).name}」の辺を選びました。つなぐ相手のパーツの辺をクリック（同じパーツの辺をクリックで足す → Enter で決定）`);return true}
+  /* 片方が開いた線で、もう片方がパーツの辺なら、線の方もクリックした辺としてつなぐ */const asE=x=>x.t==='e'&&!x.l&&pjPc(x.p).pts.length>2?{t:'p',p:x.p,ids:x.ids.slice()}:x;if(s.t!==JN.t){JN=asE(JN);s=asE(s)}
   if(s.t!==JN.t){A.hint('線は線と、パーツの辺はパーツの辺とつなげます（Esc で選び直し）');return true}
   if(s.t==='e')return jnEnds(JN,s);
   if(!JN.ok){if(s.p===JN.p){pjToggle(JN,s.ids[0]);A.hint(`辺 ${JN.ids.length} 本を選んでいます。Enter で決定`);return true}JN2=s;return jnEdges()}
   if(s.p===JN.p){A.hint('相手は別のパーツの辺をクリックしてください');return true}
   if(JN2&&JN2.p===s.p)pjToggle(JN2,s.ids[0]);else JN2=s;A.hint(`相手の辺 ${JN2.ids.length} 本。Enter でつなぐ（Esc でやめる）`);return true}
+/* 選んである辺を1本目として始める（⌘J から） */
+function jnStart(p,i){const P=pjPc(p);if(!P||pjLk(P)||P.pts.length<3)return false;lastTool='joinT';JN={t:'p',p,ids:[i]};JN2=null;app().hint(`「${P.name}」の辺を選びました。つなぐ相手のパーツの辺をクリック（Esc でやめる）`);I().render();return true}
 function jnEdges(){const A=app(),sd=s=>{const P=pjPc(s.p),n=P.pts.length,[a,b]=pjRun(s.ids,n);if((b-a+n)%n+1!==s.ids.length||s.ids.length>=n)return null;return{p:P.id,from:P.pts[a].id,to:P.pts[(b+1)%n].id}},a=sd(JN),b=sd(JN2);
   if(!a||!b){(b?JN:JN2).ids.splice(1);JN.ok=false;JN2=null;A.hint('続いた辺だけをまとめて選んでください（離れた辺はいっしょにつなげません）');return true}
   JN=null;JN2=null;if(!A.joinSides(a,b))A.hint('この2つの辺はつなげませんでした');return true}
@@ -281,5 +284,5 @@ function jnKey(e){if(e.key==='Escape'&&JN){JN=null;JN2=null;I().render();app().h
   if(e.key==='Enter'&&JN&&JN.t==='p'&&jnOk(JN)&&!e.target.matches('input,textarea,select')){e.preventDefault();if(!JN.ok){JN.ok=true;app().hint('次に相手のパーツの辺をクリック（続けてクリックで足す）→ Enter でつなぐ')}else if(jnOk(JN2))jnEdges();I().render();return true}return false}
 function jnSvg(c){const dot=(s,col)=>{const u=c.u;return`<circle cx="${s.x}" cy="${s.y}" r="${8*u}" fill="${col}" fill-opacity=".3" pointer-events="none"/><circle cx="${s.x}" cy="${s.y}" r="${4*u}" fill="${col}" pointer-events="none"/>`},mk=(s,col,thin)=>s.t==='p'?pjHi(c,s,col,thin):dot(s,col);let s='';
   if(hov&&hov.k==='jn'&&jnOk(hov.s))s+=mk(hov.s,JN?'#7dde6b':'#ffb84d',1);if(jnOk(JN)){s+=mk(JN,'#ffb84d');if(JN.t==='e'&&hov&&hov.k==='jn'&&hov.s.t==='e'&&jnOk(hov.s))s+=`<line x1="${JN.x}" y1="${JN.y}" x2="${hov.s.x}" y2="${hov.s.y}" stroke="#7dde6b" stroke-width="${c.sw(1.5)}" stroke-dasharray="${c.sw(4)} ${c.sw(3)}" pointer-events="none"/>`}if(jnOk(JN2))s+=mk(JN2,'#7dde6b');return s}
-PS.draft={TOOLS,down,move,up,key,svg,notchSvg,NK,fillet,filletDlg,renumber,HINT,labGeo,dimGeo,reset:()=>{D=null;hov=null;pnumN=1;PJ=PJ2=PJdone=JN=JN2=null},pjBack:()=>pjBack(),pjHas:()=>!!PJdone,jnClick:q=>jnClick(q),findSeg:(q,o)=>findSeg(q,o)};
+PS.draft={TOOLS,down,move,up,key,svg,notchSvg,NK,fillet,filletDlg,renumber,HINT,labGeo,dimGeo,reset:()=>{D=null;hov=null;pnumN=1;PJ=PJ2=PJdone=JN=JN2=null},pjBack:()=>pjBack(),pjHas:()=>!!PJdone,jnClick:q=>jnClick(q),jnStart:(p,i)=>jnStart(p,i),findSeg:(q,o)=>findSeg(q,o)};
 })();

@@ -1,7 +1,7 @@
 {
- "version": "0.14.33",
+ "version": "0.14.34",
  "minShell": "0.5.0",
- "notes": "身頃原型に「基本（袖ぐりダーツ・基本袖）」を追加、縫い代の角を直角・折り返しにまとめて整えられるようにしました",
+ "notes": "連結ツールをツールバーに出し、離れたパーツや開いたパーツも辺をクリックするだけで連結できるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "88fd806a4a71ae56d33e3fd78587b033b52ab765ce75764872992c9cd57da79a"
+   "sha256": "c379c9c1e75ed9fa558eb5d723082e58a1b42a259a2106ebe623729e65a2c1bc"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "11dc1b65b2bc4d7ee3148b36387189498ead94b66d04af5387c097b5cce43a8e"
+   "sha256": "db64b907b26e0a5d7e85434dac8733e82e0ab9c71d7557301044ad7f3cf7e466"
   },
   {
    "path": "js/cloth.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "da68c9989cc5e0e1a8751ee1aca42e2cabb6769cceba3d9bad64d5dd9fbebf58"
+   "sha256": "a77d4e1dc7eec3bdaa85530b4f68218dc4095fc401965824031992b3c348948c"
   },
   {
    "path": "js/editor2d.js",
