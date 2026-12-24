@@ -1,7 +1,7 @@
 {
- "version": "0.14.35",
+ "version": "0.14.36",
  "minShell": "0.5.0",
- "notes": "角の点でハンドルを片方だけ動かせるように、ハンドルを片方だけ消せるように（⌥クリック・右クリック）しました",
+ "notes": "地の目線を本の記号と同じ「太い実線＋両端が開いた矢印」に直しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,15 +21,15 @@
   },
   {
    "path": "index.html",
-   "sha256": "025be253e52aac64d228bbea6541dc36e8bccfbfb77b6d66cbd0b5e90d2a32a9"
+   "sha256": "358532c846f1d86b6e71df7f0f1bdadc1a616ee88d3d0c02c48711ca49822150"
   },
   {
    "path": "js/ai.js",
-   "sha256": "d6da98e2979d1f41eb8cc2e76a607de3d9091b868eb043c4d58ac0b27048c4ad"
+   "sha256": "0c4020ee16e4c45d5cd552d28230465e80a4664f5cb25c47b95fc4463ea6ea05"
   },
   {
    "path": "js/app.js",
-   "sha256": "9681a9e8656f906ee20e63a17d2a7e07ab6aaad0bf750d19798a40b0c0394eac"
+   "sha256": "f9415b46e6a41a1b423a5c0d5e2650e3b73839aa2ec87761c5bab5c92716c793"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "07103423e84715d9e645cfbce942db3c60c94bf96264890bf25f600572f3cbdf"
+   "sha256": "760da93ac207b1dc23af377e75d34a9d40534cff1b2040e032d32e2ddfb147ab"
   },
   {
    "path": "js/cloth.js",
@@ -81,11 +81,11 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "606ecc80501de29d6dc5da4e5cb21075abae44b4f842623ffa3f524636b6d38a"
+   "sha256": "9c0b5894b9bae8d8a327c6f809b166f8a141374313a7580ddf8c86d4a5dec5b7"
   },
   {
    "path": "js/filecollab.js",
-   "sha256": "1f98b6c01b53962fc1a6958d9a899157af1ab636251021c2aa9d3f1c46f2cfe5"
+   "sha256": "4e6e6672196050448b66b3cc550499e67a54648fb789e6339257842d244ed801"
   },
   {
    "path": "js/fit.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/marks.js",
-   "sha256": "160892a66db41c0b90d65970f0c78b8bc00f8e6bb0ec1306a3ba75ee14be7c70"
+   "sha256": "aa2c56eea5db43027c4208867163a9027c0243591f07eff6a78fceb467a425f4"
   },
   {
    "path": "js/menu.js",
@@ -169,7 +169,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "3329c66e4345d6d754cea8046599ab0f8803a0a2edcb79f6ea4997565cf844b8"
+   "sha256": "60e21e5d78f6f5e7c26d43cdc5ddb1eb579ead412647c4bc1aa3b2d9d519da2c"
   },
   {
    "path": "js/rbhead.js",

@@ -37,8 +37,17 @@ const cen=P=>{let x=0,y=0;for(const p of P.pts){x+=p.x;y+=p.y}const n=P.pts.leng
 /* 斜めの地の目の線は、自分で決めた時（地の目ツールで引いた・プロパティやコマンドで角度を入れた）だけ出す。
    パーツを回しただけで斜めになった物には出さず、3Dの布もバイアスとして扱わない */
 G.grainOn=P=>!!(P.gl||P.gs)||Math.abs(P.grain%90||0)<.5||Math.abs(P.grain%90||0)>89.5;
-G.grainSeg=(P,b)=>{b=b||G.bbox(G.flat(P.pts));const D=down(P);let c={x:b.cx,y:b.cy+b.h*.12},l=Math.min(b.h*.5,30);
-  if(P.gl){c=add(add(cen(P),D,P.gl.u),perp(D),P.gl.s);l=P.gl.l}return[add(c,D,-l/2),add(c,D,l/2)]};
+G.grainSeg=(P,b)=>{const D=down(P),seg=(c,l)=>[add(c,D,-l/2),add(c,D,l/2)];if(P.gl)return seg(add(add(cen(P),D,P.gl.u),perp(D),P.gl.s),P.gl.l);
+  /* 場所を決めていない時：パーツ名に重ならないよう中心から横（横地なら下）へずらす。線が端に寄りすぎる形なら反対側、それもだめなら名前の下（前中心などの線と重ならないよう、真ん中から少し横） */
+  const F=G.flat(P.pts);b=b||G.bbox(F);const l=Math.min((Math.abs(D.x)*b.w+Math.abs(D.y)*b.h)*.5,30),N=perp(D),sg=N.x+N.y<0?-1:1,o=(Math.abs(N.x)*b.w+Math.abs(N.y)*b.h)*.3,mid={x:b.cx,y:b.cy};
+  for(const k of [sg,-sg]){const S=seg(add(mid,N,o*k),l);if([0,.25,.5,.75,1].every(t=>{const q=mix(S[0],S[1],t);return[-.27,0,.27].every(m=>{const w=add(q,N,o*m);return G.inside(F,w.x,w.y)})}))return S}
+  return Math.abs(D.y)>.7?seg({x:b.cx+b.w*.08,y:b.cy+b.h*.05+l*.4},l*.8):seg({x:b.cx,y:b.cy+b.h*.12},l)};
+
+/* 布目線の形（文化式）：太い実線の両端に、開いた矢じり。なで毛は下だけ・逆毛は上だけ。
+   線の列 [軸, 矢じり…] を返し、2D の表示・SVG・PDF・DXF・プロッターが同じ物を使う。min：矢じりの長さの下限（画面で小さくなりすぎない用） */
+const grainPts=(a,b,nap,min)=>{const l=G.dist(a,b);if(l<1e-6)return[];const v=unit(sub(b,a)),n=perp(v),h=Math.min(l*.3,Math.max(min||0,.8,Math.min(1.6,l*.06)));
+  const head=(t,d)=>[add(add(t,d,-h),n,h*.36),t,add(add(t,d,-h),n,-h*.36)],R=[[a,b]];if(nap!=='gyaku')R.push(head(b,v));if(nap!=='nade')R.push(head(a,{x:-v.x,y:-v.y}));return R};
+G.grainMark=(P,o)=>{if(!G.grainOn(P))return[];const[a,b]=G.grainSeg(P,o&&o.b);return grainPts(a,b,P.nap,o&&o.min)};
 
 /* タック・プリーツの倒す向き：+1＝2本目の線の側・-1＝1本目の側・0＝倒さない。
    前の版のプリーツは rev に向きが入っていた（縫う向きではない） */
@@ -120,7 +129,8 @@ function prims(P,st,o){o=o||{};const k=o.k||1,out=[];if(!P.pts)return out;
   for(const B of P.buttons||[])buttonMark(out,B);
   if(!P.open&&opt().mkSq!==false)rightMarks(out,P,skip,k);
   /* 毛並みの文字（矢印の線は地の目の線として別に描く） */
-  {const g=G.grainSeg(P),t=P.nap==='nade'?'なで毛':P.nap==='gyaku'?'逆毛':'';if(t&&P.pts.length>2&&G.grainOn(P))label(out,t,g[0],g[1],.5,.8*k)}
+  {const g=G.grainSeg(P),t=P.nap==='nade'?'なで毛':P.nap==='gyaku'?'逆毛':'';if(t&&P.pts.length>2&&G.grainOn(P)){const T=unit(sub(g[1],g[0])),h=.8*k,r0=ang(T);if(Math.abs(r0)<45)label(out,t,g[0],g[1],.5,h);
+    /* たてに近い線では、本と同じく線の左に1文字ずつたて書き */else{const r=r0>0?r0-90:r0+90,d={x:-Math.sin(r*RAD),y:Math.cos(r*RAD)},m=add(mix(g[0],g[1],g[1].y>g[0].y?.7:.3),{x:-Math.cos(r*RAD),y:-Math.sin(r*RAD)},h*.95);[...t].forEach((c,i)=>text(out,c,add(m,d,(i-(t.length-1)/2)*h*1.05),h,r))}}}
   return out}
 
 /* ---------- 描く（2D・SVG・DXF） ---------- */
@@ -174,7 +184,8 @@ function up(){if(!D)return false;const app=A(),{P,tool,a,b}=D;D=null;const la=lo
   app.apply(()=>{const L=newLine(P,k,p[0],p[1]);app.select({type:'line',p:P.id,l:L.id});return true});
   app.hint(`${K.n}を入れました${k==='open'?'・右のパネルの「前を開く」で、この線で左右に切り分けて3Dでも開きます':k==='cf'||k==='cb'?'・3Dではこの線を体の中心に合わせます':''}`);return true}
 function key(e){if(e.key==='Escape'&&D){D=null;I().render();return true}return false}
-function overlay(c){const t=A().tool;let s='';if(D&&(t==='mkl'||t==='grainT')&&!(t==='mkl'&&LINES[lineK()].pt))s+=`<line class="prev" x1="${D.a.x}" y1="${D.a.y}" x2="${D.b.x}" y2="${D.b.y}" stroke-width="${c.sw(1.8)}"/>`;
+function overlay(c){const t=A().tool;let s='';if(D&&t==='grainT'){const k=grainK(),r=k==='gyaku';for(const L of grainPts(r?D.b:D.a,r?D.a:D.b,k,12*c.u))s+=`<polyline class="prev" points="${L.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke-width="${c.sw(1.8)}"/>`}
+  if(D&&t==='mkl'&&!LINES[lineK()].pt)s+=`<line class="prev" x1="${D.a.x}" y1="${D.a.y}" x2="${D.b.x}" y2="${D.b.y}" stroke-width="${c.sw(1.8)}"/>`;
   if(hov&&t==='mke'&&A().st.pieces.includes(hov.P)&&hov.i<hov.P.pts.length)s+=`<polyline class="dhl" points="${edgePts(hov.P,hov.i).map(p=>(p.x+hov.P.ox)+','+(p.y+hov.P.oy)).join(' ')}" fill="none" stroke-width="${c.sw(3)}"/>`;return s}
 /* 作図ツールの入口に足す（editor2d は PS.draft だけを呼ぶ） */
 {const d=PS.draft,o={...d};d.down=(e,q,h,t)=>down2(e,q,h,t)||o.down(e,q,h,t);d.move=(e,q)=>move(e,q)||o.move(e,q);d.up=(e,q)=>up()||o.up(e,q);d.key=e=>key(e)||o.key(e);d.svg=c=>o.svg(c)+overlay(c);Object.assign(d.HINT,HINT)}
