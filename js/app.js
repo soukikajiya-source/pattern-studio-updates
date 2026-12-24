@@ -2957,7 +2957,8 @@ applyLayout();
 
 /* ---------- ページ（服の編集 ⇔ アバター編集） ---------- */
 let page='work';
-function route(){const home=location.hash==='#home';document.body.classList.toggle('isHome',home);$('#pg-home').classList.toggle('on',home);if(home){page='home';['pg-work','pg-avatar','pg-settings','pg-spec'].forEach(i=>$('#'+i).classList.remove('on'));['nWork','nAvatar','nSet','nSpec'].forEach(i=>$('#'+i)&&$('#'+i).classList.remove('on'));saveRecent();app.homePanel();return}
+function route(){const home=location.hash==='#home';document.body.classList.toggle('isHome',home);$('#pg-home').classList.toggle('on',home);if(home){page='home';['pg-work','pg-avatar','pg-settings','pg-spec','pg-marker'].forEach(i=>$('#'+i).classList.remove('on'));['nWork','nAvatar','nSet','nSpec','nMarker'].forEach(i=>$('#'+i)&&$('#'+i).classList.remove('on'));saveRecent();app.homePanel();return}
+  const mkp=location.hash==='#marker';$('#pg-marker').classList.toggle('on',mkp);$('#nMarker').classList.toggle('on',mkp);if(mkp){page='marker';['pg-work','pg-avatar','pg-settings','pg-spec'].forEach(i=>$('#'+i).classList.remove('on'));['nWork','nAvatar','nSet','nSpec'].forEach(i=>$('#'+i).classList.remove('on'));PS.marker&&PS.marker.open();return}
   const spc=location.hash==='#spec';document.getElementById('pg-spec')?.classList.toggle('on',spc);document.getElementById('nSpec')?.classList.toggle('on',spc);if(spc){page='spec';['pg-work','pg-avatar','pg-settings'].forEach(i=>$('#'+i).classList.remove('on'));['nWork','nAvatar','nSet'].forEach(i=>$('#'+i).classList.remove('on'));PS.spec&&PS.spec.open();return}
   const set=location.hash==='#settings';if(set){page='settings';['pg-work','pg-avatar'].forEach(i=>$('#'+i).classList.remove('on'));$('#pg-settings').classList.add('on');$('#nWork').classList.remove('on');$('#nAvatar').classList.remove('on');$('#nSet').classList.add('on');app.setPanel();return}
   $('#pg-settings').classList.remove('on');$('#nSet').classList.remove('on');

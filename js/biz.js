@@ -48,7 +48,7 @@ function autoTrims(){const st=A().st,g=PS.G,out={};const BK={button:'ボタン',
   const L=Object.entries(out).map(([n,q])=>({n,q,p:0}));L.push({n:'ミシン糸',q:1,p:0},{n:'ネーム・品質表示',q:1,p:0});return L}
 function costDlg(){const a=A();if(!a||!a.st.pieces.length){T('パーツがありません');return}const D=doc(),C=JSON.parse(JSON.stringify(D.cost||{}));const FAB=(PS.cloth&&PS.cloth.FAB)||{};
   C.fab=C.fab||{};C.trims=C.trims||autoTrims();C.proc=C.proc||autoProc();C.rate=C.rate??40;C.markup=C.markup??2.8;C.loss=C.loss??5;const gr=a.st.grading,sizes=gr&&gr.sizes&&gr.sizes.length?gr.sizes.map(s=>typeof s==='string'?s:s.name):['F'];C.qty=C.qty||{};for(const s of sizes)if(C.qty[s]==null)C.qty[s]=s==='F'?1:0;
-  const width=a.opt.fabW||110,mk=(PS.pro&&PS.pro.marker(width,{gap:a.opt.fabGap??.5}))||[];
+  const width=PS.marker.width(110),mk=(PS.pro&&PS.pro.marker(width,{gap:a.opt.fabGap??.5}))||[];
   const d=document.createElement('div');d.className='prowrap';document.body.appendChild(d);
   const calc=()=>{const fabs=mk.filter(m=>!m.err).map(m=>{const f=C.fab[m.fab]||(C.fab[m.fab]={price:0});const per=m.len/100*(1+C.loss/100);return{key:m.fab,name:m.name,per,price:+f.price||0,sub:per*(+f.price||0)}});
     const fab=fabs.reduce((t,o)=>t+o.sub,0),trim=C.trims.reduce((t,o)=>t+(+o.q||0)*(+o.p||0),0),min=C.proc.reduce((t,o)=>t+(+o.m||0),0),labor=min*(+C.rate||0),one=fab+trim+labor,qty=sizes.reduce((t,s)=>t+(+C.qty[s]||0),0);return{fabs,fab,trim,min,labor,one,qty,total:one*qty,retail:one*(+C.markup||0)}};

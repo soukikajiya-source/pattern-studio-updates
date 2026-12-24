@@ -1,5 +1,5 @@
 {
- "version": "0.14.29",
+ "version": "0.14.30",
  "minShell": "0.5.0",
  "notes": "⌘・⌥・⇧の動きをイラレにそろえました（⌘で一時的に選択ツール、⌘Spaceで拡大、⌘Dの繰り返し、⌘L など）",
  "files": [
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "56038d97dac6c75adce9fe2e5fb767b2e42c914f57fb874b3611b713dba45277"
+   "sha256": "8407b774bb234af4cad0770fe89d754de3df6b5f0d5d8e1515bd8f16c7f31a5c"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d0e6aaa4f369d707fb6173c21f0800cd5c4ff7792de283a468a2183e52e9ce13"
+   "sha256": "cf453e77f3fbd950672d2042b8dda402ba9b0de30cf03bc6e92898d932c84dd3"
   },
   {
    "path": "js/assist.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/biz.js",
-   "sha256": "73f529e3ae62cc4642b5be7e7007bca06e09d47e509657d6f47863f1329ca1ea"
+   "sha256": "8e2caa44f9e08a8620a9a310ac78e811ae2fca41038494d4614250561538830f"
   },
   {
    "path": "js/body.js",
@@ -53,7 +53,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "7853e5bf138a3c920996d96487e34fa85b49e9aea354b8d28913e6cf191dd06a"
+   "sha256": "494b6875338772197d19d51dba24235e13c4f649cbf7ec2f56c1dbf4ff0b00eb"
   },
   {
    "path": "js/cloth.js",
@@ -93,11 +93,11 @@
   },
   {
    "path": "js/help.js",
-   "sha256": "11f2be9abedb4490f5395c22ae345064f6361141fd40a47049f49aba42912efb"
+   "sha256": "aeac742b7a3d3dd70c54d4aff01e60dd4ead1c63621e192543bb890e27420f81"
   },
   {
    "path": "js/i18n.js",
-   "sha256": "b36b3cb92d346892961a2cafaeab369245a38bcae0f5284c79a36c23bff8a147"
+   "sha256": "cb0bf3d52c3c18c9dd9418316ecc4d2f3d013760d61fbfab601219839c30485b"
   },
   {
    "path": "js/imgtrace.js",
@@ -156,8 +156,12 @@
    "sha256": "e36b8c751349a62b92340dfde3c54d48670af8e614cb33931cb243f0c9426f5d"
   },
   {
+   "path": "js/marker.js",
+   "sha256": "c9e2e5f5fb7ced1e0962df0cb62f339a4e4bffc54f645ecbde63ac0ca0feabac"
+  },
+  {
    "path": "js/pro.js",
-   "sha256": "4c1d24ce7054724a61edb781b4cdcbf4379e91b9601dbbb8e546cd71fd12f8cd"
+   "sha256": "82c8974d59b521acfbf31353a3e70299a5d7ed7784f6e5c86feb2e978c6183ec"
   },
   {
    "path": "js/rbhead.js",
@@ -177,7 +181,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "5db4ddb6a9e341d26beae9662dde3a91882f10fd660b8c35548b713b33d27eac"
+   "sha256": "74e6cbcf83aa3d197c34ff4a3e0e4ef760b1a7a4b84e98d04266b40b014492ff"
   },
   {
    "path": "js/text.js",
