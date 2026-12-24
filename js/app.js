@@ -319,7 +319,7 @@ app.grainCheck=()=>{const bad=[],why=[];for(const P of app.st.pieces){if(P.hidde
     d.addEventListener('click',e=>{const b=e.target.closest('[data-bk]'),x=e.target.closest('[data-bkd]');if(e.target.closest('[data-x]')){d.remove();return}if(e.target.closest('[data-bknow]')){bk();d.remove();app.bkDlg();return}
       if(x){L.splice(+x.dataset.bkd,1);store.set('bk',L);d.remove();app.bkDlg();return}if(b){const q=L[+b.dataset.bk];const snap=JSON.stringify(app.st);load(JSON.parse(q.st));undo.push(snap);redo.length=0;store.set('st',app.st);d.remove();toast(`${q.at} のバックアップを開きました（⌘Z で元に戻せます）`)}});d.addEventListener('keydown',e=>{if(e.key==='Escape')d.remove()})}}
 /* ---------- 自動生成：体型・寸法からパターンを作る（今の型紙に足す。プレビュー付き） ---------- */
-app.autoGen=kind0=>{const bd=app.body||{},PK=Object.fromEntries(Object.entries(PS.presets).filter(([k])=>k!=='empty').map(([k,v])=>[k,v.name]));
+app.autoGen=kind0=>{const bd=app.body||{},PK=Object.fromEntries(Object.entries(PS.presets).filter(([k,v])=>k!=='empty'&&!v.ask).map(([k,v])=>[k,v.name]));
   const F=[...(kind0?[]:[['kind','作るもの','block',PK]]),['height','身長 (cm)',bd.height||160],['B','バスト (cm)',bd.B||84],['W','ウエスト (cm)',bd.W||66],['H','ヒップ (cm)',bd.H||92],['ease','ゆとり（バスト・cm）',8]];
   app.dialog(kind0==='block'?'体型から原型を作る':'寸法からパターンを作る',F,v=>{const k=kind0||v.kind,keep=app.body,tmp={...keep,height:v.height,B:v.B,W:v.W,H:v.H,bust:v.B,waist:v.W,hip:v.H,ease:v.ease};let out;try{app.body=tmp;out=PS.presets[k].make()}finally{app.body=keep}
     if(!window.__noToast)app.autoSnap('パターンの自動生成');app.apply(()=>{let x1=-1e9;for(const P of app.st.pieces){const b=G.bbox(G.flat(P.pts));x1=Math.max(x1,b.x0+b.w+P.ox)}const b0=out.pieces.reduce((m,P)=>{const b=G.bbox(G.flat(P.pts));return Math.min(m,b.x0+P.ox)},1e9),dx=app.st.pieces.length?x1+15-b0:0;
@@ -3029,7 +3029,7 @@ const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'たった今':s<3600?Math
 const PTH={};
 app.homePanel=()=>{if(app.st&&!recents().some(r=>r.id===app.docId))saveRecent();const q=(($('#hq')||{}).value||'').trim();const L=recents().filter(r=>!q||r.name.includes(q));
   const tpl=Object.entries(PS.presets).map(([k,v])=>{if(!(k in PTH))try{PTH[k]=k==='empty'?'':thumbOf(v.make())}catch(e){PTH[k]=''}
-    return `<button class="hcard" data-new="${k}"><div class="hth">${PTH[k]?`<img src="${PTH[k]}" alt="">`:'<span class="blank">＋</span>'}</div><div class="hnm">${esc(k==='empty'?'白紙から':v.name.replace(/（.*?）/,''))}</div><div class="hmt">${k==='empty'?'何もない型紙':'ひな形'}</div></button>`}).join('');
+    return `<button class="hcard" data-new="${k}"><div class="hth">${PTH[k]?`<img src="${PTH[k]}" alt="">`:'<span class="blank">＋</span>'}</div><div class="hnm">${esc(k==='empty'?'白紙から':v.name.replace(/（.*?）/,''))}</div><div class="hmt">${k==='empty'?'何もない型紙':v.tag||'ひな形'}</div></button>`}).join('');
   const rc=L.map(r=>`<div class="hcard${r.id===app.docId?' cur':''}" role="button" tabindex="0" data-open="${r.id}">${r.id===app.docId?'<span class="tag">作業中</span>':''}<button class="hx" data-del="${r.id}" title="一覧から消す" aria-label="一覧から消す">✕</button><div class="hth">${r.thumb?`<img src="${r.thumb}" alt="">`:'<span class="blank">—</span>'}</div><div class="hnm" title="ダブルクリックで名前を変える">${esc(r.name)}</div><div class="hmt">${r.n}パーツ・${ago(r.t)}</div></div>`).join('');
   const had=document.activeElement&&document.activeElement.id==='hq';
   $('#home').innerHTML=`<aside class="hside"><div class="hlogo">Pattern <b>Studio</b></div>

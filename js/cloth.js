@@ -73,7 +73,7 @@ function placer(pc,F){
     const sd=pc.slot==='back'?-1:1,zf=sd*(zs+.16);return(x,y)=>[sd*((x-cx0)/100+sh),Math.max(.02,top+.04-(y-y0r)/100),zf]}
   if(pc.slot==='armL'||pc.slot==='armR'){
     const A=F.M.arm.find(a=>a.s===(pc.slot==='armL'?1:-1)),d=A.dw,n1=A.s>0?[-d[1],d[0],0]:[d[1],-d[0],0],rc=Math.max(.058,bb.w/100/(2*Math.PI*(PS.rcK||(F.mh?.8:.9))));
-    return(x,y)=>{const u=(x-bb.cx)/100+sh,v=(y-y0r)/100,th=u/rc,c=Math.cos(th),s=Math.sin(th);
+    return(x,y)=>{const u=(pc.mirArm?-1:1)*((x-bb.cx)/100+sh),v=(y-y0r)/100,th=u/rc,c=Math.cos(th),s=Math.sin(th);
       const P=[A.Sw[0]+d[0]*v+rc*c*n1[0],A.Sw[1]+d[1]*v+rc*c*n1[1],A.Sw[2]+rc*s];if(!A.fwd)return P;
       /* 腕を前に出したポーズ：肩を中心に袖も同じだけ回す */
       const o=A.piv,cs=Math.cos(A.fwd),sn=Math.sin(A.fwd),yy=P[1]-o[1],zz=P[2]-o[2];return[P[0],o[1]+yy*cs-zz*sn,o[2]+yy*sn+zz*cs]}}

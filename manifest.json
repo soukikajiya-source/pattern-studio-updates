@@ -1,7 +1,7 @@
 {
- "version": "0.14.31",
+ "version": "0.14.32",
  "minShell": "0.5.0",
- "notes": "勝手に付いていた「バイアス」の印をなくし、直角の印を小さな L の形にしました",
+ "notes": "ホームに「パンツ原型」「身頃原型」を追加：サイズを入れると自動で作図します",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "8407b774bb234af4cad0770fe89d754de3df6b5f0d5d8e1515bd8f16c7f31a5c"
+   "sha256": "4877eab546639edc8beaae457a79cb1176e000f2e892a1ac43f9e8363a4db98a"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "1032e0afee63517cb0e441196e8e73a1a4b5ab46d63be4f83ed4fec99ad14e63"
+   "sha256": "c0e10bc7a10f2d5aec67f95ae98c33abb67ad1ef568bb1d4700d228d92bd9b99"
   },
   {
    "path": "js/assist.js",
@@ -44,6 +44,10 @@
    "sha256": "8e2caa44f9e08a8620a9a310ac78e811ae2fca41038494d4614250561538830f"
   },
   {
+   "path": "js/blocks.js",
+   "sha256": "0acd346433c985e4c81c655a4c5c543928f94dd1dd4fbc4fafb2339e1fb1f085"
+  },
+  {
    "path": "js/body.js",
    "sha256": "676248353f03538735873ecc87df67554541b042953674763c252afeb0529497"
   },
@@ -53,11 +57,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "1d7f396ffb05de432f4649ab7886883651fdfe3e82105c82a04066543698a999"
+   "sha256": "f173702720f87ecda7b9d94d27cc4926f82049e271e383c8fb3e416cb5977bcd"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "3fd523a0175f5048181f56be54aed6da455502aee1f3c04147f560e5209295fd"
+   "sha256": "13692570d66440deac03fe67571a1ea8e0f4ab06b686b3af5509a3f33880f0de"
   },
   {
    "path": "js/color.js",
@@ -197,7 +201,7 @@
   },
   {
    "path": "js/tpl.js",
-   "sha256": "024c72ded90af1f70417bf76e952d7b9d669f4351cdc5b6fcb7396a24abf6b45"
+   "sha256": "7874e0bdab8eb3d78a4ffb9a7a12b821d58599c5218e68f65c3ced76d98e62c0"
   },
   {
    "path": "vendor/OrbitControls.js",
