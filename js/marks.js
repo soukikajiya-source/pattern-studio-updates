@@ -1,0 +1,205 @@
+/* 作図の記号（文化式の「作図表示の記号」）：ツールで描いた物から自動で作る。
+   ・記号そのものは保存しない。タック・プリーツ・ダーツ・ボタン・わ・地の目・縫い合わせなどのデータから毎回作るので、形を直せば記号も直る
+   ・prims(P,…) がパーツの座標（cm）の線・丸・文字の一覧を返し、2D の表示・PDF・SVG・DXF が同じ物を使う
+   ・新しいツール：製図線（mkl：前開き・CF・見返し線など）／地の目（grainT）／いせ・わ（mke：辺をクリック） */
+(()=>{
+const G=PS.G,E=PS.editor;
+const A=()=>window.__ps&&window.__ps.app,I=()=>E._;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RAD=Math.PI/180,hyp=Math.hypot;
+
+/* ---------- 種類 ---------- */
+/* d：線の種類（b 太い実線・t 細い実線・dash 太い破線・thin 細い破線・dd 太い一点鎖線）／t：文字／ax：クリックだけの時に引く向き／pt：点の印／no3d：2Dだけ */
+const LINES={
+  open:{n:'前開き',t:'前開き',d:'b',ax:'v'},cf:{n:'前中心（CF）',t:'CF',d:'b',ax:'v'},cb:{n:'後ろ中心（CB）',t:'CB',d:'b',ax:'v'},
+  facing:{n:'見返し線',t:'見返し',d:'dd',ax:'v',no3d:1},fold:{n:'折返し線・折り山線',t:'折り山',d:'dash',ax:'v'},
+  guide:{n:'案内線',t:'',d:'thin',ax:'h',no3d:1},sew:{n:'出来上り線',t:'',d:'b',ax:'h',no3d:1},div:{n:'等分線',t:'',d:'t',ax:'h',no3d:1},
+  BL:{n:'BL（バスト）',t:'BL',d:'t',ax:'h',no3d:1},WL:{n:'WL（ウエスト）',t:'WL',d:'t',ax:'h',no3d:1},MHL:{n:'MHL（ミドルヒップ）',t:'MHL',d:'t',ax:'h',no3d:1},HL:{n:'HL（ヒップ）',t:'HL',d:'t',ax:'h',no3d:1},EL:{n:'EL（ひじ）',t:'EL',d:'t',ax:'h',no3d:1},KL:{n:'KL（ひざ）',t:'KL',d:'t',ax:'h',no3d:1},
+  tatamu:{n:'たたむ',t:'たたむ',d:'dash',ax:'h',no3d:1},kiri:{n:'切り開く',t:'切り開く',d:'b',ax:'v',no3d:1},
+  BP:{n:'BP（バストポイント）',t:'BP',pt:1,no3d:1},SNP:{n:'SNP',t:'SNP',pt:1,no3d:1},FNP:{n:'FNP',t:'FNP',pt:1,no3d:1},BNP:{n:'BNP',t:'BNP',pt:1,no3d:1},SP:{n:'SP',t:'SP',pt:1,no3d:1},AH:{n:'AH',t:'AH',pt:2,no3d:1},
+  cross:{n:'線の交差',t:'',pt:3,no3d:1}};
+const EDGES={wa:{n:'わに裁つ'},ise:{n:'いせる',r:5},nobasu:{n:'伸ばす',r:5},oikomi:{n:'追い込む',r:5},join:{n:'続けて裁つ'}};
+const GRAINS={line:'布目線（地の目線）',nade:'毛並み：なで毛',gyaku:'毛並み：逆毛'};
+const opt=()=>A().opt,lineK=()=>LINES[opt().mkLine]?opt().mkLine:'open',edgeK=()=>EDGES[opt().mkEdge]?opt().mkEdge:'ise',grainK=()=>GRAINS[opt().mkGrain]?opt().mkGrain:'line';
+
+/* ---------- 形の計算 ---------- */
+const add=(p,v,k)=>({x:p.x+v.x*k,y:p.y+v.y*k}),sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),dot=(a,b)=>a.x*b.x+a.y*b.y;
+const unit=v=>{const l=hyp(v.x,v.y)||1;return{x:v.x/l,y:v.y/l}},mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}),perp=v=>({x:-v.y,y:v.x});
+/* 布の下の向き（地の目に沿う）。パーツを回すと地の目も回るので、記号も一緒に回る */
+const down=P=>{const g=(P.grain||0)*RAD;return{x:Math.sin(g),y:Math.cos(g)}};
+const lineOf=(P,id)=>(P.lines||[]).find(l=>l.id===id);
+const edgePts=(P,i)=>{const b=P.pts[(i+1)%P.pts.length];return[...G.segPts(P.pts,i),{x:b.x,y:b.y}]};
+/* 折れ線の長さ d の所の点と向き */
+const along=(pts,d)=>{let acc=0;for(let k=0;k<pts.length-1;k++){const l=G.dist(pts[k],pts[k+1]);if(acc+l>=d||k===pts.length-2){const t=l?Math.max(0,Math.min(1,(d-acc)/l)):0;return{...mix(pts[k],pts[k+1],t),T:unit(sub(pts[k+1],pts[k]))}}acc+=l}return{...pts[0],T:{x:1,y:0}}};
+
+/* 地の目の線。P.gl があれば地の目ツールで引いた場所と長さ（重心から地の目に沿って u・横に s） */
+const cen=P=>{let x=0,y=0;for(const p of P.pts){x+=p.x;y+=p.y}const n=P.pts.length||1;return{x:x/n,y:y/n}};
+G.grainSeg=(P,b)=>{b=b||G.bbox(G.flat(P.pts));const D=down(P);let c={x:b.cx,y:b.cy+b.h*.12},l=Math.min(b.h*.5,30);
+  if(P.gl){c=add(add(cen(P),D,P.gl.u),perp(D),P.gl.s);l=P.gl.l}return[add(c,D,-l/2),add(c,D,l/2)]};
+
+/* タック・プリーツの倒す向き：+1＝2本目の線の側・-1＝1本目の側・0＝倒さない。
+   前の版のプリーツは rev に向きが入っていた（縫う向きではない） */
+const isLegacyPleat=s=>s.kind==='pleat'&&s.fd==null&&!!s.ptype;
+G.foldDir=(s,st,P)=>{if(s.fd!=null)return s.fd;if(isLegacyPleat(s))return s.ptype==='knife'?(s.rev?-1:1):(s.rev?1:-1);
+  const t=st&&P&&(st.tacks||[]).find(k=>k.tuck===s.id),a=lineOf(P||{},s.a.line),b=lineOf(P||{},s.b.line);if(t&&a&&b)return dot({x:t.b.x-t.a.x,y:t.b.y-t.a.y},sub(b.a,a.a))>=0?1:-1;return null};
+G.tuckRev=s=>s.kind==='pleat'&&(s.fd!=null||isLegacyPleat(s))?false:s.rev;
+/* 画面で右（dir=1）・左（-1）へ倒す時の fd。T は 1本目→2本目の向き */
+const fdOf=(T,dir)=>dir*((Math.abs(T.x)>.05?T.x:T.y)>=0?1:-1);
+/* 3D：たたんだ山を倒す側の布に縫い止める位置 [{a,b}] */
+G.foldTacks=(P,s)=>{const a=lineOf(P,s.a.line),b=lineOf(P,s.b.line);if(!a||!b||!s.fd&&!isLegacyPleat(s))return[];const d=G.foldDir(s);if(!d)return[];
+  return[.25,.6,.92].map(f=>{const p=mix(a.a,a.b,f),q=mix(b.a,b.b,f),m=mix(p,q,.5);return{a:m,b:add(m,sub(q,p),d)}})};
+
+/* ---------- 記号を作る ---------- */
+/* 返す物：{pts,w:'b'|'t',d:破線の種類,c?:閉じる,f?:塗る}・{c:{x,y},r,w}・{s:文字,x,y,h,rot} */
+function arrow(out,tip,dir,h,w){const n=perp(dir);out.push({pts:[add(add(tip,dir,-h),n,h*.42),tip,add(add(tip,dir,-h),n,-h*.42)],w})}
+const ang=v=>{let a=Math.atan2(v.y,v.x)/RAD;if(a>90.01)a-=180;if(a<=-89.99)a+=180;return a};
+const text=(out,s,p,h,rot)=>out.push({s,x:p.x,y:p.y,h,rot:rot||0});
+/* 線に沿って、線の横に文字 */
+const label=(out,s,a,b,t,h,side)=>{const T=unit(sub(b,a)),n=perp(T);text(out,s,add(mix(a,b,t),n,(side||1)*h*.85),h,ang(T))};
+
+/* タック（斜線1本）・片返し／インバーテッドプリーツ（斜線2本）：裾を下にして、高い方が低い方の上にのる */
+function tuckMark(out,P,s,st,k){const L1=lineOf(P,s.a.line),L2=lineOf(P,s.b.line);if(!L1||!L2)return;const D=down(P),pl=s.kind==='pleat';
+  for(const L of [L1,L2])out.push({pts:[L.a,L.b],w:'b'});
+  let fd=G.foldDir(s,st,P);if(fd===0)return;if(fd==null)fd=1;const len=G.dist(L1.a,L1.b),w=G.dist(L1.a,L2.a)||1;if(len<.4)return;
+  const N=unit(sub(L1.b,L1.a)),up=dot(N,D)>=-.05?0:1;/* up：線の始まり（口）が裾側 */const rise=Math.min(len*.5,Math.max(w*.55,.5)),gap=Math.min(len*.2,Math.max(.45,w*.22)),t0=Math.min(len*.12,.6);
+  const at=(L,d)=>{const e=up?L.b:L.a,v=unit(up?sub(L.a,L.b):sub(L.b,L.a));return add(e,v,d)},hi=fd>0?L2:L1,lo=fd>0?L1:L2;
+  const n=pl?2:1;for(let i=0;i<n;i++)out.push({pts:[at(hi,t0+gap*i),at(lo,t0+rise+gap*i)],w:'t'})}
+function dartMark(out,P,s){const l1=P.pts[G.idx(P,s.a.from)],ap=P.pts[G.idx(P,s.a.to)],l2=P.pts[G.idx(P,s.b.to)];if(!l1||!ap||!l2)return;const M=mix(l1,l2,.5);
+  out.push({pts:[l1,ap],w:'b'},{pts:[ap,l2],w:'b'},{pts:[l1,l2],w:'t',d:'thin'},{pts:[M,ap],w:'t',d:'thin'},{c:{x:ap.x,y:ap.y},r:.2,w:'t'})}
+/* ボタン（○に＋）・ボタンホール（両端の止めと、ボタンの中心の線） */
+function buttonMark(out,B){const r=(B.d||1.5)/2,p={x:B.x,y:B.y};if(B.kind==='hole'){const a=(+B.rot||0)*RAD,T={x:Math.cos(a),y:-Math.sin(a)},n=perp(T),e=Math.max(.22,r*.35),bar=q=>out.push({pts:[add(q,n,-e),add(q,n,e)],w:'t'});
+    out.push({pts:[add(p,T,-r),add(p,T,r)],w:'t'});bar(add(p,T,-r));bar(add(p,T,r));bar(add(p,T,r-Math.min(.3,r*.4)));return}
+  const q=r*.4;if(B.kind==='snap'||B.kind==='hook'){const v=r*.8;out.push({pts:[{x:p.x-v,y:p.y-v},{x:p.x+v,y:p.y+v}],w:'t'},{pts:[{x:p.x-v,y:p.y+v},{x:p.x+v,y:p.y-v}],w:'t'});return}
+  out.push({c:p,r,w:'t',btn:1},{pts:[{x:p.x-q,y:p.y},{x:p.x+q,y:p.y}],w:'t'},{pts:[{x:p.x,y:p.y-q},{x:p.x,y:p.y+q}],w:'t'})}
+/* 辺に沿う印：いせる（矢印が内向き）・伸ばす（外向き）・追い込む（二重の弧）・続けて裁つ（二重の半円） */
+function edgeMark(out,P,pts,kind,k,r){const L=G.polyLen(pts);if(L<1)return;const F=G.flat(P.pts),m=along(pts,L/2);let sg=1;{const n=perp(m.T);if(!G.inside(F,m.x+n.x*.2,m.y+n.y*.2))sg=-1}
+  const at=(d,o)=>{const q=along(pts,d);return add(q,perp(q.T),sg*o)};
+  if(kind==='join'){for(const R of [.55*k,1*k]){const a=[];for(let i=0;i<=16;i++){const t=Math.PI*i/16;a.push(add(add(m,m.T,Math.cos(t)*R),perp(m.T),sg*Math.sin(t)*R))}out.push({pts:a,w:'t'})}return}
+  const span=Math.min(L*.7,Math.max(6,12*k)),d0=(L-span)/2,h=Math.min(1.1*k,span*.16),arc=(s0,s1,o0,o1)=>{const a=[];for(let i=0;i<=20;i++){const t=i/20;a.push(at(s0+(s1-s0)*t,o0+(o1-o0)*4*t*(1-t)))}return a};
+  const o=.35*k;if(kind==='oikomi'){out.push({pts:arc(d0,d0+span,o,o+h),w:'t'},{pts:arc(d0+span*.14,d0+span*.86,o,o+h*.75),w:'t'})}
+  else{const a=arc(d0,d0+span,o+h*.9,o);out.push({pts:a,w:'t'});const s=Math.min(.6*k,span*.12),v0=unit(sub(a[1],a[0])),v1=unit(sub(a[19],a[20]));
+    if(kind==='nobasu'){arrow(out,a[0],{x:-v0.x,y:-v0.y},s,'t');arrow(out,a[20],{x:-v1.x,y:-v1.y},s,'t')}else{arrow(out,add(a[0],v0,s*.6),v0,s,'t');arrow(out,add(a[20],v1,s*.6),v1,s,'t')}}
+  const q=at(L/2,o+h+.75*k);text(out,EDGES[kind].n+(r?` ${r}%`:''),q,.75*k,ang(m.T))}
+/* 等分線：同じ長さの弧を並べる */
+function divMark(out,a,b,n,k){const L=G.dist(a,b),T=unit(sub(b,a)),nv=perp(T),w=L/n,h=Math.min(w*.28,1.4*k);out.push({pts:[a,b],w:'t'});
+  for(let i=0;i<n;i++){const q=[];for(let j=0;j<=12;j++){const t=j/12;q.push(add(add(a,T,w*(i+t)),nv,-h*4*t*(1-t)))}out.push({pts:q,w:'t'})}}
+function lineMark(out,P,L,k,first){const K=LINES[L.mk];if(!K)return;const T=unit(sub(L.b,L.a)),m=mix(L.a,L.b,.5);
+  if(K.pt){const r=.45*k;if(K.pt===3){/* 線の交差を区別する印：斜めの2本線を2組 */for(const s of [1,-1]){const d=unit({x:T.x*Math.cos(.42*s)-T.y*Math.sin(.42*s),y:T.x*Math.sin(.42*s)+T.y*Math.cos(.42*s)}),n=perp(d),c=add(m,perp(T),s*.35*k);for(const o of [-.13,.13])out.push({pts:[add(add(c,n,o*k),d,-1.1*k),add(add(c,n,o*k),d,1.1*k)],w:'t'})}return}
+    if(K.pt===1){const u=unit({x:T.x-T.y,y:T.x+T.y}),v=perp(u);out.push({pts:[add(m,u,-r),add(m,u,r)],w:'t'},{pts:[add(m,v,-r),add(m,v,r)],w:'t'})}
+    text(out,K.t,add(m,{x:0,y:1},K.pt===1?1.15*k:0),.8*k);return}
+  if(L.mk==='div'){divMark(out,L.a,L.b,Math.max(2,Math.min(20,Math.round(L.n||2))),k);return}
+  out.push({pts:[L.a,L.b],w:K.d==='t'||K.d==='thin'?'t':'b',d:K.d==='b'||K.d==='t'?null:K.d});if(K.t&&first)label(out,K.t,L.a,L.b,Math.abs(T.y)>.7?.5:.12,.8*k)}
+
+/* 直角の印：外周の角と、内部線が外周に当たる所。90°になっていれば自動で付く */
+const SQ=.5*RAD;
+const rightAt=(out,p,u,v,room,k)=>{if(Math.abs(Math.PI/2-Math.acos(Math.max(-1,Math.min(1,dot(u,v)))))>SQ)return;const s=Math.min(.7*k,room*.3);if(s<.12)return;out.push({pts:[add(p,u,s),add(add(p,u,s),v,s),add(p,v,s)],w:'t',sq:1})};
+function rightMarks(out,P,skip,k){const n=P.pts.length;if(n<3)return;const F=G.flat(P.pts);
+  /* 角での辺の向き：カーブの辺はハンドルの向き（接線） */
+  const dirOut=i=>{const p=P.pts[i],q=P.pts[(i+1)%n];if(p.ho&&hyp(p.ho.x,p.ho.y)>1e-3)return unit(p.ho);if(q.hi)return unit({x:q.x+q.hi.x-p.x,y:q.y+q.hi.y-p.y});return unit(sub(q,p))};
+  const dirIn=i=>{const p=P.pts[i],q=P.pts[(i-1+n)%n];if(p.hi&&hyp(p.hi.x,p.hi.y)>1e-3)return unit(p.hi);if(q.ho)return unit({x:q.x+q.ho.x-p.x,y:q.y+q.ho.y-p.y});return unit(sub(q,p))};
+  for(let i=0;i<n;i++){const p=P.pts[i];if(skip.has(p.id))continue;const u=dirOut(i),v=dirIn(i),room=Math.min(G.dist(p,P.pts[(i+1)%n]),G.dist(p,P.pts[(i-1+n)%n]));if(!G.inside(F,p.x+(u.x+v.x)*.05,p.y+(u.y+v.y)*.05))continue;rightAt(out,p,u,v,room,k)}
+  for(const L of P.lines||[]){if(L.hidden||L.path||L.kind==='tuck'||L.kind==='pleat'||L.kind==='shirr'||(L.mk&&LINES[L.mk]&&LINES[L.mk].pt))continue;const len=G.dist(L.a,L.b);if(len<1)continue;
+    for(const [p,o] of [[L.a,L.b],[L.b,L.a]]){const q=G.nearestEdge(F,p.x,p.y);if(!q||q.d>.06)continue;const e=unit(sub(F[(q.i+1)%F.length],F[q.i]));if(P.pts.some(z=>G.dist(z,p)<.3))continue;rightAt(out,p,unit(sub(o,p)),e,len,k)}}}
+
+/* 縫い合わせる辺の長さがちがう時（いせ込み）：長い側に自動で「いせる」。{パーツid:{辺の始まりid:%}} */
+function autoEase(st){const R={},byId=new Map(st.pieces.map(P=>[P.id,P]));
+  for(const s of st.seams||[]){if(s.kind||s.pucker)continue;const side=x=>{let L=0;for(const q of G.parts(x)){const P=byId.get(q.p),sp=P&&!q.line&&G.sidePts(P,q);if(!sp)return null;L+=G.polyLen(sp)}return L},a=side(s.a),b=side(s.b);if(!a||!b)continue;
+    const d=Math.abs(a-b),r=d/Math.min(a,b)*100;if(d<.3||r<1||r>20)continue;for(const q of G.parts(a>b?s.a:s.b)){const P=byId.get(q.p),n=P.pts.length;let best=null;for(let i=G.idx(P,q.from),g=0;i!==G.idx(P,q.to)&&g++<n;i=(i+1)%n){const l=G.segLen(P,i);if(!best||l>best.l)best={l,id:P.pts[i].id}}if(best)(R[P.id]||(R[P.id]={}))[best.id]=+r.toFixed(1)}}
+  return R}
+
+/* パーツ P の記号ぜんぶ。k：文字や矢印の大きさの倍率（画面で小さくなりすぎない用）。o.ease：autoEase の結果 */
+function prims(P,st,o){o=o||{};const k=o.k||1,out=[];if(!P.pts)return out;
+  /* 折り角度を入れた内部線（線のオブジェクト）は、折り山線の記号にする */if(P.kind==='line'){if(P.fold&&P.pts.length>1){const F=G.fl(P),h=Math.floor((F.length-1)/2);out.push({pts:F,w:'b',d:'dash'});label(out,LINES.fold.t,F[h],F[h+1],.5,.8*k)}return out}const skip=new Set();
+  for(const s of st.seams||[]){if(s.kind==='dart'&&s.a.p===P.id){for(const id of [s.a.from,s.a.to,s.b.to])skip.add(id);dartMark(out,P,s)}else if((s.kind==='tuck'||s.kind==='pleat')&&s.a.p===P.id&&s.a.line)tuckMark(out,P,s,st,k)}
+  if(!P.open){const ez=P.ez||{},au=(o.ease||{})[P.id]||{};for(let i=0;i<P.pts.length;i++){const id=P.pts[i].id,z=ez[id];if(z&&EDGES[z.k])edgeMark(out,P,edgePts(P,i),z.k,k,z.k==='join'?0:z.r);else if(au[id])edgeMark(out,P,edgePts(P,i),'ise',k,au[id])}}
+  const seen=new Set();for(const L of P.lines||[]){if(L.hidden||(o.hid&&o.hid(L)))continue;const first=!L.path||!seen.has(L.path);if(L.path)seen.add(L.path);
+    if(L.mk)lineMark(out,P,L,k,first);else if(L.fold&&L.kind!=='tuck'&&L.kind!=='pleat')lineMark(out,P,{...L,mk:'fold'},k,first)}
+  for(const B of P.buttons||[])buttonMark(out,B);
+  if(!P.open&&opt().mkSq!==false)rightMarks(out,P,skip,k);
+  /* バイアス・毛並みの文字（矢印の線は地の目の線として別に描く） */
+  {const g=G.grainSeg(P),b45=Math.abs(Math.abs(((P.grain||0)%90+90)%90)-45)<10,t=P.nap==='nade'?'なで毛':P.nap==='gyaku'?'逆毛':b45?'バイアス':'';if(t&&P.pts.length>2)label(out,t,g[0],g[1],.5,.8*k)}
+  return out}
+
+/* ---------- 描く（2D・SVG・DXF） ---------- */
+const DASH={dash:[1,.45],thin:[.4,.25],dd:[1.2,.3,.2,.3]};
+const f3=v=>(+v).toFixed(3);
+/* 2Dの画面 */
+function svg(P,st,c){if(opt().mkShow===false)return'';const k=Math.max(1,Math.min(4,9*c.u/.8));let s='';
+  for(const m of prims(P,st,{k,ease:c.ease,hid:c.hid})){if(m.btn)continue;
+    if(m.s!=null){s+=`<text class="mkt" x="${f3(m.x)}" y="${f3(m.y)}" font-size="${f3(m.h)}" text-anchor="middle" dominant-baseline="central"${m.rot?` transform="rotate(${m.rot.toFixed(1)} ${f3(m.x)} ${f3(m.y)})"`:''}>${esc(m.s)}</text>`;continue}
+    const w=`stroke-width="${c.sw(m.w==='b'?1.8:1)}"`;if(m.c){s+=`<circle class="mk" cx="${f3(m.c.x)}" cy="${f3(m.c.y)}" r="${f3(m.r)}" ${w}/>`;continue}
+    s+=`<polyline class="mk${m.sq?' sq':''}" points="${m.pts.map(p=>f3(p.x)+','+f3(p.y)).join(' ')}" ${w}${m.d?` stroke-dasharray="${DASH[m.d].map(v=>f3(v*Math.min(k,2))).join(' ')}"`:''}/>`}
+  return s}
+/* 書き出す時：T でパーツの座標 → 用紙の座標 */
+const exp=(P,st,T)=>prims(P,st,{ease:autoEase(st)}).map(m=>m.s!=null?{...m,...T(m)}:m.c?{...m,c:T(m.c)}:{...m,pts:m.pts.map(T)});
+const svgOut=L=>L.map(m=>m.s!=null?`<text x="${f3(m.x)}" y="${f3(m.y+m.h*.35)}" font-size="${f3(m.h)}" text-anchor="middle" font-family="Hiragino Sans, sans-serif" fill="#000" stroke="none"${m.rot?` transform="rotate(${m.rot.toFixed(1)} ${f3(m.x)} ${f3(m.y)})"`:''}>${esc(m.s)}</text>`
+  :m.c?`<circle cx="${f3(m.c.x)}" cy="${f3(m.c.y)}" r="${f3(m.r)}" fill="none" stroke="#000" stroke-width="0.03"/>`
+  :`<polyline points="${m.pts.map(p=>f3(p.x)+','+f3(p.y)).join(' ')}" fill="none" stroke="#000" stroke-width="${m.w==='b'?.06:.03}"${m.d?` stroke-dasharray="${DASH[m.d].join(' ')}"`:''}/>`).join('');
+/* DXF：線・文字の書き方は呼ぶ側が渡す */
+const dxfOut=(L,o)=>{for(const m of L){if(m.s!=null)o.text(m,m.h,m.s);else if(m.c){const n=24,q=[];for(let i=0;i<n;i++)q.push({x:m.c.x+m.r*Math.cos(2*Math.PI*i/n),y:m.c.y+m.r*Math.sin(2*Math.PI*i/n)});o.poly(q,true)}else if(m.pts.length===2)o.line(m.pts[0],m.pts[1]);else o.poly(m.pts,false)}};
+
+/* ---------- ツール ---------- */
+let D=null,hov=null;
+const TOOLS=new Set(['mkl','grainT','mke']);
+const HINT={mkl:'製図線：線の種類を右のパネルで選んで、パーツの上をドラッグ（Shiftで45°）。クリックだけなら、その位置でパーツの端から端まで引きます。BP などの点はクリック',
+  grainT:'地の目：パーツの上を、布目を通したい向きにドラッグ（Shiftで45°きざみ＝バイアス）。記号が付き、3Dの布の伸び方も変わります',
+  mke:'いせ・わ：種類を右のパネルで選んで、辺をクリック（もう一度クリックで外す）。記号が付き、3Dの布も縮む・伸びる'};
+const locP=(P,q)=>({x:q.x-P.ox,y:q.y-P.oy}),r3=p=>({x:+p.x.toFixed(3),y:+p.y.toFixed(3)});
+const target=q=>{const P=I().pieceAt(q);if(P&&P.kind!=='line'&&!P.open)return P;const s=PS.draft.findSeg(q,{noLine:true});return s&&s.P.kind!=='line'&&!s.P.open?s.P:null};
+/* 点 p を通る縦／横の線を、パーツの端から端まで */
+function through(P,p,ax){const F=G.flat(P.pts),h=ax==='h',c=h?p.y:p.x,v=h?p.x:p.y,X=[];for(let i=0;i<F.length;i++){const a=F[i],b=F[(i+1)%F.length],a1=h?a.y:a.x,b1=h?b.y:b.x;if((a1>c)===(b1>c))continue;const t=(c-a1)/(b1-a1);X.push(h?a.x+(b.x-a.x)*t:a.y+(b.y-a.y)*t)}
+  X.sort((a,b)=>a-b);const lo=X.filter(x=>x<=v).pop(),hi=X.find(x=>x>=v);if(lo==null||hi==null||hi-lo<.5)return null;return h?[{x:lo,y:c},{x:hi,y:c}]:[{x:c,y:lo},{x:c,y:hi}]}
+const snapQ=(q,e)=>{const s=I().snapPt?I().snapPt(q,e||{}):q;return{x:s.x,y:s.y}};
+const ortho=(a,b,e)=>{if(!e||!e.shiftKey)return b;const dx=b.x-a.x,dy=b.y-a.y,l=hyp(dx,dy),t=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);return{x:a.x+l*Math.cos(t),y:a.y+l*Math.sin(t)}};
+function newLine(P,k,a,b){const K=LINES[k],L={id:G.uid('l'),kind:'mark',mk:k,a:r3(a),b:r3(b)};if(K.no3d)L.no3d=true;if(k==='fold')L.fold=Math.max(0,Math.min(180,+(opt().mkFold??180)));if(k==='div')L.n=Math.max(2,Math.min(20,Math.round(opt().mkDiv||2)));(P.lines||(P.lines=[])).push(L);return L}
+function setGrain(P,a,b){const k=grainK(),v=k==='gyaku'?sub(a,b):sub(b,a);let g=Math.atan2(v.x,v.y)/RAD;if(k==='line'){if(g>90.001)g-=180;if(g<=-89.999)g+=180}/* だいたい縦・横・45° なら、ぴったりにそろえる */{const n=Math.round(g/45)*45;if(Math.abs(g-n)<3)g=n}P.grain=+g.toFixed(1);if(k==='line')delete P.nap;else P.nap=k;
+  const D0=down(P),m=sub(mix(a,b,.5),cen(P));P.gl={u:+dot(m,D0).toFixed(2),s:+dot(m,perp(D0)).toFixed(2),l:+G.dist(a,b).toFixed(2)}}
+function down2(e,q,h,tool){if(!TOOLS.has(tool))return false;const app=A();
+  if(tool==='mke'){const s=PS.draft.findSeg(q,{noLine:true});if(!s||s.P.open||s.P.kind==='line'){app.hint(HINT.mke);return true}const P=s.P,id=P.pts[s.i].id,k=edgeK();let on=true;
+    app.apply(()=>{if(k==='wa'){P.foldE=P.foldE||{};if(P.foldE[id]){delete P.foldE[id];on=false}else P.foldE[id]=true;if(!Object.keys(P.foldE).length)delete P.foldE}
+      else{P.ez=P.ez||{};if(P.ez[id]&&P.ez[id].k===k){delete P.ez[id];on=false}else{P.ez[id]={k};if(EDGES[k].r)P.ez[id].r=Math.max(1,Math.min(30,+(opt().mkEz??EDGES[k].r)))}if(!Object.keys(P.ez).length)delete P.ez}
+      app.select({type:'edge',p:P.id,i:s.i});return true});
+    app.hint(on?`「${EDGES[k].n}」を入れました${k==='wa'?'・半身のパーツは右のパネルの「全身に開く」で3Dに着せられます':''}`:`「${EDGES[k].n}」を外しました`);return true}
+  const P=target(q);if(!P){app.hint(HINT[tool]);return true}
+  const a=snapQ(q,e);D={P,tool,a,b:a,q0:q};return true}
+function move(e,q){const t=A().tool;if(D){if(D.tool!==t)D=null;else{D.b=ortho(D.a,e.shiftKey?q:snapQ(q,e),e);I().render();return true}}
+  if(t==='mke'){const s=PS.draft.findSeg(q,{noLine:true});hov=s&&!s.P.open?{P:s.P,i:s.i}:null;I().render();return true}hov=null;return false}
+function up(){if(!D)return false;const app=A(),{P,tool,a,b}=D;D=null;const la=locP(P,a),lb=locP(P,b),far=G.dist(a,b)>Math.max(.3,5*I().px());
+  if(!app.st.pieces.includes(P))return true;
+  if(tool==='grainT'){if(!far){app.hint(HINT.grainT);I().render();return true}app.apply(()=>{setGrain(P,la,lb);app.select({type:'piece',p:P.id});return true});app.hint(`「${P.name}」の地の目を入れました（${P.grain}°${P.nap?'・'+GRAINS[P.nap].slice(4):''}）`);return true}
+  const k=lineK(),K=LINES[k];let p=[la,lb];if(K.pt)p=[{x:la.x-.5,y:la.y},{x:la.x+.5,y:la.y}];else if(!far){p=through(P,la,K.ax);if(!p){app.hint('パーツの内側をクリックするか、ドラッグで線を引いてください');I().render();return true}}
+  app.apply(()=>{const L=newLine(P,k,p[0],p[1]);app.select({type:'line',p:P.id,l:L.id});return true});
+  app.hint(`${K.n}を入れました${k==='open'?'・右のパネルの「前を開く」で、この線で左右に切り分けて3Dでも開きます':k==='cf'||k==='cb'?'・3Dではこの線を体の中心に合わせます':''}`);return true}
+function key(e){if(e.key==='Escape'&&D){D=null;I().render();return true}return false}
+function overlay(c){const t=A().tool;let s='';if(D&&(t==='mkl'||t==='grainT')&&!(t==='mkl'&&LINES[lineK()].pt))s+=`<line class="prev" x1="${D.a.x}" y1="${D.a.y}" x2="${D.b.x}" y2="${D.b.y}" stroke-width="${c.sw(1.8)}"/>`;
+  if(hov&&t==='mke'&&A().st.pieces.includes(hov.P)&&hov.i<hov.P.pts.length)s+=`<polyline class="dhl" points="${edgePts(hov.P,hov.i).map(p=>(p.x+hov.P.ox)+','+(p.y+hov.P.oy)).join(' ')}" fill="none" stroke-width="${c.sw(3)}"/>`;return s}
+/* 作図ツールの入口に足す（editor2d は PS.draft だけを呼ぶ） */
+{const d=PS.draft,o={...d};d.down=(e,q,h,t)=>down2(e,q,h,t)||o.down(e,q,h,t);d.move=(e,q)=>move(e,q)||o.move(e,q);d.up=(e,q)=>up()||o.up(e,q);d.key=e=>key(e)||o.key(e);d.svg=c=>o.svg(c)+overlay(c);Object.assign(d.HINT,HINT)}
+
+/* ---------- 右のパネル ---------- */
+const btn=(at,v,cur,l)=>`<button class="btn sm${v===cur?' on':''}" data-${at}="${v}">${l}</button>`;
+const numRow=(k,l,v,st)=>`<div class="row"><label for="f-${k}">${l}</label><input type="number" id="f-${k}" data-k="${k}" step="${st||1}" value="${v}"></div>`;
+const LG=[['中心・あき',['open','cf','cb']],['線',['facing','fold','sew','guide','div']],['基準線',['BL','WL','MHL','HL','EL','KL']],['点',['BP','SNP','FNP','BNP','SP','AH','cross']],['操作',['tatamu','kiri']]];
+function toolHTML(t){
+  if(t==='mkl'){const k=lineK();return`<h3>ツール設定：製図線</h3>`+LG.map(([n,L])=>`<p class="note" style="margin:6px 0 2px">${n}</p><div class="btns" style="flex-wrap:wrap">${L.map(x=>btn('mkl',x,k,LINES[x].n)).join('')}</div>`).join('')+(k==='fold'?numRow('o.mkFold','折る角度（°）',opt().mkFold??180,5):'')+(k==='div'?numRow('o.mkDiv','いくつに分けるか',opt().mkDiv||2):'')+`<p class="note">${esc(HINT.mkl)}</p>`}
+  if(t==='grainT')return`<h3>ツール設定：地の目</h3><div class="btns" style="flex-wrap:wrap">${Object.entries(GRAINS).map(([x,l])=>btn('mkg',x,grainK(),l)).join('')}</div><p class="note">${esc(HINT.grainT)}</p>`;
+  if(t==='mke'){const k=edgeK();return`<h3>ツール設定：いせ・わ</h3><div class="btns" style="flex-wrap:wrap">${Object.entries(EDGES).map(([x,l])=>btn('mke',x,k,l.n)).join('')}</div>`+(EDGES[k].r?numRow('o.mkEz','量（%）',opt().mkEz??EDGES[k].r):'')+`<p class="note">${esc(HINT.mke)}</p>`}
+  if(t==='tuck')return`<div class="kv"><span>倒す向き</span><span class="seg3">${[[-1,'← 左'],[1,'右 →'],[0,'なし']].map(([v,l])=>btn('mktd',String(v),String(opt().tuckDir??1),l)).join('')}</span></div>`;
+  return''}
+/* 選んだ物の設定に足す */
+function selHTML(s){const st=A().st,P=s.p&&st.pieces.find(x=>x.id===s.p);
+  if(s.type==='seam'){const m=st.seams.find(x=>x.id===s.s);if(!m||!['tuck','pleat'].includes(m.kind)||!m.a.line)return'';const Q=st.pieces.find(x=>x.id===m.a.p),a=Q&&lineOf(Q,m.a.line),b=Q&&lineOf(Q,m.b.line);if(!a||!b)return'';const T=sub(b.a,a.a),fd=G.foldDir(m,st,Q);
+    return`<div class="kv"><span>倒す向き</span><span class="seg3">${[[-1,'← 左'],[1,'右 →'],[0,'なし']].map(([v,l])=>btn('mkfd',String(v?fdOf(T,v):0),String(fd??''),l)).join('')}</span></div>`}
+  if(s.type==='line'&&P){const L=lineOf(P,s.l);if(!L||!L.mk)return'';return`<div class="row"><label>線の種類</label><select data-mklk>${Object.entries(LINES).filter(([,K])=>!!K.pt===!!LINES[L.mk].pt).map(([x,K])=>`<option value="${x}"${x===L.mk?' selected':''}>${K.n}</option>`).join('')}</select></div>`+(L.mk==='open'?`<div class="btns"><button class="btn primary" data-mkopen>前を開く（この線で左右に切り分ける）</button></div>`:'')}
+  if(s.type==='edge'&&P&&!(s.more||[]).length){const a=P.pts[s.i],z=a&&(P.ez||{})[a.id];let h='';if(z&&z.r)h+=`<div class="row"><label>${EDGES[z.k].n}量（%）</label><input type="number" min="1" max="30" data-mkez value="${z.r}"></div>`;if(a&&(P.foldE||{})[a.id])h+=`<div class="btns"><button class="btn primary" data-mkwa>全身に開く（3Dに着せる）</button></div>`;return h}
+  return''}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const d=b.dataset,app=A();if(!app||!app.st)return;const save=()=>{window.__ps.store.set('opt',app.opt);app.panel();app.hint();I().render()};
+  if(d.mkl){app.opt.mkLine=d.mkl;save()}else if(d.mkg){app.opt.mkGrain=d.mkg;save()}else if(d.mke){app.opt.mkEdge=d.mke;app.opt.mkEz=EDGES[d.mke].r;save()}else if(d.mktd!=null){app.opt.tuckDir=+d.mktd;save()}
+  else if(d.mkfd!=null){const m=app.st.seams.find(x=>x.id===app.sel.s);if(m)app.apply(()=>{m.fd=+d.mkfd;if(m.kind==='pleat')m.rev=false;app.st.tacks=(app.st.tacks||[]).filter(t=>t.tuck!==m.id);return true});app.panel()}
+  else if('mkopen' in d||'mkwa' in d){const P=app.st.pieces.find(x=>x.id===app.sel.p);if(!P)return;if('mkwa' in d)app.unfold(P,app.sel.i);else app.cutByLine(P,lineOf(P,app.sel.l),false)}});
+document.addEventListener('change',e=>{const t=e.target,app=A();if(!t.dataset||!app||!app.sel)return;const P=app.st&&app.st.pieces.find(x=>x.id===app.sel.p);if(!P)return;
+  if('mklk' in t.dataset){const L=lineOf(P,app.sel.l),K=LINES[t.value];if(L&&K){app.apply(()=>{L.mk=t.value;if(K.no3d)L.no3d=true;else delete L.no3d;if(t.value==='fold')L.fold=L.fold||180;else delete L.fold;if(t.value==='div')L.n=L.n||2;return true});app.panel()}}
+  if('mkez' in t.dataset){const a=P.pts[app.sel.i],z=a&&(P.ez||{})[a.id];if(z&&+t.value>0)app.apply(()=>{z.r=Math.max(1,Math.min(30,+t.value));return true})}});
+
+PS.marks={LINES,EDGES,prims,svg,exp,svgOut,dxfOut,autoEase,toolHTML,selHTML,fdOf,DASH};
+})();

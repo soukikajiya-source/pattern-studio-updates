@@ -1,7 +1,7 @@
 {
- "version": "0.14.27",
+ "version": "0.14.28",
  "minShell": "0.5.0",
- "notes": "レイヤーの○でガイドも選べるようにし、レイヤーパネルをイラレと同じ動きにしました",
+ "notes": "タック・ダーツ・前開き・いせなどの製図記号が自動で付き、90°の角には直角の印が出るようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,19 +21,23 @@
   },
   {
    "path": "index.html",
-   "sha256": "c2c8ebfb15842f638568396c1a627dc7b9ebb651a5df3f0a3f6417138ceb6ded"
+   "sha256": "56038d97dac6c75adce9fe2e5fb767b2e42c914f57fb874b3611b713dba45277"
   },
   {
    "path": "js/ai.js",
-   "sha256": "4991613e72e6d8487e5ccfacea5d0919fb49067f507bebe2f70c9655aadbcbca"
+   "sha256": "df5c5d989d56bc794ff5f3bfdbfeddfd21ce69be5ecd79ecf86d725e3bca983e"
   },
   {
    "path": "js/app.js",
-   "sha256": "3ba64ac721a133a5dd281393005d5eab2df2a3e68b91e152cc555ae22cf2aa61"
+   "sha256": "0945f8b855338f68b1eb163400277ed1888a94dff8bfa9dfea3812ca3eb362b3"
   },
   {
    "path": "js/assist.js",
    "sha256": "8ad1c831338825109b66aa2447fb6a057deb2344c76bdb45d5b5222ea6b553c4"
+  },
+  {
+   "path": "js/avatarpro.js",
+   "sha256": "af1547bf771699c8796b04446ff20b22d647d3bc8d557c4f89edc71d5be7557e"
   },
   {
    "path": "js/biz.js",
@@ -49,11 +53,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6b0dd7fd7ac928f7ab72363a721ab15c9e60136be1bf5f77f7ce90189ceb92c1"
+   "sha256": "273a3dd21fd5b0987c744bfd74560c70083189cf07957e856630c235c069eb9d"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "02034d045c48ac293565b835ea6e1b469b5c24dc42516a7e5ab43db8fc8d6334"
+   "sha256": "d40c3fb3df4dc71621dcacd0eda604fe1d821816980d50374551c0590835c9cc"
   },
   {
    "path": "js/color.js",
@@ -61,7 +65,7 @@
   },
   {
    "path": "js/cursor.js",
-   "sha256": "e7196c697537b96713fec8cda46b8898f0de67561746a7c77f1fcc0e786061f2"
+   "sha256": "8b45e281bb5bfc4478cb0e153c4e92341e3b8669598903011bbdad4cb1a7284f"
   },
   {
    "path": "js/drafting.js",
@@ -69,23 +73,23 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "b31d8f1411858cd2209243a78eefba962ca6ce6ce965ef09580eff0a954677e3"
+   "sha256": "9642bbfd1eefd83887924c35279ae676b170955d437987745c9fccb87f7d2846"
   },
   {
    "path": "js/filecollab.js",
    "sha256": "13c626c74702bb5836c071df21bac6bf877afa50ae2c93ab7de869b6be92f5d8"
   },
   {
-   "path": "js/gdrive.js",
-   "sha256": "cf43bf06cbd7d10a9087ccff5c3cdc9efb038023ee4579b12630b10863f8d94c"
-  },
-  {
    "path": "js/fit.js",
    "sha256": "472c00f0573c87c04e5c9d20b175d157f80de0e09cf43ce288cb861bc5d25d41"
   },
   {
+   "path": "js/gdrive.js",
+   "sha256": "cf43bf06cbd7d10a9087ccff5c3cdc9efb038023ee4579b12630b10863f8d94c"
+  },
+  {
    "path": "js/geom.js",
-   "sha256": "9e8337e461ea02d818f2e12bc89566dd10148397f27a99f23733a89344e26260"
+   "sha256": "512786654b2af38b4d911ae8fcad3daa180cf6b8260d0c0a4d196e6a92f59034"
   },
   {
    "path": "js/help.js",
@@ -110,6 +114,10 @@
   {
    "path": "js/library.js",
    "sha256": "75854a69f26d3fb6538987d8ddd44287b9bbf10306ad1893fea8eaa39b81ccd5"
+  },
+  {
+   "path": "js/marks.js",
+   "sha256": "700005e533e950dbbfbfc34d932ac58cc6e21cb5a972b19b020489d7d4342020"
   },
   {
    "path": "js/menu.js",
@@ -149,7 +157,11 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "65f94c8a4e325b35370384056b43c34ccf44d23e7ab4fa3d84a8a61949373b65"
+   "sha256": "4c1d24ce7054724a61edb781b4cdcbf4379e91b9601dbbb8e546cd71fd12f8cd"
+  },
+  {
+   "path": "js/rbhead.js",
+   "sha256": "1c9dbd4a6a4237355d3bb5bcd71e9d7d101ecbc30a90022a8b5f79a5e45c60b6"
   },
   {
    "path": "js/roles.js",
@@ -186,22 +198,6 @@
   {
    "path": "vendor/OrbitControls.js",
    "sha256": "b4c6e53f98538535b11fd6655627d47fb5877b3ad972568bff0a7026c4b6d5c4"
-  },
-  {
-   "path": "vendor/three.min.js",
-   "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
-  },
-  {
-   "path": "js/rbhead.js",
-   "sha256": "1c9dbd4a6a4237355d3bb5bcd71e9d7d101ecbc30a90022a8b5f79a5e45c60b6"
-  },
-  {
-   "path": "js/avatarpro.js",
-   "sha256": "af1547bf771699c8796b04446ff20b22d647d3bc8d557c4f89edc71d5be7557e"
-  },
-  {
-   "path": "vendor/rocketbox-LICENSE.txt",
-   "sha256": "52cd89ac692af84c778a69e180aafb6bbed603d37cce2bbbda7e4d8302cba92c"
   },
   {
    "path": "vendor/rb_f001_hair.jpg",
@@ -330,6 +326,14 @@
   {
    "path": "vendor/rb_skin_n.png",
    "sha256": "75cdd07400728ba41239e464318748bb354aec1f4bd1ec5cac0b70635592ca59"
+  },
+  {
+   "path": "vendor/rocketbox-LICENSE.txt",
+   "sha256": "52cd89ac692af84c778a69e180aafb6bbed603d37cce2bbbda7e4d8302cba92c"
+  },
+  {
+   "path": "vendor/three.min.js",
+   "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
   }
  ]
 }

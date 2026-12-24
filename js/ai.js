@@ -25,9 +25,9 @@ function shapes(o){o=o||{};const g=G(),ps=pieces();if(!ps.length)return null;con
     /* 出来上がり線：直線と3次ベジェの列 */const segs=[];for(let i=0;i<n;i++){const a=P.pts[i],b=P.pts[(i+1)%n],c=g.curve(a,b);segs.push(c?{c:[T(c[1]),T(c[2]),T(b)]}:{l:T(b)})}
     const FL=g.flat(P.pts).map(T),SP=(o.sa!==false&&(P.sa>0||Object.keys(P.saE||{}).length))?g.saPoly(P).map(T):[];
     /* わ（折り山）の辺 */const folds=[];for(let i=0;i<n;i++){const a=P.pts[i];if(!(P.foldE||{})[a.id])continue;folds.push([...g.segPts(P.pts,i),P.pts[(i+1)%n]].map(T))}FL.forEach(ext);SP.forEach(ext);
-    const b=g.bbox(FL),gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cy=b.cy+b.h*.12;
+    const b=g.bbox(FL),GS=g.grainSeg(P).map(T);
     const notches=[];for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);notches.push([T(q),T({x:q.x+q.nx*L,y:q.y+q.ny*L})])}}
-    out.push({P,folds,start:T(P.pts[0]),segs,cut:SP,lines:(P.lines||[]).map(L=>[T(L.a),T(L.b)]),notches,grain:[{x:b.cx-gx,y:cy-gy},{x:b.cx+gx,y:cy+gy}],name:{x:b.cx,y:b.cy-b.h*.08,s:P.name||'',h:Math.max(.8,Math.min(1.6,b.w/Math.max(4,(P.name||'').length)*1.2))},
+    out.push({P,folds,start:T(P.pts[0]),segs,cut:SP,lines:(P.lines||[]).filter(L=>!L.mk).map(L=>[T(L.a),T(L.b)]),marks:PS.marks.exp(P,X().app.st,T),notches,grain:GS,name:{x:b.cx,y:b.cy-b.h*.08,s:P.name||'',h:Math.max(.8,Math.min(1.6,b.w/Math.max(4,(P.name||'').length)*1.2))},
       sub:{x:b.cx,y:b.cy-b.h*.08+2,s:labelOf(P,b)}})}
   const m=2;return{list:out,x0:x0-m,y0:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}
 
@@ -36,17 +36,19 @@ function pdfBytes(opt){opt=opt||{};const D=shapes(opt);if(!D)return null;const W
   const hex=s=>{let h='';for(const ch of String(s)){const c=ch.codePointAt(0);if(c>0xffff){const v=c-0x10000;h+=(0xd800+(v>>10)).toString(16).padStart(4,'0')+(0xdc00+(v&1023)).toString(16).padStart(4,'0')}else h+=c.toString(16).padStart(4,'0')}return'<'+h+'>'};
   const textW=s=>{let w=0;for(const ch of String(s))w+=ch.charCodeAt(0)>255?1:.55;return w};
   /* レイヤー（オプショナルコンテンツ）ごとに描く */
-  const inc=opt.inc||{},L0={cut:'裁ち線',sew:'出来上がり線',int:'内部線',notch:'合印',grain:'地の目',fold:'わ（折り山）',text:'パーツ名'},L=Object.fromEntries(Object.entries(L0).filter(([k])=>inc[k]!==false)),keys=Object.keys(L),cs={};keys.forEach(k=>cs[k]=[]);
+  const inc=opt.inc||{},L0={cut:'裁ち線',sew:'出来上がり線',int:'内部線',notch:'合印',grain:'地の目',fold:'わ（折り山）',mark:'記号',text:'パーツ名'},L=Object.fromEntries(Object.entries(L0).filter(([k])=>inc[k]!==false)),keys=Object.keys(L),cs={};keys.forEach(k=>cs[k]=[]);
   for(const S of D.list){
     {let d=P_(S.start)+' m\n';for(const s of S.segs)d+=s.c?`${P_(s.c[0])} ${P_(s.c[1])} ${P_(s.c[2])} c\n`:`${P_(s.l)} l\n`;d+='h S\n';
       if(S.cut.length){cs.cut&&cs.cut.push(S.cut.map((p,i)=>P_(p)+(i?' l':' m')).join('\n')+'\nh S');cs.sew&&cs.sew.push(d)}else (cs.cut||cs.sew||[]).push(d)}
     if(cs.fold)for(const F of S.folds){cs.fold.push(F.map((p,i)=>P_(p)+(i?' l':' m')).join('\n')+'\nS');const m=F[Math.floor(F.length/2)],fs=1.1*K;cs.text&&cs.text.push(`BT /F1 ${f(fs)} Tf ${f((m.x-D.x0)*K-fs/2)} ${f((D.y0+D.h-m.y)*K-fs/2)} Td ${hex('わ')} Tj ET`)}
     if(cs.int)for(const [a,b] of S.lines)cs.int.push(`${P_(a)} m ${P_(b)} l S`);
     if(cs.notch)for(const [a,b] of S.notches)cs.notch.push(`${P_(a)} m ${P_(b)} l S`);
+    if(cs.mark)for(const m of S.marks){if(m.s!=null){const fs=m.h*K,r=-(m.rot||0)*Math.PI/180,co=Math.cos(r),si=Math.sin(r),w=textW(m.s)*fs/2,x=(m.x-D.x0)*K-w*co+fs*.35*si,y=(D.y0+D.h-m.y)*K-w*si-fs*.35*co;cs.mark.push(`BT /F1 ${f(fs)} Tf ${co.toFixed(4)} ${si.toFixed(4)} ${(-si).toFixed(4)} ${co.toFixed(4)} ${f(x)} ${f(y)} Tm ${hex(m.s)} Tj ET`);continue}
+      const q=m.c?Array.from({length:25},(_,i)=>({x:m.c.x+m.r*Math.cos(i*Math.PI/12),y:m.c.y+m.r*Math.sin(i*Math.PI/12)})):m.pts;cs.mark.push(`${m.w==='b'?'1.2':'0.5'} w [${m.d?PS.marks.DASH[m.d].map(v=>f(v*K)).join(' '):''}]0 d ${q.map((p,i)=>P_(p)+(i?' l':' m')).join(' ')} S`)}
     {const [a,b]=S.grain,dx=b.x-a.x,dy=b.y-a.y,L2=Math.hypot(dx,dy)||1,ux=dx/L2,uy=dy/L2,h=.8,w2=.35;const head=(t,s)=>`${P_({x:t.x-s*ux*h+uy*w2,y:t.y-s*uy*h-ux*w2})} m ${P_(t)} l ${P_({x:t.x-s*ux*h-uy*w2,y:t.y-s*uy*h+ux*w2})} l S`;
-      cs.grain&&cs.grain.push(`${P_(a)} m ${P_(b)} l S\n${head(b,1)}\n${head(a,-1)}`)}
+      cs.grain&&cs.grain.push(`${P_(a)} m ${P_(b)} l S${S.P.nap==='gyaku'?'':'\n'+head(b,1)}${S.P.nap==='nade'?'':'\n'+head(a,-1)}`)}
     if(cs.text)for(const t of [S.name,{...S.sub,h:S.name.h*.6}]){const fs=t.h*K,w=textW(t.s)*fs;cs.text.push(`BT /F1 ${f(fs)} Tf ${f((t.x-D.x0)*K-w/2)} ${f((D.y0+D.h-t.y)*K)} Td ${hex(t.s)} Tj ET`)}}
-  const style={fold:'0 0 0 RG 0.6 w [8 3 1.5 3]0 d',cut:'0 0 0 RG 0.6 w []0 d',sew:'0.2 0.2 0.2 RG 0.4 w [3 2]0 d',int:'0 0.35 0.8 RG 0.4 w [4 2]0 d',notch:'0.85 0.1 0.1 RG 0.6 w []0 d',grain:'0.3 0.3 0.3 RG 0.4 w []0 d',text:'0 0 0 rg'};
+  const style={mark:'0 0 0 RG 0 0 0 rg 0.5 w []0 d',fold:'0 0 0 RG 1.2 w [10 5]0 d',cut:'0 0 0 RG 0.6 w []0 d',sew:'0.2 0.2 0.2 RG 0.4 w [3 2]0 d',int:'0 0.35 0.8 RG 0.4 w [4 2]0 d',notch:'0.85 0.1 0.1 RG 0.6 w []0 d',grain:'0.3 0.3 0.3 RG 0.4 w []0 d',text:'0 0 0 rg'};
   let content='1 J 1 j\n';keys.forEach((k,i)=>{content+=`/OC /oc${i} BDC\nq ${style[k]}\n${cs[k].join('\n')}\nQ\nEMC\n`});
   /* オブジェクトを並べて xref を作る */
   const objs=[],add=s=>{objs.push(s);return objs.length};
@@ -102,7 +104,7 @@ function printDlg(){const app=X().app,o=app.opt.prt||{paper:'A4',land:false,mode
     <div class="row"><label for="pr-land">向き</label><select id="pr-land"><option value="0">縦</option><option value="1"${o.land?' selected':''}>横</option></select></div>
     <div class="row"><label for="pr-ov">のりしろ (cm)</label><input type="number" step="0.5" min="0" max="3" id="pr-ov" value="${o.ov??1}"></div>
     <div class="row"><label for="pr-pack">並べ方</label><select id="pr-pack"><option value="0">今の配置のまま</option><option value="1"${o.pack?' selected':''}>用紙に合わせて自動で並べる（枚数が少なくなる）</option></select></div>
-    <div style="margin:6px 0 2px;font-size:12px;opacity:.8">入れるもの</div>${ck('cut','縫い代（裁ち線）')}${ck('notch','合印')}${ck('grain','地の目（布目線）')}${ck('fold','わ（折り山）')}${ck('int','内部線')}${ck('text','パーツ名と寸法')}
+    <div style="margin:6px 0 2px;font-size:12px;opacity:.8">入れるもの</div>${ck('cut','縫い代（裁ち線）')}${ck('notch','合印')}${ck('grain','地の目（布目線）')}${ck('fold','わ（折り山）')}${ck('int','内部線')}${ck('mark','記号（タック・ダーツ・ボタンなど）')}${ck('text','パーツ名と寸法')}
     <div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">書き出す</button></div></div>
     <div><div id="pr-pv" style="background:#fff;border:1px solid #999;border-radius:4px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden"></div><p class="note" id="pr-n" style="margin-top:6px"></p></div></form>`;
   document.body.appendChild(d);const f=d.querySelector('form'),$$=k=>f.querySelector('#pr-'+k);
@@ -121,14 +123,16 @@ function exportAI(ext){const b=pdfBytes();if(!b){toast('パーツがありませ
 
 /* ---------- レイヤー付き SVG（実寸。イラストレーターで開くとグループ名がレイヤーになる） ---------- */
 function svgLayered(){const D=shapes();if(!D){toast('パーツがありません');return}const f=v=>(+v).toFixed(3),P_=p=>f(p.x)+' '+f(p.y),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const L={CUT:'裁ち線',SEW:'出来上がり線',INTERNAL:'内部線',NOTCH:'合印',GRAIN:'地の目',TEXT:'パーツ名'},o={};for(const k in L)o[k]=[];
+  const L={CUT:'裁ち線',SEW:'出来上がり線',INTERNAL:'内部線',NOTCH:'合印',GRAIN:'地の目',FOLD:'わ（折り山）',MARK:'記号',TEXT:'パーツ名'},o={};for(const k in L)o[k]=[];
   for(const S of D.list){const id=esc(S.P.name||'');let d='M'+P_(S.start);for(const s of S.segs)d+=s.c?`C${P_(s.c[0])} ${P_(s.c[1])} ${P_(s.c[2])}`:`L${P_(s.l)}`;d+='Z';
     if(S.cut.length){o.CUT.push(`<path data-name="${id}" d="M${S.cut.map(P_).join('L')}Z"/>`);o.SEW.push(`<path data-name="${id}" d="${d}"/>`)}else o.CUT.push(`<path data-name="${id}" d="${d}"/>`);
     for(const [a,b] of S.lines)o.INTERNAL.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}"/>`);
     for(const [a,b] of S.notches)o.NOTCH.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}"/>`);
-    {const [a,b]=S.grain;o.GRAIN.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" marker-start="url(#ar)" marker-end="url(#ar)"/>`)}
+    {const [a,b]=S.grain;o.GRAIN.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" ${S.P.nap==='nade'?'':'marker-start="url(#ar)"'} ${S.P.nap==='gyaku'?'':'marker-end="url(#ar)"'}/>`)}
+    for(const F of S.folds){const m=F[Math.floor(F.length/2)];o.FOLD.push(`<polyline points="${F.map(p=>f(p.x)+','+f(p.y)).join(' ')}"/><text x="${f(m.x)}" y="${f(m.y)}" font-size="1.1" stroke="none" fill="#000">わ</text>`)}
+    o.MARK.push(PS.marks.svgOut(S.marks));
     o.TEXT.push(`<text x="${f(S.name.x)}" y="${f(S.name.y)}" font-size="${f(S.name.h)}">${esc(S.name.s)}</text><text x="${f(S.sub.x)}" y="${f(S.sub.y)}" font-size="${f(S.name.h*.6)}">${esc(S.sub.s)}</text>`)}
-  const st={CUT:'fill="none" stroke="#000" stroke-width="0.03"',SEW:'fill="none" stroke="#333" stroke-width="0.02" stroke-dasharray="0.3 0.2"',INTERNAL:'fill="none" stroke="#0a5ad0" stroke-width="0.02" stroke-dasharray="0.4 0.2"',NOTCH:'stroke="#d01a1a" stroke-width="0.03"',GRAIN:'stroke="#555" stroke-width="0.02"',TEXT:'fill="#000" text-anchor="middle" font-family="Hiragino Sans, Kozuka Gothic Pr6N, sans-serif"'};
+  const st={CUT:'fill="none" stroke="#000" stroke-width="0.03"',SEW:'fill="none" stroke="#333" stroke-width="0.02" stroke-dasharray="0.3 0.2"',INTERNAL:'fill="none" stroke="#0a5ad0" stroke-width="0.02" stroke-dasharray="0.4 0.2"',NOTCH:'stroke="#d01a1a" stroke-width="0.03"',GRAIN:'stroke="#555" stroke-width="0.02"',FOLD:'fill="none" stroke="#000" stroke-width="0.06" stroke-dasharray="1 0.45"',MARK:'fill="none"',TEXT:'fill="#000" text-anchor="middle" font-family="Hiragino Sans, Kozuka Gothic Pr6N, sans-serif"'};
   const svg=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${f(D.w*10)}mm" height="${f(D.h*10)}mm" viewBox="${f(D.x0)} ${f(D.y0)} ${f(D.w)} ${f(D.h)}">\n<defs><marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="none" stroke="#555"/></marker></defs>\n`+
     Object.keys(L).map(k=>`<g id="${k}" data-name="${L[k]}" ${st[k]}>\n${o[k].join('\n')}\n</g>`).join('\n')+'\n</svg>\n';
   download(svg,fname('svg'),'image/svg+xml')}
@@ -351,7 +355,7 @@ function linkSVG(){const st=X().app.st,g=G(),ps=(st.pieces||[]).filter(P=>!P.hid
     for(const l of P.lines||[]){const a=T(l.a),c=T(l.b);L.INTERNAL.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(c.x)}" y2="${f(c.y)}"/>`)}
     const SP=(P.sa>0||Object.keys(P.saE||{}).length)?g.saPoly(P).map(T):[];if(SP.length)L.SA.push(`<path d="M${SP.map(P_).join('L')}Z"/>`);
     for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const Lq=Math.max(.7,P.sa||0),a=T(q),c=T({x:q.x+q.nx*Lq,y:q.y+q.ny*Lq});L.NOTCH.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(c.x)}" y2="${f(c.y)}"/>`)}}
-    const gr=(P.grain||0)*Math.PI/180,gl=Math.min(b.h*.5,30),gx=Math.sin(gr)*gl/2,gy=Math.cos(gr)*gl/2,cy=b.cy+b.h*.12;L.GRAIN.push(`<line x1="${f(b.cx-gx)}" y1="${f(cy-gy)}" x2="${f(b.cx+gx)}" y2="${f(cy+gy)}"/>`);
+    const [ga,gb]=g.grainSeg(P).map(T);L.GRAIN.push(`<line x1="${f(ga.x)}" y1="${f(ga.y)}" x2="${f(gb.x)}" y2="${f(gb.y)}"/>`);
     L.TEXT.push(`<text x="${f(b.cx)}" y="${f(b.cy-b.h*.08)}" font-size="1.4">${esc(P.name)}</text>`)}
   const m=3;x0-=m;y0-=m;x1+=m;y1+=m;const W=x1-x0,H=y1-y0;
   const st2={PATTERN:'fill="none" stroke="#000" stroke-width="0.03"',INTERNAL:'fill="none" stroke="#0a5ad0" stroke-width="0.02" stroke-dasharray="0.4 0.2"',SA:'fill="none" stroke="#999" stroke-width="0.02" stroke-dasharray="0.3 0.2"',NOTCH:'stroke="#d01a1a" stroke-width="0.03"',GRAIN:'stroke="#555" stroke-width="0.02"',TEXT:'fill="#000" text-anchor="middle" font-family="Hiragino Sans, Kozuka Gothic Pr6N, sans-serif"'};

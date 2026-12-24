@@ -198,7 +198,7 @@ G.rightAngle=(P,i,which)=>{const n=P.pts.length,p=P.pts[i],a=P.pts[(i-1+n)%n],b=
 /* パーツの縫い目の角（60〜120°の角）をまとめて直角処理 */
 G.rightAngleAll=(P,ends)=>{let k=0;const n=P.pts.length;P.pts.forEach((p,i)=>{if(ends&&!ends.has(p.id))return;const a=P.pts[(i-1+n)%n],b=P.pts[(i+1)%n],u={x:a.x-p.x,y:a.y-p.y},v={x:b.x-p.x,y:b.y-p.y},c=(u.x*v.x+u.y*v.y)/((Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))||1),ang=Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI;
   if(ang>60&&ang<120&&Math.abs(ang-90)>.3){G.rightAngle(P,i);k++}});return k};
-G.mirror=pc=>{pc.pts=pc.pts.map(p=>{const q={id:p.id,x:-p.x,y:p.y};if(p.ho)q.hi={x:-p.ho.x,y:p.ho.y};if(p.hi)q.ho={x:-p.hi.x,y:p.hi.y};if(p.smooth)q.smooth=true;return q}).reverse();(pc.lines||[]).forEach(l=>{l.a={x:-l.a.x,y:l.a.y};l.b={x:-l.b.x,y:l.b.y}});(pc.shapes||[]).forEach(h=>{h.x=-h.x-h.w})};
+G.mirror=pc=>{pc.pts=pc.pts.map(p=>{const q={id:p.id,x:-p.x,y:p.y};if(p.ho)q.hi={x:-p.ho.x,y:p.ho.y};if(p.hi)q.ho={x:-p.hi.x,y:p.hi.y};if(p.smooth)q.smooth=true;return q}).reverse();(pc.lines||[]).forEach(l=>{l.a={x:-l.a.x,y:l.a.y};l.b={x:-l.b.x,y:l.b.y}});(pc.shapes||[]).forEach(h=>{h.x=-h.x-h.w});/* 裏返すと斜めの地の目も逆向きになる */if(pc.grain&&Math.abs(pc.grain%90)>.5)pc.grain=-pc.grain;if(pc.gl)pc.gl.s=-pc.gl.s};
 /* ---------- ベジェ曲線（イラストレーター式：アンカー＋ハンドル） ---------- */
 G.curve=(a,b)=>a.ho||b.hi?[a,{x:a.x+(a.ho?a.ho.x:0),y:a.y+(a.ho?a.ho.y:0)},{x:b.x+(b.hi?b.hi.x:0),y:b.y+(b.hi?b.hi.y:0)},b]:null;
 G.bez=(c,t)=>{const u=1-t;return{x:u*u*u*c[0].x+3*u*u*t*c[1].x+3*u*t*t*c[2].x+t*t*t*c[3].x,y:u*u*u*c[0].y+3*u*u*t*c[1].y+3*u*t*t*c[2].y+t*t*t*c[3].y}};

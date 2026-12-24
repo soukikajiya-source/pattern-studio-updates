@@ -333,7 +333,7 @@ kbd{font-family:ui-monospace,Menlo,monospace}
 #svg .elen{fill:#3d7bd9;font-weight:600;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:2.5px}
 .mdrop button.chk>span::before{content:'✓';position:absolute;margin-left:-14px;color:#3d8bfd}.mdrop button>span{position:relative}
 .hsn{border-bottom:1px solid var(--line);padding:2px 0 4px;margin-bottom:4px}.hsi{display:flex;align-items:center}.hsi .hpi{flex:1}.hsi small{opacity:.6;margin-left:6px}
-#svg .foldE{stroke:#d33}#svg .foldT{fill:#d33;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px}
+/* 作図の記号 */#svg .mk{fill:none;stroke:#e6e6e6;stroke-linejoin:round;pointer-events:none}#svg .mkt{fill:#e6e6e6;pointer-events:none}#svg.pcw .mk,html.light #svg .mk{stroke:#1c1c1c}#svg.pcw .mkt,html.light #svg .mkt{fill:#1c1c1c}#svg.outline .mk,#svg.outline .mkt{display:none}#svg.pcw .gl{stroke:#1c1c1c}#svg .foldE{stroke:#d33}#svg .foldT{fill:#d33;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px}
 .tfg{display:flex;align-items:flex-start;gap:8px;margin:4px 0 6px}.tfc{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}.tfi{display:flex;align-items:center;gap:4px;background:#1e1e1e;border:1px solid var(--line);border-radius:4px;padding:0 5px;height:26px}.tfi span{color:#9a9a9a;font-size:11px;min-width:11px}.tfi i{font-style:normal;color:#8a8a8a;font-size:10px}.tfi input{flex:1;min-width:0;width:100%;border:0!important;background:transparent!important;padding:0!important;height:24px;text-align:right;color:inherit;font:inherit;outline:none}.tfi:focus-within{border-color:#3d8bfd}
 .tfg3{align-items:center;margin:0 0 8px}.tfg3 .tfib{flex:none}.tfg3 .refpt{flex:none}
 .tflink{align-self:center;width:16px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px}.tflink svg{width:10px;height:22px;fill:none;stroke:#8a8a8a;stroke-width:1.6;stroke-linecap:round}.tflink.on svg{stroke:#3d8bfd}.tflink:hover{background:rgba(127,127,127,.15)}
@@ -620,6 +620,7 @@ html:is(.light,:not(.light)) .cpal{padding-top:calc(12vh + env(safe-area-inset-t
 <script src="js/editor2d.js"></script>
 <script src="js/cursor.js"></script>
 <script src="js/drafting.js"></script>
+<script src="js/marks.js"></script>
 <script src="js/seamfin.js"></script>
 <script src="js/roles.js"></script>
 <script src="js/library.js"></script>
