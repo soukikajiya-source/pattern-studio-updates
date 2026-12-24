@@ -1,7 +1,7 @@
 {
- "version": "0.14.28",
+ "version": "0.14.29",
  "minShell": "0.5.0",
- "notes": "タック・ダーツ・前開き・いせなどの製図記号が自動で付き、90°の角には直角の印が出るようにしました",
+ "notes": "⌘・⌥・⇧の動きをイラレにそろえました（⌘で一時的に選択ツール、⌘Spaceで拡大、⌘Dの繰り返し、⌘L など）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "0945f8b855338f68b1eb163400277ed1888a94dff8bfa9dfea3812ca3eb362b3"
+   "sha256": "d0e6aaa4f369d707fb6173c21f0800cd5c4ff7792de283a468a2183e52e9ce13"
   },
   {
    "path": "js/assist.js",
@@ -53,7 +53,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "273a3dd21fd5b0987c744bfd74560c70083189cf07957e856630c235c069eb9d"
+   "sha256": "7853e5bf138a3c920996d96487e34fa85b49e9aea354b8d28913e6cf191dd06a"
   },
   {
    "path": "js/cloth.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/cursor.js",
-   "sha256": "8b45e281bb5bfc4478cb0e153c4e92341e3b8669598903011bbdad4cb1a7284f"
+   "sha256": "d06d84d6ee0a0e8043bbce16d91b3dfb4285e84622f2f08805a91e0a2caf5166"
   },
   {
    "path": "js/drafting.js",
@@ -73,7 +73,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "9642bbfd1eefd83887924c35279ae676b170955d437987745c9fccb87f7d2846"
+   "sha256": "14e4c6e1d147e3aa911fea9ef77d1448833ce5475d64a40dd932962febd8e1be"
   },
   {
    "path": "js/filecollab.js",
@@ -105,11 +105,11 @@
   },
   {
    "path": "js/keys.js",
-   "sha256": "8f22583645e1e7b6db9ef5f801ead643d6c3c3cc65dcdeb322a4735754dc638e"
+   "sha256": "ea91f8b97aa812f9e329e2334fc48bd07abac42a29cb321d6e48c2c23280c9a3"
   },
   {
    "path": "js/layers.js",
-   "sha256": "7999a6bfe830ec142c15ae003cf83f0cf01c3c5c623e64bb9d7a413ef297950b"
+   "sha256": "e7c984badb8893b3ff05e9a5ff403baea5bbb2d462188a64689713e88164b51f"
   },
   {
    "path": "js/library.js",
