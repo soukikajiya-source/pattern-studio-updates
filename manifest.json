@@ -1,7 +1,7 @@
 {
- "version": "0.14.33",
+ "version": "0.14.34",
  "minShell": "0.5.0",
- "notes": "身頃原型に「基本（袖ぐりダーツ・基本袖）」を追加、縫い代の角を直角・折り返しにまとめて整えられるようにしました",
+ "notes": "角の点でハンドルを片方だけ動かせるように、ハンドルを片方だけ消せるように（⌥クリック・右クリック）しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "88fd806a4a71ae56d33e3fd78587b033b52ab765ce75764872992c9cd57da79a"
+   "sha256": "859ed7a1545155cbe0774a533a4cc84cf7ab3d77ef22ebfce27ee93e63244313"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "11dc1b65b2bc4d7ee3148b36387189498ead94b66d04af5387c097b5cce43a8e"
+   "sha256": "8db9146a1209e4ba761d29665817df16673ee571bedd1d46ab7c07fa2e263226"
   },
   {
    "path": "js/cloth.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "0ba33deb5559f77345fb94bfb33ca9d39db5083eed406f9ef1e1f497e6d130c7"
+   "sha256": "606ecc80501de29d6dc5da4e5cb21075abae44b4f842623ffa3f524636b6d38a"
   },
   {
    "path": "js/filecollab.js",
