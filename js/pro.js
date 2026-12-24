@@ -82,52 +82,10 @@ function glb(){const L=meshData();if(!L)return;const bufs=[],views=[],acc=[],mes
   const bh=new DataView(new ArrayBuffer(8));bh.setUint32(0,off,true);bh.setUint32(4,0x004E4942,true);
   download(new Blob([head.buffer,js,bh.buffer,...bufs],{type:'model/gltf-binary'}),fname('glb'))}
 
-/* ---------- 用尺（マーカー）：布幅に型紙を並べて必要な長さを出す ----------
-   opt.ids：使うパーツ（なければ全部）／opt.sizes：並べるサイズ（グレーディング時・複数可）／opt.qty：着数／opt.rot90：90°回転も許す（地の目を横にしてよい布）
-   opt.tries：並べ方を何通りためすか。大きい順・高い順・幅の広い順・少しずつ入れ替えた並びを全部ためして、いちばん短くなる取り方を選ぶ */
-function marker(width,opt){opt=opt||{};const g=G(),st=X.app.st,GR=st.grading,cell=.5,Wc=Math.floor(width/cell),gap=opt.gap??.5;
-  const base=(st.pieces||[]).filter(P=>!P.hidden&&!g.isLine(P)&&(!opt.ids||opt.ids.has(P.id)));if(!base.length)return null;
-  const sizes=GR?(opt.sizes&&opt.sizes.length?opt.sizes:[GR.active]):[null],qty=Math.max(1,Math.round(+opt.qty||1));
-  /* 生地ごとに分けて並べる（同じ生地のパーツは全サイズ・全着数まとめて） */const byFab={};
-  for(const z of sizes)for(const P0 of base){const P=z&&GR?g.graded(P0,z):P0,k=P0.fabric||'cotton',n=Math.max(1,+P0.qty||1)*qty;for(let c=0;c<n;c++)(byFab[k]=byFab[k]||[]).push({P,z})}
-  const rots=opt.rot90?[0,90,180,270]:[0,180];const res=[];
-  for(const [fab,list] of Object.entries(byFab)){
-    const items0=list.map(({P,z})=>{let poly=g.saPoly(P);if(!poly.length)poly=g.flat(P.pts);const b=g.bbox(poly);return{P,z,poly:poly.map(p=>({x:p.x-b.x0,y:p.y-b.y0})),w:b.w,h:b.h,area:Math.abs(g.area(poly))}});
-    const orient=(it,r)=>{if(!r)return{pts:it.poly,w:it.w,h:it.h};if(r===180)return{pts:it.poly.map(p=>({x:it.w-p.x,y:it.h-p.y})),w:it.w,h:it.h};if(r===90)return{pts:it.poly.map(p=>({x:it.h-p.y,y:p.x})),w:it.h,h:it.w};return{pts:it.poly.map(p=>({x:p.y,y:it.w-p.x})),w:it.h,h:it.w}};
-    const prof=(o)=>{const n=Math.ceil((o.w+gap)/cell),top=new Float32Array(n).fill(1e9),bot=new Float32Array(n).fill(-1e9),F=o.pts;
-      for(let i=0;i<F.length;i++){const a=F[i],b=F[(i+1)%F.length],s0=Math.max(2,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/(cell*.5)));for(let s=0;s<=s0;s++){const x=a.x+(b.x-a.x)*s/s0,y=a.y+(b.y-a.y)*s/s0,c=Math.min(n-1,Math.max(0,Math.floor(x/cell)));if(y<top[c])top[c]=y;if(y>bot[c])bot[c]=y}}
-      for(let c=0;c<n;c++)if(top[c]>1e8){const l=c>0?c-1:c+1;top[c]=top[l]<1e8?top[l]:0;bot[c]=bot[l]>-1e8?bot[l]:o.h}return{n,top,bot}};
-    /* 向きごとの形を先に作っておく */const P_=items0.map(it=>rots.map(r=>{const o=orient(it,r);return{r,o,pr:o.w<=width?prof(o):null}}));
-    const run=(order)=>{const sky=new Float32Array(Wc),placed=[];let used=0,err=null;
-      for(const ix of order){const it=items0[ix];let best=null;for(const v of P_[ix]){if(!v.pr)continue;const pr=v.pr;for(let x=0;x+pr.n<=Wc||(x===0&&pr.n>Wc);x++){let y=0;for(let c=0;c<pr.n&&x+c<Wc;c++){const d=sky[x+c]-pr.top[c];if(d>y)y=d}const bottom=y+v.o.h;if(!best||bottom<best.bottom-1e-6||(Math.abs(bottom-best.bottom)<1e-6&&y<best.y))best={x,y,v,bottom}}}
-        if(!best){err=`「${it.P.name}」が布幅より大きいです`;continue}const {x,y,v}=best;for(let c=0;c<v.pr.n&&x+c<Wc;c++)sky[x+c]=Math.max(sky[x+c],y+v.pr.bot[c]+gap);used+=it.area;placed.push({P:it.P,z:it.z,x:x*cell,y,pts:v.o.pts,rot:v.r===180,r:v.r})}
-      const len=Math.max(0,...placed.map(q=>q.y+Math.max(...q.pts.map(p=>p.y))));return{len,used,placed,err,order}};
-    const idx=items0.map((_,i)=>i),by=f=>idx.slice().sort((a,b)=>f(items0[b])-f(items0[a])),orders=[['大きい順',by(it=>it.area)],['高い順',by(it=>it.h)],['幅の広い順',by(it=>it.w)],['長い辺の順',by(it=>Math.max(it.w,it.h))]];
-    let seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};const T=Math.max(0,Math.min(60,opt.tries??10));
-    for(let k=0;k<T;k++){/* 大きい順を少しずつ入れ替えた並び（大きいパーツを先に置く良さは残す） */const o=by(it=>it.area*(0.6+0.8*rnd()));orders.push(['組み合わせ '+(k+1),o])}
-    let best=null;for(const [label,o] of orders){const r=run(o);if(!best||(!r.err&&r.len<best.len-1e-6)||(best.err&&!r.err))best={...r,label}}
-    /* さらに詰める：いちばん良かった並びの順番を入れ替えて、短くなれば採用（山登り）。何回やっても短くならなくなるまで */
-    if(best&&!best.err&&T>0&&items0.length>2){let ord=best.order.slice(),cur=best,fail=0;const lim=Math.min(400,T*12);for(let it=0;it<lim&&fail<T*4;it++){const o=ord.slice(),i=Math.floor(rnd()*o.length),j=Math.floor(rnd()*o.length);if(i===j)continue;if(rnd()<.5){[o[i],o[j]]=[o[j],o[i]]}else{const [x]=o.splice(i,1);o.splice(j,0,x)}const r=run(o);if(!r.err&&r.len<cur.len-1e-6){cur={...r,label:'入れ替えて詰めた並び',order:o};ord=o;fail=0}else fail++}best=cur}
-    if(best.err&&!best.placed.length){res.push({fab,err:best.err});continue}
-    res.push({fab,name:(C().FAB[fab]||{}).name||fab,len:best.len,eff:best.len?best.used/(best.len*width):0,placed:best.placed,width,how:best.label,tried:orders.length,count:items0.length,warn:best.err})}
-  return res}
-function markerSVG(m){const sc=3,W=m.width*sc,H=Math.max(10,m.len)*sc;return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${W+4} ${H+4}" style="width:100%;max-height:420px;background:#fff;border-radius:6px"><rect x="0" y="0" width="${W}" height="${H}" fill="#f4f1ea" stroke="#999"/>${m.placed.map(q=>`<polygon points="${q.pts.map(p=>`${((p.x+q.x)*sc).toFixed(1)},${((p.y+q.y)*sc).toFixed(1)}`).join(' ')}" fill="${q.P.color||'#789'}" fill-opacity=".55" stroke="#333" stroke-width=".6"/><text x="${((q.x+Math.max(...q.pts.map(p=>p.x))/2)*sc).toFixed(1)}" y="${((q.y+Math.max(...q.pts.map(p=>p.y))/2)*sc).toFixed(1)}" font-size="9" text-anchor="middle" fill="#222">${esc(q.P.name)}${q.z?' '+esc(q.z):''}${q.r===180?' ↻':q.r===90||q.r===270?' ⟲90':''}</text>`).join('')}</svg>`}
-function yardageDlg(){const app=X.app,opt=app.opt,st=app.st,g=G(),GR=st.grading;let width=opt.fabW||110;const PS0=(st.pieces||[]).filter(P=>!P.hidden&&!g.isLine(P));
-  const S0=app.sel&&app.sel.type==='piece'?[app.sel.p,...(app.sel.multi||[])].filter(id=>PS0.some(P=>P.id===id)):[];/* 2D で選んでいるパターンがあれば、それだけで計算する */const selIds=new Set(S0.length?S0:(opt.ydIds||[]).filter(id=>PS0.some(P=>P.id===id)));if(!selIds.size)PS0.forEach(P=>selIds.add(P.id));const selSz=new Set((opt.ydSizes||[]).filter(z=>GR&&GR.sizes.includes(z)));if(GR&&!selSz.size)selSz.add(GR.active);
-  const d=document.createElement('div');d.className='prowrap';
-  d.innerHTML=`<div class="probox"><div class="prohead"><h2>用尺（マーカー）${S0.length?`<small style="font-size:12px;font-weight:400;margin-left:8px">選んだパターン ${S0.length} 枚</small>`:''}</h2><label>生地幅 <input id="ydW" type="number" min="30" max="400" step="1" value="${width}" list="ydWl" class="nu2" style="width:70px"> cm</label><datalist id="ydWl">${[90,110,112,120,140,145,148,150,160].map(v=>`<option value="${v}">`).join('')}</datalist><label>パーツの間 <input id="ydG" type="number" min="0" max="3" step=".1" value="${opt.fabGap??.5}" class="nu2" style="width:60px"> cm</label><label>着数 <input id="ydQ" type="number" min="1" max="50" step="1" value="${opt.ydQty||1}" class="nu2" style="width:56px"> 着</label><button class="btn" data-x>閉じる</button></div>
-    <div class="probody"><div class="ydpick"><div><b>使うパターン</b> <button class="btn sm" data-ya="all">全部</button> <button class="btn sm" data-ya="none">なし</button><div class="ydl">${PS0.map(P=>`<label><input type="checkbox" data-yid="${P.id}"${selIds.has(P.id)?' checked':''}> ${esc(P.name)}${(+P.qty||1)>1?` ×${P.qty}`:''}</label>`).join('')}</div></div>
-    ${GR?`<div><b>サイズ</b><div class="ydl">${GR.sizes.map(z=>`<label><input type="checkbox" data-ysz="${esc(z)}"${selSz.has(z)?' checked':''}> ${esc(z)}</label>`).join('')}</div></div>`:''}
-    <div><b>取り方</b><div class="ydl"><label><input type="checkbox" id="ydR"${opt.ydRot90?' checked':''}> 90° 回転もしてよい（地の目を横にできる布）</label><label>ためす並べ方 <select id="ydT">${[[4,'ふつう'],[12,'しっかり'],[40,'とことん']].map(([v,l])=>`<option value="${v}"${(opt.ydTries??40)==v?' selected':''}>${l}</option>`).join('')}</select></label></div></div></div><div id="ydOut"></div></div></div>`;
-  document.body.appendChild(d);const $$=s=>d.querySelector(s);
-  const draw=()=>{width=Math.max(30,+$$('#ydW').value||110);const gap=+$$('#ydG').value,qty=Math.max(1,+$$('#ydQ').value||1);opt.fabW=width;opt.fabGap=gap;opt.ydQty=qty;opt.ydRot90=$$('#ydR').checked;opt.ydTries=+$$('#ydT').value||40;
-    const ids=new Set([...d.querySelectorAll('[data-yid]:checked')].map(e=>e.dataset.yid)),szs=[...d.querySelectorAll('[data-ysz]:checked')].map(e=>e.dataset.ysz);opt.ydIds=[...ids];opt.ydSizes=szs;X.store.set('opt',opt);
-    if(!ids.size){$$('#ydOut').innerHTML='<p>パターンを選んでください</p>';return}$$('#ydOut').innerHTML='<p class="note">計算しています…</p>';
-    setTimeout(()=>{const R=marker(width,{gap,ids,sizes:szs,qty,rot90:opt.ydRot90,tries:opt.ydTries});if(!R){$$('#ydOut').innerHTML='<p>パーツがありません</p>';return}
-      const tot=R.filter(m=>!m.err).reduce((s,m)=>s+m.len,0),nz=Math.max(1,szs.length);
-      $$('#ydOut').innerHTML=`<p class="ydsum">合計 <b>${(tot/100).toFixed(2)} m</b>${qty>1||nz>1?`（${nz>1?szs.join('・')+' 各 ':''}${qty} 着分・1着あたり ${(tot/100/qty/nz).toFixed(2)} m）`:''}</p>`+R.map(m=>m.err?`<p class="prowarn">${esc(m.err)}</p>`:`<h3>${esc(m.name)}：<b>${(m.len/100).toFixed(2)} m</b>（余裕を見て ${(Math.ceil((m.len*1.05+10)/10)/10).toFixed(1)} m）・使用率 ${(m.eff*100).toFixed(0)}%・パーツ ${m.count} 枚</h3><p class="note">${m.tried} 通りの並べ方と、その入れ替えをためして、いちばん短い「${esc(m.how)}」の取り方にしました。${m.warn?' ⚠ '+esc(m.warn):''}</p>${markerSVG(m)}`).join('')+`<p class="note">地の目を保ったまま、上下の向き（180°回転 ↻）だけ入れ替えて並べています${opt.ydRot90?'（90°回転 ⟲90 も使っています）':''}。柄の向きや毛並みがある布は、回転したパーツの向きに注意してください。</p>`},20)};
-  const close=()=>d.parentNode&&d.parentNode.removeChild(d);
-  d.addEventListener('change',draw);d.addEventListener('click',e=>{const b=e.target.closest('[data-ya]');if(!b)return;d.querySelectorAll('[data-yid]').forEach(c=>c.checked=b.dataset.ya==='all');draw()});d.querySelector('[data-x]').onclick=close;d.addEventListener('pointerdown',e=>{if(e.target===d)close()});draw()}
+/* ---------- 用尺（マーカー）：中身は js/marker.js。ここは前からの呼び出し口 ---------- */
+const marker=(width,opt)=>PS.marker.marker(width,opt),markerSVG=m=>PS.marker.markerSVG(m);
+/* 2D で選んでいるパターンがあれば、それだけを並べる */
+function yardageDlg(){const s=X.app.sel;PS.marker.openFor(s&&s.type==='piece'?[s.p,...(s.multi||[])]:[])}
 
 /* ---------- テックパック（仕様書）：印刷・PDF 用 ---------- */
 function shot3D(){const {renderer,scene,camera}=X;try{renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png')}catch(e){return''}}
@@ -135,7 +93,7 @@ function techPack(){const app=X.app,st=app.st,g=G(),ps=pieces();if(!ps.length){t
   const img=shot3D(),svg=app.svgString()||'',date=new Date().toLocaleDateString('ja-JP'),FAB=C().FAB;
   const rows=ps.map(P=>{const b=g.bbox(g.flat(P.pts));return`<tr><td>${esc(P.name)}</td><td>${esc((FAB[P.fabric]||{}).name||'')}</td><td>${b.w.toFixed(1)} × ${b.h.toFixed(1)}</td><td>${(Math.abs(g.area(g.flat(P.pts)))/100).toFixed(1)}</td><td>${P.sa??1}</td><td>${P.grain||0}°</td><td>${esc(P.note||'')}</td></tr>`}).join('');
   const fabs={};for(const P of ps){const k=P.fabric||'cotton';fabs[k]=fabs[k]||{n:0,color:new Set()};fabs[k].n++;fabs[k].color.add(P.color)}
-  const mk=marker(app.opt.fabW||110,{gap:app.opt.fabGap??.5})||[],len=k=>{const m=mk.find(q=>q.fab===k);return m&&!m.err?(m.len/100).toFixed(2)+' m（布幅 '+(app.opt.fabW||110)+' cm）':'—'};
+  const mk=marker(PS.marker.width(110),{gap:app.opt.fabGap??.5})||[],len=k=>{const m=mk.find(q=>q.fab===k);return m&&!m.err?(m.len/100).toFixed(2)+' m（布幅 '+(PS.marker.width(110))+' cm）':'—'};
   const btn={};for(const P of ps)for(const B of P.buttons||[]){const k=`${B.kind||'button'}|${B.d||1.5}|${B.mat||''}|${B.color||''}`;btn[k]=(btn[k]||0)+1}
   const BK={button:'ボタン',shank:'足付きボタン',hole:'ボタンホール',snap:'スナップ',hook:'カギホック',toggle:'トグル',rivet:'リベット'};
   const zips=st.seams.filter(s=>s.kind==='zipper');
@@ -274,7 +232,7 @@ function sizeChart(){const app=X.app,st=app.st,g=G(),GR=st.grading,sizes=GR?GR.s
 /* ---------- 書き出しメニュー ---------- */
 function menu(btn){document.querySelectorAll('.ctx').forEach(m=>m.remove());const m=document.createElement('div');m.className='ctx';m.setAttribute('role','menu');
   const it=(k,l,sub)=>`<button data-x="${k}" role="menuitem">${l}${sub?`<kbd>${sub}</kbd>`:''}</button>`;
-  m.innerHTML=`<div class="ch">型紙</div>`+it('svg','SVG（型紙）')+it('ai','Illustrator（.ai）で保存：型紙の情報入り・そのまま開き直せる','実寸')+it('svgL','SVG（レイヤー付き・Illustrator用）','実寸')+it('prt','プリント・PDF（用紙・タイル・自動で並べる）…','⌘P')+it('pdf','PDF（実寸・ベクター）')+it('pdfP','PDF（パーツごとに1ページ・実寸）')+it('pimg','画像（PNG・型紙）','150dpi')+it('pjpg','画像（JPG・型紙）','150dpi')+it('dxf','DXF（CAD・カッティング用・縫い代あり／なし）…','mm')+it('yd','用尺・マーカーを計算…')+it('tp','テックパック（仕様書・PDF）…')+it('sz','サイズ表（CSV）…')+it('bom','BOM・材料一覧（CSV）')+it('plm','PLM 連携（XML：パーツ・BOM・縫い目・縫う順番）')+it('hpgl','プロッター（HPGL .plt）…')+it('qr','QR コード（品番・サイズ・素材）…')+it('vp','見るだけのページ（HTML）…')+'<hr><div class="ch">3D</div>'+it('obj','OBJ（3Dの服・テクスチャ1枚）')+it('uv','UV 編集…')+it('glb','GLB / glTF（3Dの服）')+it('png','画像（PNG・3Dの見た目）')+it('lb','ルックブック（3D の向き＋型紙＋生地・PNG／PDF）…')+it('vid','ターンテーブル動画（WebM・6秒）');
+  m.innerHTML=`<div class="ch">型紙</div>`+it('svg','SVG（型紙）')+it('ai','Illustrator（.ai）で保存：型紙の情報入り・そのまま開き直せる','実寸')+it('svgL','SVG（レイヤー付き・Illustrator用）','実寸')+it('prt','プリント・PDF（用紙・タイル・自動で並べる）…','⌘P')+it('pdf','PDF（実寸・ベクター）')+it('pdfP','PDF（パーツごとに1ページ・実寸）')+it('pimg','画像（PNG・型紙）','150dpi')+it('pjpg','画像（JPG・型紙）','150dpi')+it('dxf','DXF（CAD・カッティング用・縫い代あり／なし）…','mm')+it('yd','用尺（マーキング）のページを開く…')+it('tp','テックパック（仕様書・PDF）…')+it('sz','サイズ表（CSV）…')+it('bom','BOM・材料一覧（CSV）')+it('plm','PLM 連携（XML：パーツ・BOM・縫い目・縫う順番）')+it('hpgl','プロッター（HPGL .plt）…')+it('qr','QR コード（品番・サイズ・素材）…')+it('vp','見るだけのページ（HTML）…')+'<hr><div class="ch">3D</div>'+it('obj','OBJ（3Dの服・テクスチャ1枚）')+it('uv','UV 編集…')+it('glb','GLB / glTF（3Dの服）')+it('png','画像（PNG・3Dの見た目）')+it('lb','ルックブック（3D の向き＋型紙＋生地・PNG／PDF）…')+it('vid','ターンテーブル動画（WebM・6秒）');
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-6,r.left)+'px';m.style.top=r.bottom+4+'px';
   const off=e=>{if(!m.contains(e.target)&&e.target!==btn){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
   m.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;m.remove();const k=b.dataset.x;({hpgl:()=>PS.fcollab.hpglDlg(),qr:()=>PS.fcollab.qrDlg(),vp:()=>PS.fcollab.viewPage(),lb:()=>X.app.lookbook(),pdfP:()=>PS.ai.exportPerPiece(),bom:()=>X.app.bomCSV(),plm:()=>X.app.plmXML(),prt:()=>PS.ai.printDlg(),ai:()=>PS.ai.exportAI('ai'),svgL:()=>PS.ai.svgLayered(),pdf:()=>PS.ai.exportAI('pdf'),svg:()=>$('#export').click(),sz:sizeChart,dxf:dxfDlg,yd:yardageDlg,tp:techPack,obj:()=>X.app.exportOBJ?X.app.exportOBJ():obj(),uv:()=>X.app.uvDlg(),glb,png:()=>$('#tShot').click(),pimg:()=>X.app.patternImage('png'),pjpg:()=>X.app.patternImage('jpg'),vid:video})[k]()}}
