@@ -1,5 +1,5 @@
 {
- "version": "0.14.34",
+ "version": "0.14.35",
  "minShell": "0.5.0",
  "notes": "角の点でハンドルを片方だけ動かせるように、ハンドルを片方だけ消せるように（⌥クリック・右クリック）しました",
  "files": [
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "859ed7a1545155cbe0774a533a4cc84cf7ab3d77ef22ebfce27ee93e63244313"
+   "sha256": "9681a9e8656f906ee20e63a17d2a7e07ab6aaad0bf750d19798a40b0c0394eac"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "8db9146a1209e4ba761d29665817df16673ee571bedd1d46ab7c07fa2e263226"
+   "sha256": "07103423e84715d9e645cfbce942db3c60c94bf96264890bf25f600572f3cbdf"
   },
   {
    "path": "js/cloth.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "da68c9989cc5e0e1a8751ee1aca42e2cabb6769cceba3d9bad64d5dd9fbebf58"
+   "sha256": "a77d4e1dc7eec3bdaa85530b4f68218dc4095fc401965824031992b3c348948c"
   },
   {
    "path": "js/editor2d.js",
