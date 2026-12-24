@@ -4,15 +4,14 @@
        胸回り線（BL）＝BNP から 背丈/2+2、背幅線＝BNP と BL の真ん中、ダーツ 1cm、カマ底＝BL の 1cm 上、幅＝(胸回り+ゆるみ)/4
    ・前身頃：前天幅＝後ろ天幅−0.5、深さ＝前天幅+0.5、肩の傾き 12:4.5（長さは後ろ肩線と同寸）
        胸幅線＝FNP と BL の真ん中、BP＝(乳頭間+2)/2、ダーツ 2.5cm
-   ・基本袖：袖山の高さ＝ダーツをたたんだ前後の肩先の平均から 3cm 下がった所 〜 カマ底。後ろ・前の AH 寸法で斜めの線を引き、袖幅を決める */
+   ・基本袖：袖山の高さ＝ダーツをたたんだ前後の肩先の平均から 3cm 下がった所 〜 カマ底。後ろ・前の AH 寸法で斜めの線を引き、袖幅を決める
+   入力の画面は blocks.js（ホームの「身頃原型」→ 種類「基本」） */
 (()=>{
 const G=PS.G,hyp=Math.hypot,r3=v=>+v.toFixed(3);
 const unit=v=>{const l=hyp(v.x,v.y)||1;return{x:v.x/l,y:v.y/l}},rot=(v,a)=>({x:v.x*Math.cos(a)-v.y*Math.sin(a),y:v.x*Math.sin(a)+v.y*Math.cos(a)}),mul=(v,k)=>({x:v.x*k,y:v.y*k});
 const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),add=(a,b,k=1)=>({x:a.x+b.x*k,y:a.y+b.y*k});
 
-/* アバターの寸法から、入力らんの最初の値 */
-function defaults(b){b=b||{};const B=+(b.B||b.bust||84),h=+(b.height||160),SH=+(b.shoulder||38);const r=v=>+v.toFixed(1);
-  return{neck:r(+b.neck||36),SH:r(SH),BW:r(SH-3),CW:r(SH-5),B:r(B),ease:+(b.ease??8),BL:r(h*38/160),BPw:r(B*16/84),SL:r(h*52/160)}}
+const DEF={neck:36,SH:38,BW:35,CW:33,B:84,ease:8,BL:38,BPw:16,SL:52};
 
 /* 片側（x>0）の形。anchors：[中心の衿ぐり, SNP, SP, ダーツ上, ダーツ先, ダーツ下, カマ底, 裾の脇] */
 function half(o,back){
@@ -58,10 +57,10 @@ function sleeve(o,cap,AB,AF,elb,slot,ox,oy,name){
   /* 脇線は、カマ底線の直角から肘線で 1cm 後ろへ */const k=-1/elb,at=(q,y)=>({x:q.x+(y-cap)*k,y});
   let A=[at(B,H),B,BX,BQ,T,FQ,FX,F,at(F,H)],c={a:{x:-cap*k*0,y:0},b:{x:(H-cap)*k,y:H}},e=[at(B,cap+elb),at(F,cap+elb)],base=[B,F];
   /* 引いた形（左が後ろ・右が前）は右袖。左袖は反転 */const mir=slot==='armL';if(mir){A=A.slice().reverse().map(flipH);const f=q=>({x:-q.x,y:q.y});c={a:f(c.a),b:f(c.b)};e=e.map(f);base=base.map(f)}
-  const P=PS.newPiece(name,[],{ox,oy,color:'#8a7f6a',slot,top:1.6});P.pts=A.map(anchor);P.lines=[];if(mir)P.armF=-1;
+  const P=PS.newPiece(name,[],{ox,oy,color:'#8a7f6a',slot,top:1.6});P.pts=A.map(anchor);P.lines=[];if(mir)P.mirArm=true;
   mk(P,'guide',base[0],base[1]);mk(P,'EL',e[0].x<e[1].x?e[0]:e[1],e[0].x<e[1].x?e[1]:e[0]);mk(P,'guide',c.a,c.b);return P}
 
-function make(o0,opt){const o={...defaults(),...o0},full=!(opt&&opt.half),hb=half(o,true),hf=half(o,false),gap=6;
+function make(o0,opt){const o={...DEF,...o0},full=!(opt&&opt.half),hb=half(o,true),hf=half(o,false),gap=6;
   const F=body('前身頃（原型）',hf,o,false,full,-(full?hf.W+gap:gap)),B=body('後ろ身頃（原型）',hb,o,true,full,full?hb.W+gap:gap);
   /* 点の番号：[カマ底, ダーツ, 肩先, SNP]（右側＝x>0・左側＝x<0） */
   const Rt=full?{hs:14,ua:13,d2:12,d1:10,sp:9,sn:8}:{hs:7,ua:6,d2:5,d1:3,sp:2,sn:1},Lt={hs:0,ua:1,d2:2,d1:4,sp:5,sn:6};
@@ -71,9 +70,12 @@ function make(o0,opt){const o={...defaults(),...o0},full=!(opt&&opt.half),hb=hal
   const pieces=[F,B],info={};
   /* 袖：AH はダーツを除いた長さ */
   const fi=full?Rt:Lt,ah=(P,n)=>n===Lt?[lenOf(P,1,2),lenOf(P,4,5)]:[lenOf(P,n.d2,n.ua),lenOf(P,n.sp,n.d1)],bA=ah(B,Rt),fA=ah(F,fi),AB=bA[0]+bA[1],AF=fA[0]+fA[1],cap=hb.kY-((hb.spY+hf.spY)/2+3),elb=hb.wl-hb.kY;
-  Object.assign(info,{AB,AF,cap});
-  if(!opt||opt.sleeve!==false){const y=hb.wl+10,SA=sleeve(o,cap,AB,AF,elb,'armR',full?-20:0,y,full?'右袖（基本袖）':'基本袖'),all=[SA];if(full)all.push(sleeve(o,cap,AB,AF,elb,'armL',20,y,'左袖（基本袖）'));pieces.push(...all);
-    const cB=lenOf(SA,1,4),cF=lenOf(SA,4,7);info.easeB=cB-AB;info.easeF=cF-AF;
+  /* いせを入れない時は、本の袖幅のまま、袖山の長さが袖ぐりと同じになるまで山を低くする（袖幅を細くすると腕が入らない） */
+  let cB0=AB,cF0=AF,hc=cap;if(opt&&opt.noEase){const w0=Math.sqrt(Math.max(AB*AB-cap*cap,16))+Math.sqrt(Math.max(AF*AF-cap*cap,16));let lo=cap*.5,hi=cap;
+    for(let t=0;t<24;t++){hc=(lo+hi)/2;cB0=AB;cF0=AF;let S;for(let k=0;k<24;k++){S=sleeve(o,hc,cB0,cF0,elb,'armR',0,0,'');cB0+=(AB-lenOf(S,1,4))*.8;cF0+=(AF-lenOf(S,4,7))*.8}if(S.pts[7].x-S.pts[1].x<w0)hi=hc;else lo=hc}}
+  Object.assign(info,{AB,AF,cap:hc,wB:hb.W,wF:hf.W,bk:o.BW/2,ch:o.CW/2,T:o.neck/6+1,shoulder:lenOf(B,full?8:1,full?9:2),FAH:AF,BAH:AB,dh:2.5,low:hb.wl-hb.bl});
+  if(!opt||opt.sleeve!==false){const y=hb.wl+10,SA=sleeve(o,hc,cB0,cF0,elb,'armR',full?-20:0,y,full?'右袖（基本袖）':'基本袖'),all=[SA];if(full)all.push(sleeve(o,hc,cB0,cF0,elb,'armL',20,y,'左袖（基本袖）'));pieces.push(...all);
+    const cB=lenOf(SA,1,4),cF=lenOf(SA,4,7);info.easeB=cB-AB;info.easeF=cF-AF;info.tot=SA.pts[7].x-SA.pts[1].x;
     const ls=(P,n)=>n===Lt?{list:[side(P,1,2),side(P,4,5)]}:{list:[side(P,n.sp,n.d1),side(P,n.d2,n.ua)]};
     for(const S of all)seams.push(seam(side(S,0,1),side(S,7,8)));
     if(full){const SB=all[1];/* 着る人の右袖（SA）＝前の左側と後ろの右側 */seams.push(seam(ls(F,Lt),side(SA,4,7)),seam(ls(B,Rt),side(SA,1,4)),seam(ls(F,Rt),side(SB,1,4)),seam(ls(B,Lt),side(SB,4,7)))}
@@ -88,16 +90,5 @@ function make(o0,opt){const o={...defaults(),...o0},full=!(opt&&opt.half),hb=hal
       cap1(true,lowB,2);cap1(true,upB+eB*.29);cap1(false,lowF);if(upF!=null)cap1(false,upF+eF*.17)}}
   return{pieces,seams,info}}
 
-/* 今の型紙に足す（プレビュー付き） */
-function dlg(){const app=window.__ps.app,d=defaults(app.body);
-  app.dialog('身頃の原型と基本袖を引く',[['neck','首回り (cm)',d.neck],['SH','背肩幅 (cm)',d.SH],['BW','背幅 (cm)',d.BW],['CW','胸幅 (cm)',d.CW],['B','胸回り (cm)',d.B],['ease','胸回りのゆるみ (cm)',8],['BL','背丈 (cm)',d.BL],['BPw','乳頭間 (cm)',d.BPw],['SL','袖丈 (cm)',d.SL],
-    ['form','形','full',{full:'全身（3Dで着せる）',half:'半身（中心はわ・本の図と同じ）'}],['sl','袖','yes',{yes:'基本袖も引く',no:'身頃だけ'}]],v=>{
-    for(const k of ['neck','SH','BW','CW','B','BL','BPw','SL'])if(!(v[k]>0))v[k]=d[k];
-    const out=make(v,{half:v.form==='half',sleeve:v.sl==='yes'});if(!window.__noToast)app.autoSnap('身頃の原型');
-    app.apply(()=>{let x1=-1e9;for(const P of app.st.pieces){const b=G.bbox(G.flat(P.pts));x1=Math.max(x1,b.x0+b.w+P.ox)}const b0=Math.min(...out.pieces.map(P=>G.bbox(G.flat(P.pts)).x0+P.ox)),dx=app.st.pieces.length?x1+15-b0:0;for(const P of out.pieces)P.ox+=dx;
-      app.st.pieces.push(...out.pieces);app.st.seams.push(...out.seams);app.sel={type:'piece',p:out.pieces[0].id,multi:out.pieces.slice(1).map(P=>P.id)};return true})},{any:true})}
-
-/* ひな形の一覧にも出す（原型のすぐ下） */
-{const o=PS.presets,rest={...o};for(const k in o)delete o[k];for(const k in rest){o[k]=rest[k];if(k==='block')o.genkei={name:'身頃の原型＋基本袖（ダーツ入り・背丈と背肩幅から）',make:()=>{const {pieces,seams}=make(defaults((window.__ps&&window.__ps.app&&window.__ps.app.body)||{}));for(const P of pieces){delete P.flat3;delete P.fresh3}return{pieces,seams}}}}}
-PS.block={make,defaults,dlg};
+PS.block={make};
 })();

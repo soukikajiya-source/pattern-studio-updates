@@ -69,11 +69,11 @@ function placer(pc,F){
   const wrap=(xm,side)=>{const s=Math.abs(xm),sg=xm<0?-1:1;if(s>=Q)return[sg*(ea+s-Q),side*.004];let k=1;while(tab[k][0]<s)k++;const [sA,fA]=tab[k-1],[sB,fB]=tab[k],f=fA+(fB-fA)*(s-sA)/((sB-sA)||1);return[sg*ea*Math.sin(f),side*zs*Math.cos(f)]};
   const sh=(pc.shift||0)/100,top=F.M.map(pc.top??1.6)+(F.M.dy||0),cl=centerLine(pc),cx0=cl??pc.ax??bb.cx,y0r=pc.yref??bb.y0;
   /* 平面モード：体の前（後ろ・横）に平らな板のまま置く（シミュレーションしない） */
-  if(pc.flat3){if(pc.slot==='armL'||pc.slot==='armR'){const A=F.M.arm.find(a=>a.s===(pc.slot==='armL'?1:-1)),s=A.s;return(x,y)=>[s*(ea+.2),Math.max(.02,A.Sw[1]+.08-(y-y0r)/100),-s*((x-bb.cx)/100+sh)*(pc.armF||1)]}
+  if(pc.flat3){if(pc.slot==='armL'||pc.slot==='armR'){const A=F.M.arm.find(a=>a.s===(pc.slot==='armL'?1:-1)),s=A.s;return(x,y)=>[s*(ea+.2),Math.max(.02,A.Sw[1]+.08-(y-y0r)/100),-s*((x-bb.cx)/100+sh)*(pc.mirArm?-1:1)]}
     const sd=pc.slot==='back'?-1:1,zf=sd*(zs+.16);return(x,y)=>[sd*((x-cx0)/100+sh),Math.max(.02,top+.04-(y-y0r)/100),zf]}
   if(pc.slot==='armL'||pc.slot==='armR'){
     const A=F.M.arm.find(a=>a.s===(pc.slot==='armL'?1:-1)),d=A.dw,n1=A.s>0?[-d[1],d[0],0]:[d[1],-d[0],0],rc=Math.max(.058,bb.w/100/(2*Math.PI*(PS.rcK||(F.mh?.8:.9))));
-    return(x,y)=>{const u=(x-bb.cx)/100+sh,v=(y-y0r)/100,th=u/rc*(pc.armF||1)/* armF:-1＝型紙の左側が前（左右で反転した袖） */,c=Math.cos(th),s=Math.sin(th);
+    return(x,y)=>{const u=(pc.mirArm?-1:1)*((x-bb.cx)/100+sh),v=(y-y0r)/100,th=u/rc,c=Math.cos(th),s=Math.sin(th);
       const P=[A.Sw[0]+d[0]*v+rc*c*n1[0],A.Sw[1]+d[1]*v+rc*c*n1[1],A.Sw[2]+rc*s];if(!A.fwd)return P;
       /* 腕を前に出したポーズ：肩を中心に袖も同じだけ回す */
       const o=A.piv,cs=Math.cos(A.fwd),sn=Math.sin(A.fwd),yy=P[1]-o[1],zz=P[2]-o[2];return[P[0],o[1]+yy*cs-zz*sn,o[2]+yy*sn+zz*cs]}}

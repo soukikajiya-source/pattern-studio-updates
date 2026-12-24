@@ -50,7 +50,7 @@ function widths(P,st,key){const W=WID[key],turn=TURN.test(P.name||'');P.saE=P.sa
 
 function run(L,o){o=o||{};const app=A(),st=app.st;let n=0;for(const P of L){if(!(P.sa>0)&&!Object.values(P.saE||{}).some(w=>w>0))P.sa=1;if(o.width&&WID[o.width])widths(P,st,o.width);
     const R=plan(P,st,o),C={...(P.saC||{})};for(const id in R){if((C[id]||'')!==R[id])n++;if(R[id])C[id]=R[id];else delete C[id]}if(Object.keys(C).length)P.saC=C;else delete P.saC;
-    if(o.dart!==false){const D=caps(P,st);for(const id in D)if(!(P.dartCap||{})[id]){(P.dartCap||(P.dartCap={}))[id]=D[id];n++}}}return n}
+    if(o.dart!==false){const D=caps(P,st);for(const id in D)if(!(P.dartCap||{})[id]){(P.dartCap||(P.dartCap={}))[id]=D[id];n++;/* ダーツの足の縫い代が 0 の時は、山を付けるので外す */const k=G.idx(P,id),a=P.pts[(k-1+P.pts.length)%P.pts.length].id;if(P.saE)for(const q of [a,id])if(!(P.saE[q]>0))delete P.saE[q]}}}return n}
 function dlg(){const app=A(),s=app.sel,ids=new Set([s.p,...(s.multi||[])].filter(Boolean)),L=app.st.pieces.filter(P=>!G.isLine(P)&&!P.open&&!P.locked&&(!ids.size||ids.has(P.id))).map(P=>P.id);if(!L.length){window.__ps.toast('縫い代を付けるパーツがありません');return}
   app.dialog(`縫い代の角を仕立てに合わせる（${L.length}枚）`,[['join','肩・脇などの角','sq',{sq:'直角（延長したでき上がり線に直角）',fold:'たたんだ形（割る・倒す側は対称、倒さない側は相手と同じ形）'}],['dart','ダーツ','yes',{yes:'たたんだ形の縫い代にする',no:'そのまま'}],['width','縫い代の幅','',{'':'今のまま',men:'綿の目安（肩・脇・ぐり 1、裾 3cm）',wool:'ウールの目安（ぐり 1.2、肩・脇 1.5、裾 3cm）'}]],v=>{
     if(!window.__noToast)app.autoSnap('縫い代の角');let n=0;app.apply(()=>{n=run(L.map(pcOf).filter(Boolean),{join:v.join,dart:v.dart==='yes',width:v.width});return true});if(!window.__noToast)window.__ps.toast(n?`縫い代の角を ${n} か所整えました（裾・袖口は折り返した形）`:'直す角はありませんでした')},{any:true})}

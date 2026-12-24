@@ -1,7 +1,7 @@
 {
- "version": "0.14.31",
+ "version": "0.14.33",
  "minShell": "0.5.0",
- "notes": "勝手に付いていた「バイアス」の印をなくし、直角の印を小さな L の形にしました",
+ "notes": "身頃原型に「基本（袖ぐりダーツ・基本袖）」を追加、縫い代の角を直角・折り返しにまとめて整えられるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "8407b774bb234af4cad0770fe89d754de3df6b5f0d5d8e1515bd8f16c7f31a5c"
+   "sha256": "025be253e52aac64d228bbea6541dc36e8bccfbfb77b6d66cbd0b5e90d2a32a9"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "1032e0afee63517cb0e441196e8e73a1a4b5ab46d63be4f83ed4fec99ad14e63"
+   "sha256": "88fd806a4a71ae56d33e3fd78587b033b52ab765ce75764872992c9cd57da79a"
   },
   {
    "path": "js/assist.js",
@@ -44,6 +44,14 @@
    "sha256": "8e2caa44f9e08a8620a9a310ac78e811ae2fca41038494d4614250561538830f"
   },
   {
+   "path": "js/block.js",
+   "sha256": "472778903750c106df9f3b537b398a6f4d263aa09b65fc313976f40b64a0e43d"
+  },
+  {
+   "path": "js/blocks.js",
+   "sha256": "6249352ec1f2baf38a47abb2b6de7da864743d3e45df51cd588af2ecc4e65a25"
+  },
+  {
    "path": "js/body.js",
    "sha256": "676248353f03538735873ecc87df67554541b042953674763c252afeb0529497"
   },
@@ -53,11 +61,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "1d7f396ffb05de432f4649ab7886883651fdfe3e82105c82a04066543698a999"
+   "sha256": "11dc1b65b2bc4d7ee3148b36387189498ead94b66d04af5387c097b5cce43a8e"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "3fd523a0175f5048181f56be54aed6da455502aee1f3c04147f560e5209295fd"
+   "sha256": "206c3fcd90d70432d9a76901910ba3b775926b28ac614ec2af098a9f60bb0c89"
   },
   {
    "path": "js/color.js",
@@ -73,7 +81,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "c428e82ea6374685b8323914d0c3cb53f264b4221da306e9506d0c0da795a39d"
+   "sha256": "0ba33deb5559f77345fb94bfb33ca9d39db5083eed406f9ef1e1f497e6d130c7"
   },
   {
    "path": "js/filecollab.js",
@@ -89,7 +97,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "512786654b2af38b4d911ae8fcad3daa180cf6b8260d0c0a4d196e6a92f59034"
+   "sha256": "3fb331052b2dfd5f68ec29b9d2d55c3e40c868dd1aedc2ac51d63ead8ac63d2d"
   },
   {
    "path": "js/help.js",
@@ -121,11 +129,11 @@
   },
   {
    "path": "js/marks.js",
-   "sha256": "553a18d14383bb11a77f3155347f7a7a298e5fb9c3dd716a9c905912ee8a91cd"
+   "sha256": "160892a66db41c0b90d65970f0c78b8bc00f8e6bb0ec1306a3ba75ee14be7c70"
   },
   {
    "path": "js/menu.js",
-   "sha256": "41d358176fd7b53838067b91ec2ed95c42486530d30c72a1a72ca39dc211721d"
+   "sha256": "3fb5ea19d6e243b8844b41588df6871417ee459083e44b8aa3f94f4535aebaf6"
   },
   {
    "path": "js/mhage.js",
@@ -172,6 +180,10 @@
    "sha256": "3895046ab6bdb81490189474da6ac90b18ed2af8b1d21d58b9ae156a10c3b165"
   },
   {
+   "path": "js/sacorner.js",
+   "sha256": "234c96c5d64bf9bedb03d55f8cc1a372e0c4ffcc80d99d82486e57761a8ca4c0"
+  },
+  {
    "path": "js/safety.js",
    "sha256": "a09a190d21eb35dd4953abf4ae2b3fa97e5e874f2575d0b8c599c6df33ff80bb"
   },
@@ -197,7 +209,7 @@
   },
   {
    "path": "js/tpl.js",
-   "sha256": "024c72ded90af1f70417bf76e952d7b9d669f4351cdc5b6fcb7396a24abf6b45"
+   "sha256": "7874e0bdab8eb3d78a4ffb9a7a12b821d58599c5218e68f65c3ced76d98e62c0"
   },
   {
    "path": "vendor/OrbitControls.js",
