@@ -183,7 +183,7 @@ const bodice=v=>{v={...BODICE_DEF,...v};return v.ver==='m'?bodiceM(v):v.ver==='s
 
 /* ==================== サイズ入力の画面 ==================== */
 /* [キー, 名前, 最小, 最大, 補足] */
-const f1=v=>(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'');
+const f1=v=>A().fmtL(v,1);
 const KINDS={
   pants:{title:'パンツ原型を作図',def:PANTS_DEF,make:pants,av:b=>({W:b.W,H:b.H,inseam:b.inseam}),
     fields:()=>[['W','ウエスト',40,150],['H','ヒップ',60,180],['rise','股上',18,45],['inseam','股下',45,110,'床まで（裾は 6cm 上）'],['thick','厚み',12,50,'ヒップの厚み'],['belt','ベルト幅',1,12],['ext','持ち出し',0,12],EASE],
@@ -204,9 +204,9 @@ function ask(kind,done){const K=KINDS[kind],store=window.__ps.store,old=store.ge
   d.innerHTML=`<form novalidate><h3>${K.title}</h3><div class="blkb"><div class="blkf"></div><div class="blkp"><div class="blks"></div><dl></dl></div></div><p class="note blkw" role="status"></p><div class="btns"><button type="button" class="btn" data-av>アバターの寸法を入れる</button><span style="flex:1"></span><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">作図する</button></div></form>`;
   const f=d.querySelector('form'),box=f.querySelector('.blkf'),go=f.querySelector('.primary');
   const draw=()=>{box.innerHTML=K.fields(v).map(F=>typeof F[2]==='object'?`<div class="row"><label for="bk-${F[0]}">${F[1]}</label><select id="bk-${F[0]}" name="${F[0]}">${F[2].map(([k,l])=>`<option value="${k}"${v[F[0]]===k?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`
-    :`<div class="row"><label for="bk-${F[0]}">${F[1]} (cm)${F[4]?`<small>${F[4]}</small>`:''}</label><input type="number" inputmode="decimal" step="0.1" id="bk-${F[0]}" name="${F[0]}" value="${v[F[0]]}"></div>`).join('')};
+    :`<div class="row"><label for="bk-${F[0]}">${F[1]} (cm)${F[4]?`<small>${F[4]}</small>`:''}</label><input type="number" inputmode="decimal" step="0.1" id="bk-${F[0]}" name="${F[0]}" value="${v[F[0]]}"></div>`).join('');A().unitize(box)};
   /* 入力の範囲を確かめて、見本と寸法を描き直す。作図できるときだけ true */
-  const upd=()=>{let bad='';for(const F of K.fields(v)){if(typeof F[2]==='object')continue;const el=f.elements[F[0]],n=el.value.trim()===''?NaN:+el.value,ok=n>=F[2]&&n<=F[3];el.setAttribute('aria-invalid',ok?'false':'true');if(ok)v[F[0]]=n;else bad=bad||`${F[1]}は ${F[2]}〜${F[3]}cm で入れてください。`}
+  const upd=()=>{let bad='';for(const F of K.fields(v)){if(typeof F[2]==='object')continue;const el=f.elements[F[0]],n=A().cmOf(el),ok=n>=F[2]&&n<=F[3];el.setAttribute('aria-invalid',ok?'false':'true');if(ok)v[F[0]]=n;else bad=bad||`${F[1]}は ${A().fmtN(F[2],1)}〜${A().fmtL(F[3],1)} で入れてください。`}
     let o=null;if(!bad)try{o=K.make(v)}catch(e){console.error(e);bad='この寸法では作図できませんでした。'}
     if(o&&kind==='bodice'&&o.calc.low<4){bad='背丈が短すぎます（バストラインより下が 4cm 以上必要です）。';o=null}
     if(o){d.querySelector('.blks').innerHTML=preview(o);d.querySelector('dl').innerHTML=K.info(o.calc,v).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
@@ -216,7 +216,7 @@ function ask(kind,done){const K=KINDS[kind],store=window.__ps.store,old=store.ge
   f.addEventListener('change',e=>{if(e.target.tagName!=='SELECT')return;v[e.target.name]=e.target.value;draw();upd();const s=f.elements[e.target.name];s&&s.focus()});
   d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')d.remove()});
   d.querySelector('[data-x]').onclick=()=>d.remove();
-  d.querySelector('[data-av]').onclick=()=>{const b=K.av((A()||{}).body||{},v);for(const k in b)if(+b[k]>0){v[k]=+(+b[k]).toFixed(1);const el=f.elements[k];if(el)el.value=v[k]}upd()};
+  d.querySelector('[data-av]').onclick=()=>{const b=K.av((A()||{}).body||{},v);for(const k in b)if(+b[k]>0){v[k]=+(+b[k]).toFixed(1);const el=f.elements[k];if(el)A().setCm(el,v[k])}upd()};
   f.onsubmit=e=>{e.preventDefault();if(!upd())return;store.set('blk.'+kind,v);d.remove();done({...v})}}
 
 /* ひな形の一覧の先頭に出す。ask があるひな形は、作る前にサイズ入力の画面を出す（tpl.js の newFrom） */

@@ -1,7 +1,7 @@
 {
- "version": "0.14.44",
+ "version": "0.14.45",
  "minShell": "0.5.0",
- "notes": "Mac アプリからも Google でログインして、ドライブに型紙を保存・同期できるようにしました",
+ "notes": "数値ダイアログに角度の丸を付け、単位を設定（mm／cm など）に合わせました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,19 +21,19 @@
   },
   {
    "path": "index.html",
-   "sha256": "7be325bc21abb02f4451320d7b199379862ed4807aeea220af0c7bac957bdf62"
+   "sha256": "f752f1bf118ba3c91399b0d6d8b9a6dd2ada141df7032c6ac4c658d66eb70d1b"
   },
   {
    "path": "js/ai.js",
-   "sha256": "aa5b57dd3a66d1b4e0eec34d9dd9a38f3aa605f5c0361edb0fe753394cce2f64"
+   "sha256": "598e6fb63b3e2385493362a5659e8d09a590c1066ce8c891d1a5ad9614611327"
   },
   {
    "path": "js/app.js",
-   "sha256": "c6cb866533c461854fae89bd386197a4635ed6505471c292874297040b20c293"
+   "sha256": "2639855d962351d50e0128dfd0c828aed750412eb1722726a75acdb645abd0dd"
   },
   {
    "path": "js/assist.js",
-   "sha256": "8ad1c831338825109b66aa2447fb6a057deb2344c76bdb45d5b5222ea6b553c4"
+   "sha256": "19cea54bd48a4d9ecc1056554b84e6ac5ee25eddc0ea531ccaeb2394dd891687"
   },
   {
    "path": "js/avatarpro.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/blocks.js",
-   "sha256": "6249352ec1f2baf38a47abb2b6de7da864743d3e45df51cd588af2ecc4e65a25"
+   "sha256": "19b6fb7c59fdadd4eedb1842766a9e7acbc0aefcea2da1d653e435880752e451"
   },
   {
    "path": "js/body.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "0f09778d8cf1267047ffc20714f32eda5153bb9c46a6d2f3cecc053f8a6251a3"
+   "sha256": "8827834b93a64d83eac23d112da6dbf8c8e133d8a27623a00251b72b75a87550"
   },
   {
    "path": "js/cloth.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "js/imgtrace.js",
-   "sha256": "eac1f7697a1fa5c75f92728c5ab90b3fbc5d8e7b09ba3f5af0282a820fc28ccf"
+   "sha256": "c7a2408c9ec5456065a397b56e68ec89fd4c0d9649b5bec73d13e109af7fecc6"
   },
   {
    "path": "js/keys.js",
@@ -169,7 +169,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "1b658180233af2f2be3178ec0033317b5fac9832c69a76d1f100b4f85caa2f31"
+   "sha256": "d0d8fb5aaa2d92196ad8da3e7d7e100fc83f735ffd0fa1d26e71fa100a5e29d8"
   },
   {
    "path": "js/rbhead.js",

@@ -76,8 +76,8 @@ function open(fromUnder){const app=A();if(!app)return;document.querySelectorAll(
     </div>
     <div style="display:flex;flex-direction:column;gap:8px">
       <div><b style="font-size:12px">1. 実寸を合わせる</b><p class="note" style="margin:2px 0 4px">画像の上で長さの分かる2点（定規の 0 と 10 cm など）をクリックして、実際の長さを入れてください。</p>
-        <div class="row"><label>2点の実際の長さ</label><input type="number" step="0.1" min="0" data-it="len" placeholder="cm" style="width:90px"> cm</div>
-        <div class="row"><label>または 画像の横幅</label><input type="number" step="0.1" min="0" data-it="iw" placeholder="cm" style="width:90px"> cm</div>
+        <div class="row"><label>2点の実際の長さ (cm)</label><input type="number" step="0.1" min="0" data-it="len" style="width:90px"></div>
+        <div class="row"><label>または 画像の横幅 (cm)</label><input type="number" step="0.1" min="0" data-it="iw" style="width:90px"></div>
         <div class="note" data-it="scale" style="margin-top:2px"></div></div>
       <div><b style="font-size:12px">2. 輪郭の見つけ方</b>
         <div class="row"><label>種類</label><select data-it="mode"><option value="auto">自動</option><option value="fill">紙・布の切り抜き（塗りの形）</option><option value="line">線で描いた型紙</option></select></div>
@@ -87,17 +87,17 @@ function open(fromUnder){const app=A();if(!app)return;document.querySelectorAll(
         <div class="row"><label>小さすぎる形を除く <small data-it="minv"></small></label><input type="range" min="1" max="200" step="1" data-it="min"></div></div>
       <div class="note" data-it="info"></div>
       <label class="pvl" style="font-size:12px"><input type="checkbox" data-it="seam"> 縫い代も読み取る（輪郭を裁断線として、仕上がり線を内側に作る）</label>
-      <div class="row" data-it="sarow" hidden><label>縫い代</label><input type="number" step="0.1" min="0" value="1" data-it="sa" style="width:80px"> cm</div>
+      <div class="row" data-it="sarow" hidden><label>縫い代 (cm)</label><input type="number" step="0.1" min="0" value="1" data-it="sa" style="width:80px"></div>
     </div>
   </div>
   <div class="btns" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn" data-x>キャンセル</button><button type="button" class="btn primary" data-it="ok" disabled>パーツとして取り込む</button></div></form>`;
   document.body.appendChild(d);d.querySelector('form').addEventListener('submit',e=>e.preventDefault());
   const q=k=>d.querySelector(`[data-it="${k}"]`),cv=q('cv'),cx=cv.getContext('2d');
-  q('tol').value=S.tol;q('min').value=S.minCm;q('tolv').textContent=S.tol+' cm';q('minv').textContent=S.minCm+' cm²';
-  const close=()=>d.remove();d.querySelector('[data-x]').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  q('tol').value=S.tol;q('min').value=S.minCm;q('tolv').textContent=A().fmtL(S.tol,2);q('minv').textContent=S.minCm+' cm²';
+  A().unitize(d);const close=()=>d.remove();d.querySelector('[data-x]').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
-  const scaleNote=()=>{q('scale').textContent=S.cmPerPx?`1 cm = ${(1/S.cmPerPx).toFixed(1)} 画素（画像の横 ${(S.W*S.cmPerPx).toFixed(1)} cm × 縦 ${(S.H*S.cmPerPx).toFixed(1)} cm）`:(S.img?'まだ実寸が決まっていません':'')};
-  const setScale=v=>{S.cmPerPx=v>0?v:null;scaleNote();if(S.cmPerPx)q('iw').value=(S.W*S.cmPerPx).toFixed(1);run()};
+  const scaleNote=()=>{q('scale').textContent=S.cmPerPx?`1 cm = ${(1/S.cmPerPx).toFixed(1)} 画素（画像の横 ${A().fmtL(S.W*S.cmPerPx,1)} × 縦 ${A().fmtL(S.H*S.cmPerPx,1)}）`:(S.img?'まだ実寸が決まっていません':'')};
+  const setScale=v=>{S.cmPerPx=v>0?v:null;scaleNote();if(S.cmPerPx)A().setCm(q('iw'),+(S.W*S.cmPerPx).toFixed(1));run()};
   /* 処理用に長い辺を 1400 画素までに縮める（大きな写真でも速く） */
   const load=(src,fromUnder)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));S.W=Math.max(1,Math.round(im.width*k));S.H=Math.max(1,Math.round(im.height*k));
       const c=document.createElement('canvas');c.width=S.W;c.height=S.H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S.W,S.H);g.drawImage(im,0,0,S.W,S.H);
@@ -105,17 +105,17 @@ function open(fromUnder){const app=A();if(!app)return;document.querySelectorAll(
       if(fromUnder&&U&&U.w>0)setScale(U.w/S.W);else{S.cmPerPx=null;scaleNote();run()}};im.src=src};
   q('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>load(r.result,false);r.readAsDataURL(f)};
   if(q('under'))q('under').onclick=()=>load(U.src,true);
-  q('len').oninput=()=>{const L=+q('len').value;if(S.pts.length===2&&L>0){const p=S.pts,dpx=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]);if(dpx>2)setScale(L/dpx)}};
-  q('iw').onchange=()=>{const v=+q('iw').value;if(v>0&&S.W){S.pts=[];setScale(v/S.W)}};
+  q('len').oninput=()=>{const L=A().cmOf(q('len'));if(S.pts.length===2&&L>0){const p=S.pts,dpx=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]);if(dpx>2)setScale(L/dpx)}};
+  q('iw').onchange=()=>{const v=A().cmOf(q('iw'));if(v>0&&S.W){S.pts=[];setScale(v/S.W)}};
   q('mode').onchange=()=>{S.mode=q('mode').value;run()};
   q('thAuto').onchange=()=>{if(q('thAuto').checked)S.th=null;else S.th=+q('th').value;run()};
   q('th').oninput=()=>{q('thAuto').checked=false;S.th=+q('th').value;run()};
-  q('tol').oninput=()=>{S.tol=+q('tol').value;q('tolv').textContent=S.tol+' cm';draw()};
+  q('tol').oninput=()=>{S.tol=+q('tol').value;q('tolv').textContent=A().fmtL(S.tol,2);draw()};
   q('min').oninput=()=>{S.minCm=+q('min').value;q('minv').textContent=S.minCm+' cm²';run()};
   q('seam').onchange=()=>{q('sarow').hidden=!q('seam').checked};
   /* キャンバスのクリック：実寸合わせの2点 */
   cv.addEventListener('click',e=>{if(!S.img)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*S.W/r.width,y=(e.clientY-r.top)*S.H/r.height;if(S.pts.length>=2)S.pts=[];S.pts.push([x,y]);
-    if(S.pts.length===2){const L=+q('len').value;if(L>0)q('len').oninput();else{q('len').focus();draw()}}else draw()});
+    if(S.pts.length===2){const L=A().cmOf(q('len'));if(L>0)q('len').oninput();else{q('len').focus();draw()}}else draw()});
 
   let rt=0;function run(){clearTimeout(rt);rt=setTimeout(()=>{if(!S.g)return;const minPx=S.cmPerPx?S.minCm/(S.cmPerPx*S.cmPerPx):Math.max(200,S.W*S.H*.002);
     S.res=detect(S.g,S.W,S.H,{mode:S.mode,th:S.th,minPx});q('th').value=S.res.thr;q('thv').textContent=(S.th==null?'自動 ':'')+S.res.thr;draw()},60)}
@@ -130,7 +130,7 @@ function open(fromUnder){const app=A();if(!app)return;document.querySelectorAll(
     const N=S.res?S.res.shapes.length:0;q('info').innerHTML=N?`<b>${N} 個</b>の形が見つかりました（${S.res.mode==='line'?'線で描いた型紙':'塗りの形'}として読み取り）。${S.cmPerPx?'':'<br><span style="color:var(--acc)">実寸を合わせると取り込めます。</span>'}`:'形が見つかりません。しきい値や種類を変えてみてください。';
     q('ok').disabled=!(N&&S.cmPerPx)}
   q('ok').onclick=()=>{if(!S.res||!S.cmPerPx)return;const G=PS.G,app=A();const L=S.res.shapes.map(toCm).filter(P=>P.length>=3&&Math.abs(G.area(P))>1);if(!L.length)return;
-    const sa=q('seam').checked?Math.max(0,+q('sa').value||0):0;
+    const sa=q('seam').checked?Math.max(0,A().cmOf(q('sa'))||0):0;
     /* 置き場所：下絵から読んだ時は下絵にぴったり重ねる。新しい画像は今ある型紙の右へ */
     let ox0,oy0;if(S.fromUnder&&U){ox0=U.x;oy0=U.y}else{let x1=-1e9,y0=1e9;for(const P of app.st.pieces){if(!P.pts||!P.pts.length)continue;const b=G.bbox(G.flat(P.pts));x1=Math.max(x1,b.x0+b.w+P.ox);y0=Math.min(y0,b.y0+P.oy)}
       let bx0=1e9,by0=1e9;for(const P of L)for(const p of P){bx0=Math.min(bx0,p.x);by0=Math.min(by0,p.y)}ox0=(x1>-1e9?x1+20:0)-bx0;oy0=(y0<1e9?y0:0)-by0}
