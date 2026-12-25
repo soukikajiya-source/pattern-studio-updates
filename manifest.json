@@ -1,7 +1,7 @@
 {
- "version": "0.14.68",
+ "version": "0.14.69",
  "minShell": "0.5.0",
- "notes": "右の「更新」タブを、ウィンドウメニューから消せるようにしました",
+ "notes": "複数のアンカー・辺・カーブを選んで右クリックで「同じ動き」「左右反転」の連動ができるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "cd5fe8cb927855423896130e7817c07d596351db2b4edff87319fd58446fb2ec"
+   "sha256": "6712f06210453328f9982af1e8c33ffb582e9faffee56e36d2708a4c623b8a23"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "e1185b1c2a2217295ec838850aeb438e714eb0c80d5789c5b318496e0f715f6c"
+   "sha256": "1f0408b266880801ba46fd01f5b30478d1b31b6e5d9a487a5fb7f4c6483a32dc"
   },
   {
    "path": "js/cloth.js",
@@ -85,7 +85,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "32aedeefd513cbf4a9476d1f86f20464170d620e311990f69d622b8605d10ec2"
+   "sha256": "e14d6f273d357c8c4757e859163c8903083b4bccf54326fae5b40462da72bea0"
   },
   {
    "path": "js/filecollab.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "js/help.js",
-   "sha256": "aeac742b7a3d3dd70c54d4aff01e60dd4ead1c63621e192543bb890e27420f81"
+   "sha256": "c2f5e8b1649a9119a34c4fd18cf7f17c6510b87914259c28adf971d50c7fe88b"
   },
   {
    "path": "js/i18n.js",

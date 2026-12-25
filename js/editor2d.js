@@ -211,7 +211,7 @@ function snapEx(mv,fn){const st=app.st,P0=st.pieces;if(!mv||!mv.size)return fn()
     if(!ch.length)ch.push([]);ch.forEach((pts,k)=>L.push({...P,pts,open:true,_fk:1,lines:k?[]:P.lines,shapes:k?[]:P.shapes}))}
   st.pieces=L;try{return fn()}finally{st.pieces=P0}}
 /* 点のオブジェクトの一覧から snapEx 用の Map を作る */
-function mvOf(pts){const M=new Map(),W=new Set(pts);if(!W.size)return M;for(const P of app.st.pieces)P.pts.forEach((p,i)=>{if(W.has(p)){if(!M.has(P))M.set(P,new Set());M.get(P).add(i)}});return M}
+function mvOf(pts){const M=new Map(),W=new Set(lkReach(pts));if(!W.size)return M;for(const P of app.st.pieces)P.pts.forEach((p,i)=>{if(W.has(p)){if(!M.has(P))M.set(P,new Set());M.get(P).add(i)}});return M}
 /* ハンドルの先：Shift でアンカーから45°きざみ、そうでなければほかの点・パス・整列・ガイドに吸い付く（イラレと同じ） */
 function hdSnap(d,P,p,q,e){const A={x:p.x+P.ox,y:p.y+P.oy};if(e.shiftKey){E.snapHit=null;E.alignG=null;return con45(A,q)}const t=snapEx(d.mv||(d.mv=mvOf([p])),()=>snapS(q,e,p));if(t.snapped)return t;E.snapHit=null;E.alignG=null;return app.opt.snap?t:q}
 /* イラレと同じ：Shift で向きを決めて動かしている間も、その向きの線の上で吸い付く。
@@ -249,7 +249,7 @@ const edgeRun=(P,i)=>{const n=P.pts.length,cv=k=>!!G.curve(P.pts[k],P.pts[(k+1)%
   return [...new Set(out)]};
 /* A で選んだ辺（Shift で複数も）といっしょに動かす点の一覧。ロック中のパーツは除く */
 const selEdges=()=>{const S=app.sel;return S.type==='edge'?[{p:S.p,i:S.i},...(S.more||[])].filter(m=>{const Q=pc(m.p);return Q&&!Q.locked&&Q.pts[m.i]}):[]};
-const edgeMoveList=()=>{const seen=new Set(),L=[];for(const m of selEdges()){const Q=pc(m.p);for(const k of edgeRun(Q,m.i)){const pp=Q.pts[k];if(!seen.has(pp)){seen.add(pp);L.push({pp,x:pp.x,y:pp.y})}}}return L};E.edgeMoveList=()=>plinkAdd(edgeMoveList());
+const edgeMoveList=()=>{const seen=new Set(),L=[];for(const m of selEdges()){const Q=pc(m.p);for(const k of edgeRun(Q,m.i)){const pp=Q.pts[k];if(!seen.has(pp)){seen.add(pp);L.push({pp,x:pp.x,y:pp.y})}}}return L};E.edgeMoveList=edgeMoveList;
 /* 選んでいる辺のうち、q のすぐ近くにあるもの */
 const selEdgeAt=(q,r)=>selEdges().find(m=>{const Q=pc(m.p),l=local(Q,q),F=[...G.segPts(Q.pts,m.i),Q.pts[(m.i+1)%Q.pts.length]];return F.some((a,k)=>k+1<F.length&&G.proj(a,F[k+1],l.x,l.y).d<r)});
 E.delHandle=(P,i,hk)=>{const p=P&&P.pts[i];if(!p||!p[hk]||P.locked)return false;app.apply(()=>{delete p[hk];delete p.auto;delete p.sym;p.smooth=false;return true});app.hint('ハンドルを片方だけ消しました（反対側はそのまま）');return true};
@@ -283,6 +283,7 @@ const gZ=g=>g.z??(1e5+(app.st.guides||[]).indexOf(g));E.gZ=gZ;
 /* ドラッグ中は1フレームに1回だけ描き直す（マウスの細かいイベントごとに描くとカクつく） */let inMove=false,rq=0;function render(){if(inMove){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render0()});return}if(rq){cancelAnimationFrame(rq);rq=0}render0()}
 function render0(){/* 描く間だけ曲線を画面の細かさ（1/4ピクセル以下のズレ）で折れ線にする：縫い代・内部線・ステッチもどれだけ拡大してもなめらか */G.fineTol=Math.max(1e-5,px()*.25/Math.max(1,window.devicePixelRatio||1));try{render0a();if(E.postRender)try{E.postRender()}catch(e){}}finally{G.fineTol=0}}
 function render0a(){
+  lkPost();
   if(E.preRender)E.preRender();
   {const u2=document.getElementById('u2d');if(u2&&u2.textContent!==app.uLabel())u2.textContent=app.uLabel()}
   E.view.h=E.view.w*svg.clientHeight/Math.max(1,svg.clientWidth);const v=E.view,S=app.sel,st=app.st,u=px(),_sc=svg.style.getPropertyValue('--sel'),_nc=selCol(S&&S.p&&st.pieces.find(P=>P.id===S.p));if(_sc!==_nc)svg.style.setProperty('--sel',_nc);const _u=0,sw=k=>(k*u).toFixed(3),LW=E.lineWpx()/1.2,lw=k=>(k*u*LW).toFixed(3),fs=k=>(k*u).toFixed(2);
@@ -685,7 +686,7 @@ function down(e){
     /* A で辺を選んだまま V に持ち替えてドラッグしたら、選んだ辺だけを動かす（パーツ全体は動かさない）。
        ドラッグせずにクリックだけなら、辺の上は選択をそのまま、パーツの中はいつもどおりパーツ全体を選ぶ */
     if(!e.shiftKey&&!e.altKey&&app.sel.type==='edge'){const on=selEdgeAt(q,hitE(9)*px()),T=on||h.il||h.ish?null:(h.pc||h.eh||h.pt||h.ctr||null),P=T?pc(T.dataset.p):!on&&h.sm?pieceAt(q):null;
-      if(on||(P&&selEdges().some(m=>m.p===P.id))){drag={k:'pts',L:edgeMoveList(),q0:q,snap:JSON.stringify(app.st),vEdge:1,pick:on?null:P.id};return}}
+      if(on||(P&&selEdges().some(m=>m.p===P.id))){drag={k:'pts',L:edgeMoveList(),q0:q,snap:JSON.stringify(app.st),vEdge:1,lk1:on,pick:on?null:P.id};return}}
     if(h.sm){/* V で縫い線の上をクリック：イラレと同じく、その下のパーツを選んで動かす（縫い合わせは B か縫製ツール・レイヤーパネルで選ぶ） */const P2=pieceAt(q)||(()=>{const m=st0().seams.find(x=>x.id===h.sm.dataset.s);const sd=m&&G.parts(m.a)[0];return sd&&pc(sd.p)})();if(P2){h.pc=svg.querySelector(`.pc[data-p="${P2.id}"]`);h.sm=null}else{app.select({type:'seam',s:h.sm.dataset.s});return}}
     if(!e.shiftKey&&(!e.altKey||mixMany())&&(app.sel.xtra||[]).length&&((h.il&&app.sel.xtra.some(m=>m.l===h.il.dataset.l))||(h.ish&&app.sel.xtra.some(m=>m.s===h.ish.dataset.s)))){drag=mixMany()?{k:'mix',M:mixMoveList(),q0:q,snap:JSON.stringify(app.st),alt0:e.altKey}:{k:'pts',L:selMoveList(),q0:q,snap:JSON.stringify(app.st)};return}
     if(h.il&&e.shiftKey&&!e.altKey){shiftLine(h);return}
@@ -1086,7 +1087,8 @@ E.tools2Key=e=>{const tool=app.tool;if(PS.draft&&PS.draft.key(e))return true;
 /* 情報パネル（イラレの情報と同じ）：カーソルの X/Y と、選んでいる物の幅・高さ */
 function infoUpd(q){const el=E.infoEl;if(!el||app.opt.info===false)return;const S=app.sel,P=S.p&&pc(S.p);let t=`X ${app.fmtN(q.x)}　Y ${app.fmtN(q.y)}`;if(P&&S.type==='piece'){const L=selList(),b=L.length>1?wbox(L):(()=>{const bb=G.bbox(G.fl(P));return{w:bb.w,h:bb.h}})();t+=`　W ${app.fmtN(b.w)}　H ${app.fmtN(b.h)}`}
   if(drag&&drag.k==='move'){t+=`　ΔX ${app.fmtN(drag.P.ox-drag.o.x)}　ΔY ${app.fmtN(drag.P.oy-drag.o.y)}`}el.textContent=t+' '+app.uLabel()}
-function move(e){
+function move(e){lkPre();try{move1(e)}finally{lkPost()}}
+function move1(e){
   const q=toSvg(e);infoUpd(q);E.lastQ=q;
   /* イラレと同じ：図形や範囲選択をドラッグで描いている途中に Space を押すと、大きさはそのままで位置を動かせる */
   if(drag){if(space&&!drag.sp0&&drag.sq&&['shape','rrect','poly','star','marq','zoom'].includes(drag.k)){const dx=q.x-drag.sq.x,dy=q.y-drag.sq.y;for(const o of new Set([pre&&pre.a,pre&&pre.c,drag.a]))if(o){o.x+=dx;o.y+=dy}E.spaceUsed=true}drag.sq={x:q.x,y:q.y}}
@@ -1179,10 +1181,10 @@ function move(e){
       mixApply(drag.M,0,0);if(E.folSync)E.folSync();for(const c0 of drag.refs){const c={x:c0.x+dx,y:c0.y+dy},sp=snapPt(c,e);if(sp&&sp.nearPt)drag.nf=1;if(sp&&sp.snapped){const d=Math.hypot(sp.x-c.x,sp.y-c.y);if(!sn||d<sn.d)sn={d,x:sp.x-c.x,y:sp.y-c.y,h:E.snapHit}}}E.snapHit=null;E.alignG=null}
     if(e.shiftKey){mixRefs();const dp=!!e.altKey,M=drag.M;mixApply(M,0,0);if(E.folSync)E.folSync();let ex=null;if(!dp){const W=new Set((M.L||[]).map(o=>o.pp));ex=new Set([...(M.PZ||[]).map(z=>z.Q),...(M.GG||[]).map(z=>z.g),...W]);for(const Q of app.st.pieces)for(const L of Q.lines||[])if(W.has(L.a)||W.has(L.b))ex.add(L)}const a=axPut(axSnap(drag.refs,dx,dy,ex,dp));dx=+(dx+a.x).toFixed(4);dy=+(dy+a.y).toFixed(4)}
     const r=e.shiftKey?(v=>v):gridQ;if(sn){E.snapHit=sn.h;const z=soft(sn.x,sn.y);dx+=z.x;dy+=z.y}else{dx=r(dx,drag.nf);dy=r(dy,drag.nf)}mixApply(drag.M,dx,dy);drag.dx=dx;drag.dy=dy;drag.moved=true;render();panelD();return}
-  if(drag.k==='pts'){if(!drag.lk0){drag.lk0=1;plinkAdd(drag.L)}let dx=q.x-drag.q0.x,dy=q.y-drag.q0.y;if(!drag.moved&&Math.hypot(dx,dy)<3*px())return;E.snapHit=null;E.alignG=null;{/* 選んでいる点をつかんで動かすときも吸い付く（イラレと同じ）：つかんだ点に近い点から順に、ほかの点・パス・整列・ガイド・方眼へ */if(!drag.cand){const own=new Map();for(const Q of app.st.pieces)for(const pp of Q.pts)own.set(pp,Q);drag.cand=drag.L.map(o=>{const Q=own.get(o.pp);return Q?{x:o.x+Q.ox,y:o.y+Q.oy}:null}).filter(Boolean).sort((a,b)=>Math.hypot(a.x-drag.q0.x,a.y-drag.q0.y)-Math.hypot(b.x-drag.q0.x,b.y-drag.q0.y)).slice(0,12);drag.mv=mvOf(drag.L.map(o=>o.pp))}if(e.shiftKey){/* イラレと同じ：Shift で水平・垂直・45° に動かし、その向きの上で吸い付く */[dx,dy]=c45(dx,dy);const W=new Set(drag.L.map(o=>o.pp)),ex=new Set(W);for(const Q of app.st.pieces)for(const L of Q.lines||[])if(W.has(L.a)||W.has(L.b))ex.add(L);for(const g of app.st.guides||[])if(g.k==='path'&&(g.pts||[]).some(p=>W.has(p)))ex.add(g);const a=axPut(snapEx(drag.mv,()=>axSnap(drag.cand,dx,dy,ex)));dx+=a.x;dy+=a.y}else{const bc=multiSnap(drag.cand.map(c=>({x:c.x+dx,y:c.y+dy})),drag.mv,e);E.snapHit=bc&&bc.h||null;E.alignG=bc&&bc.g||null;if(bc){const z=soft(bc.x,bc.y);dx+=z.x;dy+=z.y}}}for(const o of drag.L){o.pp.x=o.x+dx;o.pp.y=o.y+dy}drag.moved=true;render();panelD();return}
-  if(drag.k==='pt'){const P=drag.P,p=P.pts[drag.i];if(!drag.moved&&Math.hypot(q.x-(drag.q0||q).x,q.y-(drag.q0||q).y)<2*px())return;if(!drag.path0){drag.path0=G.flat(P.pts,P.open).map(o=>({x:o.x,y:o.y}));drag.p0={x:p.x,y:p.y};drag.lk=plinkAdd([{pp:p,x:p.x,y:p.y}]).slice(1)}
-    /* イラレと同じ：Shift で元の位置から45°きざみ。そうでなければ、動いている自分の辺（左右対称でいっしょに動く点の辺も）は外して、ほかの点・パス・整列・ガイドに吸い付く */const shPt=()=>{const o={x:drag.p0.x+P.ox,y:drag.p0.y+P.oy},[dx,dy]=c45(q.x-o.x,q.y-o.y),a=axPut(snapEx(drag.mv||(drag.mv=mvOf([p,...drag.lk.map(o=>o.pp)])),()=>axSnap([o],dx,dy)));return{x:o.x+dx+a.x,y:o.y+dy+a.y}};let s=e.shiftKey?shPt():snapEx(drag.mv||(drag.mv=mvOf([p,...drag.lk.map(o=>o.pp)])),()=>snapS(q,e,p));const hl=s.lb;/* イラレと同じ：元のパスの上をなぞると、アンカーは線の上を動く（パスから離すと自由に動く） */const sl=app.opt.aSlide!==false&&!e.altKey&&!e.shiftKey&&(!s.snapped||hl==='パス')?slideAt(drag.path0,local(P,q),P.open||G.isLine(P)):null;
-    if(sl&&sl.d<snapR()){const l=local(P,q);E.alignG=null;E.snapHit={x:sl.x+P.ox,y:sl.y+P.oy,label:'パス上'};const z=soft(sl.x-l.x,sl.y-l.y);s={x:l.x+z.x,y:l.y+z.y}}else s=local(P,s);p.x=s.x;p.y=s.y;for(const o of drag.lk){o.pp.x=o.x+p.x-drag.p0.x;o.pp.y=o.y+p.y-drag.p0.y}drag.moved=true;render();panelD();return}
+  if(drag.k==='pts'){let dx=q.x-drag.q0.x,dy=q.y-drag.q0.y;if(!drag.moved&&Math.hypot(dx,dy)<3*px())return;E.snapHit=null;E.alignG=null;{/* 選んでいる点をつかんで動かすときも吸い付く（イラレと同じ）：つかんだ点に近い点から順に、ほかの点・パス・整列・ガイド・方眼へ */if(!drag.cand){const own=new Map();for(const Q of app.st.pieces)for(const pp of Q.pts)own.set(pp,Q);drag.cand=drag.L.map(o=>{const Q=own.get(o.pp);return Q?{x:o.x+Q.ox,y:o.y+Q.oy}:null}).filter(Boolean).sort((a,b)=>Math.hypot(a.x-drag.q0.x,a.y-drag.q0.y)-Math.hypot(b.x-drag.q0.x,b.y-drag.q0.y)).slice(0,12);drag.mv=mvOf(drag.L.map(o=>o.pp))}if(e.shiftKey){/* イラレと同じ：Shift で水平・垂直・45° に動かし、その向きの上で吸い付く */[dx,dy]=c45(dx,dy);const W=new Set(drag.L.map(o=>o.pp)),ex=new Set(W);for(const Q of app.st.pieces)for(const L of Q.lines||[])if(W.has(L.a)||W.has(L.b))ex.add(L);for(const g of app.st.guides||[])if(g.k==='path'&&(g.pts||[]).some(p=>W.has(p)))ex.add(g);const a=axPut(snapEx(drag.mv,()=>axSnap(drag.cand,dx,dy,ex)));dx+=a.x;dy+=a.y}else{const bc=multiSnap(drag.cand.map(c=>({x:c.x+dx,y:c.y+dy})),drag.mv,e);E.snapHit=bc&&bc.h||null;E.alignG=bc&&bc.g||null;if(bc){const z=soft(bc.x,bc.y);dx+=z.x;dy+=z.y}}}for(const o of drag.L){o.pp.x=o.x+dx;o.pp.y=o.y+dy}drag.moved=true;render();panelD();return}
+  if(drag.k==='pt'){const P=drag.P,p=P.pts[drag.i];if(!drag.moved&&Math.hypot(q.x-(drag.q0||q).x,q.y-(drag.q0||q).y)<2*px())return;if(!drag.path0){drag.path0=G.flat(P.pts,P.open).map(o=>({x:o.x,y:o.y}));drag.p0={x:p.x,y:p.y}}
+    /* イラレと同じ：Shift で元の位置から45°きざみ。そうでなければ、動いている自分の辺（左右対称でいっしょに動く点の辺も）は外して、ほかの点・パス・整列・ガイドに吸い付く */const shPt=()=>{const o={x:drag.p0.x+P.ox,y:drag.p0.y+P.oy},[dx,dy]=c45(q.x-o.x,q.y-o.y),a=axPut(snapEx(drag.mv||(drag.mv=mvOf([p])),()=>axSnap([o],dx,dy)));return{x:o.x+dx+a.x,y:o.y+dy+a.y}};let s=e.shiftKey?shPt():snapEx(drag.mv||(drag.mv=mvOf([p])),()=>snapS(q,e,p));const hl=s.lb;/* イラレと同じ：元のパスの上をなぞると、アンカーは線の上を動く（パスから離すと自由に動く） */const sl=app.opt.aSlide!==false&&!e.altKey&&!e.shiftKey&&(!s.snapped||hl==='パス')?slideAt(drag.path0,local(P,q),P.open||G.isLine(P)):null;
+    if(sl&&sl.d<snapR()){const l=local(P,q);E.alignG=null;E.snapHit={x:sl.x+P.ox,y:sl.y+P.oy,label:'パス上'};const z=soft(sl.x-l.x,sl.y-l.y);s={x:l.x+z.x,y:l.y+z.y}}else s=local(P,s);p.x=s.x;p.y=s.y;drag.moved=true;render();panelD();return}
   if(drag.k==='hd'){if(!drag.moved&&drag.q0&&Math.hypot(q.x-drag.q0.x,q.y-drag.q0.y)<3*px())return;const P=drag.P,p=P.pts[drag.i],l=local(P,hdSnap(drag,P,p,q,e)),o=drag.hk==='hi'?'ho':'hi';if(drag.cor==null){drag.cor=!linkedH(P,drag.i);drag.o0=p[o]?{...p[o]}:null}delete p.auto;p[drag.hk]={x:l.x-p.x,y:l.y-p.y};
     /* イラレと同じ：なめらかな点は反対側も一直線のまま動く。角の点は動かした側だけ。なめらかな点も ⌥ を押すと角になり、反対側は元のまま */if(e.altKey&&!drag.cor){drag.cor=true;if(drag.o0)p[o]={...drag.o0}}if(drag.cor){p.smooth=false;delete p.sym}else if(p.smooth&&p[o]){/* 曲線ペン・「等長ハンドル」：反対側も同じ長さで一緒に動く（左右対称） */const L=(app.tool==='curve'||app.opt.hdSym||p.sym)?Math.hypot(p[drag.hk].x,p[drag.hk].y):Math.hypot(p[o].x,p[o].y),d=Math.hypot(p[drag.hk].x,p[drag.hk].y)||1;p[o]={x:-p[drag.hk].x/d*L,y:-p[drag.hk].y/d*L}}drag.moved=true;render();return}
   if(drag.k==='penho'){const A=drag.A,dx=q.x-A.x,dy=q.y-A.y;if(Math.hypot(dx,dy)>3*px()){A.ho={x:dx,y:dy};A.smooth=false}render();return}
@@ -1327,8 +1329,8 @@ const saHit=q=>{const u=px(),lim=6*u;let best=null;for(const P of app.st.pieces)
 /* ドラッグ前のパスの上（いちばん近い点）：A でアンカーを線に沿って動かす */
 /* 接続・連動の見える化（マーベラスと同じ）：選んだパーツと一緒に動くパーツを点線でつなぐ。連動したアンカーは鎖の線 */
 function linkSVG(u){let o='';const sw1=(1.1*u).toFixed(3),dsh=`${(3*u).toFixed(2)} ${(2.4*u).toFixed(2)}`;
-  for(const L of plinkPts()){if(L.A.hidden||L.B.hidden)continue;const a={x:L.pa.x+L.A.ox,y:L.pa.y+L.A.oy},b={x:L.pb.x+L.B.ox,y:L.pb.y+L.B.oy},r=(+app.opt.ancSize||4)*u*.95;
-    o+=`<g class="plk" pointer-events="none"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#ff9f1a" stroke-width="${sw1}" stroke-dasharray="${dsh}"/><circle cx="${a.x}" cy="${a.y}" r="${r}" fill="none" stroke="#ff9f1a" stroke-width="${sw1}"/><circle cx="${b.x}" cy="${b.y}" r="${r}" fill="none" stroke="#ff9f1a" stroke-width="${sw1}"/></g>`}
+  for(const L of plinkPts()){if(L.A.hidden||L.B.hidden)continue;const a={x:L.pa.x+L.A.ox,y:L.pa.y+L.A.oy},b={x:L.pb.x+L.B.ox,y:L.pb.y+L.B.oy},r=(+app.opt.ancSize||4)*u*.95,mir=L.k.m==='mir',c=mir?'#c58bff':'#ff9f1a',self=L.pa===L.pb,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    o+=`<g class="plk" pointer-events="none"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${sw1}" stroke-dasharray="${dsh}"/><circle cx="${a.x}" cy="${a.y}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw1}"/><circle cx="${b.x}" cy="${b.y}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw1}"/>${Math.hypot(a.x-b.x,a.y-b.y)>30*u?`<circle cx="${mx}" cy="${my}" r="${7*u}" fill="${c}"/><path d="${mir?`M${mx-1.2*u} ${my-3*u}L${mx-4.6*u} ${my}L${mx-1.2*u} ${my+3*u}ZM${mx+1.2*u} ${my-3*u}L${mx+4.6*u} ${my}L${mx+1.2*u} ${my+3*u}Z`:`M${mx-3.4*u} ${my-2.6*u}h${6.8*u}v${1.7*u}h${-6.8*u}ZM${mx-3.4*u} ${my+.9*u}h${6.8*u}v${1.7*u}h${-6.8*u}Z`}" fill="#fff"/>`:''}</g>`}
   const S=app.sel;if(S.type!=='piece'||app.opt.linkShow===false)return o;const seen=new Set();
   for(const id of [S.p,...(S.multi||[])]){const P=pc(id);if(!P||P.hidden)continue;const bp=G.bbox(G.flat(P.pts)),cp={x:bp.cx+P.ox,y:bp.cy+P.oy};
     for(const Q of app.st.pieces){if(Q===P||Q.hidden)continue;const kd=P.conn&&Q.conn===P.conn?'conn':P.link&&Q.link===P.link?(P.lsame?'same':'mir'):'';if(!kd)continue;const key=[P.id,Q.id].sort().join('|');if(seen.has(key))continue;seen.add(key);
@@ -1336,9 +1338,82 @@ function linkSVG(u){let o='';const sw1=(1.1*u).toFixed(3),dsh=`${(3*u).toFixed(2
       o+=`<g class="lkv" pointer-events="none"><line x1="${cp.x}" y1="${cp.y}" x2="${cq.x}" y2="${cq.y}" stroke="${col}" stroke-width="${sw1}" stroke-dasharray="${dsh}" opacity=".9"/><circle cx="${cq.x}" cy="${cq.y}" r="${(2.6*u).toFixed(2)}" fill="${col}"/><rect x="${mx-lb.length*4.6*u-5*u}" y="${my-14*u}" width="${lb.length*9.2*u+10*u}" height="${13*u}" rx="${6.5*u}" fill="${col}"/><text x="${mx}" y="${my-4.2*u}" font-size="${(9*u).toFixed(2)}" text-anchor="middle" fill="#fff">${lb}</text></g>`}}
   return o}
 const slideAt=(F,l,open)=>{let best=null;const n=F.length;for(let k=0;k<(open?n-1:n);k++){const a=F[k],b=F[(k+1)%n],pr=G.proj(a,b,l.x,l.y);if(!best||pr.d<best.d)best={x:a.x+(b.x-a.x)*pr.t,y:a.y+(b.y-a.y)*pr.t,d:pr.d}}return best};
-/* アンカーの連動（Shift で2点選んで「連動」）：片方を動かすともう片方も同じだけ動く */
-const plinkPts=()=>{const out=[];for(const k of app.st.plinks||[]){const A=pc(k.a.p),B=pc(k.b.p),pa=A&&A.pts.find(p=>p.id===k.a.id),pb=B&&B.pts.find(p=>p.id===k.b.id);if(pa&&pb)out.push({k,A,B,pa,pb})}return out};E.plinkPts=plinkPts;
-const plinkAdd=L=>{const have=new Set(L.map(o=>o.pp));let grow=true;while(grow){grow=false;for(const o of plinkPts())for(const [x,y,Q] of [[o.pa,o.pb,o.B],[o.pb,o.pa,o.A]])if(have.has(x)&&!have.has(y)&&!Q.locked){have.add(y);L.push({pp:y,x:y.x,y:y.y});grow=true}}return L};
+/* 動きの連動（A で複数選んで右クリック →「同じ動きで連動」「左右反転で連動」）：アンカー・辺・カーブ・内部線の端。
+   st.plinks = [{id,a,b,m,h,f}]  a・b は {p,id}（アンカー）か {p,l,e}（内部線の端）。m:'mir' は左右反転。
+   h は a のどちらのハンドルを写すか（'o'／'i'、無ければ両方）、f は hi・ho の対応が標準と逆。
+   どのツールで動かしても、動かす前からの変化量を相手に写すだけなので、ドラッグ・矢印キー・数値入力の全部に効く */
+const lkKey=r=>r.l?r.p+'|'+r.l+'|'+r.e:r.p+'|'+r.id;
+const lkGet=(r,ps)=>{const P=(ps||app.st.pieces).find(x=>x.id===r.p);if(!P)return null;if(r.l){const L=(P.lines||[]).find(x=>x.id===r.l);return L?{P,L,o:L[r.e]}:null}const i=P.pts.findIndex(x=>x.id===r.id);return i<0?null:{P,i,o:P.pts[i]}};
+const plinkPts=()=>{const out=[];for(const k of app.st.plinks||[]){const A=lkGet(k.a),B=lkGet(k.b);if(A&&B)out.push({k,A:A.P,B:B.P,pa:A.o,pb:B.o})}return out};E.plinkPts=plinkPts;
+/* いっしょに動く点も、吸い付く相手から外す */
+const lkReach=pts=>{const W=new Set(pts);if(!(app.st.plinks||[]).length)return W;const L=plinkPts();for(let g=true;g;){g=false;for(const o of L)if(W.has(o.pa)!==W.has(o.pb)){W.add(o.pa);W.add(o.pb);g=true}}return W};
+const lkVal=o=>({x:o.x,y:o.y,hi:o.hi?{...o.hi}:null,ho:o.ho?{...o.ho}:null,smooth:o.smooth,auto:o.auto,sym:o.sym});
+const lkBase=ps=>{const M=new Map();for(const k of app.st.plinks||[])for(const r of [k.a,k.b]){const q=lkKey(r);if(M.has(q))continue;const g=lkGet(r,ps);if(g)M.set(q,{r,v:lkVal(g.o)})}return M};
+const lkSet=(g,v)=>{const o=g.o;if(g.L){/* つながったパスの同じ点もいっしょに */const x=o.x,y=o.y,T=[o];if(g.L.path)for(const M of g.P.lines)if(M!==g.L&&M.path===g.L.path)for(const e of ['a','b'])if(Math.abs(M[e].x-x)<1e-6&&Math.abs(M[e].y-y)<1e-6)T.push(M[e]);for(const t of T){t.x=v.x;t.y=v.y}return}
+  o.x=v.x;o.y=v.y;for(const h of ['hi','ho'])if(v[h])o[h]={...v[h]};else delete o[h];for(const k of ['smooth','auto','sym'])if(v[k]===undefined)delete o[k];else o[k]=v[k]};
+/* a と b で hi・ho が入れ替わるか：閉じた形は回る向き、開いた線は始点→終点の向きで決める */
+const lkArea=P=>{let s=0;const L=P.pts;for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length];s+=a.x*b.y-b.x*a.y}return s};
+const lkSw=(A,B,mir)=>{if(A===B)return mir?1:0;const op=P=>P.open||G.isLine(P);if(op(A)||op(B)){const c=P=>{const a=P.pts[0],b=P.pts[P.pts.length-1];return{x:b.x-a.x,y:b.y-a.y}},a=c(A),b=c(B);return(mir?-a.x:a.x)*b.x+a.y*b.y<0?1:0}return(mir?1:0)^((lkArea(A)>0)!==(lkArea(B)>0)?1:0)};
+const lkV0={x:0,y:0},lkDif=(a,b)=>{a=a||lkV0;b=b||lkV0;return{x:a.x-b.x,y:a.y-b.y}},lkNZ=d=>Math.abs(d.x)>1e-6||Math.abs(d.y)>1e-6;
+/* base＝動かす前、first(変わったキーの一覧)＝つかんだ物のキー。返り値は連動で動かした物のキー */
+function lkRun(base,first,skip){const D=new Map();for(const [q,b] of base){const g=lkGet(b.r);if(!g||skip&&skip(g.P))continue;const v=lkVal(g.o),d={g,b:b.v,v,p:lkDif(v,b.v),hi:lkDif(v.hi,b.v.hi),ho:lkDif(v.ho,b.v.ho)};if(lkNZ(d.p)||lkNZ(d.hi)||lkNZ(d.ho)||v.smooth!==b.v.smooth)D.set(q,d)}
+  const fol=new Set();if(!D.size)return fol;const N=new Map(),side=new Map(),add=(q,x)=>{if(!N.has(q))N.set(q,[]);N.get(q).push(x)};
+  const mid=new Set();for(const k of app.st.plinks||[]){const A=lkGet(k.a),B=lkGet(k.b),a=lkKey(k.a),b=lkKey(k.b);if(!A||!B||!base.has(a)||!base.has(b))continue;if(a===b){mid.add(a);continue}const mir=k.m==='mir',sw=A.L||B.L?0:lkSw(A.P,B.P,mir)^(k.f||0),ha=k.h==='o'?'ho':k.h==='i'?'hi':null,ot=h=>h&&(h==='hi'?'ho':'hi');
+    add(a,{to:b,G:B,mir,sw,h:ha});add(b,{to:a,G:A,mir,sw,h:sw?ot(ha):ha});if(mir){if(!side.has(a))side.set(a,'a');if(!side.has(b))side.set(b,'b')}}
+  /* 選んだ物をまとめて平行移動した時は、つかんだ側が親。対の相手もいっしょに選ばれていたら、相手は連動の動き（左右逆）にする */
+  const V=[...D.entries()],d0=V[0][1].p,rigid=V.length>1&&V.every(([,d])=>!lkNZ(d.hi)&&!lkNZ(d.ho)&&!lkNZ(lkDif(d.p,d0)));const F=first([...D.keys()]).filter(q=>D.has(q)),sd=F.length&&side.get(F[0]),rk=q=>F.includes(q)?0:side.get(q)===sd?1:2;
+  const ord=[...D.keys()].sort((a,b)=>rk(a)-rk(b)),seen=new Set(rigid?[]:ord),out=[];
+  for(const q0 of ord){if(rigid&&seen.has(q0))continue;seen.add(q0);const d=D.get(q0),Q=[{q:q0,sx:1,m:{hi:'hi',ho:'ho'}}];
+    while(Q.length){const c=Q.shift();for(const n of N.get(c.q)||[]){if(seen.has(n.to)||n.G.P.locked)continue;seen.add(n.to);const m={};for(const h of ['hi','ho']){const at=c.m[h];if(!at)continue;const free=!n.h||n.h===at||(d.b.smooth&&d.v.hi&&d.v.ho&&base.get(n.to).v.hi&&base.get(n.to).v.ho);if(free)m[h]=n.sw?(at==='hi'?'ho':'hi'):at}
+      const t={q:n.to,sx:n.mir?-c.sx:c.sx,m};out.push({t,d,G:n.G});Q.push(t)}}}
+  /* 左右反転の真ん中の点（対の相手が自分）：横には動かさず、ハンドルも左右で同じにする */for(const [q,d] of D)if(mid.has(q)){const b=d.b,v={...d.v,x:b.x};d.p={x:0,y:d.p.y};if(!d.g.L){const h=Math.hypot(d.hi.x,d.hi.y)>Math.hypot(d.ho.x,d.ho.y)?'hi':'ho',o=h==='hi'?'ho':'hi';if(lkNZ(d[h])){const y=d.v.smooth&&b.hi&&b.ho?0:d[h].y,x=d[h].x,ad=(z,x)=>{const w={x:(z||lkV0).x+x,y:(z||lkV0).y+y};return Math.hypot(w.x,w.y)<1e-4?null:w};v[h]=ad(b[h],x);v[o]=ad(b[o],-x)}}lkSet(d.g,v);fol.add(q)}
+  for(const {t,d,G:g} of out){const b=base.get(t.q).v,v={...b,x:b.x+t.sx*d.p.x,y:b.y+d.p.y};if(!g.L&&!d.g.L){for(const h of ['hi','ho']){const at=t.m[h],dh=d[h];if(!at||!lkNZ(dh))continue;const o=b[at]||lkV0,w={x:o.x+t.sx*dh.x,y:o.y+dh.y};v[at]=Math.hypot(w.x,w.y)<1e-4?null:w}if(d.v.smooth!==d.b.smooth)v.smooth=d.v.smooth;if(d.b.auto&&!d.v.auto)v.auto=undefined}
+    lkSet(g,v);fol.add(t.q)}
+  if(drag&&drag.k==='cpt')for(const {G:g} of out)if(g.i!=null&&g.o.auto)autoAround(g.P,g.i);
+  return fol}
+const LKD=['pt','pts','hd','pull','seg','bend','cpt','mix','lmove','lend'];let LK=null;
+/* ドラッグで最初につかんだ物（親にする側） */
+const lkFirst=(d,base)=>C=>{const near=()=>{let k=null,bd=1e9;for(const q of C){const b=base.get(q),P=pc(b.r.p);if(!P)continue;const e=Math.hypot(b.v.x+P.ox-d.q0.x,b.v.y+P.oy-d.q0.y);if(e<bd){bd=e;k=q}}return k?[k]:[]},pk=(P,I)=>I.map(i=>P&&P.pts[i]?P.id+'|'+P.pts[i].id:'');
+  const o1=d.one||d.lk1;if(o1){const P=pc(o1.p);return P?pk(P,edgeRun(P,o1.i)).filter(q=>C.includes(q)):near()}if(d.k==='pts'||d.k==='mix')return near();if(d.k==='lend')return[d.P.id+'|'+d.L.id+'|'+d.e];if(d.k==='lmove')return d.L?[d.P.id+'|'+d.L.id+'|a',d.P.id+'|'+d.L.id+'|b']:[];
+  return pk(d.P,d.k==='bend'||d.k==='seg'?[d.i,(d.i+1)%d.P.pts.length]:[d.i])};
+/* keep＝決定の時：真ん中の点は、動かした結果そのものなので戻さない */const lkUndo=keep=>{if(!LK||!LK.on)return;const M=keep?new Set((app.st.plinks||[]).filter(k=>lkKey(k.a)===lkKey(k.b)).map(k=>lkKey(k.a))):null;for(const q of LK.fol){if(M&&M.has(q))continue;const b=LK.base.get(q),g=lkGet(b.r);if(g)lkSet(g,b.v)}LK.fol=new Set();LK.on=false};
+function lkPre(){if(!drag||!(app.st.plinks||[]).length||!LKD.includes(drag.k)){if(drag)LK=null;return}if(!LK||LK.drag!==drag){const base=lkBase();LK={drag,snap:drag.snap,base,first:lkFirst(drag,base),fol:new Set(),on:false}}else lkUndo()}
+function lkPost(){if(!LK||LK.on||LK.drag!==drag)return;LK.fol=lkRun(LK.base,LK.first);LK.on=true}
+/* 決定の時：ドラッグはもう一度そろえ直す（離した時の仕上げも写す）。矢印キー・数値・メニューの操作は、直前の状態との差を写す。動かしたパーツの id を返す */
+E.lkCommit=snap=>{const K=LK;LK=null;if(!(app.st.plinks||[]).length)return null;/* 消した点の連動は片付ける */{const L=app.st.plinks.filter(k=>lkGet(k.a)&&lkGet(k.b));if(L.length!==app.st.plinks.length){if(!L.length){delete app.st.plinks;return null}app.st.plinks=L}}const ids=f=>[...new Set([...f].map(q=>q.split('|')[0]))];
+  if(K&&K.snap===snap){LK=K;lkUndo(true);LK=null;return ids(lkRun(K.base,K.first))}
+  let st0;try{st0=JSON.parse(snap)}catch(e){return null}if(!st0||!st0.pieces)return null;const base=lkBase(st0.pieces),S=app.sel||{};
+  const first=()=>{const P=pc(S.p);if(!P)return[];if(S.type==='line')return[P.id+'|'+S.l+'|a',P.id+'|'+S.l+'|b'];const I=S.type==='edge'?edgeRun(P,S.i):S.type==='point'?[S.i]:[];return I.map(i=>P.pts[i]?P.id+'|'+P.pts[i].id:'')};
+  /* パーツごと反転・回転・拡大した時は、点の動きを相手に写さない（相手の形が崩れるため） */const memo=new Map(),whole=P=>{if(S.type==='point'||S.type==='edge')return false;if(memo.has(P))return memo.get(P);const O=st0.pieces.find(x=>x.id===P.id);let n=0;if(O){const by=new Map(O.pts.map(p=>[p.id,p]));for(const p of P.pts){const o=by.get(p.id);if(o&&lkNZ(lkDif(p,o)))n++}}const r=n>P.pts.length/2;memo.set(P,r);return r};
+  return ids(lkRun(base,first,whole))};
+/* 選択 → 連動の単位（アンカー1つ・辺1本・内部線1本）。R は始点から順の点、edge は端のハンドルを内側だけ写す */
+function lkItems(s){s=s||app.sel||{};const out=[],W=(P,o)=>({x:o.x+P.ox,y:o.y+P.oy}),put=(P,R,edge,u)=>{const L=R.map(r=>W(P,lkGet(r).o)),b=G.bbox(L);out.push({P,R,L,edge,u,c:{x:b.cx,y:b.cy}})};
+  if(s.type==='point')for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const P=pc(m.p);if(P&&P.pts[m.i])put(P,[{p:P.id,id:P.pts[m.i].id}],false,'点')}
+  if(s.type==='edge'){const E0=[{p:s.p,i:s.i},...(s.more||[])].map(m=>({P:pc(m.p),i:m.i})).filter(m=>m.P&&m.P.pts[m.i]).map(m=>({...m,I:edgeRun(m.P,m.i)}));
+    /* ひとつながりのカーブの中の辺を2本以上選んだ時は、選んだ辺だけで組にする */const dup=E0.some((a,i)=>E0.some((b,j)=>j>i&&a.P===b.P&&a.I.join()===b.I.join()));for(const m of E0){const I=dup?[m.i,(m.i+1)%m.P.pts.length]:m.I;put(m.P,I.map(i=>({p:m.P.id,id:m.P.pts[i].id})),true,'本')}}
+  const X=[...(s.xtra||[])].filter(m=>m.l);if(s.type==='line'&&!X.some(m=>m.l===s.l))X.unshift({p:s.p,l:s.l,e:'a'},{p:s.p,l:s.l,e:'b'});
+  const by=new Map();for(const m of X){const k=m.p+'|'+m.l;if(!by.has(k))by.set(k,[]);by.get(k).push(m)}
+  for(const L of by.values()){const P=pc(L[0].p);if(!P||!lkGet(L[0]))continue;const R=L.map(m=>({p:m.p,l:m.l,e:m.e})).sort((a,b)=>a.e<b.e?-1:1);if(R.length===2)put(P,R,true,'本');else for(const r of R)put(P,[r],false,'点')}
+  return out}
+E.lkInfo=s=>{const L=lkItems(s),K=new Set(L.flatMap(o=>o.R.map(lkKey)));return{n:L.length,u:L.every(o=>o.u===L[0].u)&&L[0]?L[0].u:'個',on:(app.st.plinks||[]).some(k=>K.has(lkKey(k.a))||K.has(lkKey(k.b)))}};
+E.lkOff=s=>{const K=new Set(lkItems(s).flatMap(o=>o.R.map(lkKey))),L=app.st.plinks||[],R=L.filter(k=>!K.has(lkKey(k.a))&&!K.has(lkKey(k.b)));if(R.length)app.st.plinks=R;else delete app.st.plinks;return{n:L.length-R.length}};
+/* 左右で対になる物どうしを組にする */
+function lkPairs(L){if(L.length===2)return{Z:[[0,1]],rest:0};
+  const run=(cost,self)=>{const C=[];for(let i=0;i<L.length;i++)for(let j=i+(self?0:1);j<L.length;j++){const c=cost(i,j);if(c!=null)C.push([c,i,j])}C.sort((a,b)=>a[0]-b[0]);const u=new Set(),Z=[],mids=[];let sum=0,mid=0;for(const [c,i,j] of C){if(u.has(i)||u.has(j))continue;u.add(i);u.add(j);if(i===j){mid++;mids.push(i)}else{Z.push([i,j]);sum+=c}}return{Z,mids,rest:L.length-Z.length*2-mid,sum:sum+(L.length-Z.length*2-mid)*1e4}};
+  const Ps=[...new Set(L.map(o=>o.P))],cen=A=>{const b=G.bbox(A.map(o=>o.c));return{x:b.cx,y:b.cy}};
+  /* 2枚のパーツに同じ数ずつ：それぞれの中での位置を左右反転して比べる（離して置いてあってもよい） */
+  if(Ps.length===2&&L.filter(o=>o.P===Ps[0]).length*2===L.length){const c=Ps.map(P=>cen(L.filter(o=>o.P===P)));return run((i,j)=>{const a=L[i],b=L[j];if(a.P===b.P)return null;const p=c[Ps.indexOf(a.P)],q=c[Ps.indexOf(b.P)];return Math.hypot(-(a.c.x-p.x)-(b.c.x-q.x),a.c.y-p.y-(b.c.y-q.y))},false)}
+  const w=G.bbox(L.map(o=>o.c)).w,tol=.3+w*.02,ax=[cen(L).x];if(Ps.length===1)ax.push(G.bbox(G.flat(Ps[0].pts)).cx+Ps[0].ox);
+  return ax.map(x=>run((i,j)=>{const a=L[i].c,b=L[j].c;if(i===j)return Math.abs(a.x-x)<tol?Math.abs(a.x-x):null;if((a.x-x)*(b.x-x)>=0)return null;return Math.hypot(2*x-a.x-b.x,a.y-b.y)},true)).sort((a,b)=>a.sum-b.sum)[0]}
+E.lkOn=(s,mir)=>{const L=lkItems(s),u=E.lkInfo(s).u;if(L.length<2)return{n:0,rest:0,u};const pr=mir?lkPairs(L):{Z:L.slice(1).map((_,k)=>[0,k+1]),rest:0};if(!pr.Z.length)return{n:0,rest:0,u};
+  /* 前に付けた、選んだ物どうしの連動は付け直す */const K=new Set(L.flatMap(o=>o.R.map(lkKey)));const PL=(app.st.plinks||[]).filter(k=>!(K.has(lkKey(k.a))&&K.has(lkKey(k.b)))),now=new Map();
+  const put=(a,b,A,B,h,f)=>{const ka=lkKey(a),kb=lkKey(b);if(ka===kb&&!mir)return;const q=ka+'>'+kb;if(now.has(q)){if(now.get(q).h!==h)delete now.get(q).h;return}if(now.has(kb+'>'+ka))return;const k={id:G.uid('pk'),a,b};if(mir)k.m='mir';if(h)k.h=h;if(f)k.f=1;now.set(q,k);PL.push(k)};
+  for(const [i,j] of pr.Z){let A=L[i],B=L[j];if(mir&&A.c.x>B.c.x)[A,B]=[B,A];if(!A.edge||!B.edge||A.R.length<2||B.R.length<2){put(A.R[0],B.R[0],A,B);continue}
+    const n=A.R.length,m=B.R.length,da=lkDif(A.L[n-1],A.L[0]),db=lkDif(B.L[m-1],B.L[0]),dot=(mir?-da.x:da.x)*db.x+da.y*db.y,ln=!!(A.R[0].l||B.R[0].l),w=ln?0:lkSw(A.P,B.P,mir),sw=Math.abs(dot)<.05*Math.hypot(da.x,da.y)*Math.hypot(db.x,db.y)?w:dot<0?1:0;
+    /* 点の数が違うカーブは、始点からの長さの割合が近い点どうしを組にする */const fr=(X,rev)=>{const l=[0];for(let k=1;k<X.length;k++)l.push(l[k-1]+Math.hypot(X[k].x-X[k-1].x,X[k].y-X[k-1].y));const t=l[l.length-1]||1;return l.map(v=>rev?1-v/t:v/t)},fa=fr(A.L,false),fb=fr(B.L,!!sw),big=n>=m;
+    for(let k=0;k<(big?n:m);k++){let t;if(n===m)t=sw?n-1-k:k;else{const f=(big?fa:fb)[k],T=big?fb:fa;t=0;T.forEach((v,x)=>{if(Math.abs(v-f)<Math.abs(T[t]-f))t=x})}const ia=big?k:t,ib=big?t:k;put(A.R[ia],B.R[ib],A,B,ia===0?'o':ia===n-1?'i':undefined,sw^w)}}
+  for(const i of pr.mids||[])for(const r of L[i].R.length===1?L[i].R:[])put(r,r);
+  const mid=mir&&[...now.values()].some(k=>lkKey(k.a)===lkKey(k.b));if(PL.length)app.st.plinks=PL;return{n:mir?pr.Z.length:L.length,rest:pr.rest,mid,u}};
 E.saEdge=(P,i)=>{const P0=P,a=P.pts[i],n=P.pts.length,b=P.pts[(i+1)%n],cur=((P.saE||{})[a.id]??(P.sa??1)),CN={'':'三角（交点で尖らせる）',round:'丸み',bevel:'斜めにカット（ミタ端）',sq:'直角に切る（自動：幅の広い方）',mir:'折り返し（裾など）'};/* 直角・折り返しを「どの辺に対して」か選べる（始点の角：前の辺＝となり・次の辺＝この辺） */const CN1={...CN,sq2:'直角（この辺に直角）',sq1:'直角（となりの辺に直角）',mir2:'折り返し（この辺で折る）',mir1:'折り返し（となりの辺で折る）',like2:'縫い合わせる相手と同じ形（この辺）',like1:'縫い合わせる相手と同じ形（となりの辺）'},CN2={...CN,sq1:'直角（この辺に直角）',sq2:'直角（となりの辺に直角）',mir1:'折り返し（この辺で折る）',mir2:'折り返し（となりの辺で折る）',like1:'縫い合わせる相手と同じ形（この辺）',like2:'縫い合わせる相手と同じ形（となりの辺）'};const S0=app.sel,many=S0.type==='edge'&&(S0.more||[]).length;
   app.dialog('縫い代（辺）',[['v','縫い代の幅 (cm)',cur],['sc','どこに',many?'sel':'one',{one:'この辺だけ',...(many?{sel:`選んだ辺（${1+S0.more.length}本）`}:{}),piece:'このパーツの全部の辺',all:'全部のパーツの全部の辺'}],['c1','始点の角',(P.saC||{})[a.id]||'',CN1],['c2','終点の角',(P.saC||{})[b.id]||'',CN2]],v=>{const w=Math.max(0,+v.v||0);
     app.apply(()=>{const P=pc(P0.id);if(!P)return false;const set=(Q,id)=>{(Q.saE||(Q.saE={}))[id]=w};if(v.sc==='one')set(P,a.id);else if(v.sc==='sel'){for(const m of [{p:S0.p,i:S0.i},...(S0.more||[])]){const Q=pc(m.p);if(Q&&Q.pts[m.i])set(Q,Q.pts[m.i].id)}}else{for(const Q of v.sc==='all'?app.st.pieces.filter(Q=>Q.kind!=='line'&&!Q.locked):[P]){Q.sa=w;delete Q.saE}}
