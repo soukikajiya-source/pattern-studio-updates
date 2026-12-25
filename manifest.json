@@ -1,7 +1,7 @@
 {
- "version": "0.14.61",
+ "version": "0.14.62",
  "minShell": "0.5.0",
- "notes": "ひな形の袖山を袖ぐりと同じ長さに引き直しました（いせなし）",
+ "notes": "原型の脇と肩を前後で同じ長さにし、3Dで着られるように直しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "0d96cefa8937997f15832e88a9dd6f17fd8feefe95d873a6d034a666e15fb312"
+   "sha256": "83d251fee53c3ba1df18095bad05e387bc9ac2b1454d109120e8ae61025ec652"
   },
   {
    "path": "js/cloth.js",
@@ -173,7 +173,7 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "5acb8ac1535e42ef9ed3e637d073f150c696e74288dfbbc4ef3df63c33aceaac"
+   "sha256": "eacdf3ed2f149b8b978570e5db66ea21cbb5cc205b58154ab72bd5e6cb51fe35"
   },
   {
    "path": "js/pro.js",
