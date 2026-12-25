@@ -1,7 +1,7 @@
 {
- "version": "0.14.39",
+ "version": "0.14.40",
  "minShell": "0.5.0",
- "notes": "連結ツールをパターン修正ツールと同じ操作にそろえ、ドラッグでもくっつくように、長さの違う辺でも形がゆがまないようにしました",
+ "notes": "3D の青い配置点が、拡大やマウスを乗せた時に巨大になるのを直しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "da57a735aa06b45fee5890d71f6063fcc87a34385fde435e58a29a2a761ddf30"
+   "sha256": "9afa2d547773a29c71869558a80e6edbbf4d7da22f82c1e7d6c75aaf1b9dcc85"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "06f989d8dd9ee730756e330485ca28caf9c1e0011b762a34edcdc65ee7b41cf7"
+   "sha256": "07af7d79323983a6748c910c7c8da1b092a272161b9d8739f84ac772eff8c7ba"
   },
   {
    "path": "js/cloth.js",
