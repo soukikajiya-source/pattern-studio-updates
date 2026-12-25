@@ -149,14 +149,13 @@ const recent=id=>A().recents().find(r=>r.id===id);
 const curSnap=()=>{const a=A();return a&&a.st?{id:a.docId,name:a.docName,st:a.st,body:a.body||{}}:null};
 const SK=()=>S().get('gd.skip',{})||{};
 const candOf=r0=>r0.id===A().docId?Object.assign({},r0,curSnap()||{},{thumb:r0.thumb}):r0;
-/* ログインした時点でこの端末にあった型紙（ドライブにまだ無いもの）は、変えたときだけ上げる。
-   最初から入っているお試しの型紙などで、ドライブが「無題の型紙」だらけにならないように */
+/* ログインした時点でこの端末にあった「無題の型紙」（最初から入っているお試し）は、変えたときだけ上げる。名前を付けた型紙は全部上げる */
 const baseKey=()=>'gd.base.'+active();
 function makeBase(){if(S().get(baseKey(),null))return;const b={},L=links();for(const r of A().recents())if(r&&r.st&&!L[r.id])b[r.id]=hash(textOf(candOf(r)));S().set(baseKey(),b)}
 /* この端末の一覧（最近使ったもの）に入れて保存する */
 function putRecent(o){const a=A(),L=a.recents(),i=L.findIndex(r=>r.id===o.id);
   const r={id:o.id,name:o.name||'無題の型紙',t:o.t||Date.now(),n:(o.st.pieces||[]).length,thumb:o.thumb||'',st:o.st,body:o.body||{}};
-  if(i>=0)L.splice(i,1);L.unshift(r);a.rcRename(r.id,r.name);return r}
+  if(i>=0)L.splice(i,1);let k=L.findIndex(x=>(x.t||0)<r.t);if(k<0)k=L.length;L.splice(k,0,r);a.rcRename(r.id,r.name);return r}
 async function download(f){const r=await api('/files/'+f.id+'?alt=media',{raw:true}),txt=await r.text();const d=JSON.parse(txt);
   if(!d||!Array.isArray(d.pieces))throw new Error('型紙ファイルではありません');
   const {app:_a,version:_v,psId,name,thumb,body,...st}=d;return{id:psId||(f.appProperties||{}).psId||('d'+Date.now().toString(36)),name:name||f.name.replace(/\.[^.]+$/,''),thumb,body,st}}
@@ -175,12 +174,18 @@ async function refresh(render){if(!active()||!hasAuth()||GD.listing)return;GD.li
   try{GD.files=await listFiles();GD.listed=Date.now();GD.err='';await pullChanged()}catch(e){if(e.message!=='auth')GD.err=e.message}
   GD.listing=false;if(render!==false)rerender()}
 /* ほかの端末で更新されたものを取り込む（この端末で変えていなければ） */
-async function pullChanged(){const L=links();for(const f of GD.files){const id=(f.appProperties||{}).psId,lk=id&&L[id];if(!lk||lk.mod===f.modifiedTime)continue;
+async function pullChanged(){const L=links();let added=0;
+  for(const f of GD.files){const id=(f.appProperties||{}).psId,lk=id&&L[id];if(!id)continue;
+  /* ほかの端末で作った型紙：この端末の「最近使ったもの」にも入れる */
+  if(!lk){if(recent(id)||added>=30)continue;
+    try{const o=await download(f);o.t=Date.parse(f.modifiedTime)||Date.now();const r=putRecent(o);setLink(id,{f:f.id,mod:f.modifiedTime,lt:r.t,h:hash(textOf(r))});added++}catch(e){if(e.message==='auth')return}continue}
+  if(lk.mod===f.modifiedTime)continue;
   const loc=recent(id);if(!loc){continue}
   const localChanged=(loc.t||0)>(lk.lt||0)+2000&&loc.st&&hash(textOf(loc))!==lk.h;
   if(localChanged){GD.conflict[id]=f;continue}
   try{const o=await download(f);o.t=Date.now();const r=putRecent(o);setLink(id,{f:f.id,mod:f.modifiedTime,lt:r.t,h:hash(textOf(r))});
-    if(A().docId===id){reloadCurrent(o);toast(`「${o.name}」：ほかの端末の変更を取り込みました`)}}catch(e){if(e.message==='auth')return}}}
+    if(A().docId===id){reloadCurrent(o);toast(`「${o.name}」：ほかの端末の変更を取り込みました`)}added++}catch(e){if(e.message==='auth')return}}
+  if(added&&(location.hash==='#home'||!location.hash)&&A().homePanel)A().homePanel()}
 /* この端末で変えたものをドライブへ */
 async function pushOne(){const a=A();if(!cfg().auto||!active()||!hasAuth()||GD.busy)return;
   /* 今の型紙は「最近使ったもの」への保存（1.5 秒後）を待たずに、今の中身を使う */
@@ -190,7 +195,7 @@ async function pushOne(){const a=A();if(!cfg().auto||!active()||!hasAuth()||GD.b
   for(const r0 of cands){const r=candOf(r0);if(GD.conflict[r.id])continue;
     const lk=L[r.id];if(lk&&(r0.t||0)<=(lk.lt||0)&&r0.id!==a.docId)continue;
     const sk=SK()[active()+'|'+r.id];if(sk&&(r0.t||0)<=sk)continue;
-    const t=textOf(r),h=hash(t);if(lk&&lk.h===h)continue;if(!lk&&B[r.id]&&B[r.id]===h)continue;pick=r;txt=t;break}
+    const t=textOf(r),h=hash(t);if(lk&&lk.h===h)continue;if(!lk&&B[r.id]&&B[r.id]===h&&r.name==='無題の型紙')continue;pick=r;txt=t;break}
   if(!pick)return;GD.busy=true;GD.status=`「${pick.name}」を保存しています…`;pill();
   try{const lk=L[pick.id];let f=lk&&lk.f?GD.files.find(x=>x.id===lk.f):fileOfId(pick.id);
     if(!f&&lk&&lk.f){try{f=await api('/files/'+lk.f+'?fields='+encodeURIComponent(FF+',trashed'));if(f.trashed)f=null}catch(e){if(e.message==='auth')throw e;f=null}}

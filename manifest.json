@@ -1,7 +1,7 @@
 {
- "version": "0.14.52",
+ "version": "0.14.53",
  "minShell": "0.5.0",
- "notes": "iPad の Google ログインで「アクセスをブロック」になるのを直しました",
+ "notes": "Mac と iPad の「最近使ったもの」がドライブ経由でつながるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d0f776e3a5f327ee759ce48637336cf61573f3022d3f201adc6c77beca437f58"
+   "sha256": "aefd4dfa16a6a26e7d82c1c3e8b5b667c8eae8dbccff8c4080d614dbcde5cda5"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/gdrive.js",
-   "sha256": "122091549bc1ecfe854d3595db612acfc5e00784b51e6a2f8c7790d960046117"
+   "sha256": "d786fe3fa2827ffb88b19f1e205a9bcb5b0e30ae68da70de2b66f64f213c4b2f"
   },
   {
    "path": "js/geom.js",
