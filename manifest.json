@@ -1,7 +1,7 @@
 {
- "version": "0.14.56",
+ "version": "0.14.57",
  "minShell": "0.5.0",
- "notes": "ホームに今のバージョンを小さく表示するようにしました",
+ "notes": "パンツなどに「いせる」の印が勝手に付かないようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d738d5092e9ba4eb96a34e418fac1da49c5e0cd66af065068936ca613d67a7de"
+   "sha256": "7b94538df856b57c61d6f744de9280262c431e49e88183366fab0fc3e61cf00e"
   },
   {
    "path": "js/cloth.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/marks.js",
-   "sha256": "26305f40036ebb2b4b95c3e85ce2171c34eab032ba5b2c8c660007c8c81127a0"
+   "sha256": "d78d53edfce4db6d7eeec411c18240fc9f2c643136691df3c781d117f2c4aaea"
   },
   {
    "path": "js/menu.js",

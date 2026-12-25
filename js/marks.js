@@ -121,10 +121,11 @@ function rightMarks(out,P,skip,k){const n=P.pts.length;if(n<3)return;const F=G.f
   for(const L of P.lines||[]){if(L.hidden||L.path||L.kind==='tuck'||L.kind==='pleat'||L.kind==='shirr'||(L.mk&&LINES[L.mk]&&LINES[L.mk].pt))continue;const len=G.dist(L.a,L.b);if(len<1)continue;
     for(const [p,o] of [[L.a,L.b],[L.b,L.a]]){const q=G.nearestEdge(F,p.x,p.y);if(!q||q.d>.06)continue;const e=unit(sub(F[(q.i+1)%F.length],F[q.i]));if(P.pts.some(z=>G.dist(z,p)<.3))continue;rightAt(out,p,unit(sub(o,p)),e,len,k)}}}
 
-/* 縫い合わせる辺の長さがちがう時（いせ込み）：長い側に自動で「いせる」。{パーツid:{辺の始まりid:%}} */
-function autoEase(st){const R={},byId=new Map(st.pieces.map(P=>[P.id,P]));
+/* いせ込みの印：長い側に「いせる」。{パーツid:{辺の始まりid:%}}
+   長さがちがうだけでは付けない（パンツの股下などに勝手に出さない）。付けるのは、袖付け（袖と身頃）と、差がいせ量（s.ease）として決めてある縫い目だけ */
+function autoEase(st){const R={},byId=new Map(st.pieces.map(P=>[P.id,P])),arm=x=>G.parts(x).some(q=>/^arm/.test((byId.get(q.p)||{}).slot||'')),cap=s=>arm(s.a)!==arm(s.b);
   for(const s of st.seams||[]){if(s.kind||s.pucker)continue;const side=x=>{let L=0;for(const q of G.parts(x)){const P=byId.get(q.p),sp=P&&!q.line&&G.sidePts(P,q);if(!sp)return null;L+=G.polyLen(sp)}return L},a=side(s.a),b=side(s.b);if(!a||!b)continue;
-    const d=Math.abs(a-b),r=d/Math.min(a,b)*100;if(d<.3||r<1||r>20)continue;for(const q of G.parts(a>b?s.a:s.b)){const P=byId.get(q.p),n=P.pts.length;let best=null;for(let i=G.idx(P,q.from),g=0;i!==G.idx(P,q.to)&&g++<n;i=(i+1)%n){const E=G.segEnds(P,i),/* 袖は、カマ底のそばではなく袖山の上の方に */up=/^arm/.test(P.slot||'')?-(E[0].y+E[1].y)*100:0,l=G.segLen(P,i)+up;if(!best||l>best.l)best={l,id:P.pts[i].id}}if(best)(R[P.id]||(R[P.id]={}))[best.id]=+r.toFixed(1)}}
+    const d=Math.abs(a-b),r=d/Math.min(a,b)*100;if(d<.3||r<1||r>20)continue;if(!cap(s)&&d>Math.abs(+s.ease||0)+.1)continue;for(const q of G.parts(a>b?s.a:s.b)){const P=byId.get(q.p),n=P.pts.length;let best=null;for(let i=G.idx(P,q.from),g=0;i!==G.idx(P,q.to)&&g++<n;i=(i+1)%n){const E=G.segEnds(P,i),/* 袖は、カマ底のそばではなく袖山の上の方に */up=/^arm/.test(P.slot||'')?-(E[0].y+E[1].y)*100:0,l=G.segLen(P,i)+up;if(!best||l>best.l)best={l,id:P.pts[i].id}}if(best)(R[P.id]||(R[P.id]={}))[best.id]=+r.toFixed(1)}}
   return R}
 
 /* パーツ P の記号ぜんぶ。k：文字や矢印の大きさの倍率（画面で小さくなりすぎない用）。o.ease：autoEase の結果 */
