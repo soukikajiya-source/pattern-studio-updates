@@ -1,7 +1,7 @@
 {
- "version": "0.14.72",
+ "version": "0.14.73",
  "minShell": "0.5.0",
- "notes": "内部線のカットで、重なったパーツを全部切れるようにしました",
+ "notes": "「ひな形」の表記を「テンプレート」に変えました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "dcbd5cae42fcfeab44e3248e5ef85b73f4a4c211023cc9ec5c4ce7281915a0b8"
+   "sha256": "add83e7ea87bb67b5ac4a1e79e2cbaa3a5783c05dabd83c3dcd6c53c7ab314fa"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "011ffd6b55012a86abc7c1d24cd4d97beeacbf2f1630c7249308f2fddc0e3fd0"
+   "sha256": "6d2e1b5d80f90604c60e60f62f6c11dd759673b56ff79464aa4ccd9faa436623"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "fc42be410b5e521e711b7a65dd7c34b261e594f65b5b9bfe8759f3455720ab33"
+   "sha256": "6003301a8efd4dc85ec1d4c51959924a3f2af4f5b7cb908ecfe88091fe34a928"
   },
   {
    "path": "js/cloth.js",
@@ -117,7 +117,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "1f8d8d9b17cc798c28944db54cda6e18c4cb9a07cbad0bb71ada2501bd4c7b82"
+   "sha256": "509d1173171fefb915f1bb9ad20d1460fa62d2fe827d93679e6bdb086082fcbb"
   },
   {
    "path": "js/imgtrace.js",
@@ -145,7 +145,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "26febd72152dce02a1efec11ef009025d96737619d9c4693197e4d2c9fac3e34"
+   "sha256": "6d86f151830edcc5bc93779e11c25c1ddc27af701868f2b3f985a8536972f6aa"
   },
   {
    "path": "js/mhage.js",
@@ -225,7 +225,7 @@
   },
   {
    "path": "js/tpl.js",
-   "sha256": "ef0177f2cc5ae414a8f0d8c710c2e6f448213651a33d6011f548514715b2a568"
+   "sha256": "d393fefacea11a0223f7c7394390bbd19547cc9518e87f1dab262de987603635"
   },
   {
    "path": "vendor/OrbitControls.js",

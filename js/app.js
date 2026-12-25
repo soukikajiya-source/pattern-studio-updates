@@ -698,7 +698,7 @@ app.panel=()=>{
       +`<h3>ガイド</h3><div class="tfg2">`+tg('o.guides','ガイドを表示（⌘;）',o.guides!==false,'<path d="M8 2v20M2 8h20" stroke-dasharray="3 2"/>')+tg('o.glock','ガイドをロック（⌘⌥;）',!!o.glock,'<rect x="6" y="11" width="12" height="9" rx="1"/><path d="M9 11V8a3 3 0 016 0v3"/>')+tg('o.smart','スマートガイド（⌘U）',o.smart!==false,'<path d="M4 20L20 4" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="2.5"/>')+`</div>`
       +`<h3>スナップオプション</h3><div class="tfg2">`+tg('o.snap','グリッドにスナップ',!!o.snap,'<path d="M3 3h18v18H3zM12 3v18M3 12h18"/><circle cx="12" cy="12" r="3" fill="currentColor"/>')+`</div>`
       +`<h3>クイック操作</h3><div class="btns"><button class="btn sm" data-a="openPrefs">環境設定</button><button class="btn sm" data-a="fitAll">全体を表示</button></div>`}
-  h+=`<h3>オブジェクト</h3><div class="list">${st.pieces.map(P=>`<button data-sp="${P.id}" class="${s.p===P.id&&s.type==='piece'?'on':''}"><span><i style="background:${P.color}"></i>${esc(P.name)}</span><span class="note">${C.SLOTS[P.slot]||''}</span></button>`).join('')||'<p class="note">パーツがありません。ペンなどで描くか、ひな形を選んでください。</p>'}</div>`;
+  h+=`<h3>オブジェクト</h3><div class="list">${st.pieces.map(P=>`<button data-sp="${P.id}" class="${s.p===P.id&&s.type==='piece'?'on':''}"><span><i style="background:${P.color}"></i>${esc(P.name)}</span><span class="note">${C.SLOTS[P.slot]||''}</span></button>`).join('')||'<p class="note">パーツがありません。ペンなどで描くか、テンプレートを選んでください。</p>'}</div>`;
   h+=`<p class="note">縫製 ${st.seams.length} 組</p>`;
   h+=`<p class="note">アバター：${app.body.height} cm・B${app.body.B}・W${app.body.W}・H${app.body.H}　<a href="#avatar" style="color:var(--sel)">アバター編集 →</a></p>`;
   h+=`<div class="btns"><button class="btn sm" data-a="mszWin" title="アバターの寸法ウィンドウを出す／消す">モデルのサイズを出す／消す</button></div>`;
@@ -1399,7 +1399,7 @@ E.onContext=(e,pid,gid,ei,ex)=>ctxMenu(e.clientX,e.clientY,pid,gid,ei,false,ex);
 app.ctxMenu=ctxMenu;
 
 /* ---------- ツールバー ---------- */
-$('#preset').innerHTML='<option value="">ひな形から新規…</option>'+Object.entries(PS.presets).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
+$('#preset').innerHTML='<option value="">テンプレートから新規…</option>'+Object.entries(PS.presets).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
 $('#preset').onchange=e=>{if(e.target.value)app.newFrom(e.target.value);e.target.value=''};
 app.grp=store.get('grp',{});
 /* ツールバーの列数（1〜4）。2D・3D それぞれ、右端のつまみをドラッグして変える。前の版の「2列」(tb2) も引き継ぐ */
@@ -3048,16 +3048,16 @@ const verText=()=>{const c=PS.changes&&PS.changes.done&&PS.changes.done[0];retur
 addEventListener('DOMContentLoaded',()=>{const el=$('#home .hver');if(el)el.textContent=verText()});
 app.homePanel=()=>{if(app.st&&!recents().some(r=>r.id===app.docId))saveRecent();const q=(($('#hq')||{}).value||'').trim();const L=recents().filter(r=>!q||r.name.includes(q));
   const tpl=Object.entries(PS.presets).map(([k,v])=>{if(!(k in PTH))try{PTH[k]=k==='empty'?'':thumbOf(v.make())}catch(e){PTH[k]=''}
-    return `<button class="hcard" data-new="${k}"><div class="hth">${PTH[k]?`<img src="${PTH[k]}" alt="">`:'<span class="blank">＋</span>'}</div><div class="hnm">${esc(k==='empty'?'白紙から':v.name.replace(/（.*?）/,''))}</div><div class="hmt">${k==='empty'?'何もない型紙':v.tag||'ひな形'}</div></button>`}).join('');
+    return `<button class="hcard" data-new="${k}"><div class="hth">${PTH[k]?`<img src="${PTH[k]}" alt="">`:'<span class="blank">＋</span>'}</div><div class="hnm">${esc(k==='empty'?'白紙から':v.name.replace(/（.*?）/,''))}</div><div class="hmt">${k==='empty'?'何もない型紙':v.tag||'テンプレート'}</div></button>`}).join('');
   const rc=L.map(r=>`<div class="hcard${r.id===app.docId?' cur':''}" role="button" tabindex="0" data-open="${r.id}">${r.id===app.docId?'<span class="tag">作業中</span>':''}<button class="hx" data-del="${r.id}" title="一覧から消す" aria-label="一覧から消す">✕</button><div class="hth">${r.thumb?`<img src="${r.thumb}" alt="">`:'<span class="blank">—</span>'}</div><button class="hmore" data-fmenu="1" title="名前を変更・複製など" aria-label="${esc(r.name)} のメニュー">⋯</button><div class="hnm" title="${esc(r.name)}">${esc(r.name)}</div><div class="hmt">${r.n}パーツ・${ago(r.t)}</div></div>`).join('');
   const had=document.activeElement&&document.activeElement.id==='hq';
   $('#home').innerHTML=`<aside class="hside"><div class="hlogo">Pattern <b>Studio</b><small class="hver">${esc(verText())}</small></div>
     <button class="btn primary" data-new="empty">＋ 新規作成</button><button class="btn" data-h="open">ファイルを開く…</button><button class="btn" data-h="cont">続きから編集</button>
     <button class="btn" data-h="lib">服のライブラリ</button><button class="btn" data-h="avatar">アバター編集</button><button class="btn" data-h="settings">設定</button>
     <p class="note">左上の「Pattern Studio」でこのホームに戻れます。型紙は自動で保存されます。</p></aside>
-    <section class="hmain"><h2>ようこそ</h2><p class="note">最近の型紙を開くか、「ひな形から新規作成」で始めてください。</p>
+    <section class="hmain"><h2>ようこそ</h2><p class="note">最近の型紙を開くか、「テンプレートから新規作成」で始めてください。</p>
     <h3>最近使ったもの<input id="hq" class="hsearch" type="search" placeholder="名前で探す" value="${esc(q)}" aria-label="最近使ったものを名前で探す"></h3>${rc?`<div class="hgrid">${rc}</div>`:`<p class="hempty">${q?'見つかりません':'まだありません'}</p>`}
-    <details class="hfold hnew" data-fold="tpl"${store.get('home.tpl',!rc&&!q)?' open':''}><summary>ひな形から新規作成</summary><div class="hgrid">${tpl}</div></details></section>`;
+    <details class="hfold hnew" data-fold="tpl"${store.get('home.tpl',!rc&&!q)?' open':''}><summary>テンプレートから新規作成</summary><div class="hgrid">${tpl}</div></details></section>`;
   if(had){const i=$('#hq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}};
 /* ひな形・ドライブの一覧の開け閉めを覚えておく（toggle は上に伝わらないので capture で受ける） */
 $('#home').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.fold;if(k&&e.target.isConnected&&store.get('home.'+k,null)!==e.target.open&&e.target._byUser)store.set('home.'+k,e.target.open)},true);
