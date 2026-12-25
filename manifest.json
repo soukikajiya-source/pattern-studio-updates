@@ -1,7 +1,7 @@
 {
- "version": "0.14.54",
+ "version": "0.14.55",
  "minShell": "0.5.0",
- "notes": "ドライブ保存のエラー表示をわかりやすくしました",
+ "notes": "Mac と iPad の型紙の同期を速く・もれなくしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f0e17dfbb70228a9b841cddf7c033e19df17c4b40f94ee81b4918ec206a16774"
+   "sha256": "c6f7f66bb7451ff17aa0c6b6545556164b6073474d5d25f0ce40ce2569de92e6"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/gdrive.js",
-   "sha256": "20ba046c2eefc8b258ef1fb7c4ce3fc7cd1031ca14b89307d260d7685a683ad4"
+   "sha256": "009e1c6a8d8e1275a8710ea29c33d5b0fb3528b1a71d703bba10a3861529b82b"
   },
   {
    "path": "js/geom.js",

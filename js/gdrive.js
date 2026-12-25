@@ -193,11 +193,10 @@ async function pushOne(){const a=A();if(!cfg().auto||!active()||!hasAuth()||GD.b
   /* 今の型紙は「最近使ったもの」への保存（1.5 秒後）を待たずに、今の中身を使う */
   const cands=a.recents().filter(r=>r&&r.st&&r.st.pieces&&r.st.pieces.length);
   const L=links();let pick=null,txt='';
-  const B=S().get(baseKey(),{})||{};
-  for(const r0 of cands){const r=candOf(r0);if(GD.conflict[r.id])continue;
+    for(const r0 of cands){const r=candOf(r0);if(GD.conflict[r.id])continue;
     const lk=L[r.id];if(lk&&(r0.t||0)<=(lk.lt||0)&&r0.id!==a.docId)continue;
     const sk=SK()[active()+'|'+r.id];if(sk&&(r0.t||0)<=sk)continue;
-    const t=textOf(r),h=hash(t);if(lk&&lk.h===h)continue;if(!lk&&B[r.id]&&B[r.id]===h&&r.name==='無題の型紙')continue;pick=r;txt=t;break}
+    const t=textOf(r),h=hash(t);if(lk&&lk.h===h)continue;pick=r;txt=t;break}
   if(!pick)return;GD.busy=true;GD.status=`「${pick.name}」を保存しています…`;pill();
   try{const lk=L[pick.id];let f=lk&&lk.f?GD.files.find(x=>x.id===lk.f):fileOfId(pick.id);
     if(!f&&lk&&lk.f){try{f=await api('/files/'+lk.f+'?fields='+encodeURIComponent(FF+',trashed'));if(f.trashed)f=null}catch(e){if(e.message==='auth')throw e;f=null}}
@@ -210,9 +209,12 @@ async function pushOne(){const a=A();if(!cfg().auto||!active()||!hasAuth()||GD.b
     const i=GD.files.findIndex(x=>x.id===f.id);if(i>=0)GD.files[i]=f;else GD.files.unshift(f);
     setLink(pick.id,{f:f.id,mod:f.modifiedTime,lt:Date.now(),h:hash(txt)});GD.status='';GD.err='';GD.last=Date.now()}
   catch(e){GD.status='';if(e.message!=='auth'){GD.err='保存できませんでした：'+e.message}}
-  GD.busy=false;pill();if(location.hash==='#home'||!location.hash)rerender()}
-setInterval(()=>{if(document.hidden)return;pushOne()},6000);
-setInterval(()=>{if(!document.hidden&&hasAuth())refresh(location.hash==='#home')},90000);
+  const ok=!GD.err;GD.busy=false;pill();if(location.hash==='#home'||!location.hash)rerender();
+  /* まだ上げるものがあれば続けて（1件ずつ待たない） */
+  if(ok)setTimeout(pushOne,400)}
+setInterval(()=>{if(document.hidden)return;pushOne()},5000);
+/* ほかの端末の変更を取り込む：30 秒ごと */
+setInterval(()=>{if(!document.hidden&&hasAuth())refresh(location.hash==='#home'||!location.hash)},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hasAuth())refresh(true)});
 /* ぶつかったとき：どちらを使うか */
 async function resolve(id,useDrive){const f=GD.conflict[id];if(!f)return;
@@ -255,7 +257,7 @@ function section(){const L=accounts(),cur=acct(),w=whyNot();
 function rerender(){const h=document.getElementById('home');if(!h)return;const m=h.querySelector('.hmain');if(!m)return;
   let s=document.getElementById('gdsec');if(!s){s=document.createElement('div');s.id='gdsec';s.className='gdsec';const p=m.querySelector('h3');m.insertBefore(s,p||null)}
   s.innerHTML=section();pill()}
-function hook(){const a=A();if(!a||!a.homePanel){setTimeout(hook,200);return}if(a.__gdHooked)return;a.__gdHooked=true;const o=a.homePanel;a.homePanel=(...z)=>{const r=o(...z);try{rerender()}catch(e){console.warn('gdrive',e)}return r};
+function hook(){const a=A();if(!a||!a.homePanel){setTimeout(hook,200);return}if(a.__gdHooked)return;a.__gdHooked=true;const o=a.homePanel;a.homePanel=(...z)=>{const r=o(...z);if(hasAuth()&&Date.now()-(GD.listed||0)>15000)setTimeout(()=>refresh(true),50);try{rerender()}catch(e){console.warn('gdrive',e)}return r};
   rerender();if(hasAuth()&&!GD.listed)refresh(true)}
 hook();
 
