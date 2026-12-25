@@ -1,7 +1,7 @@
 {
- "version": "0.14.45",
+ "version": "0.14.47",
  "minShell": "0.5.0",
- "notes": "数値ダイアログに角度の丸を付け、単位を設定（mm／cm など）に合わせました",
+ "notes": "モデルのサイズを、出したり消したりできる小さいウィンドウに移しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "f752f1bf118ba3c91399b0d6d8b9a6dd2ada141df7032c6ac4c658d66eb70d1b"
+   "sha256": "57dca064d8ebec029f83c12898dfab725a23165f83ffae4f1748cfeb85c6ba7c"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2639855d962351d50e0128dfd0c828aed750412eb1722726a75acdb645abd0dd"
+   "sha256": "cfebef9bc903254f9adacc10a8d896d4f04b77835fbffd3beff486dfb0007a10"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "8827834b93a64d83eac23d112da6dbf8c8e133d8a27623a00251b72b75a87550"
+   "sha256": "5e837f453540e730e8796e60f336c064b3e4d0e6ed17108118bd79f9d73457f2"
   },
   {
    "path": "js/cloth.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "bc48eb97d8d13709d2c614356d081f6deb434377a9ebf30c8722d916b573d598"
+   "sha256": "e40c5cbcb42f104f08caf26525f7368bf641f0159f1462faa0cccd3ad0280159"
   },
   {
    "path": "js/filecollab.js",
@@ -105,7 +105,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "cb0bf3d52c3c18c9dd9418316ecc4d2f3d013760d61fbfab601219839c30485b"
+   "sha256": "464037eb778569a2b1ca5dd28db27d5e6149d9f62b78a6fa07928cb058e8eb82"
   },
   {
    "path": "js/imgtrace.js",
@@ -117,7 +117,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "e7c984badb8893b3ff05e9a5ff403baea5bbb2d462188a64689713e88164b51f"
+   "sha256": "7a563355dab7e85eb69b7a9b743a516e3d01cad9f6539d91792eb17a041f45af"
   },
   {
    "path": "js/library.js",
@@ -133,7 +133,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "3fb5ea19d6e243b8844b41588df6871417ee459083e44b8aa3f94f4535aebaf6"
+   "sha256": "7e424a252ebe1d9d782f33801f3f44b2068f824e94ad0b305304b82f540190d7"
   },
   {
    "path": "js/mhage.js",
@@ -205,7 +205,7 @@
   },
   {
    "path": "js/touch.js",
-   "sha256": "c4fe28343b525504d1f16b5281fa1a06adb960cf3523bdd7f787418780fbdaf6"
+   "sha256": "807f586971b1b2ce24c9bc80971360c72c209d41deec8ecb8c9eb44544b4c5f2"
   },
   {
    "path": "js/tpl.js",

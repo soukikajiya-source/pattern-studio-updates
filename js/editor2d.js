@@ -242,6 +242,11 @@ const looksCorner=(P,i)=>{const n=P.pts.length,p=P.pts[i],op=P.open||G.isLine(P)
 /* 反対側のハンドルもいっしょに動かす点か（角の点・角に見える点は片方ずつ） */
 const linkedH=(P,i)=>isSmooth(P.pts[i])&&(!!P.pts[i].sym||!looksCorner(P,i));
 /* 片方のハンドルだけ消す（反対側はそのまま。点は角になる） */
+/* 辺 i といっしょに動かす点の番号。衿ぐり・袖ぐりのように、なめらかな点でつながった曲線は角から角までをひとまとめにする（一部だけ動くと曲線の形が崩れるため）。直線の辺は両端だけ */
+const edgeRun=(P,i)=>{const n=P.pts.length,cv=k=>!!G.curve(P.pts[k],P.pts[(k+1)%n]),seg=k=>!(P.open&&k===n-1),out=[i,(i+1)%n];if(!cv(i))return out;
+  for(let k=(i+1)%n;out.length<n&&isSmooth(P.pts[k])&&seg(k)&&cv(k);){k=(k+1)%n;out.push(k)}
+  for(let k=i;out.length<n&&isSmooth(P.pts[k]);){const j=(k-1+n)%n;if(!seg(j)||!cv(j))break;out.unshift(j);k=j}
+  return [...new Set(out)]};
 E.delHandle=(P,i,hk)=>{const p=P&&P.pts[i];if(!p||!p[hk]||P.locked)return false;app.apply(()=>{delete p[hk];delete p.auto;delete p.sym;p.smooth=false;return true});app.hint('ハンドルを片方だけ消しました（反対側はそのまま）');return true};
 /* 複数の点を動かすとき：つかんだ点に近い点（最大12個）のうち、いちばん近くで吸い付くものに合わせる。吸い付かなければ方眼（オンのとき） */
 function multiSnap(C,mv,e){if(!C.length)return null;const bc=snapEx(mv,()=>pickSegSnap(C,e,null));if(bc)return bc;
@@ -346,7 +351,7 @@ function render0a(){
       /* 重ね順で前後に出した内部線は、パーツとは別に z の位置で描く */if(fz){ZI.push({z:L.z,s:`<g transform="translate(${P.ox} ${P.oy})" style="--sel:${selCol(P)}">`+s.slice(l0)+'</g>'});s=s.slice(0,l0)}}
     if((!OP||P.fold)&&PS.marks)s+=PS.marks.svg(P,st,{u,sw,ease:MKE,hid:kHid});
     pts.forEach((p,i)=>{if(!CL&&i===pts.length-1)return;const q=pts[(i+1)%pts.length],on=S.type==='edge'&&((S.p===P.id&&S.i===i)||(S.more||[]).some(m=>m.p===P.id&&m.i===i)),d=segD(p,q,0,0);if((P.stopE||{})[p.id])s+=`<path class="stp" d="${d}" stroke-width="${lw(3.2)}" stroke-dasharray="${sw(2)} ${sw(3)}"/>`;s+=`<g class="eg"><path class="eh${on?' on':''}" data-p="${P.id}" data-e="${i}" d="${d}" stroke-width="${sw(hitE(10))}"/><path class="ev${on?' on':''}" d="${d}" stroke-width="${lw(on?2:1.6)}"/></g>`;
-      if(on&&direct&&!P.locked&&!(S.more||[]).length){const c=G.curve(p,q),m0=c?G.bez(c,.5):{x:(p.x+q.x)/2,y:(p.y+q.y)/2},r=2.6*u;s+=`<path class="cpm" data-p="${P.id}" data-e="${i}" d="M${m0.x} ${m0.y-r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z" stroke-width="${sw(1.1)}"><title>ドラッグで辺をカーブにする</title></path>`}
+      /* 辺の真ん中をつかんでも形が変わらないように、曲げる印（◇）は「ドラッグで曲げる」設定の時だけ出す（曲げるのは曲率ツール・ハンドル） */if(on&&direct&&app.opt.segBend===true&&!P.locked&&!(S.more||[]).length){const c=G.curve(p,q),m0=c?G.bez(c,.5):{x:(p.x+q.x)/2,y:(p.y+q.y)/2},r=2.6*u;s+=`<path class="cpm" data-p="${P.id}" data-e="${i}" d="M${m0.x} ${m0.y-r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z" stroke-width="${sw(1.1)}"><title>ドラッグで辺をカーブにする</title></path>`}
       if(on){const m=G.segPts(pts,i),mm=m[Math.floor(m.length/2)]||p,L=G.polyLen([...m,q]);s+=`<text class="len" x="${(mm.x+q.x)/2}" y="${(mm.y+q.y)/2-8*u}" font-size="${fs(12)}">${app.fmtL(L)}</text>`}});
     /* アンカーポイントツールでも、選んだ点のハンドルを出す（先をクリックで片方だけ消せる） */const dh=direct||(app.tool==='aconv'&&S.p===P.id);
     if(dh||sel||inM)pts.forEach((p,i)=>{const on=S.type==='point'&&S.p===P.id&&S.i===i;
@@ -596,6 +601,9 @@ function down(e){
   if(tool==='direct'&&!h.hd&&e.button===0&&!e.altKey&&!e.shiftKey&&!space&&!pre){const ox=nearOtherAnchor(q,hitA());if(ox){svg.setPointerCapture(e.pointerId);const snap=JSON.stringify(app.st);
       if(ox.k==='lend'){app.select({type:'line',p:ox.P.id,l:ox.L.id,le:ox.e});drag={k:'lend',P:ox.P,L:ox.L,e:ox.e,snap};app.hint('内部線の点をドラッグで動かせます');render();return}
       if(ox.k==='gpt'){const g=ox.g;app.select({type:'guide',g:g.id,gp:{g:g.id,i:ox.i}});drag={k:'gpt',g,i:ox.i,snap,q0:q,o:{x:g.pts[ox.i].x,y:g.pts[ox.i].y}};render();return}}}
+  /* 浅いカーブではハンドルの先が辺のすぐ横に来る。辺を選んでいる時は、印そのもの（4px）を外れて辺の上を押したら、ハンドルではなく辺をつかむ（曲がらずに動く） */
+  if(tool==='direct'&&h.hd&&app.sel.type==='edge'&&e.button===0&&e.pointerType!=='touch'&&!e.altKey&&!space&&!pre){const P=pc(h.hd.dataset.p),p=P&&P.pts[+h.hd.dataset.i],v=p&&p[h.hd.dataset.h];
+    if(v&&Math.hypot(q.x-P.ox-p.x-v.x,q.y-P.oy-p.y-v.y)>4*px()){const el=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('eh')&&x.dataset.p===P.id);if(el){h.hd=null;h.eh=el}}}
   if(['direct','aconv','adel','curve','pen'].includes(tool)&&!h.hd&&e.button===0){const na=nearAnchor(q,hitA());if(na&&!na.P.locked&&!na.P.hidden){/* イラレと同じ：選んでいないパスのアンカーも A でそのままつかめる（点が描かれていなくても） */const el=svg.querySelector(`.pt[data-p="${na.P.id}"][data-i="${na.i}"]`)||{dataset:{p:na.P.id,i:String(na.i)},classList:{contains:k=>k==='pt'},closest:()=>null,getAttribute:()=>null};h.pt=el;h.eh=null;h.sm=null;h.pc=null}}svg.setPointerCapture(e.pointerId);
   if(space)E.spaceUsed=true;
   if(pre&&pre.k==='dartp'&&e.button===0&&!space){dartApply();return}
@@ -703,7 +711,11 @@ function down(e){
       app.select({type:'point',p:P.id,i});drag={k:'pt',P,i,q0:q,snap:JSON.stringify(app.st)};return}
     if(h.sm){const m=st0().seams.find(x=>x.id===h.sm.dataset.s);if(m&&(m.locked||st0().seamsLocked)){app.hint('この縫い合わせはロックされています（レイヤーパネルの鍵で解除）');return}app.select({type:'seam',s:h.sm.dataset.s});return}
     if(h.eh){const p=h.eh.dataset.p,i=+h.eh.dataset.e;if(e.shiftKey){/* Shift＋クリック：辺を選択に追加／外す */const cur=app.sel.type==='edge'?[{p:app.sel.p,i:app.sel.i},...(app.sel.more||[])]:[];const has=cur.findIndex(m=>m.p===p&&m.i===i);const L=has>=0?cur.filter((_,k)=>k!==has):[...cur,{p,i}];
-        app.select(L.length?{type:'edge',p:L[0].p,i:L[0].i,more:L.slice(1)}:{type:null});render();return}app.select({type:'edge',p,i});{const P=pc(p);if(!P.locked){const n=P.pts.length;/* イラレと同じ：曲線の辺をドラッグすると曲がり方が変わる／直線の辺はアンカーごと平行移動（Shiftで直角方向だけ・Alt+ドラッグで直線もカーブに） *//* ご希望どおり：A で辺をドラッグすると、曲線の辺も形を変えずに辺ごと移動。Alt＋ドラッグで曲げる */if(e.altKey&&app.opt.segBend!==true||(app.opt.segBend===true&&G.curve(P.pts[i],P.pts[(i+1)%n])&&!e.altKey)){drag=bendStart(P,i,q,e)}else drag={k:'seg',P,i,j:(i+1)%n,o:JSON.parse(JSON.stringify([P.pts[i],P.pts[(i+1)%n]])),q0:q,alt:e.altKey,snap:JSON.stringify(app.st)}}}return}
+        app.select(L.length?{type:'edge',p:L[0].p,i:L[0].i,more:L.slice(1)}:{type:null});render();return}
+      /* イラレと同じ：選んでいる複数の辺のどれかをつかんだら、選んだ辺を全部いっしょに動かす（クリックだけなら、その辺だけの選択に） */{const S=app.sel,E0=S.type==='edge'&&(S.more||[]).length?[{p:S.p,i:S.i},...S.more]:[];if(!e.altKey&&E0.some(m=>m.p===p&&m.i===i)){const seen=new Set(),L=[];for(const m of E0){const Q=pc(m.p);if(!Q||Q.locked)continue;for(const pp of edgeRun(Q,m.i).map(k=>Q.pts[k]))if(pp&&!seen.has(pp)){seen.add(pp);L.push({pp,x:pp.x,y:pp.y})}}
+        if(L.length){drag={k:'pts',L,q0:q,snap:JSON.stringify(app.st),one:{p,i}};return}}}
+      app.select({type:'edge',p,i});{const P=pc(p);if(!P.locked){const n=P.pts.length;/* イラレと同じ：曲線の辺をドラッグすると曲がり方が変わる／直線の辺はアンカーごと平行移動（Shiftで直角方向だけ・Alt+ドラッグで直線もカーブに） *//* ご希望どおり：A で辺をドラッグすると、曲線の辺も形を変えずに辺ごと移動。Alt＋ドラッグで曲げる */if(e.altKey&&app.opt.segBend!==true||(app.opt.segBend===true&&G.curve(P.pts[i],P.pts[(i+1)%n])&&!e.altKey)){drag=bendStart(P,i,q,e)}else if(!e.altKey&&edgeRun(P,i).length>2)drag={k:'pts',L:edgeRun(P,i).map(k=>({pp:P.pts[k],x:P.pts[k].x,y:P.pts[k].y})),q0:q,snap:JSON.stringify(app.st),one:{p,i}};
+        else drag={k:'seg',P,i,j:(i+1)%n,o:JSON.parse(JSON.stringify([P.pts[i],P.pts[(i+1)%n]])),q0:q,alt:e.altKey,snap:JSON.stringify(app.st)}}}return}
     if(h.pc){/* イラレと同じ：A で塗りをドラッグすると形ごと動く（クリックだけなら全部の点を選ぶ） */const P=pc(h.pc.dataset.p);app.select({type:'piece',p:P.id});if(!P.locked)drag={k:'move',P,q0:q,gp:grabPt(P,q,h),o:{x:P.ox,y:P.oy},snap:JSON.stringify(app.st),dup:false,alt0:e.altKey,mt:[]};return}
     if(!e.shiftKey)app.select({type:null});drag={k:'marq',a:q,add:e.shiftKey};return}
   if(tool==='aadd'){if(!h.eh){drag={k:'marq',a:q,add:e.shiftKey};return}const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e,l=local(P,q),sp=G.segPts(P.pts,i),b=P.pts[(i+1)%P.pts.length];
@@ -1242,6 +1254,7 @@ function up(e){
     else{f=d.sc;piv={x:d.fx.x+O.ox,y:d.fx.y+O.oy}}
     app.commit(d.snap,cp);app.lastTf={k:'scale',v:{sx:f[0]*100,sy:f[1]*100},dup:cp,piv};app.hint()}
   if(d.k==='scl'&&!d.moved){const P=d.P;app.dialog('拡大縮小',[['sx','横 (%)',100],['sy','縦 (%)',100]],v=>{const b=G.bbox(G.flat(P.pts));app.apply(()=>{scalePiece(P,JSON.parse(JSON.stringify(P)),{x:b.cx,y:b.cy},v.sx/100,v.sy/100);return true})},{mem:'sclTool'})}
+  if(d.k==='pts'&&!d.moved&&d.one){app.select({type:'edge',...d.one});render();return}
   if(d.k==='pts'&&!d.moved&&d.shPt){const S=app.sel,L=[{p:S.p,i:S.i},...(S.more||[])].filter(m=>!(m.p===d.shPt.p&&m.i===d.shPt.i));app.select(L.length?{type:'point',p:L[0].p,i:L[0].i,more:L.slice(1),xtra:S.xtra}:{type:null});render();return}
   if((d.k==='pt'||d.k==='pts'||d.k==='hd'||d.k==='cpt')&&d.moved)app.commit(d.snap,true);
   if(d.k==='penclose'){closePen();return}
