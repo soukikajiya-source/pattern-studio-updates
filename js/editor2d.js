@@ -247,6 +247,11 @@ const edgeRun=(P,i)=>{const n=P.pts.length,cv=k=>!!G.curve(P.pts[k],P.pts[(k+1)%
   for(let k=(i+1)%n;out.length<n&&isSmooth(P.pts[k])&&seg(k)&&cv(k);){k=(k+1)%n;out.push(k)}
   for(let k=i;out.length<n&&isSmooth(P.pts[k]);){const j=(k-1+n)%n;if(!seg(j)||!cv(j))break;out.unshift(j);k=j}
   return [...new Set(out)]};
+/* A で選んだ辺（Shift で複数も）といっしょに動かす点の一覧。ロック中のパーツは除く */
+const selEdges=()=>{const S=app.sel;return S.type==='edge'?[{p:S.p,i:S.i},...(S.more||[])].filter(m=>{const Q=pc(m.p);return Q&&!Q.locked&&Q.pts[m.i]}):[]};
+const edgeMoveList=()=>{const seen=new Set(),L=[];for(const m of selEdges()){const Q=pc(m.p);for(const k of edgeRun(Q,m.i)){const pp=Q.pts[k];if(!seen.has(pp)){seen.add(pp);L.push({pp,x:pp.x,y:pp.y})}}}return L};E.edgeMoveList=()=>plinkAdd(edgeMoveList());
+/* 選んでいる辺のうち、q のすぐ近くにあるもの */
+const selEdgeAt=(q,r)=>selEdges().find(m=>{const Q=pc(m.p),l=local(Q,q),F=[...G.segPts(Q.pts,m.i),Q.pts[(m.i+1)%Q.pts.length]];return F.some((a,k)=>k+1<F.length&&G.proj(a,F[k+1],l.x,l.y).d<r)});
 E.delHandle=(P,i,hk)=>{const p=P&&P.pts[i];if(!p||!p[hk]||P.locked)return false;app.apply(()=>{delete p[hk];delete p.auto;delete p.sym;p.smooth=false;return true});app.hint('ハンドルを片方だけ消しました（反対側はそのまま）');return true};
 /* 複数の点を動かすとき：つかんだ点に近い点（最大12個）のうち、いちばん近くで吸い付くものに合わせる。吸い付かなければ方眼（オンのとき） */
 function multiSnap(C,mv,e){if(!C.length)return null;const bc=snapEx(mv,()=>pickSegSnap(C,e,null));if(bc)return bc;
@@ -677,6 +682,10 @@ function down(e){
     if(h.st){app.select({type:'stitch',p:h.st.dataset.p,t:h.st.dataset.t});return}
     if(h.tk){app.select({type:'tack',k:h.tk.dataset.k});return}
     if(h.bt){const P=pc(h.bt.dataset.p);let B=P.buttons.find(x=>x.id===h.bt.dataset.b);const sn=JSON.stringify(app.st);app.select({type:'btn',p:P.id,b:B.id});drag={k:'btn',P,B,q0:q,o:{x:B.x,y:B.y},snap:sn,dup:false};return}
+    /* A で辺を選んだまま V に持ち替えてドラッグしたら、選んだ辺だけを動かす（パーツ全体は動かさない）。
+       ドラッグせずにクリックだけなら、辺の上は選択をそのまま、パーツの中はいつもどおりパーツ全体を選ぶ */
+    if(!e.shiftKey&&!e.altKey&&app.sel.type==='edge'){const on=selEdgeAt(q,hitE(9)*px()),T=on||h.il||h.ish?null:(h.pc||h.eh||h.pt||h.ctr||null),P=T?pc(T.dataset.p):!on&&h.sm?pieceAt(q):null;
+      if(on||(P&&selEdges().some(m=>m.p===P.id))){drag={k:'pts',L:edgeMoveList(),q0:q,snap:JSON.stringify(app.st),vEdge:1,pick:on?null:P.id};return}}
     if(h.sm){/* V で縫い線の上をクリック：イラレと同じく、その下のパーツを選んで動かす（縫い合わせは B か縫製ツール・レイヤーパネルで選ぶ） */const P2=pieceAt(q)||(()=>{const m=st0().seams.find(x=>x.id===h.sm.dataset.s);const sd=m&&G.parts(m.a)[0];return sd&&pc(sd.p)})();if(P2){h.pc=svg.querySelector(`.pc[data-p="${P2.id}"]`);h.sm=null}else{app.select({type:'seam',s:h.sm.dataset.s});return}}
     if(!e.shiftKey&&(!e.altKey||mixMany())&&(app.sel.xtra||[]).length&&((h.il&&app.sel.xtra.some(m=>m.l===h.il.dataset.l))||(h.ish&&app.sel.xtra.some(m=>m.s===h.ish.dataset.s)))){drag=mixMany()?{k:'mix',M:mixMoveList(),q0:q,snap:JSON.stringify(app.st),alt0:e.altKey}:{k:'pts',L:selMoveList(),q0:q,snap:JSON.stringify(app.st)};return}
     if(h.il&&e.shiftKey&&!e.altKey){shiftLine(h);return}
@@ -1253,6 +1262,7 @@ function up(e){
     else{f=d.sc;piv={x:d.fx.x+O.ox,y:d.fx.y+O.oy}}
     app.commit(d.snap,cp);app.lastTf={k:'scale',v:{sx:f[0]*100,sy:f[1]*100},dup:cp,piv};app.hint()}
   if(d.k==='scl'&&!d.moved){const P=d.P;app.dialog('拡大縮小',[['sx','横 (%)',100],['sy','縦 (%)',100]],v=>{const b=G.bbox(G.flat(P.pts));app.apply(()=>{scalePiece(P,JSON.parse(JSON.stringify(P)),{x:b.cx,y:b.cy},v.sx/100,v.sy/100);return true})},{mem:'sclTool'})}
+  if(d.k==='pts'&&d.vEdge&&!d.moved){const P=d.pick&&pc(d.pick);if(P)app.select({type:'piece',p:P.id,multi:P.grp&&app.grpMembers?app.grpMembers(P).filter(id=>id!==P.id):[]});render();return}
   if(d.k==='pts'&&!d.moved&&d.one){app.select({type:'edge',...d.one});render();return}
   if(d.k==='pts'&&!d.moved&&d.shPt){const S=app.sel,L=[{p:S.p,i:S.i},...(S.more||[])].filter(m=>!(m.p===d.shPt.p&&m.i===d.shPt.i));app.select(L.length?{type:'point',p:L[0].p,i:L[0].i,more:L.slice(1),xtra:S.xtra}:{type:null});render();return}
   if((d.k==='pt'||d.k==='pts'||d.k==='hd'||d.k==='cpt')&&d.moved)app.commit(d.snap,true);

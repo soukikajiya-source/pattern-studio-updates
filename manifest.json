@@ -1,7 +1,7 @@
 {
- "version": "0.14.63",
+ "version": "0.14.64",
  "minShell": "0.5.0",
- "notes": "Googleアカウントの切り替えを右上の小さな丸いアイコンにしました",
+ "notes": "Aで選んだ辺だけを、選択ツール（V）でも動かせるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "557aec89fe174ab510017a06380ee87a1b122178fc0d9e82b094aa19e0244822"
+   "sha256": "68216d46c752b63414907fef1cd4baa30ab34635f39ad84f8b2e945b8e582421"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "06a83cced17d213a4ea074aa5b85e00a628bc0f4896bc3ddee78d3cf45cbbb6b"
+   "sha256": "6b622c43a4449d925883efdbec7579dfdff5c07861d1c35627dfb76919de0373"
   },
   {
    "path": "js/cloth.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "7154702740d471f15d8c6232f0d78762e4c0e798249371a0233d41f127eb459a"
+   "sha256": "32aedeefd513cbf4a9476d1f86f20464170d620e311990f69d622b8605d10ec2"
   },
   {
    "path": "js/filecollab.js",
