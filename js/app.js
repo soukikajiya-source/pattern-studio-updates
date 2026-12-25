@@ -1368,7 +1368,12 @@ app.ctxMenu=ctxMenu;
 $('#preset').innerHTML='<option value="">ひな形から新規…</option>'+Object.entries(PS.presets).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
 $('#preset').onchange=e=>{if(e.target.value)app.newFrom(e.target.value);e.target.value=''};
 app.grp=store.get('grp',{});
-function drawPal(){const HID=app.opt.tbHide||[];$('#tools').classList.toggle('two',!!app.opt.tb2);$('#tools').innerHTML=`<button class="tbcol" data-tbcol aria-label="ツールバーを${app.opt.tb2?'1':'2'}列にする" data-tip="ツールバーを${app.opt.tb2?'1':'2'}列にする">${app.opt.tb2?'«':'»'}</button>`+TOOLS.filter((t0,i,A)=>!t0||!HID.includes(t0[0])).map(t0=>{if(!t0)return'<hr>';const g=GROUPS[t0[0]],cur=g&&g.includes(app.grp[t0[0]])?app.grp[t0[0]]:t0[0],t=TL.find(x=>x[0]===cur);
+/* ツールバーの列数（1〜4）。2D・3D それぞれ、右端のつまみをドラッグして変える。前の版の「2列」(tb2) も引き継ぐ */
+const TB_MAX=4,tbKey=id=>id==='tools3'?'tbCols3':'tbCols',tbCols=id=>Math.max(1,Math.min(TB_MAX,Math.round(+app.opt[tbKey(id)])||(id==='tools'&&app.opt.tb2?2:1)));
+const tbBtn=id=>{const n=tbCols(id),l=n>1?'ツールバーを1列に戻す':'ツールバーを2列に広げる（右端のドラッグで4列まで）';return`<button class="tbcol" data-tbcol aria-label="${l}" data-tip="${l}">${n>1?'«':'»'}</button>`};
+const tbApply=id=>{const n=tbCols(id),el=$('#'+id),g=$('#'+id+'Grip');el.classList.toggle('two',n>1);el.parentElement.style.setProperty('--tn',n);el.parentElement.classList.toggle('tbwide',n>1);if(g)g.setAttribute('aria-valuenow',n)};
+function setTbCols(id,n){n=Math.max(1,Math.min(TB_MAX,n));if(n===tbCols(id))return;app.opt[tbKey(id)]=n;if(id==='tools')delete app.opt.tb2;store.set('opt',app.opt);id==='tools'?drawPal():drawPal3();setTimeout(()=>dispatchEvent(new Event('resize')),30)}
+function drawPal(){const HID=app.opt.tbHide||[];tbApply('tools');$('#tools').innerHTML=tbBtn('tools')+TOOLS.filter((t0,i,A)=>!t0||!HID.includes(t0[0])).map(t0=>{if(!t0)return'<hr>';const g=GROUPS[t0[0]],cur=g&&g.includes(app.grp[t0[0]])?app.grp[t0[0]]:t0[0],t=TL.find(x=>x[0]===cur);
   return `<button class="tb${(app.toolRaw||app.tool)===cur?' on':''}${g?' grp':''}" data-tool="${t[0]}"${g?` data-grp="${t0[0]}"`:''} aria-label="${t[1]}${t[2]?' ('+t[2]+')':''}">${'<svg viewBox="0 0 24 24">'+ICON[t[0]]+'</svg>'}</button>`}).join('')+fsHTML()+`<button class="tb tbmore" id="tbMore" aria-label="ツールバーを編集（すべてのツール）" title="ツールバーを編集（すべてのツール）"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg></button>`}
 /* ---------- 塗りと線（イラレのツールバー下の四角）：選んでいるパーツ・線の色。何も選んでいないときは、これから描く形の色 ---------- */
 app.fsAct=store.get('fsAct','fill');
@@ -1421,7 +1426,13 @@ function tearOff(head,r){document.querySelector(`.tearP[data-head="${head}"]`)?.
   document.body.appendChild(w);w.style.left=Math.min(innerWidth-w.offsetWidth-8,r.right+8)+'px';w.style.top=r.top+'px';
   w.addEventListener('click',e=>{if(e.target.closest('[data-x]')){w.remove();return}const b=e.target.closest('[data-t]');if(b){app.grp[head]=b.dataset.t;store.set('grp',app.grp);setTool(b.dataset.t)}});
   w.querySelector('.tearH').addEventListener('pointerdown',e=>{if(e.target.closest('[data-x]'))return;const x0=e.clientX-w.offsetLeft,y0=e.clientY-w.offsetTop;const mv=ev=>{w.style.left=(ev.clientX-x0)+'px';w.style.top=Math.max(0,ev.clientY-y0)+'px'},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)})}
-let tbLast=null;$('#tools').addEventListener('click',e=>{if(e.target.closest('[data-tbcol]')){e.stopPropagation();app.opt.tb2=!app.opt.tb2;store.set('opt',app.opt);drawPal();setTimeout(()=>dispatchEvent(new Event('resize')),30)}},true);
+let tbLast=null;$('#tools').addEventListener('click',e=>{if(e.target.closest('[data-tbcol]')){e.stopPropagation();setTbCols('tools',tbCols('tools')>1?1:2)}},true);
+/* 右端のつまみ：ドラッグで列数、ダブルクリックで1列⇔2列、フォーカス中は ←→ */
+for(const id of ['tools','tools3']){const g=$('#'+id+'Grip');let on=false;/* つまみの高さはツールバーと同じに（下の空いた所のクリックをじゃましない） */new ResizeObserver(()=>{const h=$('#'+id).offsetHeight;g.style.height=h+'px';g.style.visibility=h?'':'hidden'}).observe($('#'+id));const end=()=>{on=false;g.classList.remove('on')};
+  g.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();on=true;g.classList.add('on');g.setPointerCapture(e.pointerId)});
+  g.addEventListener('pointermove',e=>{if(!on)return;const el=$('#'+id),w=parseFloat(getComputedStyle(el).getPropertyValue('--tc'))||36;setTbCols(id,Math.round((e.clientX-el.getBoundingClientRect().left)/w))});
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);g.addEventListener('dblclick',()=>setTbCols(id,tbCols(id)>1?1:2));
+  g.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();e.stopPropagation();setTbCols(id,tbCols(id)+d)}})}
 $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool,now=performance.now();/* イラレと同じ：⌥＋クリックで同じグループの次のツールへ */if(e.altKey){const g=Object.values(GROUPS).find(L=>L.includes(t));if(g&&g.length>1){const nx=g[(g.indexOf(t)+1)%g.length];tbLast=null;setTool(nx);const T=TL.find(x=>x[0]===nx);T&&toast(T[1]+(T[2]?'（'+T[2]+'）':''));return}}/* ツールバーは押すたびに描き直すのでブラウザの dblclick が来ない：自前で2回目を判定 */if(tbLast&&tbLast.t===t&&now-tbLast.at<400){tbLast=null;toolDbl(t);return}tbLast={t,at:now};setTool(t)};
 /* イラレと同じ：ツールのアイコンをダブルクリックすると、そのツールのダイアログ（選択→移動、回転→回転…）。手のひら→全体表示、ズーム→100% */
 const toolDbl=t=>{
@@ -2455,14 +2466,14 @@ const pick=e=>{const r=canvasRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.c
   /* 表と裏の両方をつかめる（裏面は別のメッシュで描いている） */const hit=ray.intersectObjects(S?S.pieces.flatMap(p=>[p.mesh,p.back]).filter(m=>m&&(m.visible||m===m.userData.p.back&&m.userData.p.mesh.visible)):[],false)[0];if(!hit)return null;const p=hit.object.userData.p,f=hit.face;
   let best=-1,bd=1e9;const vs=[f.a,f.b,f.c].map(v=>subDown(p,v));for(const v of vs){const i=p.start+v,d=(S.x[i]-hit.point.x)**2+(S.y[i]-hit.point.y)**2+(S.z[i]-hit.point.z)**2;if(d<bd){bd=d;best=i}}return{i:best,point:hit.point,face:f,uv:hit.uv}};
 /* 3D側のツール */
-setTimeout(()=>{const g=document.getElementById('gl');if(g)g.dataset.tool3=app.tool3});function drawPal3(){$('#tools3').innerHTML=TOOLS3.map(t=>t?`<button class="tb${app.tool3===t[0]?' on':''}" data-tool3="${t[0]}" aria-label="${t[1]}${t[2]?' ('+t[2]+')':''}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg></button>`:'<hr>').join('')}drawPal3();
+setTimeout(()=>{const g=document.getElementById('gl');if(g)g.dataset.tool3=app.tool3});function drawPal3(){tbApply('tools3');$('#tools3').innerHTML=tbBtn('tools3')+TOOLS3.map(t=>t?`<button class="tb${app.tool3===t[0]?' on':''}" data-tool3="${t[0]}" aria-label="${t[1]}${t[2]?' ('+t[2]+')':''}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg></button>`:'<hr>').join('')}drawPal3();
 /* ショートカットの設定（js/keys.js）から呼ぶ：ツールの一覧・自分で決めたキーでツールを切り替え・設定が変わったら描き直し */
 app.keyTools=()=>({TL,TL3,DEFK});
 app.keyTool=(ids2,ids3,e)=>{if(location.hash==='#avatar')return false;if(over==='3d'){if(!ids3.length)return false;setTool3(ids3[0]);return true}if(!ids2.length)return false;if(e.repeat)return true;const t=ids2[0];if(app.tool!==t)app._spring={code:e.code,from:app.tool,at:performance.now()};setTool(t);return true};
 app.keysChanged=()=>{applyKeys(app.opt.keys);drawPal();drawPal3()};
 const setTool3=t=>{if(bz3&&t!=='pen3')bzCancel();app.tool3=t;if(typeof trimPal!=='undefined')trimPal.style.display=t==='btn3'?'':'none';arrDots(t==='arr');{const g=document.getElementById('gl');if(g)g.dataset.tool3=t}setTimeout(()=>E.render());tackA=null;app.pending=null;app.multi=null;document.querySelectorAll('#tools3 .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool3===t));$('#help3').textContent=HINTS3[t];canvas.style.cursor=t==='grab'?'':t==='iron'?'cell':'crosshair';hoverSide=null;app.panel();E.render();updateHi();penUI()};app.setTool3=setTool3;
 app._helpSrc={TL,TOOLS3,HINTS,setTool3:t=>setTool3(t)};
-$('#tools3').onclick=e=>{const b=e.target.closest('[data-tool3]');if(b)setTool3(b.dataset.tool3)};
+$('#tools3').onclick=e=>{if(e.target.closest('[data-tbcol]')){setTbCols('tools3',tbCols('tools3')>1?1:2);return}const b=e.target.closest('[data-tool3]');if(b)setTool3(b.dataset.tool3)};
 /* 3Dでクリックした布の点 → 型紙のどの辺か */
 const edgeAt=i=>{const p=S.pieces[S.pid[i]],P=piece(p.pc.id);if(!P)return null;const q=G.nearestAnchorEdge(P,S.PX[i],S.PY[i]);return q&&{P,...q}};
 /* 線（片側）に乗っている布の点 */

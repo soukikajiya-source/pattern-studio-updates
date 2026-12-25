@@ -1,5 +1,5 @@
 {
- "version": "0.14.40",
+ "version": "0.14.41",
  "minShell": "0.5.0",
  "notes": "3D の青い配置点が、拡大やマウスを乗せた時に巨大になるのを直しました",
  "files": [
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "358532c846f1d86b6e71df7f0f1bdadc1a616ee88d3d0c02c48711ca49822150"
+   "sha256": "16290b886f118a2adb9029ee3e1391c8261bac551b7339e7da51797c950cc4b1"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "9afa2d547773a29c71869558a80e6edbbf4d7da22f82c1e7d6c75aaf1b9dcc85"
+   "sha256": "b924745ad0b46a758ee20e42a93a694a5aa8dabcfa36216d006f00ff23d301ca"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "07af7d79323983a6748c910c7c8da1b092a272161b9d8739f84ac772eff8c7ba"
+   "sha256": "538935ff9577f4d519ab3a52d0147fe68dcd357bf9ebef4d541da5afbb1848dd"
   },
   {
    "path": "js/cloth.js",
@@ -205,7 +205,7 @@
   },
   {
    "path": "js/touch.js",
-   "sha256": "156bba5258ca70cca9f37b0da5c69a1a637b499a2a08e4749668ceb9d3140e79"
+   "sha256": "c4fe28343b525504d1f16b5281fa1a06adb960cf3523bdd7f787418780fbdaf6"
   },
   {
    "path": "js/tpl.js",
