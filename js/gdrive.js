@@ -38,7 +38,9 @@ const token=()=>active()?TK.get(active()):null;
 /* Mac アプリ（file://）では Google のポップアップが使えないので「デバイスのコード」方式でログインする。
    こちらはリフレッシュトークンをこの端末に残すので、1時間ごとのログインし直しは要らない */
 /* ブラウザ版でもウェブ用のクライアント ID が無ければ、同じコード入力式でログインする（設定なしで使える） */
-const devMode=()=>!originOk()||(!cfg().clientId&&!!(cfg().dClientId&&cfg().dSecret));
+/* コード入力式の ID があれば、ブラウザ版（iPad）でもいつもこちらを使う。
+   ウェブ用の欄に古い値や違う種類の ID が残っていても「アクセスをブロック」にならないように */
+const devMode=()=>!originOk()||!!(cfg().dClientId&&cfg().dSecret);
 const RT={get:e=>S().get('gd.rt.'+e,'')||'',set:(e,v)=>S().set('gd.rt.'+e,v),del:e=>{try{localStorage.removeItem('ps2.gd.rt.'+e)}catch(x){}}};
 const hasAuth=()=>!!(active()&&(TK.get(active())||(devMode()&&RT.get(active()))));
 const OA='https://oauth2.googleapis.com';
@@ -329,7 +331,7 @@ function setupDlg(){const c=cfg(),ok=originOk();
     <p class="note">種類「テレビと入力が限られたデバイス」のクライアントの ID とシークレットを入れます。ログインのときはコードが出るので、スマホかブラウザの google.com/device に入れます。</p>
     <div class="gdrow"><label for="gd-did">クライアント ID</label><input id="gd-did" style="flex:1" placeholder="（最後が .apps.googleusercontent.com）" value="${esc(c.dClientId)}"></div>
     <div class="gdrow"><label for="gd-dsc">シークレット</label><input id="gd-dsc" style="flex:1" placeholder="GOCSPX-…" value="${esc(c.dSecret)}"></div>`;
-  const d=dlg('gdsetdlg',`<h3>Google ドライブ連携の設定</h3>${web}${dev}
+  const d=dlg('gdsetdlg',`<h3>Google ドライブ連携の設定 <small class="note">v${esc((PS.changes&&PS.changes.done&&PS.changes.done[0]&&PS.changes.done[0].v)||'')}</small></h3>${web}${dev}
   <label class="gdrow" style="cursor:pointer"><input type="checkbox" id="gd-au"${c.auto?' checked':''}><span>自動で保存（型紙を変えると数秒後にドライブへ保存します）</span></label>
   <p class="note">このアプリが触れるのは、このアプリで作ったファイルだけです（drive.file）。ドライブのほかのファイルは見えません。</p>
   <div class="btns"><button type="button" class="btn" data-x>閉じる</button><button type="button" class="btn primary" data-sv>保存してログイン</button></div>`,600);

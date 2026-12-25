@@ -1,7 +1,7 @@
 {
- "version": "0.14.51",
+ "version": "0.14.52",
  "minShell": "0.5.0",
- "notes": "Google ログインの準備がいらなくなりました（Mac アプリ・iPad とも、ログインボタンを押してコードを入れるだけ）",
+ "notes": "iPad の Google ログインで「アクセスをブロック」になるのを直しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c3c1242c0e73753ab25593b61de1ed3bef1e2caaee2fa5826ab942bcade0a4c1"
+   "sha256": "d0f776e3a5f327ee759ce48637336cf61573f3022d3f201adc6c77beca437f58"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/gdrive.js",
-   "sha256": "75c4907d4142d5f551fccf03e48f53093ea2c4013f769129dea64bf93fdc5c9a"
+   "sha256": "122091549bc1ecfe854d3595db612acfc5e00784b51e6a2f8c7790d960046117"
   },
   {
    "path": "js/geom.js",
