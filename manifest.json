@@ -1,7 +1,7 @@
 {
- "version": "0.14.64",
+ "version": "0.14.65",
  "minShell": "0.5.0",
- "notes": "Aで選んだ辺だけを、選択ツール（V）でも動かせるようにしました",
+ "notes": "3Dの出し入れを左のツールバーの矢印アイコンにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "6d8476681748a735e0ef6c3b5f612d75d92441ccf0e2220e48e395b6f61b8ed6"
+   "sha256": "5a262c6f6585c707471cb663ff51e7930039ecd119946f25d18d5359a1a69493"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "68216d46c752b63414907fef1cd4baa30ab34635f39ad84f8b2e945b8e582421"
+   "sha256": "331171ed707bccde373fbcba66927ebc498b0eb5f813d0e51183bbac41ca5819"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6b622c43a4449d925883efdbec7579dfdff5c07861d1c35627dfb76919de0373"
+   "sha256": "9c57d299e620851e29cad5b594bbcbd8226a3db688637c6dcb25af3d8af5182a"
   },
   {
    "path": "js/cloth.js",
