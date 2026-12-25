@@ -1,7 +1,7 @@
 {
- "version": "0.14.65",
+ "version": "0.14.66",
  "minShell": "0.5.0",
- "notes": "3Dの出し入れを左のツールバーの矢印アイコンにしました",
+ "notes": "画面全体をシャープなデザインにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "5a262c6f6585c707471cb663ff51e7930039ecd119946f25d18d5359a1a69493"
+   "sha256": "7953c2e2da85a0473c06d36e6091ff2cd3914691d554dc6de0796c737310446e"
   },
   {
    "path": "js/ai.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "9c57d299e620851e29cad5b594bbcbd8226a3db688637c6dcb25af3d8af5182a"
+   "sha256": "804d5e51c377bdea4419bae1247f49ea4b747122cf58679e7a44bf1c9ad7cc3f"
   },
   {
    "path": "js/cloth.js",

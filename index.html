@@ -588,6 +588,38 @@ html:is(.light,:not(.light)) .cpal{padding-top:calc(12vh + env(safe-area-inset-t
 html #pg-work.off3{grid-template-columns:minmax(0,1fr)!important}html #pg-work.off3>.v3,html #pg-work.off3>.split{display:none!important}html #pg-work.off3>.v2{grid-column:1!important;height:auto!important;min-height:0}
 html #pg-work.off3.on{height:calc(100% - 40px)!important;grid-template-rows:minmax(0,1fr)}body:has(#pg-work.off3.on) #play,html #pg-work.off3 #max2{display:none!important}/* 左のツールバーの一番上：3Dの出し入れ（文字と矢印だけの細い線のアイコン） */#tools #off3B{grid-column:1/-1;justify-self:center}#tools #off3B svg{stroke-linecap:butt;stroke-linejoin:miter}html #tb2{flex-wrap:wrap;max-width:calc(100% - 16px)}
 </style>
+<style id="sharpui">
+/* ===== シャープな見た目：角は直角・影でぼかさず細い線で区切る・文字を濃く。
+   ほかの場所（js の中の CSS も）で角丸を指定していても、ここでまとめて直角にする。丸いままにするのは「丸いこと」に意味がある印だけ */
+html body :not(#gdacct,#gdacct i,.gdav,.lytg,.lyct,.lyt,.cdot,.ndot,.cpd,.cmpk,.cmpx,.schh i,.cw i,.spcG button,input[type=radio],[style*="50%"]),html body :not(input)::before,html body :not(input)::after{border-radius:0!important}
+/* 線と文字の濃さ */
+html{--edge:#5c5c5c;--mute:#b4b4b4;--line:#505050}
+html.light{--edge:color-mix(in srgb,var(--t6) 72%,#000);--line:color-mix(in srgb,var(--t6) 88%,#000);--ink:#141414;--mute:#4d4d4d}
+html.light body{color:var(--ink)}
+/* 浮いている道具の帯・メニュー・窓：ぼかした影をやめて、はっきりした線で縁取る */
+html:is(.light,:not(.light)) body :is(#tools3,#tools.pal,#ov3,#ov3.isfold,#ov3 .btn,#ov3 #v3mode){border-radius:0!important}
+html:is(.light,:not(.light)) :is(#tools3,#tools.pal,#ov3){border:1px solid var(--edge)!important;box-shadow:none!important;backdrop-filter:none!important}
+html:is(.light,:not(.light)) #ov3{background:var(--pane)!important;gap:0!important;padding:0!important}html:is(.light,:not(.light)) #ov3.isfold{background:var(--pane)!important}
+html:is(.light,:not(.light)) :is(#tools3,#tools.pal){background:var(--pane)!important}
+html:is(.light,:not(.light)) :is(.ctx,.ctx .cgrp.fo>.cgb,.fly,.mdrop,.lymenu,.snapm,.dispm,.cpk,.tip,.upd,.pleg,.infoP,.mini2,.vwb,.vwl,.zbar,.pen3bar,.tourtip,.cpbox){border:1px solid var(--edge)!important;box-shadow:none!important;backdrop-filter:none!important}
+html:is(.light,:not(.light)) :is(.dlg form,.probox,.libbox){border:1px solid var(--edge)!important;box-shadow:0 0 0 1px rgba(0,0,0,.18)!important}
+html.light .mini2{background:var(--t1)}
+/* ボタンと入力欄：細く濃い縁 */
+html:is(.light,:not(.light)) :is(.btn:not(.primary):not(.on),.top select,.tabs,.seg){border-color:var(--edge)}
+html.light :is(input[type=text],input[type=number],input[data-num],select,textarea){border-color:var(--edge)}
+html:is(.light,:not(.light)) .btn.primary{font-weight:600}
+/* 3Dの縦の帯：すき間なく積んだ四角いマス */
+html:is(.light,:not(.light)) #ov3 .seg{gap:0!important;margin:0!important;padding:0!important;border-bottom:1px solid var(--edge)!important}
+html:is(.light,:not(.light)) #ov3 #v3mode{color:var(--ink)!important;margin:0!important}
+html:not(.light) #ov3 .btn:not(.on):not(.act){color:var(--ink)!important}
+html:not(.light) #ov3 .btn:hover:not(.on){background:rgba(255,255,255,.1)!important}
+/* タブと見出し：下線ではっきり */
+html:is(.light,:not(.light)) .tabs{padding:0}html:is(.light,:not(.light)) .tabs a{padding:4px 12px}
+html:is(.light,:not(.light)) .tabs a.on{background:var(--ink);color:var(--pane)}
+html:is(.light,:not(.light)) :is(#panel,#avpanel,#setpanel) h3{color:var(--ink);letter-spacing:.04em}
+html:is(.light,:not(.light)) .hmain h3,html:is(.light,:not(.light)) .hfold>summary{color:var(--ink);font-size:13px;letter-spacing:.04em}
+html:is(.light,:not(.light)) .hcard:not(:hover):not(:focus-visible){border-color:var(--edge)}
+</style>
 </head>
 <body>
 <header class="top">
