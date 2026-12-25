@@ -1,7 +1,7 @@
 {
- "version": "0.14.45",
+ "version": "0.14.46",
  "minShell": "0.5.0",
- "notes": "数値ダイアログに角度の丸を付け、単位を設定（mm／cm など）に合わせました",
+ "notes": "ダイレクト選択（A）で辺をつかむと、カーブの形を変えずに辺だけ動かせるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2639855d962351d50e0128dfd0c828aed750412eb1722726a75acdb645abd0dd"
+   "sha256": "8996f0974d1977f2000fdd9bfb3abb7553726dce803707972113258b0ddac1ee"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "8827834b93a64d83eac23d112da6dbf8c8e133d8a27623a00251b72b75a87550"
+   "sha256": "90373b7d14e284875732e8452e0f0cb35d4aed534e673a62fd033d937d24af98"
   },
   {
    "path": "js/cloth.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "bc48eb97d8d13709d2c614356d081f6deb434377a9ebf30c8722d916b573d598"
+   "sha256": "e40c5cbcb42f104f08caf26525f7368bf641f0159f1462faa0cccd3ad0280159"
   },
   {
    "path": "js/filecollab.js",
