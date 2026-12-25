@@ -1,7 +1,7 @@
 {
- "version": "0.14.42",
+ "version": "0.14.43",
  "minShell": "0.5.0",
- "notes": "3D の青い配置点が、拡大やマウスを乗せた時に巨大になるのを直しました",
+ "notes": "パターン修正ツールでくっつけたパーツを、ほかの作業をした後でも元の位置に戻せるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "090616feb135783fcbd88e906ffc385775699fb82fe119c329c0bea66353fb99"
+   "sha256": "c6cb866533c461854fae89bd386197a4635ed6505471c292874297040b20c293"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "32db0cd98ebee28f1d5cc892503226805b025f9e255d2d70b22284f935ea9a0b"
+   "sha256": "e69db08a2232da34ac38a1dbec57c66aa7cc0532641231e60dcae914d7dee1d7"
   },
   {
    "path": "js/cloth.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "9ee5d0ab5bdedb6fe26d9c35d48d6b84de92ab2c46e1dedb1b5f2f97b29e7c90"
+   "sha256": "a30482976bfe25e6d14e2acc89ddd90f664a92927443f92d2d87ffe4a25971b0"
   },
   {
    "path": "js/editor2d.js",
