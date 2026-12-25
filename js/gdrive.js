@@ -55,29 +55,29 @@ const GD={files:[],listed:0,listing:false,status:'',busy:false,conflict:{},err:'
 
 /* ---------- 使える場所か ---------- */
 const originOk=()=>location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const whyNot=()=>devMode()?(!(cfg().dClientId&&cfg().dSecret)?'Mac アプリ用のクライアント ID とシークレットがまだ入っていません。「設定」から入れてください。':''):!cfg().clientId?'OAuth クライアント ID がまだ入っていません。「設定」から入れてください。':'';
+const whyNot=()=>devMode()?(!(cfg().dClientId&&cfg().dSecret)?'Mac アプリ用のクライアント ID とシークレットを「設定」で入れてください。':''):!cfg().clientId?'OAuth クライアント ID を「設定」で入れてください。':'';
 
 /* ---------- Google Identity Services ---------- */
 let gsiP=null;
 function loadGSI(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();if(gsiP)return gsiP;
-  gsiP=new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>ok();s.onerror=()=>{gsiP=null;ng(new Error('Google のログイン部品を読み込めませんでした（ネットにつながっているか確認してください）'))};document.head.appendChild(s)});return gsiP}
+  gsiP=new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>ok();s.onerror=()=>{gsiP=null;ng(new Error('Google に接続できません（ネット接続を確認してください）'))};document.head.appendChild(s)});return gsiP}
 /* ポップアップはタップ・クリックの中で開かないと止められるので、GSI を先に読んでおく */
 if(cfg().clientId&&originOk())setTimeout(()=>loadGSI().catch(()=>{}),1500);
 function askToken({email,select}={}){return new Promise((ok,ng)=>{
   if(!(window.google&&google.accounts&&google.accounts.oauth2)){loadGSI().then(()=>toast('準備ができました。もう一度押してください')).catch(e=>toast(e.message));ng(new Error('wait'));return}
   const tc=google.accounts.oauth2.initTokenClient({client_id:cfg().clientId,scope:SCOPE,prompt:select?'select_account':'',hint:email||undefined,login_hint:email||undefined,
-    callback:r=>{if(r&&r.access_token)ok(r);else ng(new Error((r&&(r.error_description||r.error))||'ログインできませんでした'))},
-    error_callback:e=>ng(new Error(e&&e.type==='popup_closed'?'ログインの画面が閉じられました':e&&e.type==='popup_failed_to_open'?'ログインの画面を開けませんでした（ポップアップを許可してください）':'ログインできませんでした'))});
+    callback:r=>{if(r&&r.access_token)ok(r);else ng(new Error((r&&(r.error_description||r.error))||'ログインできません'))},
+    error_callback:e=>ng(new Error(e&&e.type==='popup_closed'?'ログインの画面が閉じられました':e&&e.type==='popup_failed_to_open'?'ログイン画面を開けません（ポップアップを許可してください）':'ログインできません'))});
   tc.requestAccessToken()})}
 async function signIn(email){const w=whyNot();if(w){toast(w);setupDlg();return null}
   if(devMode()){if(email&&RT.get(email)){S().set('gd.active',email);if(await getTok()){refresh(true);rerender();return acct()}}return deviceSignIn(email)}
   let r;try{r=await askToken({email,select:!email})}catch(e){if(e.message!=='wait')toast(e.message);return null}
-  if(window.google&&google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file')){toast('Google ドライブへの保存を許可してください（チェックを入れてください）');return null}
+  if(window.google&&google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file')){toast('Google ドライブへの保存を許可してください（チェックを入れる）');return null}
   return finishLogin(r,email)}
 async function finishLogin(r,email){
-  if(r.scope&&!/drive\.file/.test(r.scope)){toast('Google ドライブへの保存を許可してください（チェックを入れてください）');return null}
-  let u;try{u=await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}})).json()}catch(e){toast('アカウントの情報を読めませんでした');return null}
-  if(!u||!u.email){toast('アカウントの情報を読めませんでした');return null}
+  if(r.scope&&!/drive\.file/.test(r.scope)){toast('Google ドライブへの保存を許可してください（チェックを入れる）');return null}
+  let u;try{u=await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}})).json()}catch(e){toast('アカウントの情報を読めません');return null}
+  if(!u||!u.email){toast('アカウントの情報を読めません');return null}
   if(email&&u.email!==email)toast(`${u.email} でログインしました`);
   TK.set(u.email,r.access_token,+r.expires_in||3600);if(r.refresh_token)RT.set(u.email,r.refresh_token);
   const L=accounts().filter(a=>a.email!==u.email);L.unshift({email:u.email,name:u.name||u.email,picture:u.picture||''});S().set('gd.accounts',L);
@@ -87,11 +87,11 @@ async function finishLogin(r,email){
 let devDlgOpen=false;
 async function deviceSignIn(email){if(devDlgOpen)return null;const c=cfg();
   const {ok,j}=await postForm(OA+'/device/code',{client_id:c.dClientId,scope:SCOPE}).catch(()=>({ok:false,j:{}}));
-  if(!ok||!j.device_code){toast('ログインを始められませんでした：'+(j.error_description||j.error||'ネットにつながっているか確認してください'));return null}
+  if(!ok||!j.device_code){toast('ログインを始められません：'+(j.error_description||j.error||'ネットにつながっているか確認してください'));return null}
   const url=j.verification_url||j.verification_uri||'https://www.google.com/device';let qr='';try{qr=PS.fcollab&&PS.fcollab.qrSVG?PS.fcollab.qrSVG(url,4):''}catch(e){}
   const d=dlg('gddevdlg',`<h3>Google でログイン</h3>
-    <ol class="gddev"><li>スマホか Safari・Chrome で <b>${esc(url)}</b> を開きます${qr?'（右の QR コードを iPhone のカメラで読んでも開けます）':''}</li>
-    <li>下のコードを入れます</li><li>アカウントを選んで「許可」を押すと、ここが自動でログインします</li></ol>
+    <ol class="gddev"><li>スマホか Safari・Chrome で <b>${esc(url)}</b> を開きます${qr?'（右の QR を iPhone で読んでも開けます）':''}</li>
+    <li>下のコードを入れます</li><li>アカウントを選んで「許可」を押すとログインします</li></ol>
     <div class="gddevrow"><div class="gdcode">${esc(j.user_code)}</div>${qr?`<div class="gdqr">${qr}</div>`:''}</div>
     <p class="note gddevst">許可されるのを待っています…（${Math.round((+j.expires_in||1800)/60)} 分以内に）</p>
     <div class="btns"><button type="button" class="btn" data-x>やめる</button><button type="button" class="btn" data-cpc>コードをコピー</button><button type="button" class="btn primary" data-ob>ブラウザで開く</button></div>`,520);
@@ -105,7 +105,7 @@ async function deviceSignIn(email){if(devDlgOpen)return null;const c=cfg();
     const t=await postForm(OA+'/token',{client_id:c.dClientId,client_secret:c.dSecret,device_code:j.device_code,grant_type:'urn:ietf:params:oauth:grant-type:device_code'}).catch(()=>({ok:false,j:{error:'net'}}));
     if(t.ok&&t.j.access_token){done();d.remove();return finishLogin(t.j,email)}
     const er=t.j.error;if(er==='authorization_pending'||er==='net')continue;if(er==='slow_down'){iv+=5000;continue}
-    done();const st=d.querySelector('.gddevst');if(st)st.textContent=er==='access_denied'?'許可されませんでした。もう一度やり直してください。':er==='expired_token'?'時間切れです。もう一度やり直してください。':'ログインできませんでした：'+(t.j.error_description||er);return null}
+    done();const st=d.querySelector('.gddevst');if(st)st.textContent=er==='access_denied'?'許可されませんでした。もう一度試してください。':er==='expired_token'?'時間切れです。もう一度やり直してください。':'ログインできません：'+(t.j.error_description||er);return null}
   if(!stop){done();const st=d.querySelector('.gddevst');if(st)st.textContent='時間切れです。もう一度やり直してください。'}return null}
 function switchTo(email){if(email===active()&&hasAuth()){refresh(true);return}
   S().set('gd.active',email);GD.files=[];GD.listed=0;GD.conflict={};GD.err='';
@@ -119,7 +119,7 @@ async function api(url,o={}){const t=await getTok();if(!t){GD.needAuth=!!active(
   const r=await fetch(url.startsWith('http')?url:API+url,{...o,headers:{Authorization:'Bearer '+t,...(o.headers||{})}});
   if(r.status===401){TK.del(active());if(devMode()&&RT.get(active())&&!o._re)return api(url,{...o,_re:1});GD.needAuth=true;rerender();throw new Error('auth')}
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}
-    if(/has not been used in project|is disabled/i.test(m)){const pj=(m.match(/project[= ](\d+)/)||[])[1]||'';throw new Error('Google Cloud で「Google Drive API」がまだ有効になっていません。Google Cloud のプロジェクトで有効にしてから、数分待ってもう一度開いてください'+(pj?'（https://console.cloud.google.com/apis/library/drive.googleapis.com?project='+pj+'）':''))}
+    if(/has not been used in project|is disabled/i.test(m)){const pj=(m.match(/project[= ](\d+)/)||[])[1]||'';throw new Error('Google Cloud で「Google Drive API」を有効にして、数分後にもう一度開いてください'+(pj?'（https://console.cloud.google.com/apis/library/drive.googleapis.com?project='+pj+'）':''))}
     throw new Error(m||('HTTP '+r.status))}
   return r.status===204?null:(o.raw?r:r.json())}
 const qs=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
@@ -166,10 +166,10 @@ function reloadCurrent(o){const x=X(),a=A();x.load(o.st);x.store.set('st',a.st);
   a.docName=o.name;x.store.set('docName',o.name);a.renderTabs&&a.renderTabs()}
 async function openFromDrive(f){try{GD.status=`「${f.name}」を読み込んでいます…`;rerender();const o=await download(f);o.t=Date.now();
     const loc=recent(o.id),lk=links()[o.id];
-    if(loc&&lk&&lk.lt&&(loc.t||0)>lk.lt+2000&&hash(textOf(loc))!==lk.h){GD.conflict[o.id]=f;GD.status='';rerender();toast('この端末にも保存していない変更があります。一覧の「⚠」から、どちらを使うか選んでください');return}
+    if(loc&&lk&&lk.lt&&(loc.t||0)>lk.lt+2000&&hash(textOf(loc))!==lk.h){GD.conflict[o.id]=f;GD.status='';rerender();toast('この端末に保存していない変更があります。一覧の「⚠」で、使う方を選んでください');return}
     const r=putRecent(o);setLink(o.id,{f:f.id,mod:f.modifiedTime,lt:r.t,h:hash(textOf(r))});delete GD.conflict[o.id];
     if(A().docId===o.id){reloadCurrent(o);location.hash='#work'}else A().openRecent(o.id);GD.status='';toast(`「${o.name}」をドライブから開きました`)}
-  catch(e){GD.status='';rerender();if(e.message!=='auth')toast('開けませんでした：'+e.message)}}
+  catch(e){GD.status='';rerender();if(e.message!=='auth')toast('開けません：'+e.message)}}
 
 /* ---------- 同期（自動保存と取り込み） ---------- */
 async function refresh(render){if(!active()||!hasAuth()||GD.listing)return;GD.listing=true;
@@ -202,13 +202,13 @@ async function pushOne(){const a=A();if(!cfg().auto||!active()||!hasAuth()||GD.b
     if(!f&&lk&&lk.f){try{f=await api('/files/'+lk.f+'?fields='+encodeURIComponent(FF+',trashed'));if(f.trashed)f=null}catch(e){if(e.message==='auth')throw e;f=null}}
     if(!f&&!GD.listed)await refresh(false),f=fileOfId(pick.id);
     if(f){const cur=await api('/files/'+f.id+'?fields=modifiedTime');
-      if(lk&&lk.mod&&cur.modifiedTime!==lk.mod){GD.conflict[pick.id]=Object.assign({},f,cur);GD.busy=false;GD.status='';pill();rerender();toast(`「${pick.name}」はほかの端末でも変更されています。ホームの一覧で、どちらを使うか選んでください`);return}
+      if(lk&&lk.mod&&cur.modifiedTime!==lk.mod){GD.conflict[pick.id]=Object.assign({},f,cur);GD.busy=false;GD.status='';pill();rerender();toast(`「${pick.name}」はほかの端末でも変更されています。ホームの一覧で、使う方を選んでください`);return}
       if(!lk){GD.conflict[pick.id]=Object.assign({},f,cur);GD.busy=false;GD.status='';pill();rerender();return}
       f=await updateFile(f.id,pick,txt)}
     else f=await createFile(pick,txt);
     const i=GD.files.findIndex(x=>x.id===f.id);if(i>=0)GD.files[i]=f;else GD.files.unshift(f);
     setLink(pick.id,{f:f.id,mod:f.modifiedTime,lt:Date.now(),h:hash(txt)});GD.status='';GD.err='';GD.last=Date.now()}
-  catch(e){GD.status='';if(e.message!=='auth'){GD.err='保存できませんでした：'+e.message}}
+  catch(e){GD.status='';if(e.message!=='auth'){GD.err='保存できません：'+e.message}}
   const ok=!GD.err;GD.busy=false;pill();if(location.hash==='#home'||!location.hash)rerender();
   /* まだ上げるものがあれば続けて（1件ずつ待たない） */
   if(ok)setTimeout(pushOne,400)}
@@ -220,14 +220,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hasAuth()
 async function resolve(id,useDrive){const f=GD.conflict[id];if(!f)return;
   try{if(useDrive){const o=await download(f);o.t=Date.now();const r=putRecent(o);delete GD.conflict[id];setLink(id,{f:f.id,mod:f.modifiedTime,lt:r.t,h:hash(textOf(r))});if(A().docId===id)reloadCurrent(o);toast(`「${o.name}」をドライブの版にしました`)}
     else{const r=recent(id);if(!r)return;const t=textOf(r.id===A().docId?Object.assign({},r,curSnap()):r);const g=await updateFile(f.id,r,t);delete GD.conflict[id];setLink(id,{f:g.id,mod:g.modifiedTime,lt:Date.now(),h:hash(t)});toast(`「${r.name}」をこの端末の版でドライブに上書きしました`)}
-    refresh(true)}catch(e){if(e.message!=='auth')toast('できませんでした：'+e.message)}}
+    refresh(true)}catch(e){if(e.message!=='auth')toast('できません：'+e.message)}}
 
 /* ---------- 下の小さな表示（作業中） ---------- */
 function pill(){acctBtn();let p=document.getElementById('gdpill');if(!active()||location.hash==='#home'||!location.hash){p&&p.remove();return}
   if(!p){p=document.createElement('button');p.id='gdpill';p.type='button';p.className='gdpill';p.addEventListener('click',()=>{if(!hasAuth())signIn(active());else{location.hash='#home'}});document.body.appendChild(p)}
   const nc=Object.keys(GD.conflict).length;
   const warn=!hasAuth()||nc||GD.err;p.className='gdpill'+(warn?' warn':'');
-  p.textContent=!hasAuth()?'☁ ドライブ：再接続が必要':GD.busy?'☁ 保存中…':nc?`☁ ⚠ ${nc} 件 どちらか選んでください`:GD.err?'☁ ⚠ 保存できませんでした':'☁';
+  p.textContent=!hasAuth()?'☁ ドライブ：再接続が必要':GD.busy?'☁ 保存中…':nc?`☁ ⚠ ${nc} 件 どちらか選んでください`:GD.err?'☁ ⚠ 保存できません':'☁';
   p.title=GD.err||('Google ドライブ'+(GD.last?'：最後の保存 '+fmtD(GD.last):'')+'\n'+((acct()||{}).email||''))}
 window.addEventListener('hashchange',()=>setTimeout(pill,50));
 setInterval(pill,3000);setTimeout(pill,800);
@@ -237,13 +237,13 @@ const av=(a,sz)=>a&&a.picture?`<img class="gdav" style="width:${sz}px;height:${s
 function section(){const L=accounts(),cur=acct(),w=whyNot();
   let body='';
   if(w&&!L.length)body=`<p class="note">${esc(w)}</p>`;
-  else if(!cur)body='<p class="note">ログインすると、型紙が自動で自分の Google ドライブ「Pattern Studio」フォルダに保存され、iPad でもパソコンでも同じものを開けます。</p><button type="button" class="btn" data-gdadd="1">Google でログイン</button>';
+  else if(!cur)body='<p class="note">ログインすると型紙が Google ドライブに自動保存され、iPad でもパソコンでも開けます。</p><button type="button" class="btn" data-gdadd="1">Google でログイン</button>';
   else if(!hasAuth())body=`<div class="gdwarn">Google との接続が切れています${devMode()?'':'（安全のため1時間ごとに切れます）'}。<button type="button" class="btn primary" data-gdre="1">再接続</button></div>`;
   else{const C=Object.keys(GD.conflict);
-    body=`${C.length?`<div class="gdwarn">⚠ ${C.map(id=>{const r=recent(id);return`<span class="gdcf">「${esc((r&&r.name)||id)}」はこの端末とほかの端末の両方で変わっています。<button type="button" class="btn" data-gdcd="${esc(id)}">ドライブの版を使う</button><button type="button" class="btn" data-gdcl="${esc(id)}">この端末の版で上書き</button></span>`}).join('')}</div>`:''}
+    body=`${C.length?`<div class="gdwarn">⚠ ${C.map(id=>{const r=recent(id);return`<span class="gdcf">「${esc((r&&r.name)||id)}」は2つの端末で変更されています。<button type="button" class="btn" data-gdcd="${esc(id)}">ドライブの版を使う</button><button type="button" class="btn" data-gdcl="${esc(id)}">この端末の版で上書き</button></span>`}).join('')}</div>`:''}
     ${GD.err?`<div class="gdwarn">${esc(GD.err)}</div>`:''}`}
   const st=cur&&hasAuth()?`<span class="note gdst">${esc(GD.status||(GD.listing?'更新しています…':GD.last?'最後の保存 '+fmtD(GD.last):''))}</span>`:'';
-  return`<h3>Google ドライブ<span class="gdh">${cur&&hasAuth()?`<button type="button" class="btn" data-gdsave="1">今の型紙を保存</button><button type="button" class="btn" data-gdall="1" title="ログインする前からこの端末にあった型紙も、ぜんぶドライブへ保存します">この端末の型紙をぜんぶ保存</button><button type="button" class="btn" data-gdrf="1">更新</button>`:''}<button type="button" class="btn" data-gdset="1">設定</button></span></h3>
+  return`<h3>Google ドライブ<span class="gdh">${cur&&hasAuth()?`<button type="button" class="btn" data-gdsave="1">今の型紙を保存</button><button type="button" class="btn" data-gdall="1" title="この端末にある型紙も、全部ドライブに保存します">この端末の型紙をぜんぶ保存</button><button type="button" class="btn" data-gdrf="1">更新</button>`:''}<button type="button" class="btn" data-gdset="1">設定</button></span></h3>
     ${cur?`<p class="note">型紙は ${esc(cur.email)} の Google ドライブ「${FOLDER}」フォルダに自動で保存されます。${st}</p>`:''}${body}`}
 /* 右上の角の丸いアイコン：今のアカウント。押すと、ほかのアカウントへの切り替えと追加が出る */
 const PERSON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-4 4-5.8 7.5-5.8s6.5 1.8 7.5 5.8"/></svg>';
@@ -251,7 +251,7 @@ function acctBtn(){const top=document.querySelector('header.top');if(!top)return
   if(!b){b=document.createElement('button');b.id='gdacct';b.type='button';b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>document.querySelector('.gdmenu')?closeMenu():openMenu());top.appendChild(b)}
   const c=acct(),off=!!c&&!hasAuth(),key=JSON.stringify([c&&c.email,c&&c.name,c&&c.picture,off]);if(b._k===key)return;b._k=key;
   b.innerHTML=(c?av(c,26):`<span class="gdav gdav0" style="width:26px;height:26px">${PERSON}</span>`)+(off?'<i></i>':'');
-  b.title=c?`${c.name}（${c.email}）${off?'：再接続が必要':''}\n押すと、ほかのアカウントに切り替えられます`:'Google でログイン';b.setAttribute('aria-label',c?`アカウント：${c.name}`:'Google でログイン')}
+  b.title=c?`${c.name}（${c.email}）${off?'：再接続が必要':''}\n押すとアカウントを切り替えられます`:'Google でログイン';b.setAttribute('aria-label',c?`アカウント：${c.name}`:'Google でログイン')}
 function closeMenu(focus){const m=document.querySelector('.gdmenu');if(!m)return;m.remove();const b=document.getElementById('gdacct');if(b){b.setAttribute('aria-expanded','false');if(focus)b.focus()}}
 function openMenu(){closeMenu();const b=document.getElementById('gdacct'),m=document.createElement('div'),L=accounts(),e=active();m.className='gdmenu';m.setAttribute('role','menu');m.setAttribute('aria-label','アカウント');
   m.innerHTML=L.slice().sort((x,y)=>(y.email===e)-(x.email===e)).map(a=>{const on=a.email===e;return`<button type="button" role="menuitemradio" aria-checked="${on}" class="gdmi" data-gdsw="${esc(a.email)}">${av(a,28)}<span><b>${esc(a.name)}</b><small>${esc(a.email)}</small></span>${on?`<i>${hasAuth()?'✓':'再接続'}</i>`:''}</button>`}).join('')+(L.length?'<hr>':'')+
@@ -270,7 +270,7 @@ ${F.length?`<table class="gdtab"><thead><tr><th>No.</th><th>名前</th><th>更�
         <td class="gdmt">${fmtD(f.modifiedTime)}${f.lastModifyingUser&&!f.lastModifyingUser.me?'<br>'+esc(f.lastModifyingUser.displayName):''}</td>
         <td><button type="button" class="gdpub${isPublic(f)?' on':''}" data-gdpub="${f.id}" title="押すと切り替わります">${isPublic(f)?'公開':'非公開'}</button>${f.shared&&!isPublic(f)?'<small class="gdsh">共有中</small>':''}</td>
         <td class="gdbt"><button type="button" class="btn" data-fmenu="1" title="名前を変更・複製など" aria-label="メニュー">⋯</button><button type="button" class="btn" data-gdop="${f.id}">開く</button><button type="button" class="btn" data-gdsh="${f.id}">共有…</button><button type="button" class="btn" data-gdcm="${f.id}">コメント</button><button type="button" class="btn" data-gdtr="${f.id}" title="ドライブのゴミ箱へ">🗑</button></td></tr>`}).join('')}</tbody></table>`
-      :`<p class="note">${GD.listed?'まだドライブに型紙がありません。型紙を作ると自動でここに保存されます。':'読み込んでいます…'}</p>`}</details>`}
+      :`<p class="note">${GD.listed?'まだ型紙がありません。作ると自動で保存されます。':'読み込んでいます…'}</p>`}</details>`}
 function rerender(){acctBtn();const h=document.getElementById('home');if(!h)return;const m=h.querySelector('.hmain');if(!m)return;
   let s=document.getElementById('gdsec');if(!s){s=document.createElement('div');s.id='gdsec';s.className='gdsec';/* 「最近使ったもの」の下、「新規作成」の上 */m.insertBefore(s,m.querySelector('.hnew'))}
   let l=document.getElementById('gdlist');if(!l){l=document.createElement('div');l.id='gdlist';l.className='gdsec'}if(m.lastElementChild!==l)m.appendChild(l);l.innerHTML=listHtml();
@@ -300,8 +300,8 @@ document.addEventListener('click',e=>{const t=e.target,g=k=>{const el=t.closest(
 
 /* ---------- 公開・共有 ---------- */
 async function togglePublic(f){try{if(isPublic(f)){for(const p of f.permissions.filter(p=>p.type==='anyone'))await api(`/files/${f.id}/permissions/${p.id}`,{method:'DELETE'});toast(`「${f.name}」を非公開にしました`)}
-    else{await api(`/files/${f.id}/permissions?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone'})});toast(`「${f.name}」を公開にしました（リンクを知っている人が見られます）`)}
-    const g=await api('/files/'+f.id+'?fields='+encodeURIComponent(FF));Object.assign(f,g);rerender();return f}catch(e){if(e.message!=='auth')toast('切り替えられませんでした：'+e.message)}}
+    else{await api(`/files/${f.id}/permissions?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone'})});toast(`「${f.name}」を公開しました（リンクを知っている人が見られます）`)}
+    const g=await api('/files/'+f.id+'?fields='+encodeURIComponent(FF));Object.assign(f,g);rerender();return f}catch(e){if(e.message!=='auth')toast('切り替えられません：'+e.message)}}
 function dlg(cls,html,w){document.querySelector('.'+cls)?.remove();const d=document.createElement('div');d.className='dlg '+cls;d.innerHTML=`<form style="width:${w||520}px;max-width:95vw">${html}</form>`;d.querySelector('form').addEventListener('submit',e=>e.preventDefault());document.body.appendChild(d);
   d.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.sel)e.target.select()});
   d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();d.remove()}});d.addEventListener('click',e=>{if(e.target.closest('[data-x]'))d.remove()});return d}
@@ -313,27 +313,27 @@ async function shareDlg(f){const d=dlg('gdshdlg','<h3>共有</h3><p class="note"
       <div class="gdrow"><label>リンク</label><input readonly value="${esc(f.webViewLink||'')}" style="flex:1" data-sel="1"><button type="button" class="btn" data-cp>コピー</button></div>
       <h3 style="margin-top:14px">人を追加</h3>
       <div class="gdrow"><input type="email" id="gd-em" placeholder="メールアドレス" style="flex:1"><select id="gd-rl"><option value="reader">見るだけ</option><option value="commenter">コメントできる</option><option value="writer">編集できる</option></select><button type="button" class="btn primary" data-add>共有</button></div>
-      <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gd-nt" checked>相手に Google からお知らせのメールを送る</label>
+      <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gd-nt" checked>相手にメールで知らせる</label>
       <div class="gdpl">${P.filter(p=>p.type!=='anyone').map(p=>`<div class="gdpi"><span><b>${esc(p.displayName||p.emailAddress||p.type)}</b><small>${esc(p.emailAddress||'')}</small></span><span class="note">${role[p.role]||p.role}</span>${p.role!=='owner'?`<button type="button" class="btn" data-rm="${p.id}" title="共有をやめる">×</button>`:''}</div>`).join('')}</div>
-      <p class="note">共有された人は、リンクからドライブで型紙ファイルを開いてダウンロードし、Pattern Studio の「ファイルを開く」で読み込めます。コメントは「コメント」からいっしょに書けます。</p>
+      <p class="note">相手はリンクからファイルをダウンロードして、Pattern Studio の「ファイルを開く」で読み込めます。</p>
       <div class="btns"><button type="button" class="btn" data-x>閉じる</button></div>`};
   d.addEventListener('click',async e=>{const t=e.target;
     if(t.closest('[data-pt]')){await togglePublic(f);draw();return}
     if(t.closest('[data-cp]')){try{await navigator.clipboard.writeText(f.webViewLink||'');toast('リンクをコピーしました')}catch(x){d.querySelector('input[readonly]').select()}return}
     if(t.closest('[data-add]')){const em=d.querySelector('#gd-em').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('メールアドレスを入れてください');return}
-      try{await api(`/files/${f.id}/permissions?${qs({sendNotificationEmail:d.querySelector('#gd-nt').checked,fields:'id'})}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:d.querySelector('#gd-rl').value,type:'user',emailAddress:em})});toast(`${em} と共有しました`);draw();refresh(true)}catch(x){if(x.message!=='auth')toast('共有できませんでした：'+x.message)}return}
-    const rm=t.closest('[data-rm]');if(rm){try{await api(`/files/${f.id}/permissions/${rm.dataset.rm}`,{method:'DELETE'});draw();refresh(true)}catch(x){if(x.message!=='auth')toast('できませんでした：'+x.message)}}});
+      try{await api(`/files/${f.id}/permissions?${qs({sendNotificationEmail:d.querySelector('#gd-nt').checked,fields:'id'})}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:d.querySelector('#gd-rl').value,type:'user',emailAddress:em})});toast(`${em} と共有しました`);draw();refresh(true)}catch(x){if(x.message!=='auth')toast('共有できません：'+x.message)}return}
+    const rm=t.closest('[data-rm]');if(rm){try{await api(`/files/${f.id}/permissions/${rm.dataset.rm}`,{method:'DELETE'});draw();refresh(true)}catch(x){if(x.message!=='auth')toast('できません：'+x.message)}}});
   draw()}
-function trashDlg(f){const d=dlg('gdtrdlg',`<h3>ドライブのゴミ箱へ</h3><p>「${esc(f.name.replace(/\.pspattern$/,''))}」を Google ドライブのゴミ箱に入れます。30 日以内ならドライブのゴミ箱から戻せます。この端末の「最近使ったもの」は残ります。</p><div class="btns"><button type="button" class="btn" data-x>やめる</button><button type="button" class="btn primary" data-ok>ゴミ箱へ</button></div>`,440);
+function trashDlg(f){const d=dlg('gdtrdlg',`<h3>ドライブのゴミ箱へ</h3><p>「${esc(f.name.replace(/\.pspattern$/,''))}」を Google ドライブのゴミ箱に入れます。30 日以内なら戻せます。この端末の「最近使ったもの」は残ります。</p><div class="btns"><button type="button" class="btn" data-x>やめる</button><button type="button" class="btn primary" data-ok>ゴミ箱へ</button></div>`,440);
   d.querySelector('[data-ok]').addEventListener('click',async()=>{try{await api('/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
     const id=(f.appProperties||{}).psId;if(id){const L=links();delete L[id];S().set(linksKey(),L);
       /* 消したものがまた自動で上がらないように、この端末の一覧からはドライブへ送らない印 */const x=SK();x[active()+'|'+id]=Date.now();S().set('gd.skip',x)}
-    GD.files=GD.files.filter(x=>x.id!==f.id);d.remove();rerender();toast('ゴミ箱に入れました')}catch(e){if(e.message!=='auth')toast('できませんでした：'+e.message)}})}
+    GD.files=GD.files.filter(x=>x.id!==f.id);d.remove();rerender();toast('ゴミ箱に入れました')}catch(e){if(e.message!=='auth')toast('できません：'+e.message)}})}
 
 /* ---------- コメント（ドライブのコメント） ---------- */
 async function commentDlg(f){const d=dlg('gdcmdlg','<h3>コメント</h3><p class="note">読み込んでいます…</p>',560);
   const CF='comments(id,content,createdTime,resolved,author(displayName,photoLink,me),replies(id,content,createdTime,action,author(displayName,me)))';
-  const draw=async()=>{let C=[];try{C=(await api(`/files/${f.id}/comments?${qs({fields:CF,pageSize:100,includeDeleted:false})}`)).comments||[]}catch(e){if(e.message==='auth'){d.remove();return}toast('コメントを読めませんでした：'+e.message)}
+  const draw=async()=>{let C=[];try{C=(await api(`/files/${f.id}/comments?${qs({fields:CF,pageSize:100,includeDeleted:false})}`)).comments||[]}catch(e){if(e.message==='auth'){d.remove();return}toast('コメントを読めません：'+e.message)}
     d.querySelector('form').innerHTML=`<h3>コメント：${esc(f.name.replace(/\.pspattern$/,''))}</h3>
       <div class="gdcl">${C.length?C.map(c=>`<div class="gdc${c.resolved?' done':''}"><div class="gdch">${c.author&&c.author.photoLink?`<img class="gdav" style="width:24px;height:24px" src="${esc(c.author.photoLink)}" alt="" referrerpolicy="no-referrer">`:''}<b>${esc((c.author||{}).displayName||'')}</b><small>${fmtD(c.createdTime)}${c.resolved?'・✓ 済み':''}</small>
           <span class="gdca">${c.resolved?'':`<button type="button" class="btn" data-rs="${c.id}">済みにする</button>`}${c.author&&c.author.me?`<button type="button" class="btn" data-dc="${c.id}" title="消す">×</button>`:''}</span></div>
@@ -341,7 +341,7 @@ async function commentDlg(f){const d=dlg('gdcmdlg','<h3>コメント</h3><p clas
         <div class="gdrp"><input placeholder="返信" data-ri="${c.id}"><button type="button" class="btn" data-rp="${c.id}">返信</button></div></div>`).join(''):'<p class="note">まだコメントはありません。</p>'}</div>
       <textarea id="gd-cm" rows="3" placeholder="コメントを書く（共有した人にも見えます）" style="width:100%;box-sizing:border-box"></textarea>
       <div class="btns"><button type="button" class="btn" data-x>閉じる</button><button type="button" class="btn primary" data-post>コメントする</button></div>`};
-  const run=async(p,ok)=>{try{await p;ok&&toast(ok);draw()}catch(e){if(e.message!=='auth')toast('できませんでした：'+e.message)}};
+  const run=async(p,ok)=>{try{await p;ok&&toast(ok);draw()}catch(e){if(e.message!=='auth')toast('できません：'+e.message)}};
   d.addEventListener('click',e=>{const t=e.target,J={'Content-Type':'application/json'};
     if(t.closest('[data-post]')){const v=d.querySelector('#gd-cm').value.trim();if(!v)return;run(api(`/files/${f.id}/comments?fields=id`,{method:'POST',headers:J,body:JSON.stringify({content:v})}),'コメントしました');return}
     let b=t.closest('[data-rp]');if(b){const i=d.querySelector(`[data-ri="${b.dataset.rp}"]`),v=i.value.trim();if(!v)return;run(api(`/files/${f.id}/comments/${b.dataset.rp}/replies?fields=id`,{method:'POST',headers:J,body:JSON.stringify({content:v})}));return}
@@ -354,24 +354,24 @@ function setupDlg(){const c=cfg(),ok=originOk();
   const web=ok?`<h4 class="gdh4">ブラウザ版（ポップアップでログイン）</h4>
     <div class="gdrow"><label for="gd-cid">ウェブ用 ID</label><input id="gd-cid" style="flex:1" placeholder="空なら下のコード入力式を使います" value="${esc(c.clientId)}"></div>
     <div class="gdrow"><label>この画面のアドレス</label><input readonly style="flex:1" value="${esc(location.origin)}" data-sel="1"></div>
-    <p class="note">種類「ウェブ アプリケーション」のクライアント ID を使うときだけ入れます。「承認済みの JavaScript 生成元」に上のアドレスを入れてください。<b>テレビ用の ID をここに入れると「アクセスをブロック」になります。</b></p>`:'';
-  const dev=`<h4 class="gdh4">コード入力式（Mac アプリ・iPad で使えます）</h4>
-    <p class="note">種類「テレビと入力が限られたデバイス」のクライアントの ID とシークレットを入れます。ログインのときはコードが出るので、スマホかブラウザの google.com/device に入れます。</p>
+    <p class="note">種類「ウェブ アプリケーション」の ID を使うときだけ入れます。「承認済みの JavaScript 生成元」に上のアドレスを入れてください。<b>テレビ用の ID を入れると「アクセスをブロック」になります。</b></p>`:'';
+  const dev=`<h4 class="gdh4">コード入力式（Mac アプリ・iPad）</h4>
+    <p class="note">種類「テレビと入力が限られたデバイス」の ID とシークレットを入れます。ログイン時に出るコードを、google.com/device に入れます。</p>
     <div class="gdrow"><label for="gd-did">クライアント ID</label><input id="gd-did" style="flex:1" placeholder="（最後が .apps.googleusercontent.com）" value="${esc(c.dClientId)}"></div>
     <div class="gdrow"><label for="gd-dsc">シークレット</label><input id="gd-dsc" style="flex:1" placeholder="GOCSPX-…" value="${esc(c.dSecret)}"></div>`;
   const d=dlg('gdsetdlg',`<h3>Google ドライブ連携の設定 <small class="note">v${esc((PS.changes&&PS.changes.done&&PS.changes.done[0]&&PS.changes.done[0].v)||'')}</small></h3>${web}${dev}
-  <label class="gdrow" style="cursor:pointer"><input type="checkbox" id="gd-au"${c.auto?' checked':''}><span>自動で保存（型紙を変えると数秒後にドライブへ保存します）</span></label>
-  <p class="note">このアプリが触れるのは、このアプリで作ったファイルだけです（drive.file）。ドライブのほかのファイルは見えません。</p>
+  <label class="gdrow" style="cursor:pointer"><input type="checkbox" id="gd-au"${c.auto?' checked':''}><span>自動で保存（変更の数秒後にドライブへ）</span></label>
+  <p class="note">このアプリが触れるのは、自分で作ったファイルだけです（drive.file）。</p>
   <div class="btns"><button type="button" class="btn" data-x>閉じる</button><button type="button" class="btn primary" data-sv>保存してログイン</button></div>`,600);
   const okId=v=>!v||/\.apps\.googleusercontent\.com$/.test(v);
   d.querySelector('[data-sv]').addEventListener('click',()=>{const auto=d.querySelector('#gd-au').checked,w=d.querySelector('#gd-cid'),cid=w?w.value.trim():c.clientId,
       did=d.querySelector('#gd-did').value.trim(),sc=d.querySelector('#gd-dsc').value.trim();
-    if(!okId(cid)||!okId(did)){toast('クライアント ID は「….apps.googleusercontent.com」で終わる文字です');return}
-    if(cid&&did&&cid===did){toast('ウェブ用 ID の欄にテレビ用の ID が入っています。ウェブ用の欄は空にしてください');return}
+    if(!okId(cid)||!okId(did)){toast('クライアント ID は「….apps.googleusercontent.com」で終わります');return}
+    if(cid&&did&&cid===did){toast('ウェブ用の欄にテレビ用の ID が入っています。空にしてください');return}
     setCfg({clientId:cid,dClientId:did,dSecret:sc,auto});d.remove();rerender();
     if(devMode()){if(did&&sc)signIn(active()&&!hasAuth()?active():'');return}
     if(!cid)return;
-    if(window.google&&google.accounts&&google.accounts.oauth2)signIn(active()&&!hasAuth()?active():'');else loadGSI().then(()=>{toast('準備ができました。ホームの「Google でログイン」を押してください');rerender()}).catch(e=>toast(e.message))})}
+    if(window.google&&google.accounts&&google.accounts.oauth2)signIn(active()&&!hasAuth()?active():'');else loadGSI().then(()=>{toast('準備できました。ホームの「Google でログイン」を押してください');rerender()}).catch(e=>toast(e.message))})}
 
 /* ---------- 見た目 ---------- */
 const css=document.createElement('style');css.textContent=`

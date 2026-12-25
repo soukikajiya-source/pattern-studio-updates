@@ -1,7 +1,7 @@
 {
- "version": "0.14.69",
+ "version": "0.14.70",
  "minShell": "0.5.0",
- "notes": "複数のアンカー・辺・カーブを選んで右クリックで「同じ動き」「左右反転」の連動ができるようにしました",
+ "notes": "アプリ内の文面を短くわかりやすくしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,19 +21,19 @@
   },
   {
    "path": "index.html",
-   "sha256": "da55226173d3b939856f8dd8f53ddf1c68de9669c225f5ca29bd2ff141e6706b"
+   "sha256": "062469dff5b97cbda91c2012e3266eebf0f44e3dfa3f5e5b224d3bb2501f774f"
   },
   {
    "path": "js/ai.js",
-   "sha256": "598e6fb63b3e2385493362a5659e8d09a590c1066ce8c891d1a5ad9614611327"
+   "sha256": "559b45f752504a7f0f10a4a3b086e5a46d180b2f6b9c01a981cbd68e7f8610b3"
   },
   {
    "path": "js/app.js",
-   "sha256": "6712f06210453328f9982af1e8c33ffb582e9faffee56e36d2708a4c623b8a23"
+   "sha256": "5f77cf5e321d92dd6f71e2b6ffcb96fc380f138c972f2dbe4ade60683280dd02"
   },
   {
    "path": "js/assist.js",
-   "sha256": "19cea54bd48a4d9ecc1056554b84e6ac5ee25eddc0ea531ccaeb2394dd891687"
+   "sha256": "567d42807e69bfb45327df9005d9fc6f959f78b417d4590ca73a3a6d0b65f492"
   },
   {
    "path": "js/avatarpro.js",
@@ -41,7 +41,7 @@
   },
   {
    "path": "js/biz.js",
-   "sha256": "8e2caa44f9e08a8620a9a310ac78e811ae2fca41038494d4614250561538830f"
+   "sha256": "ecb57989444057a3f521b2ad8c934b0ab1537628e7e319b9618331a613b6a49c"
   },
   {
    "path": "js/block.js",
@@ -49,7 +49,7 @@
   },
   {
    "path": "js/blocks.js",
-   "sha256": "19b6fb7c59fdadd4eedb1842766a9e7acbc0aefcea2da1d653e435880752e451"
+   "sha256": "7b34fc6cbdfaf3e03c789e1e16e9889ca533cb38ad647506f8cbc95c49e8a534"
   },
   {
    "path": "js/body.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "1f0408b266880801ba46fd01f5b30478d1b31b6e5d9a487a5fb7f4c6483a32dc"
+   "sha256": "651919f16a58226b6a62945641f71df8ed2dd9c610c0d8f7f32c32764e744a27"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/color.js",
-   "sha256": "9c279e0caec5bebc3dce4298d41502b2950dc6899edb17e38c6ef47a1d74df68"
+   "sha256": "42a368e0ab932f1f1d94d823248828a4bd65c55f1397a96d4a2983a0c7d41b03"
   },
   {
    "path": "js/cursor.js",
@@ -81,27 +81,27 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "a30482976bfe25e6d14e2acc89ddd90f664a92927443f92d2d87ffe4a25971b0"
+   "sha256": "6a4ef492ae43d2bd9008af87220dee5168dc461d3dd3224055ffb8820f3721c4"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "e14d6f273d357c8c4757e859163c8903083b4bccf54326fae5b40462da72bea0"
+   "sha256": "60102165d6bb3a55e9c7b111bfec2f4313f224291746d0103acaa8973e5c5d5a"
   },
   {
    "path": "js/filecollab.js",
-   "sha256": "245fe0a31af88895f9caa7db2789ca157655458e700492c017211be5e443d4b3"
+   "sha256": "bf7ccc423225ca7f9313869c0a69b86e0fb6bc31a98ce543282bea6a8c98c645"
   },
   {
    "path": "js/filemenu.js",
-   "sha256": "36c448d89586dcbb6e77d59b5e14b0a72570eb84f26aaa924f2b14b709144f1c"
+   "sha256": "f3b047fb829abd775bb2a332e9691b890858d82b1a304ca77c1812efe79385e0"
   },
   {
    "path": "js/fit.js",
-   "sha256": "04ff2f2659f5fa6687e885c721c92c3e8a0b0c2686cc6309fb8b6a42a942ec21"
+   "sha256": "67e66342848c215d97256613380372efe9208befd808a8c631d24e0343040c88"
   },
   {
    "path": "js/gdrive.js",
-   "sha256": "22f8ba787b2d14dcc30c920366b4e531f2618fea294dcfc334fb1d7fd9ddf7d2"
+   "sha256": "beca7276564fdeacc24beffce346c72d403b5e0ef2371c44a83456741f39bdac"
   },
   {
    "path": "js/geom.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "js/help.js",
-   "sha256": "c2f5e8b1649a9119a34c4fd18cf7f17c6510b87914259c28adf971d50c7fe88b"
+   "sha256": "8d7c318ae7985e9040dfab31f813c5415fa09b059eff60be14577e1bbc56dbcc"
   },
   {
    "path": "js/i18n.js",
@@ -117,31 +117,31 @@
   },
   {
    "path": "js/imgtrace.js",
-   "sha256": "c7a2408c9ec5456065a397b56e68ec89fd4c0d9649b5bec73d13e109af7fecc6"
+   "sha256": "bc1a261311a3eec0674d38b9f75b4fd912673d463d51cd3d90f06d72752ef029"
   },
   {
    "path": "js/keys.js",
-   "sha256": "5f6965af2ea92c73e79ff1d70ad1cb48e5058e0cd5b2f50ce33c8275bd553067"
+   "sha256": "0613a44e6e40657f3dc341281bb15d8a63532132a3674e20d69e4e79a5320678"
   },
   {
    "path": "js/layers.js",
-   "sha256": "5b6f2a3cb548cbbde17622e6651c6f41abbaffb3434670df1aa67a98f11f7a9c"
+   "sha256": "c03428d05bc1214639b61597d32656ab4bfcd8a90c39d3a714ae202a44362261"
   },
   {
    "path": "js/library.js",
-   "sha256": "4066d39333b44d799a9373e52ad9c178e38fa18e18b731f7d19f874c298235ee"
+   "sha256": "847c9ea94d9aa738ce5062523b5eb30d94d85f5789dd517e22e0e549583e3637"
   },
   {
    "path": "js/marker.js",
-   "sha256": "c9e2e5f5fb7ced1e0962df0cb62f339a4e4bffc54f645ecbde63ac0ca0feabac"
+   "sha256": "f283e4a4673dad5b9c835bbe27cea79245366cc72cc19946c77917e6e19ea9be"
   },
   {
    "path": "js/marks.js",
-   "sha256": "5ef634f3f74039bae8adfae2d4dae73711a397814c5edc2dd767773f1486c2eb"
+   "sha256": "63cb3866812b7789c68aabe1b7093e9c9eb38fb4760be6fcf08a7ee622e52dca"
   },
   {
    "path": "js/menu.js",
-   "sha256": "76001e453ffe058bdf929caec7f59ceba384a6d3fc4d79c77afcd82cb3cf23fa"
+   "sha256": "26febd72152dce02a1efec11ef009025d96737619d9c4693197e4d2c9fac3e34"
   },
   {
    "path": "js/mhage.js",
@@ -173,7 +173,7 @@
   },
   {
    "path": "js/plugins.js",
-   "sha256": "6264d459510c74ebb92e050b13c052783bb3dd990b9d93fd818fef9a97104ebf"
+   "sha256": "b414debed32e9747f75c8e0078a8c40abc01b78eb1d3b48e1b2be137e755781c"
   },
   {
    "path": "js/presets.js",
@@ -181,7 +181,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "d0d8fb5aaa2d92196ad8da3e7d7e100fc83f735ffd0fa1d26e71fa100a5e29d8"
+   "sha256": "e4460b191f94d5cfa774d039a3c8f80e248efff32671789f2253ffaeabb0c127"
   },
   {
    "path": "js/rbhead.js",
@@ -189,15 +189,15 @@
   },
   {
    "path": "js/roles.js",
-   "sha256": "3895046ab6bdb81490189474da6ac90b18ed2af8b1d21d58b9ae156a10c3b165"
+   "sha256": "cf4fbf6a4c8e03453eed765221511a84f5d804e4b609ae75a2bc3d727be6a150"
   },
   {
    "path": "js/sacorner.js",
-   "sha256": "234c96c5d64bf9bedb03d55f8cc1a372e0c4ffcc80d99d82486e57761a8ca4c0"
+   "sha256": "492db661b56be92b7553fdf2aa740012d8482a1cef69b82d3b0fba313be3f7f9"
   },
   {
    "path": "js/safety.js",
-   "sha256": "a09a190d21eb35dd4953abf4ae2b3fa97e5e874f2575d0b8c599c6df33ff80bb"
+   "sha256": "4bb155ae380b46d4f98673f85edd6d78f34117e1d0db38e44ae4231b73a8a333"
   },
   {
    "path": "js/seamfin.js",
@@ -205,11 +205,11 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "74e6cbcf83aa3d197c34ff4a3e0e4ef760b1a7a4b84e98d04266b40b014492ff"
+   "sha256": "da4a190f5e353f30e0f1cb69609f6a5528dc7bf035baf361ec16a2c4e901b610"
   },
   {
    "path": "js/text.js",
-   "sha256": "87250c40811fc86dcf60ff70b549b6022c30fad6998b874fbd6bd5ff323f6852"
+   "sha256": "5462da79d21796d845bba6360092e03f1d3044f9f5875f5eab9420be0ad0394b"
   },
   {
    "path": "js/theme.js",
@@ -221,7 +221,7 @@
   },
   {
    "path": "js/tpl.js",
-   "sha256": "c928e97bb1b4dba0be6e77c51e0a58a92db90a5c2e9efc534868704df7dc2c37"
+   "sha256": "ef0177f2cc5ae414a8f0d8c710c2e6f448213651a33d6011f548514715b2a568"
   },
   {
    "path": "vendor/OrbitControls.js",

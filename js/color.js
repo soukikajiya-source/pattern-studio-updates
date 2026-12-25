@@ -43,7 +43,7 @@ function pick(init,done,anchor,opt){opt=opt||{};if(open)open.close(false);const 
   d.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-x]')){close(false);return}if(t.closest('[data-ok]')){close(true);return}if(t.closest('.cpold')){rgb=hex2rgb(start);fromRGB();upd();return}
     const sw=t.closest('[data-c]');if(sw){rgb=hex2rgb(sw.dataset.c);fromRGB();upd();if(e.detail>1)close(true);return}
     if(t.closest('[data-add]')&&app){const hx=rgb2hex(...rgb),L=app.opt.swatches||(app.opt.swatches=[]);if(!L.includes(hx)){L.unshift(hx);app.opt.swatches=L.slice(0,48);window.__ps.store.set('opt',app.opt)}sws();return}
-    if(t.closest('[data-eye]')){if(window.EyeDropper){d.style.visibility='hidden';new EyeDropper().open().then(r=>{rgb=hex2rgb(r.sRGBHex)||rgb;fromRGB();upd()}).catch(()=>{}).finally(()=>{d.style.visibility=''})}else{window.__ps.toast('このブラウザではスポイトが使えません（Mac のアプリ版では使えます）')}}});
+    if(t.closest('[data-eye]')){if(window.EyeDropper){d.style.visibility='hidden';new EyeDropper().open().then(r=>{rgb=hex2rgb(r.sRGBHex)||rgb;fromRGB();upd()}).catch(()=>{}).finally(()=>{d.style.visibility=''})}else{window.__ps.toast('スポイトは Mac のアプリ版で使えます')}}});
   d.addEventListener('contextmenu',e=>{const sw=e.target.closest('.cpsw.mine');if(!sw||!app)return;e.preventDefault();app.opt.swatches=(app.opt.swatches||[]).filter(c=>c!==sw.dataset.c);window.__ps.store.set('opt',app.opt);sws()});
   const outside=e=>{if(!d.contains(e.target))close(true)};setTimeout(()=>document.addEventListener('pointerdown',outside,true),0);
   function close(ok){if(!d.isConnected)return;document.removeEventListener('pointerdown',outside,true);d.remove();open=null;const hx=rgb2hex(...rgb);if(ok){if(hx!==start||opt.always)done(hx)}else if(opt.live)opt.live(start)}

@@ -64,7 +64,7 @@ function addPathLines(P,pts){const pid=G.uid('lp');P.lines=P.lines||[];for(let k
 /* mode: del（角を丸める＝外周を変える）/ split（接点に点を足して、円弧を内部線で）/ add（円弧の内部線だけ） */
 function fillet(P,i,r,mode){if(mode==='del')return G.cornerCut(P,i,r,'r');const g=filletGeo(P,i,r);if(!g)return false;addPathLines(P,g.arc);
   if(mode==='split'){const p=P.pts[i],A=G.P(+g.A.x.toFixed(3),+g.A.y.toFixed(3)),B=G.P(+g.B.x.toFixed(3),+g.B.y.toFixed(3));P.pts.splice(i,1,A,p,B)}return true}
-function filletDlg(P0,i){const A=app();A.dialog('角の丸め（フィレット）',[['m','種類',A.opt.filM||'del',{del:'削除型：外周の角を丸める',split:'分割型：接点に点を足して円弧の線を引く',add:'追加型：円弧の線だけ引く（外周はそのまま）'}],['r','半径 (cm)',A.opt.filR||1]],v=>{const P=I().pc(P0.id);if(!P||!(v.r>0))return;A.opt.filM=v.m;A.opt.filR=+v.r;let ok=false;ap(()=>{ok=fillet(P,i,+v.r,v.m);return ok});if(!ok)A.hint('この角は丸められません（カーブの角・まっすぐな所は不可）')},{any:true})}
+function filletDlg(P0,i){const A=app();A.dialog('角の丸め（フィレット）',[['m','種類',A.opt.filM||'del',{del:'削除型：外周の角を丸める',split:'分割型：接点に点を足して円弧の線を引く',add:'追加型：円弧の線だけ引く（外周はそのまま）'}],['r','半径 (cm)',A.opt.filR||1]],v=>{const P=I().pc(P0.id);if(!P||!(v.r>0))return;A.opt.filM=v.m;A.opt.filR=+v.r;let ok=false;ap(()=>{ok=fillet(P,i,+v.r,v.m);return ok});if(!ok)A.hint('この角は丸められません（カーブ・直線の所は不可）')},{any:true})}
 /* ===== 部品番号 ===== */
 function renumber(){const L=st().pieces.filter(P=>!P.hidden&&P.kind!=='line');const bb=P=>{const b=G.bbox(G.flat(P.pts));return{x:b.x0+P.ox,y:b.y0+P.oy}};
   const rows=L.map(P=>({P,b:bb(P)})).sort((a,b)=>Math.abs(a.b.y-b.b.y)>15?a.b.y-b.b.y:a.b.x-b.b.x);ap(()=>{rows.forEach((o,k)=>o.P.no=k+1);return rows.length>0});return rows.length}
@@ -86,16 +86,16 @@ const snapW=(q,e)=>{const na=I().nearAnchor(q,9);if(na){const P=na.P,p=P.pts[na.
   /* 内部線の端 */const r=9*px();for(const P of st().pieces){if(!vis(P))continue;for(const L of P.lines||[])for(const k of ['a','b']){const w=W(P,L[k]);if(Math.hypot(w.x-q.x,w.y-q.y)<r)return{x:w.x,y:w.y,ref:{p:P.id,l:L.id,e:k,x:w.x,y:w.y}}}}
   const s=I().snapPt?I().snapPt(q,e||{}):q;return{x:s.x,y:s.y,ref:{x:+s.x.toFixed(3),y:+s.y.toFixed(3)}}};
 /* ===== ヒント ===== */
-const HINT={pjoin:'パターン修正（突き合わせ）：くっつける線（パーツの辺・内部線・ガイド）をクリック → 相手の線をクリックで、相手が動いてくっつきます。何本か続けて選ぶ時は クリックで足す → Enter → 相手 → Enter。くっつけた後 Enter で元の位置に戻す（ほかの作業をした後でも、「↩ 元の位置に戻す」のボタンか右クリックで戻せます）',lentool:'レングス：辺か内部線をクリックで長さを表示・数字で変更（形はそのまま伸び縮み・Altで終点側を固定）',
-  notchN:'数値で合印：辺をクリック → 始点／終点／真ん中からの距離と本数を入力',
-  notch:'合印：辺の上でクリック（端・真ん中に吸い付く・Shiftで1cm刻み）・プロパティで形（T・V など）を変更',
-  hline:'ハンドルライン：ハンドルのあるアンカーをクリックでハンドルの向きに内部線を引く（Altで反対向きにも）',
-  slant:'スラント：辺か内部線をクリックでその線が水平になるようパーツを回す（Shiftで垂直）',
-  cmt:'矢印コメント：指したい所から文字を置きたい所までドラッグ（Shiftで45°）・クリックだけなら矢印なしのメモ',
-  pnum:'部品番号：パーツを順にクリックで 1, 2, 3…（Altクリックで外す・ダブルクリックで1からやり直し）',
-  lenlab:'長さラベル：辺か内部線をクリックで長さを表示（形を変えても自動で更新・Altクリックで外す）',
-  arealab:'面積ラベル：パーツをクリックで面積を表示（自動で更新・Altクリックで外す）',
-  dim:'寸法線：始点 → 終点をクリック → 線を置く位置でクリック（Shiftで水平／垂直・Altクリックで寸法線を消す）'};
+const HINT={pjoin:'パターン修正：線をクリック → 相手の線をクリックでくっつく。複数は クリックで足す → Enter → 相手 → Enter。終わったら Enter で元の位置に戻す（あとからでも「↩ 元の位置に戻す」で戻せます）',lentool:'レングス：辺か線をクリックで長さを変更（Altで終点側を固定）',
+  notchN:'数値で合印：辺をクリック → 距離と本数を入力',
+  notch:'合印：辺をクリック（端・真ん中に吸い付く・Shiftで1cm刻み）・形はプロパティ',
+  hline:'ハンドルライン：点をクリックでハンドルの向きに線を引く（Altで反対にも）',
+  slant:'スラント：線をクリックで水平になるよう回す（Shiftで垂直）',
+  cmt:'矢印コメント：指す所から文字の所へドラッグ（Shiftで45°）・クリックで矢印なし',
+  pnum:'部品番号：順にクリックで 1, 2, 3…（Altクリックで外す・ダブルクリックでやり直し）',
+  lenlab:'長さラベル：線をクリックで表示（Altクリックで外す）',
+  arealab:'面積ラベル：パーツをクリックで表示（Altクリックで外す）',
+  dim:'寸法線：始点 → 終点 → 置く位置をクリック（Shiftで水平／垂直・Altクリックで消す）'};
 /* ===== マウス ===== */
 function hitLabel(q){const r=8*px();let best=null;for(const Lb of st().labels||[]){const g=labGeo(Lb);if(!g)continue;const d=Math.hypot(g.x-q.x,g.y-q.y);if(d<r*2.2&&(!best||d<best.d))best={Lb,d}}return best&&best.Lb}
 function hitDim(q){const r=8*px();let best=null;for(const Dm of st().dims||[]){const g=dimGeo(Dm);if(!g)continue;const h=segD(q,g.A2,g.B2);if(h.d<r&&(!best||h.d<best.d))best={Dm,d:h.d}}return best&&best.Dm}
@@ -108,7 +108,7 @@ function down(e,q,h,tool){if(tool==='joinT')return jnDown(e,q);if(!TOOLS.has(too
       if(!ds.length){A.hint('辺の外になります');return}ap(()=>{let N;for(const d of ds)N=addNotch(P,P.pts[i].id,d);A.select({type:'notch',p:P.id,n:N.id});return true})},{any:true});return true}
   if(tool==='lentool'){const s=findSeg(q);if(!s){A.hint(HINT.lentool);return true}const L0=segLenOf(s),pv=e.altKey?'b':'a',ref={p:s.P.id,k:s.k,i:s.i,l:s.L&&s.L.id};
     A.dialog(`レングス（今の長さ ${fmt(L0)}）`,[['L','新しい長さ (cm)',+L0.toFixed(2)]],v=>{const P=I().pc(ref.p);if(!P||!(v.L>0))return;ap(()=>{if(ref.k==='e')return G.segScale(P,ref.i,+v.L,pv);const Ln=(P.lines||[]).find(x=>x.id===ref.l);if(!Ln)return false;const o=pv==='b'?Ln.b:Ln.a,m=pv==='b'?Ln.a:Ln.b,cur=Math.hypot(m.x-o.x,m.y-o.y)||1,k=+v.L/cur;m.x=+(o.x+(m.x-o.x)*k).toFixed(3);m.y=+(o.y+(m.y-o.y)*k).toFixed(3);return true})});return true}
-  if(tool==='hline'){const na=I().nearAnchor(q,9);if(!na){A.hint(HINT.hline);return true}const P=na.P,p=P.pts[na.i];if(!p.hi&&!p.ho){A.hint('このアンカーにはハンドルがありません（曲線の点をクリックしてください）');return true}
+  if(tool==='hline'){const na=I().nearAnchor(q,9);if(!na){A.hint(HINT.hline);return true}const P=na.P,p=P.pts[na.i];if(!p.hi&&!p.ho){A.hint('ハンドルがありません（曲線の点をクリック）');return true}
     let host=P;if(P.kind==='line'){const hp=I().pieceAt({x:p.x+P.ox,y:p.y+P.oy});host=hp&&hp.kind!=='line'?hp:null}
     const segs=[];for(const hk of ['hi','ho'])if(p[hk]){const hv=p[hk];segs.push([{x:p.x,y:p.y},{x:p.x+hv.x,y:p.y+hv.y}]);if(e.altKey)segs.push([{x:p.x,y:p.y},{x:p.x-hv.x,y:p.y-hv.y}])}
     ap(()=>{if(host){const dx=P.ox-host.ox,dy=P.oy-host.oy;host.lines=host.lines||[];for(const [a,b] of segs)host.lines.push({id:G.uid('l'),a:{x:+(a.x+dx).toFixed(3),y:+(a.y+dy).toFixed(3)},b:{x:+(b.x+dx).toFixed(3),y:+(b.y+dy).toFixed(3)}})}
@@ -118,20 +118,20 @@ function down(e,q,h,tool){if(tool==='joinT')return jnDown(e,q);if(!TOOLS.has(too
     let rot=(e.shiftKey?90:0)-ang;rot=((rot%180)+180)%180;if(rot>90)rot-=180;if(Math.abs(rot)<1e-4){A.hint(e.shiftKey?'もう垂直です':'もう水平です');return true}
     const c=midOf(pts);if(s.P.locked)return true;A.sel={type:'piece',p:s.P.id};E.xRot(rot,{x:c.x,y:c.y});A.select({type:'piece',p:s.P.id});A.hint(`${e.shiftKey?'垂直':'水平'}になるよう ${(-rot).toFixed(1)}° 回しました`);return true}
   if(tool==='cmt'){D={k:'cmt',tip:snapW(q,e),cur:q,tool};return true}
-  if(tool==='pnum'){const P=I().pieceAt(q);if(!P||P.kind==='line'){A.hint(HINT.pnum);return true}const now=performance.now();if(D&&D.k==='pnumclk'&&now-D.t<400&&D.p===P.id){pnumN=1;ap(()=>{for(const Q of st().pieces)delete Q.no;return true});A.hint('部品番号を全部外しました。1から振り直せます');D=null;return true}
+  if(tool==='pnum'){const P=I().pieceAt(q);if(!P||P.kind==='line'){A.hint(HINT.pnum);return true}const now=performance.now();if(D&&D.k==='pnumclk'&&now-D.t<400&&D.p===P.id){pnumN=1;ap(()=>{for(const Q of st().pieces)delete Q.no;return true});A.hint('部品番号を全部外しました');D=null;return true}
     D={k:'pnumclk',t:now,p:P.id};if(e.altKey){ap(()=>{delete P.no;return true});return true}const used=new Set(st().pieces.filter(Q=>Q!==P&&Q.no).map(Q=>Q.no));while(used.has(pnumN))pnumN++;const no=pnumN++;ap(()=>{P.no=no;return true});A.hint(`「${P.name}」を ${no} 番にしました（次は ${pnumN} 番）`);return true}
   if(tool==='lenlab'||tool==='arealab'){if(e.altKey){const Lb=hitLabel(q);if(Lb){ap(()=>{st().labels=st().labels.filter(x=>x!==Lb);return true});A.hint('ラベルを外しました')}return true}
-    /* 1回目のクリックで表示・2回目で非表示（ラベルそのものをクリックしても消える） */{const Lb=hitLabel(q);if(Lb&&(tool==='lenlab'?Lb.k==='len':Lb.k==='area')){ap(()=>{st().labels=st().labels.filter(x=>x!==Lb);return true});A.hint('ラベルを隠しました（もう一度クリックで表示）');return true}}
-    if(tool==='arealab'){const P=I().pieceAt(q);if(!P||P.kind==='line'){A.hint(HINT.arealab);return true}if((st().labels||[]).some(x=>x.k==='area'&&x.p===P.id)){ap(()=>{st().labels=st().labels.filter(x=>!(x.k==='area'&&x.p===P.id));return true});A.hint('面積ラベルを隠しました（もう一度クリックで表示）');return true}ap(()=>{(st().labels||(st().labels=[])).push({id:G.uid('lb'),k:'area',p:P.id});return true});return true}
+    /* 1回目のクリックで表示・2回目で非表示（ラベルそのものをクリックしても消える） */{const Lb=hitLabel(q);if(Lb&&(tool==='lenlab'?Lb.k==='len':Lb.k==='area')){ap(()=>{st().labels=st().labels.filter(x=>x!==Lb);return true});A.hint('ラベルを隠しました（クリックで表示）');return true}}
+    if(tool==='arealab'){const P=I().pieceAt(q);if(!P||P.kind==='line'){A.hint(HINT.arealab);return true}if((st().labels||[]).some(x=>x.k==='area'&&x.p===P.id)){ap(()=>{st().labels=st().labels.filter(x=>!(x.k==='area'&&x.p===P.id));return true});A.hint('面積ラベルを隠しました（クリックで表示）');return true}ap(()=>{(st().labels||(st().labels=[])).push({id:G.uid('lb'),k:'area',p:P.id});return true});return true}
     const s=findSeg(q);if(!s){A.hint(HINT.lenlab);return true}const Lb={id:G.uid('lb'),k:'len',p:s.P.id};if(s.k==='e')Lb.e=s.P.pts[s.i].id;else Lb.l=s.L.id;
-    if((st().labels||[]).some(x=>x.k==='len'&&x.p===Lb.p&&x.e===Lb.e&&x.l===Lb.l)){ap(()=>{st().labels=st().labels.filter(x=>!(x.k==='len'&&x.p===Lb.p&&x.e===Lb.e&&x.l===Lb.l));return true});A.hint('長さラベルを隠しました（もう一度クリックで表示）');return true}ap(()=>{(st().labels||(st().labels=[])).push(Lb);return true});return true}
+    if((st().labels||[]).some(x=>x.k==='len'&&x.p===Lb.p&&x.e===Lb.e&&x.l===Lb.l)){ap(()=>{st().labels=st().labels.filter(x=>!(x.k==='len'&&x.p===Lb.p&&x.e===Lb.e&&x.l===Lb.l));return true});A.hint('長さラベルを隠しました（クリックで表示）');return true}ap(()=>{(st().labels||(st().labels=[])).push(Lb);return true});return true}
   if(tool==='dim'){if(e.altKey){const Dm=hitDim(q);if(Dm){ap(()=>{st().dims=st().dims.filter(x=>x!==Dm);return true});A.hint('寸法線を消しました')}return true}
     const p=snapW(q,e);if(!D||D.k!=='dim'){D={k:'dim',a:p,tool};A.hint('寸法線：終点をクリック（Shiftで水平／垂直）');return true}
     if(!D.b){if(Math.hypot(p.x-D.a.x,p.y-D.a.y)<.05)return true;D.b=p;D.m=e.shiftKey?(Math.abs(p.x-D.a.x)>=Math.abs(p.y-D.a.y)?'h':'v'):'al';D.off=0;A.hint('寸法線：線を置く位置でクリック');return true}
-    const Dm={id:G.uid('dm'),a:D.a.ref,b:D.b.ref,m:D.m,off:+(D.off||0).toFixed(2)};D=null;ap(()=>{(st().dims||(st().dims=[])).push(Dm);return true});A.hint('寸法線を引きました（形を変えると自動で更新）');return true}
+    const Dm={id:G.uid('dm'),a:D.a.ref,b:D.b.ref,m:D.m,off:+(D.off||0).toFixed(2)};D=null;ap(()=>{(st().dims||(st().dims=[])).push(Dm);return true});A.hint('寸法線を引きました（自動で更新）');return true}
   return false}
 function move(e,q){const A=app(),tool=A.tool;if(lastTool!==tool){lastTool=tool;if(D&&D.tool&&D.tool!==tool)D=null;hov=null;PJ=PJ2=JN=JN2=JNd=JNdone=null;if(HINT[tool]&&TOOLS.has(tool))setTimeout(()=>A.hint(HINT[tool]))}
-  if(tool==='pjoin'||tool==='joinT'){/* 乗っている線を光らせる（クリックするとどれが選ばれるか分かるように） */const tg=tool==='pjoin'&&!PJ&&pjTagAt(q),s=tg?null:tool==='pjoin'?pjFind(q):jnFind(q),h=tg?{k:'pjb',m:tg.m}:s&&!s.no?{k:tool==='pjoin'?'pj':'jn',s}:null;if(JSON.stringify(h)!==JSON.stringify(hov)){hov=h;if(tg)A.hint('↩ をクリックすると、くっつける前の元の位置に戻します（直した形はそのまま）');I().render()}return false}
+  if(tool==='pjoin'||tool==='joinT'){/* 乗っている線を光らせる（クリックするとどれが選ばれるか分かるように） */const tg=tool==='pjoin'&&!PJ&&pjTagAt(q),s=tg?null:tool==='pjoin'?pjFind(q):jnFind(q),h=tg?{k:'pjb',m:tg.m}:s&&!s.no?{k:tool==='pjoin'?'pj':'jn',s}:null;if(JSON.stringify(h)!==JSON.stringify(hov)){hov=h;if(tg)A.hint('↩ で元の位置に戻す（直した形はそのまま）');I().render()}return false}
   if(!TOOLS.has(tool)){if(hov){hov=null}return false}
   if(D&&D.k==='cmt'){let c=q;if(e.shiftKey){const dx=q.x-D.tip.x,dy=q.y-D.tip.y,L=Math.hypot(dx,dy),a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);c={x:D.tip.x+L*Math.cos(a),y:D.tip.y+L*Math.sin(a)}}D.cur=c;I().render();return true}
   if(D&&D.k==='dim'){if(!D.b){D.hb=snapW(q,e);D.hm=e.shiftKey?(Math.abs(D.hb.x-D.a.x)>=Math.abs(D.hb.y-D.a.y)?'h':'v'):'al'}else{const g={m:D.m};let ux,uy;if(D.m==='h'){D.off=q.y-D.a.y}else if(D.m==='v'){D.off=q.x-D.a.x}else{const L=Math.hypot(D.b.x-D.a.x,D.b.y-D.a.y)||1;ux=(D.b.x-D.a.x)/L;uy=(D.b.y-D.a.y)/L;D.off=(q.x-D.a.x)*-uy+(q.y-D.a.y)*ux}}I().render();return true}
@@ -208,11 +208,11 @@ const pjToggle=(s,i)=>{const k=s.ids.indexOf(i);if(k>=0){if(s.ids.length>1)s.ids
 /* 使い方：①くっつける側の線をクリック（同じ物の線を続けてクリックで何本でも）→ Enter ②相手の線をクリック（何本でも）→ Enter でくっつく。
    1本ずつでよければ、1本目→相手の線をクリックですぐくっつく。くっつけた後に Enter で元の位置へ戻す */
 function pjDown(e,q){const A=app();if(PJ&&!pjOk(PJ)){PJ=null;PJ2=null}if(PJ2&&!pjOk(PJ2))PJ2=null;{const t=!PJ&&pjTagAt(q);if(t)return pjBack(t.m)}const s=pjFind(q);
-  if(!s){A.hint(PJ2||PJ&&PJ.ok?'相手の線をクリック（続けてクリックで足す）→ Enter でくっつける':PJ?'同じ物の線を足す／Enter で決定（相手の線を直接クリックでもすぐくっつきます）':HINT.pjoin);return true}
-  if(!PJ){PJdone=null;PJ={...s,q};A.hint(`${pjName(s)}の${pjUnit(s)}を選びました。相手の線（パーツの辺・内部線・ガイド）をクリックするとくっつきます（同じ物の線をクリックで足す → Enter で決定）`);I().render();return true}
+  if(!s){A.hint(PJ2||PJ&&PJ.ok?'相手の線をクリック（続けて足せます）→ Enter':PJ?'線を足す／Enter で決定（相手の線をクリックでもOK）':HINT.pjoin);return true}
+  if(!PJ){PJdone=null;PJ={...s,q};A.hint(`${pjName(s)}の${pjUnit(s)}を選びました。相手の線をクリック（同じ物の線は足せます → Enter で決定）`);I().render();return true}
   if(!PJ.ok){if(pjSame(s,PJ)){pjToggle(PJ,s.ids[0]);A.hint(`${pjName(PJ)}の${pjUnit(PJ)} ${PJ.ids.length} 本を選んでいます。Enter で決定`);I().render();return true}
     PJ2={...s,q};return pjJoin()}
-  if(pjSame(s,PJ)){A.hint('相手は別の物の線をクリックしてください');return true}
+  if(pjSame(s,PJ)){A.hint('相手は別の物の線をクリック');return true}
   if(!PJ2||!pjSame(PJ2,s))PJ2=s;else pjToggle(PJ2,s.ids[0]);
   PJ2.q=q;A.hint(`相手の${pjName(s)}の${pjUnit(s)} ${PJ2.ids.length} 本。Enter でくっつける（Esc でやめる）`);I().render();return true}
 /* 物 s を点 piv のまわりに deg 回して、piv を tgt へ運ぶ */
@@ -223,7 +223,7 @@ function pjMove(s,piv,tgt,deg){const A=app(),a=deg*Math.PI/180,co=Math.cos(a),si
 function pjJoin(){const A=app();if(!PJ||!PJ2)return false;let a=PJ,b=PJ2;
   /* ふつうは2つ目が動く。2つ目がロック中か、1つ目が「2つ目のパーツの中の線」の時は1つ目を動かす（パーツを動かすと中の線もついて来るため） */
   const inB=b.t==='p'&&a.p===b.p&&a.t==='l'||b.t==='p'&&a.t==='p'&&pjPc(a.p).host===b.p;if(!pjMovable(b)||inB)[a,b]=[b,a];
-  if(!pjMovable(b)){A.hint('ロックされているので動かせません（ロックを解除してください）');PJ2=null;I().render();return true}
+  if(!pjMovable(b)){A.hint('ロック中です（解除してください）');PJ2=null;I().render();return true}
   const [A0,A1]=pjEnds(a),[B0,B1]=pjEnds(b),LA=Math.hypot(A1.x-A0.x,A1.y-A0.y),LB=Math.hypot(B1.x-B0.x,B1.y-B0.y);if(LA<1e-6||LB<1e-6){A.hint('両端が同じ所にある線は突き合わせできません');PJ2=null;return true}
   /* クリックに近い方の端を、相手の線の同じ側の端に合わせる。向きは、2つが線をはさんで反対側に来る方。どちら側とも言えない線（まっすぐな内部線・定規ガイド）は、回る角度が小さい方 */
   const side=p=>{if(!p)return 0;const d=((A1.x-A0.x)*(p.y-A0.y)-(A1.y-A0.y)*(p.x-A0.x))/LA;return Math.abs(d)<.05?0:Math.sign(d)},on=(p,U,V2,L)=>{const k=((p.x-U.x)*(V2.x-U.x)+(p.y-U.y)*(V2.y-U.y))/(L*L);return{x:U.x+(V2.x-U.x)*k,y:U.y+(V2.y-U.y)*k}};
@@ -234,7 +234,7 @@ function pjJoin(){const A=app();if(!PJ||!PJ2)return false;let a=PJ,b=PJ2;
     if(!best||(ok&&!best.ok)||(ok===best.ok&&Math.abs(deg)<Math.abs(best.deg)-1e-6))best={deg,piv,tgt,ok}}
   const nm=pjName(b);PJdone={m:{t:b.t,p:b.p,l:b.l,g:b.g},a:{...a,ids:a.ids.slice()}};PJ=null;PJ2=null;
   ap(()=>{PJdone.n=pjMark(b,best);pjMove(b,best.piv,best.tgt,best.deg);return true});
-  A.hint(`${nm}をくっつけました。${b.t==='p'?'縫い目をまたぐ線をそのまま直せます。':''}Enter で元の位置に戻す${b.t==='p'?'（直した形はそのまま）':''}・Esc でこのまま置く（あとからでも戻せます）`);I().render();return true}
+  A.hint(`${nm}をくっつけました。${b.t==='p'?'縫い目をまたぐ線をそのまま直せます。':''}Enter で元の位置に戻す${b.t==='p'?'（直した形はそのまま）':''}・Esc でこのまま置く（あとで戻せます）`);I().render();return true}
 /* ---- くっつけた物を、ほかの作業をした後でも元の位置へ戻せるようにする ----
    くっつける直前の各点の位置を、動かした物そのもの（パーツ・内部線・ガイド）の pjb に積んでおく（型紙といっしょに保存され、⌘Z でもずれない）。
    {n:通し番号, d:回した角度, p:回す中心（元の位置）, t:その移動先, h:{点の id:[x,y]}} */
@@ -264,16 +264,16 @@ function pjHome(m,r){const now=pjKeys(m);let home=r.h,still=true;const H=r.o&&pj
   return pjFit(now,home,still?{piv:{x:r.t[0],y:r.t[1]},tgt:{x:r.p[0],y:r.p[1]},deg:-r.d}:null)}
 /* 元の位置に戻す。何回か続けてくっつけた物は、1回ずつさかのぼる */
 function pjBackOne(m){const r=pjRec(m);if(!r)return false;const T=pjHome(m,r),o=pjObj(m);o.pjb.pop();if(!o.pjb.length)delete o.pjb;pjMove(m,T.piv,T.tgt,T.deg);return true}
-function pjBack(m){const A=app(),L=(Array.isArray(m)?m:[m]).filter(pjRec).map(m=>m.t==='l'?{...m,p:st().pieces.find(P=>pjLine(P,m.l)).id}:m);if(!L.length)return false;PJdone=null;const ok=L.filter(pjMovable);if(!ok.length){A.hint('ロックされているので動かせません（ロックを解除してください）');return true}
-  ap(()=>{for(const x of ok)pjBackOne(x);return true});hov=null;A.hint(`元の位置に戻しました（直した形はそのまま・⌘Zで取り消し）${ok.some(pjRec)?'。もう1つ前の位置にも戻せます':''}`);I().render();return true}
+function pjBack(m){const A=app(),L=(Array.isArray(m)?m:[m]).filter(pjRec).map(m=>m.t==='l'?{...m,p:st().pieces.find(P=>pjLine(P,m.l)).id}:m);if(!L.length)return false;PJdone=null;const ok=L.filter(pjMovable);if(!ok.length){A.hint('ロック中です（解除してください）');return true}
+  ap(()=>{for(const x of ok)pjBackOne(x);return true});hov=null;A.hint(`元の位置に戻しました（⌘Zで取り消し）${ok.some(pjRec)?'。もう1つ前の位置にも戻せます':''}`);I().render();return true}
 /* 選んでいる物のうち、元の位置に戻せる物 */
 const pjSel=()=>{const s=app().sel||{},L=[];if(s.type==='line')L.push({t:'l',p:s.p,l:s.l});else if(s.type==='guide')for(const g of[s.g,...(s.more||[]).map(x=>x&&x.g||x)])L.push({t:'g',g});else if(s.p)for(const p of[s.p,...(s.type==='piece'?s.multi||[]:[])])L.push({t:'p',p});
   return L.map(m=>{if(m.t!=='l')return m;const P=pjPc(m.p),l=pjLine(P,m.l);/* つながった線は、どの1本を選んでも同じ物 */const k=l&&pjGrp(P,l).find(x=>x.pjb);return k?{...m,l:k.id}:m}).filter(pjRec)};
 /* パターン修正ツールの間、戻せる物の上に出すボタン */
 const pjTags=()=>{const u=px(),L=[];for(const m of pjAll()){const o=pjObj(m);if(pjHid(o)||m.t==='l'&&pjHid(pjPc(m.p))||m.t==='g'&&app().opt.guides===false||!pjRec(m))continue;const v=Object.values(pjKeys(m)),xs=v.map(p=>p[0]),b=m.t==='p'?G.bbox(G.fl(o)):null,cx=b?b.cx+o.ox:(Math.min(...xs)+Math.max(...xs))/2,y0=b?b.y0+o.oy:Math.min(...v.map(p=>p[1]));/* 画面で大きく見えているパーツは文字つき、小さい物は丸い ↩ だけ（まわりの辺を隠さない） */const big=b&&b.w>150*u&&b.h>90*u,w=(big?116:24)*u,h=24*u;L.push({m,big,x:cx-w/2,y:b?b.cy+o.oy+(big?16*u:b.h>70*u?14*u:-h/2):y0-34*u,w,h})}return L};
 const pjTagAt=q=>pjTags().reverse().find(t=>q.x>=t.x&&q.x<=t.x+t.w&&q.y>=t.y&&q.y<=t.y+t.h);
-function pjKey(e){if(app().tool==='joinT')return jnKey(e);if(app().tool!=='pjoin')return false;if(e.key==='Escape'){if(PJ){PJ=null;PJ2=null;I().render();app().hint('やめました');return true}if(PJdone){PJdone=null;I().render();app().hint('このまま置きました（あとからでも「↩ 元の位置に戻す」で戻せます）');return true}}
-  if(e.key==='Enter'&&!e.target.matches('input,textarea,select')){if(PJ&&!pjOk(PJ)){PJ=null;PJ2=null}if(PJ&&!PJ.ok){e.preventDefault();PJ.ok=true;app().hint(`くっつける側の${pjUnit(PJ)} ${PJ.ids.length} 本を決めました。次に相手の線をクリック（続けてクリックで足す）→ Enter`);I().render();return true}if(PJ&&PJ2&&pjOk(PJ2)){e.preventDefault();return pjJoin()}if(!PJ){/* くっつけた直後ならそれを、あとからなら選んでいる物を戻す */const d=PJdone,r=d&&pjRec(d.m),L=r&&r.n===d.n?[d.m]:pjSel();if(L.length){e.preventDefault();return pjBack(L)}}}return false}
+function pjKey(e){if(app().tool==='joinT')return jnKey(e);if(app().tool!=='pjoin')return false;if(e.key==='Escape'){if(PJ){PJ=null;PJ2=null;I().render();app().hint('やめました');return true}if(PJdone){PJdone=null;I().render();app().hint('このまま置きました（「↩ 元の位置に戻す」で戻せます）');return true}}
+  if(e.key==='Enter'&&!e.target.matches('input,textarea,select')){if(PJ&&!pjOk(PJ)){PJ=null;PJ2=null}if(PJ&&!PJ.ok){e.preventDefault();PJ.ok=true;app().hint(`くっつける側の${pjUnit(PJ)} ${PJ.ids.length} 本を選びました。相手の線をクリック（続けて足せます）→ Enter`);I().render();return true}if(PJ&&PJ2&&pjOk(PJ2)){e.preventDefault();return pjJoin()}if(!PJ){/* くっつけた直後ならそれを、あとからなら選んでいる物を戻す */const d=PJdone,r=d&&pjRec(d.m),L=r&&r.n===d.n?[d.m]:pjSel();if(L.length){e.preventDefault();return pjBack(L)}}}return false}
 const pjHi=(c,s,col,thin)=>pjPolys(s).map(p=>(thin?'':`<path d="${polyD(p)}" fill="none" stroke="${col}" stroke-opacity=".3" stroke-width="${c.sw(9)}" stroke-linecap="round" pointer-events="none"/>`)+`<path d="${polyD(p)}" fill="none" stroke="${col}" stroke-width="${c.sw(3)}"${thin?' stroke-opacity=".65"':''} stroke-linecap="round" pointer-events="none"/>`).join('');
 function pjSvg(c){const t=app().tool;if(t==='joinT')return jnSvg(c);if(t!=='pjoin')return'';let s='';if(hov&&hov.k==='pj'&&pjOk(hov.s))s+=pjHi(c,hov.s,PJ?'#7dde6b':'#ffb84d',1);
   if(pjOk(PJ))s+=pjHi(c,PJ,'#ffb84d');if(pjOk(PJ2))s+=pjHi(c,PJ2,'#7dde6b');if(PJdone&&pjOk(PJdone.a)&&pjRec(PJdone.m))s+=pjHi(c,PJdone.a,'#5bc0ff');
@@ -291,21 +291,21 @@ function jnFind(q){const ed=!!JN&&JN.t==='p',s=pjFind(q,{noGuide:true,noLine:ed}
   if(P.kind==='line'&&P.open&&!(ed&&P.pts.length>2)){const n=P.pts.length-1,k=nr(W(P,P.pts[0]),W(P,P.pts[n])),w=W(P,P.pts[k?n:0]);return{t:'e',p:P.id,i:k?n:0,x:w.x,y:w.y,ids:s.ids}}
   /* 閉じた線・開いたパーツも、辺どうしでつなげる（開いた所は joinSides が閉じる） */if(P.pts.length<3)return{no:'まっすぐな線1本は辺どうしでつなげません'};return s}
 const jnOk=s=>!!s&&(s.t==='p'?pjOk(s):!!pjPc(s.p)&&(s.l?!!pjLine(pjPc(s.p),s.l):s.i<pjPc(s.p).pts.length));
-function jnClick(q){const A=app();if(JN&&!jnOk(JN)){JN=null;JN2=null}if(JN2&&!jnOk(JN2))JN2=null;let s=jnFind(q);if(!s||s.no){A.hint(s?s.no:JN?'相手の線（または辺）をクリックしてください（Esc でやめる）':'連結：つなぎたい線、またはパーツの辺をクリックしてください');return true}
-  s.q=q;JNdone=null;if(!JN){JN=s;A.hint(s.t==='e'?'線の端を選びました。つなぐ相手の線をクリック（同じ線の反対の端をクリックすると閉じます）':`「${pjPc(s.p).name}」の辺を選びました。つなぐ相手のパーツの辺をクリック（同じパーツの辺をクリックで足す → Enter で決定）`);return true}
+function jnClick(q){const A=app();if(JN&&!jnOk(JN)){JN=null;JN2=null}if(JN2&&!jnOk(JN2))JN2=null;let s=jnFind(q);if(!s||s.no){A.hint(s?s.no:JN?'相手の線をクリック（Esc でやめる）':'連結：つなぐ線か辺をクリック');return true}
+  s.q=q;JNdone=null;if(!JN){JN=s;A.hint(s.t==='e'?'線の端を選びました。相手の線をクリック（反対の端なら閉じます）':`「${pjPc(s.p).name}」の辺を選びました。相手の辺をクリック（同じパーツの辺は足せます → Enter で決定）`);return true}
   /* 片方が開いた線で、もう片方がパーツの辺なら、線の方もクリックした辺としてつなぐ */const asE=x=>x.t==='e'&&!x.l&&pjPc(x.p).pts.length>2?{t:'p',p:x.p,ids:x.ids.slice(),q:x.q}:x;if(s.t!==JN.t){JN=asE(JN);s=asE(s)}
-  if(s.t!==JN.t){A.hint('線は線と、パーツの辺はパーツの辺とつなげます（Esc で選び直し）');return true}
+  if(s.t!==JN.t){A.hint('線は線、辺は辺とつなげます（Esc で選び直し）');return true}
   if(s.t==='e')return jnEnds(JN,s);
   if(!JN.ok){if(s.p===JN.p){pjToggle(JN,s.ids[0]);A.hint(`辺 ${JN.ids.length} 本を選んでいます。Enter で決定`);return true}JN2=s;return jnEdges()}
-  if(s.p===JN.p){A.hint('相手は別のパーツの辺をクリックしてください');return true}
+  if(s.p===JN.p){A.hint('相手は別のパーツの辺をクリック');return true}
   if(JN2&&JN2.p===s.p){pjToggle(JN2,s.ids[0]);JN2.q=q}else JN2=s;A.hint(`相手の辺 ${JN2.ids.length} 本。Enter でつなぐ（Esc でやめる）`);return true}
 /* 選んである辺を1本目として始める（⌘J から） */
-function jnStart(p,i){const P=pjPc(p);if(!P||pjLk(P)||P.pts.length<3)return false;lastTool='joinT';JN={t:'p',p,ids:[i]};JN2=null;app().hint(`「${P.name}」の辺を選びました。つなぐ相手のパーツの辺をクリック（Esc でやめる）`);I().render();return true}
+function jnStart(p,i){const P=pjPc(p);if(!P||pjLk(P)||P.pts.length<3)return false;lastTool='joinT';JN={t:'p',p,ids:[i]};JN2=null;app().hint(`「${P.name}」の辺を選びました。相手の辺をクリック（Esc でやめる）`);I().render();return true}
 function jnEdges(){const A=app(),sd=s=>{const P=pjPc(s.p),n=P.pts.length,[a,b]=pjRun(s.ids,n);if((b-a+n)%n+1!==s.ids.length||s.ids.length>=n)return null;return{p:P.id,from:P.pts[a].id,to:P.pts[(b+1)%n].id}},a=sd(JN),b=sd(JN2);
-  if(!a||!b){(b?JN:JN2).ids.splice(1);JN.ok=false;JN2=null;A.hint('続いた辺だけをまとめて選んでください（離れた辺はいっしょにつなげません）');return true}
+  if(!a||!b){(b?JN:JN2).ids.splice(1);JN.ok=false;JN2=null;A.hint('つながった辺だけを選んでください');return true}
   const L=s=>{const [u,v]=pjEnds(s);return Math.hypot(u.x-v.x,u.y-v.y)},[B0,B1]=pjEnds(JN2),q=JN2.q||B0,d=Math.abs(L(JN)-L(JN2)),end=Math.hypot(q.x-B0.x,q.y-B0.y)<=Math.hypot(q.x-B1.x,q.y-B1.y)?'from':'to';
-  JN=null;JN2=null;if(!A.joinSides(a,b,{end,step:true})){A.hint('この2つの辺はつなげませんでした');return true}
-  JNdone=jnKeyOf();A.hint(`連結して1枚にしました。${d>.2?`辺の長さが ${fmt(d)} 違うので、クリックに近い端を合わせ、反対の端は段のまま残しました。`:''}Enter で元に戻す・Esc でこのまま`);return true}
+  JN=null;JN2=null;if(!A.joinSides(a,b,{end,step:true})){A.hint('この2つの辺はつなげません');return true}
+  JNdone=jnKeyOf();A.hint(`連結して1枚にしました。${d>.2?`辺の長さが ${fmt(d)} 違うので、反対の端は段のまま残しました。`:''}Enter で元に戻す・Esc でこのまま`);return true}
 /* 連結した直後から形が変わっていないか（Enter で元に戻してよいか） */
 const jnKeyOf=()=>JSON.stringify(st().pieces.map(P=>[P.id,P.ox,P.oy,P.pts]));
 /* パターン修正と同じく、押した時に選ぶ。そのままドラッグして相手の辺の上で離しても、くっつく */
@@ -315,7 +315,7 @@ function jnUp(e,q){const d=JNd;JNd=null;if(e.type==='pointercancel'||JN!==d.j||M
 function jnFree(s){const P=pjPc(s.p);if(!s.l)return{O:P,i:s.i};const L=pjLine(P,s.l),grp=pjGrp(P,L),ids=new Set(grp.map(x=>x.id)),{pieces,...rest}=st(),used=JSON.stringify([rest.seams,rest.labels,P.stitches,P.elastic]);if(grp.some(x=>x.kind)||[...ids].some(id=>used.includes('"'+id+'"')))return null;
   const eq=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<1e-3,left=grp.filter(x=>x!==L),pts=[L[s.k],L[s.k==='a'?'b':'a']];for(;;){const t=pts[pts.length-1],k=left.findIndex(x=>eq(x.a,t)||eq(x.b,t));if(k<0)break;const x=left.splice(k,1)[0];pts.push(eq(x.a,t)?x.b:x.a)}
   if(left.length)return null;const O=I().mkLineObj(pts.map(p=>G.P(p.x+P.ox,p.y+P.oy)),false,'内部線');O.ox=0;O.oy=0;O.lyr=L.lyr||P.lyr;if(+L.w>0)O.sw=L.w;P.lines=P.lines.filter(x=>!ids.has(x.id));pieces.splice(pieces.indexOf(P)+1,0,O);return{O,i:0}}
-function jnEnds(a,b){const A=app();JN=null;JN2=null;const same=a.p===b.p&&a.l===b.l&&a.i===b.i&&a.k===b.k;if(same){JN=a;A.hint('同じ端です。つなぐ相手の線か、この線の反対の端の近くをクリックしてください');return true}
+function jnEnds(a,b){const A=app();JN=null;JN2=null;const same=a.p===b.p&&a.l===b.l&&a.i===b.i&&a.k===b.k;if(same){JN=a;A.hint('同じ端です。相手の線か、反対の端をクリックしてください');return true}
   const P=pjPc(a.p);
   if(a.l&&b.l&&a.p===b.p){/* 同じパーツの中の線どうし：間を結んで1本のパスにする（縫い目などの設定は残る） */const La=pjLine(P,a.l),Lb=pjLine(P,b.l),g1=pjGrp(P,La);if(La===Lb){A.hint('まっすぐな線1本だけは閉じられません');return true}
     ap(()=>{const pa={x:La[a.k].x,y:La[a.k].y},pb={x:Lb[b.k].x,y:Lb[b.k].y},np=La.path||Lb.path||G.uid('lp'),g2=pjGrp(P,Lb);for(const L of[...g1,...g2])L.path=np;
@@ -323,10 +323,10 @@ function jnEnds(a,b){const A=app();JN=null;JN2=null;const same=a.p===b.p&&a.l===
   if(!a.l&&a.p===b.p&&P.pts.length<3){A.hint('まっすぐな線1本だけは閉じられません');return true}
   const snap=JSON.stringify(st()),sel0=A.sel,oa=A.apply;let ok=false;A.apply=f=>{if(f()!==false)ok=true};
   try{const x=jnFree(a),y=x&&jnFree(b);if(x&&y){A.sel={type:'point',p:x.O.id,i:x.i,more:[{p:y.O.id,i:y.i}]};A.joinPaths()}}finally{A.apply=oa}
-  if(ok){A.commit(snap,true);A.hint('連結しました（⌘Zで戻せます）')}else{A.st=JSON.parse(snap);A.sel=sel0;A.hint('この線は縫い合わせやタックなどに使われているので、別の線とはつなげません')}return true}
+  if(ok){A.commit(snap,true);A.hint('連結しました（⌘Zで戻す）')}else{A.st=JSON.parse(snap);A.sel=sel0;A.hint('この線は縫製やタックで使用中なので、つなげません')}return true}
 function jnKey(e){if(e.key==='Escape'&&JN){JN=null;JN2=null;I().render();app().hint('やめました');return true}
   if(JNdone&&!JN&&(e.key==='Escape'||e.key==='Enter')&&!e.target.matches('input,textarea,select')){const same=JNdone===jnKeyOf();JNdone=null;if(e.key==='Enter'&&same){e.preventDefault();app().undoLast();app().hint('連結する前に戻しました');return true}if(e.key==='Escape'){app().hint('このまま置きました');return true}}
-  if(e.key==='Enter'&&JN&&JN.t==='p'&&jnOk(JN)&&!e.target.matches('input,textarea,select')){e.preventDefault();if(!JN.ok){JN.ok=true;app().hint('次に相手のパーツの辺をクリック（続けてクリックで足す）→ Enter でつなぐ')}else if(jnOk(JN2))jnEdges();I().render();return true}return false}
+  if(e.key==='Enter'&&JN&&JN.t==='p'&&jnOk(JN)&&!e.target.matches('input,textarea,select')){e.preventDefault();if(!JN.ok){JN.ok=true;app().hint('相手の辺をクリック（続けて足せます）→ Enter')}else if(jnOk(JN2))jnEdges();I().render();return true}return false}
 function jnSvg(c){const dot=(s,col)=>{const u=c.u;return`<circle cx="${s.x}" cy="${s.y}" r="${8*u}" fill="${col}" fill-opacity=".3" pointer-events="none"/><circle cx="${s.x}" cy="${s.y}" r="${4*u}" fill="${col}" pointer-events="none"/>`},all=s=>{const P=pjPc(s.p);return s.l?{t:'l',p:s.p,l:s.l,ids:pjGrp(P,pjLine(P,s.l)).map(x=>x.id)}:{t:'p',p:s.p,ids:P.pts.slice(1).map((_,i)=>i)}},mk=(s,col,thin)=>s.t==='p'?pjHi(c,s,col,thin):pjHi(c,all(s),col,thin)+dot(s,col);let s='';
   if(hov&&hov.k==='jn'&&jnOk(hov.s))s+=mk(hov.s,JN?'#7dde6b':'#ffb84d',1);if(jnOk(JN)){s+=mk(JN,'#ffb84d');if(JN.t==='e'&&hov&&hov.k==='jn'&&hov.s.t==='e'&&jnOk(hov.s))s+=`<line x1="${JN.x}" y1="${JN.y}" x2="${hov.s.x}" y2="${hov.s.y}" stroke="#7dde6b" stroke-width="${c.sw(1.5)}" stroke-dasharray="${c.sw(4)} ${c.sw(3)}" pointer-events="none"/>`}if(jnOk(JN2))s+=mk(JN2,'#7dde6b');return s}
 PS.draft={TOOLS,down,move,up,key,svg,notchSvg,NK,fillet,filletDlg,renumber,HINT,labGeo,dimGeo,reset:()=>{D=null;hov=null;pnumN=1;PJ=PJ2=PJdone=JN=JN2=JNd=JNdone=null},pjBack:()=>pjBack(pjSel()),pjHas:()=>pjSel().length>0,jnClick:q=>jnClick(q),jnStart:(p,i)=>jnStart(p,i),findSeg:(q,o)=>findSeg(q,o)};

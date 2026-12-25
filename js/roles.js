@@ -18,14 +18,14 @@ function dropRoleLines(P){if(P.lines)P.lines=P.lines.filter(l=>!l.role)}
 function setRole(P,r){dropRoleLines(P);if(P.role&&['collar','stand','cuff','waist','placket'].includes(P.role))delete P.fuse;delete P.role;if(r==='none'){delete P.layer;return'役割を外しました'}
   P.role=r;/* 襟・台衿・カフス・ベルト・前立ては接着芯を貼る（形が立つ） */if(['collar','stand','cuff','waist','placket'].includes(r))P.fuse=true;const add=(t,fold,why)=>{const L=clip(P,lineAcross(P,t));L.fold=fold;L.role=r;(P.lines||(P.lines=[])).push(L);return L};
   switch(r){
-    case'collar':{/* 衿ぐり側（長い辺の下）から 4割の所で返る：返り線を 180° の折り目に */add(.6,180);P.layer=2;P.slot='around';return'襟にしました：返り線（折り目 180°）を入れて、身頃の上に重ねます。折り目は内部線なので位置を動かせます'}
-    case'stand':P.layer=1;P.slot='around';return'台衿・スタンドカラーにしました：身頃の上に重ねて立たせます'
-    case'facing':P.layer=-1;return'見返しにしました：身頃の内側に置きます（衿ぐり・前端を身頃と縫うと中に返ります）'
-    case'placket':add(.5,180);P.layer=1;return'前立てにしました：真ん中で二つ折り（折り目 180°）、身頃の上に重ねます'
-    case'pocket':P.layer=1;return'ポケットにしました：下のパーツの表に重ねます（3辺を縫い合わせると付きます）'
-    case'cuff':add(.5,180);P.layer=1;P.slot=P.slot&&/arm/.test(P.slot)?P.slot:'armL';return'カフスにしました：真ん中で二つ折り（折り目 180°）、袖口に重ねます'
-    case'waist':add(.5,180);P.layer=1;P.slot='around';return'ウエストバンドにしました：真ん中で二つ折り（折り目 180°）、胴まわりに置きます'
-    case'hood':P.slot='back';P.layer=1;return'フードにしました：後ろに垂らす位置に置きます'
+    case'collar':{/* 衿ぐり側（長い辺の下）から 4割の所で返る：返り線を 180° の折り目に */add(.6,180);P.layer=2;P.slot='around';return'襟にしました：返り線で折って、身頃に重ねます'}
+    case'stand':P.layer=1;P.slot='around';return'台衿・スタンドカラーにしました：身頃に重ねて立たせます'
+    case'facing':P.layer=-1;return'見返しにしました：身頃の内側に置きます（衿ぐり・前端を縫うと中に返ります）'
+    case'placket':add(.5,180);P.layer=1;return'前立てにしました：二つ折りで、身頃に重ねます'
+    case'pocket':P.layer=1;return'ポケットにしました：下のパーツに重ねます（3辺を縫ってください）'
+    case'cuff':add(.5,180);P.layer=1;P.slot=P.slot&&/arm/.test(P.slot)?P.slot:'armL';return'カフスにしました：二つ折りで、袖口に重ねます'
+    case'waist':add(.5,180);P.layer=1;P.slot='around';return'ウエストバンドにしました：二つ折りで、胴まわりに置きます'
+    case'hood':P.slot='back';P.layer=1;return'フードにしました：後ろに置きます'
     case'lining':P.layer=-1;return'裏地にしました：表地の内側に置きます'}
   return''}
 function run(r,ids){const A=app();let msg='';A.apply(()=>{for(const id of ids){const P=A.st.pieces.find(q=>q.id===id);if(P&&P.kind!=='line')msg=setRole(P,r)}return true});if(msg)toast(msg)}
@@ -50,7 +50,7 @@ function makeCollar(v,sides,P0){const A=app(),st=A.st,Ltot=sides.reduce((t,s)=>t
   /* 衿ぐりと縫う */const n=neckP.pts,nb=v.type==='flat'?{p:neckP.id,from:n[0].id,to:n[neckP.flatNeck].id}:{p:neckP.id,from:n[0].id,to:n[2].id};delete neckP.flatNeck;
   if(sides.length){st.seams.push({id:G.uid('s'),a:sides.length===1?sides[0]:{list:sides},b:nb,rev:null})}
   return{made,L:Ltot}}
-function collarDlg(){const A=app(),sides=neckSides();if(!sides.length){toast('先に衿ぐりの辺を A（ダイレクト選択）で選んでください（Shift で前・後ろの両方）');return}
+function collarDlg(){const A=app(),sides=neckSides();if(!sides.length){toast('先に A で衿ぐりの辺を選んでください（Shift で前・後ろの両方）');return}
   const P0=A.st.pieces.find(q=>q.id===sides[0].p),L0=sides.reduce((t,s)=>t+sideLen(s),0),half=sides.every(s=>{const P=A.st.pieces.find(q=>q.id===s.p);return P&&(P.mirrorOf||/[（(]?[左右][）)]?/.test(P.name)===false)})&&false;
   A.dialog(`襟を自動で作る（選んだ衿ぐり ${A.fmtL?A.fmtL(L0,1):L0.toFixed(1)}）`,[['type','襟の種類','shirt',{shirt:'シャツカラー（台衿付き）',convert:'一枚衿（オープン・ステンカラー風）',stand:'スタンドカラー',flat:'フラットカラー（セーラー・丸衿）'}],['len','長さ','x1',{x1:'選んだ辺の合計',x2:'合計の2倍（半身の型紙のとき）'}],['w','衿幅 (cm)',7],['hb','台衿・立ち上がりの高さ (cm)',3],['tip','衿先','point',{point:'とがった衿先',round:'まっすぐ'}]],v=>{
       let res=null;A.apply(()=>{res=makeCollar(v,sides,P0);if(res)A.select({type:'piece',p:res.made[0].id,multi:res.made.slice(1).map(q=>q.id)});return !!res});if(res)toast(`${res.made.map(q=>q.name).join('・')}を作って衿ぐりに縫い付けました（長さ ${res.L.toFixed(1)} cm）`)},{any:true})}

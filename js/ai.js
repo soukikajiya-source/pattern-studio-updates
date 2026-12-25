@@ -81,7 +81,7 @@ function pdfBytes(opt){opt=opt||{};const D=shapes(opt);if(!D)return null;const W
       pc+=`q 0.85 0.1 0.1 rg ${tri(M+IW/2,M+IH,0,-8)} ${tri(M,M+IH/2,8,0)} Q\n`;
       pc+=`q 0 0 0 rg BT /F1 9 Tf ${f(M)} ${f(PH-M*.65)} Td ${hex(`${X().app.docName||'型紙'}　${lab}（${pi+1}/${keep.length}枚）　列A〜${col(nc-1)}・行1〜${nr}・青い帯（${opt.ov??1}cm）を隣の紙に重ねて貼る`)} Tj ET Q\n`;
       pc+=`q 0.2 0.2 0.2 rg BT /F1 22 Tf ${f(PW-M-30)} ${f(M+8)} Td ${hex(lab)} Tj ET Q\n`;
-      if(pi===0)pc+=`q 0 0 0 RG 0.6 w ${f(M+10)} ${f(M+10)} ${f(5*K)} ${f(5*K)} re S 0 0 0 rg BT /F1 8 Tf ${f(M+10)} ${f(M+14+5*K)} Td ${hex('5cm 角：この四角が 5cm になるよう「実際のサイズ（100%）」で印刷')} Tj ET Q\n`;
+      if(pi===0)pc+=`q 0 0 0 RG 0.6 w ${f(M+10)} ${f(M+10)} ${f(5*K)} ${f(5*K)} re S 0 0 0 rg BT /F1 8 Tf ${f(M+10)} ${f(M+14+5*K)} Td ${hex('確認用 5cm：「実際のサイズ（100%）」で印刷')} Tj ET Q\n`;
       const pb=enc.encode(pc),cn=add({dict:`<< /Length ${pb.length} >>`,bytes:pb}),pn=add('');objs[pn-1]=`<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${f(PW)} ${f(PH)}] /Resources << ${RES} /XObject << /Fm0 ${contN} 0 R >> >> /Contents ${cn} 0 R >>`;kids.push(pn)})
     objs[pagesN-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;objs[pageN-1]='<< >>';}
   objs[fontN-1]=`<< /Type /Font /Subtype /Type0 /BaseFont /KozGoPr6N-Regular /Encoding /UniJIS-UTF16-H /DescendantFonts [${cidN} 0 R] >>`;
@@ -102,7 +102,7 @@ function printDlg(){const app=X().app,o=app.opt.prt||{paper:'A4',land:false,mode
     <div class="row"><label for="pr-paper">用紙</label><select id="pr-paper">${Object.keys(PAPER).map(k=>`<option${k===o.paper?' selected':''}>${k}</option>`).join('')}</select></div>
     <div class="row"><label for="pr-land">向き</label><select id="pr-land"><option value="0">縦</option><option value="1"${o.land?' selected':''}>横</option></select></div>
     <div class="row"><label for="pr-ov">のりしろ (cm)</label><input type="number" step="0.5" min="0" max="3" id="pr-ov" value="${o.ov??1}"></div>
-    <div class="row"><label for="pr-pack">並べ方</label><select id="pr-pack"><option value="0">今の配置のまま</option><option value="1"${o.pack?' selected':''}>用紙に合わせて自動で並べる（枚数が少なくなる）</option></select></div>
+    <div class="row"><label for="pr-pack">並べ方</label><select id="pr-pack"><option value="0">今の配置のまま</option><option value="1"${o.pack?' selected':''}>用紙に自動で並べる（枚数を節約）</option></select></div>
     <div style="margin:6px 0 2px;font-size:12px;opacity:.8">入れるもの</div>${ck('cut','縫い代（裁ち線）')}${ck('notch','合印')}${ck('grain','地の目（布目線）')}${ck('fold','わ（折り山）')}${ck('int','内部線')}${ck('mark','記号（タック・ダーツ・ボタンなど）')}${ck('text','パーツ名と寸法')}
     <div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">書き出す</button></div></div>
     <div><div id="pr-pv" style="background:#fff;border:1px solid #999;border-radius:4px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden"></div><p class="note" id="pr-n" style="margin-top:6px"></p></div></form>`;
@@ -112,11 +112,11 @@ function printDlg(){const app=X().app,o=app.opt.prt||{paper:'A4',land:false,mode
     let sv=`<svg viewBox="${D.x0-1} ${D.y0-1} ${Math.max(D.w,nc*SX+v.ov)+2} ${Math.max(D.h,nr*SY+v.ov)+2}" style="width:100%;height:100%">`;let used=0;
     if(v.mode==='tile')for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){const x=D.x0+c*SX,y=D.y0+r*SY,u=D.list.some(S=>{const pts=[...(S.cut.length?S.cut:[]),S.start,...S.segs.map(q=>q.l||q.c[2])];return pts.some(p=>p.x>=x&&p.x<=x+PW&&p.y>=y&&p.y<=y+PH)});if(u)used++;sv+=`<rect x="${x}" y="${y}" width="${PW}" height="${PH}" fill="${u?'rgba(61,139,253,.06)':'none'}" stroke="${u?'#3d8bfd':'#ccc'}" stroke-width="${D.w/300}" stroke-dasharray="${D.w/80}"/>`}
     for(const S of D.list){const pts=S.cut.length?S.cut:[S.start,...S.segs.map(q=>q.l||q.c[2])];sv+=`<polygon points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="#eee" stroke="#222" stroke-width="${D.w/400}"/>`;for(const F of S.folds||[])sv+=`<polyline points="${F.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#c00" stroke-width="${D.w/250}" stroke-dasharray="${D.w/60} ${D.w/150}"/>`}
-    $$('pv').innerHTML=sv+'</svg>';$$('n').textContent=v.mode==='tile'?`${v.paper}${v.land?'横':'縦'}で ${used} 枚（${nc}列×${nr}行のうち型紙がある紙だけ）。5cm の確認用の四角とページ番号・貼り合わせの三角が入ります。`:`実寸 ${D.w.toFixed(0)} × ${D.h.toFixed(0)} cm の1枚`};
+    $$('pv').innerHTML=sv+'</svg>';$$('n').textContent=v.mode==='tile'?`${v.paper}${v.land?'横':'縦'}で ${used} 枚（${nc}列×${nr}行のうち型紙がある紙だけ）。確認用の 5cm 四角・ページ番号・貼り合わせ印つき。`:`実寸 ${D.w.toFixed(0)} × ${D.h.toFixed(0)} cm の1枚`};
   f.addEventListener('input',pv);f.addEventListener('change',pv);pv();
   d.querySelector('[data-x]').onclick=()=>d.remove();d.addEventListener('keydown',e=>{if(e.key==='Escape')d.remove()});
-  f.onsubmit=e=>{e.preventDefault();const v=read();app.opt.prt=v;X().store.set('opt',app.opt);d.remove();const b=pdfBytes({...v,sa:v.inc.cut!==false,tile:v.mode==='tile'?(v.land?'A4L':'A4'):null});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,v.mode==='tile'?`_${v.paper}分割.pdf`:'.pdf'),'application/pdf');toast(v.mode==='tile'?`${v.paper} 分割の PDF を書き出しました（実際のサイズ・100% で印刷してください）`:'実寸の PDF を書き出しました')}}
-function exportTile(land){const b=pdfBytes({tile:land?'A4L':'A4'});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,'_A4分割.pdf'),'application/pdf');toast('A4 分割の PDF を書き出しました（実際のサイズ・100% で印刷してください）')}
+  f.onsubmit=e=>{e.preventDefault();const v=read();app.opt.prt=v;X().store.set('opt',app.opt);d.remove();const b=pdfBytes({...v,sa:v.inc.cut!==false,tile:v.mode==='tile'?(v.land?'A4L':'A4'):null});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,v.mode==='tile'?`_${v.paper}分割.pdf`:'.pdf'),'application/pdf');toast(v.mode==='tile'?`${v.paper} 分割の PDF を書き出しました（100% で印刷）`:'実寸の PDF を書き出しました')}}
+function exportTile(land){const b=pdfBytes({tile:land?'A4L':'A4'});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,'_A4分割.pdf'),'application/pdf');toast('A4 分割の PDF を書き出しました（100% で印刷）')}
 function exportPerPiece(){const b=pdfBytes({perPiece:true});if(!b){toast('パーツがありません');return}download(b,fname('pdf').replace(/\.pdf$/,'_parts.pdf'),'application/pdf')}
 function exportAI(ext){const b=pdfBytes();if(!b){toast('パーツがありません');return}download(b,fname(ext||'ai'),ext==='pdf'?'application/pdf':'application/postscript')}
 
@@ -166,7 +166,7 @@ function arcPts(x1,y1,rx,ry,phi,fa,fs,x2,y2){if(!rx||!ry)return[{x:x2,y:y2}];con
   const ang=(ux,uy,vx,vy)=>Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy);let t1=ang(1,0,(x1p-cxp)/rx,(y1p-cyp)/ry),dt=ang((x1p-cxp)/rx,(y1p-cyp)/ry,(-x1p-cxp)/rx,(-y1p-cyp)/ry);if(!fs&&dt>0)dt-=2*Math.PI;if(fs&&dt<0)dt+=2*Math.PI;
   const n=Math.max(4,Math.ceil(Math.abs(dt)/(Math.PI/16))),out=[];for(let k=1;k<=n;k++){const t=t1+dt*k/n;out.push({x:cx+rx*Math.cos(t)*c-ry*Math.sin(t)*s,y:cy+rx*Math.cos(t)*s+ry*Math.sin(t)*c})}return out}
 
-function fromSVG(text){const doc=new DOMParser().parseFromString(text,'image/svg+xml'),root=doc.documentElement;if(!root||root.nodeName.toLowerCase()!=='svg')throw'SVGとして読めませんでした';
+function fromSVG(text){const doc=new DOMParser().parseFromString(text,'image/svg+xml'),root=doc.documentElement;if(!root||root.nodeName.toLowerCase()!=='svg')throw'SVGとして読めません';
   /* 画面に置いて、変形（transform）をブラウザに計算させる */
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0;width:10px;height:10px;overflow:hidden;visibility:hidden';const svg=document.importNode(root,true);host.appendChild(svg);document.body.appendChild(host);
   try{const vb=(svg.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number),wA=svg.getAttribute('width')||'',um=/([a-z%]+)\s*$/.exec(wA),unit=um?um[1]:'px';
@@ -187,7 +187,7 @@ function fromSVG(text){const doc=new DOMParser().parseFromString(text,'image/svg
     return{paths,texts}}finally{host.remove()}}
 
 /* PDF・.ai（PDF互換）：ページの描画命令からパスを拾う */
-async function fromPDF(buf){const u8=new Uint8Array(buf),str=new TextDecoder('latin1').decode(u8);if(!/^%PDF/.test(str.slice(0,1024).replace(/^[^%]*/,''))&&!str.includes('%PDF'))throw'この .ai は PDF互換ではありません（イラストレーターで「PDF互換ファイルを作成」にチェックして保存するか、SVGで書き出してください）';
+async function fromPDF(buf){const u8=new Uint8Array(buf),str=new TextDecoder('latin1').decode(u8);if(!/^%PDF/.test(str.slice(0,1024).replace(/^[^%]*/,''))&&!str.includes('%PDF'))throw'この .ai は開けません。イラレで「PDF互換ファイルを作成」をオンにして保存するか、SVG で書き出してください';
   const off={};for(const m of str.matchAll(/(\d+)\s+0\s+obj\b/g))off[m[1]]=m.index+m[0].length;
   const objStr=n=>{const o=off[n];if(o==null)return'';const e=str.indexOf('endobj',o);return str.slice(o,e<0?undefined:e)};
   const streamOf=async n=>{const o=off[n];if(o==null)return'';const s=str.indexOf('stream',o);const dict=str.slice(o,s);let a=s+6;if(str[a]==='\r')a++;if(str[a]==='\n')a++;
@@ -195,7 +195,7 @@ async function fromPDF(buf){const u8=new Uint8Array(buf),str=new TextDecoder('la
     let e=len!=null?a+len:str.indexOf('endstream',a);let bytes=u8.slice(a,e);
     if(/FlateDecode/.test(dict)){const ds=new DecompressionStream('deflate');const out=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer().catch(()=>null);if(!out)return'';bytes=new Uint8Array(out)}
     else if(/\/Filter/.test(dict))return'';return new TextDecoder('latin1').decode(bytes)};
-  const pages=Object.keys(off).filter(n=>/\/Type\s*\/Page(?!s)/.test(objStr(n)));if(!pages.length)throw'ページが見つかりませんでした';
+  const pages=Object.keys(off).filter(n=>/\/Type\s*\/Page(?!s)/.test(objStr(n)));if(!pages.length)throw'ページが見つかりません';
   const pg=objStr(pages[0]),mb=(/\/MediaBox\s*\[([^\]]+)\]/.exec(pg)||/\/MediaBox\s*\[([^\]]+)\]/.exec(str)||[0,'0 0 595 842'])[1].trim().split(/\s+/).map(Number);
   let cn=[];const cm=/\/Contents\s*(\[([^\]]*)\]|(\d+)\s+0\s+R)/.exec(pg);if(cm){if(cm[3])cn=[cm[3]];else cn=[...cm[2].matchAll(/(\d+)\s+0\s+R/g)].map(x=>x[1])}
   let content='';for(const n of cn)content+=(await streamOf(n))+'\n';
@@ -230,7 +230,7 @@ function build({paths,texts}){const g=G();if(paths.some(p=>p.grp==='PATTERN')){p
   closed.sort((a,b)=>b.A-a.A);
   /* ほかのパーツの中にすっぽり入っている閉じたパス（ポケット位置など）は内部線にする */
   const top=[],inner=[];for(const c of closed){const host=top.find(t=>t.bb.x0<=c.bb.x0&&t.bb.y0<=c.bb.y0&&t.bb.x0+t.bb.w>=c.bb.x0+c.bb.w&&t.bb.y0+t.bb.h>=c.bb.y0+c.bb.h&&c.F.every((p,i)=>i%4||inside(t.F,p.x,p.y)));if(host)inner.push({c,host});else top.push(c)}
-  if(!top.length)throw'閉じたパス（パーツの輪郭）が見つかりませんでした';
+  if(!top.length)throw'パーツの輪郭が見つかりません';
   const out=[];
   for(const t of top){const b=t.bb;
     const pts=t.s.pts.map(p=>{const q=G().P(p.x-b.x0,p.y-b.y0);if(p.hi&&Math.hypot(p.hi.x,p.hi.y)>1e-4)q.hi={x:p.hi.x,y:p.hi.y};if(p.ho&&Math.hypot(p.ho.x,p.ho.y)>1e-4)q.ho={x:p.ho.x,y:p.ho.y};
@@ -301,7 +301,7 @@ function chainShapes(S,tol){const open=S.filter(s=>!s.closed),res=S.filter(s=>s.
   return res}
 const DXFU={1:['インチ',2.54],2:['フィート',30.48],4:['mm',.1],5:['cm',1],6:['m',100]};
 /* 単位（cm に何倍するか）を決めて、取り込み用の {paths,texts} にする */
-function dxfData(text){const D=parseDXF(text),{shapes,texts}=dxfShapes(D);if(!shapes.length)throw'DXF の中に線が見つかりませんでした';
+function dxfData(text){const D=parseDXF(text),{shapes,texts}=dxfShapes(D);if(!shapes.length)throw'DXF の中に線が見つかりません';
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of shapes)for(const p of s.pts){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}const ext=Math.max(x1-x0,y1-y0,1e-9);
   const S=chainShapes(shapes,ext*4e-4),lays=new Set(S.map(s=>s.layer.toUpperCase()));
   const aama=lays.has('1')&&[...D.ents].some(e=>e.t==='INSERT')||lays.has('1')&&lays.has('14');
@@ -320,15 +320,15 @@ function dxfData(text){const D=parseDXF(text),{shapes,texts}=dxfShapes(D);if(!sh
     const tx=texts.filter(t=>!/^(\d+|annotation.*|size.*|quantity.*|category.*|style.*)$/i.test(t.s)||t.named).map(t=>({x:t.x*k,y:-t.y*k,s:t.s,named:t.named}));
     /* 名前のついたテキスト（Piece Name:）を前に */tx.sort((a,b)=>(b.named?1:0)-(a.named?1:0));return{paths,texts:tx}};
   return{conv,guess,ext,aama,count:S.filter(s=>s.closed).length}}
-function dxfDlg(text){return new Promise(res=>{let R;try{R=dxfData(text)}catch(e){X().toast('DXF を読めませんでした：'+(e.message||e));res(null);return}
+function dxfDlg(text){return new Promise(res=>{let R;try{R=dxfData(text)}catch(e){X().toast('DXF を読めません：'+(e.message||e));res(null);return}
   const d=document.createElement('div');d.className='uvdlg';const opts=Object.entries(DXFU).map(([k,[n,f]])=>`<option value="${k}"${+k===R.guess?' selected':''}>${n}（全体 ${(R.ext*f).toFixed(1)} cm）</option>`).join('');
-  d.innerHTML=`<div class="uv-in" style="width:360px"><div class="rdh"><b>DXF を読み込む</b><button class="btn" data-d="x">×</button></div><p class="note">${R.aama?'AAMA / ASTM 形式の型紙です。':''}閉じた輪郭 ${R.count} 個。ファイルの単位を確かめてください（全体の大きさが合っていれば正解です）。</p>
+  d.innerHTML=`<div class="uv-in" style="width:360px"><div class="rdh"><b>DXF を読み込む</b><button class="btn" data-d="x">×</button></div><p class="note">${R.aama?'AAMA / ASTM 形式の型紙です。':''}閉じた輪郭 ${R.count} 個。大きさが違うときは単位を確認してください。</p>
     <div class="row" style="display:grid;grid-template-columns:70px 1fr;gap:6px;align-items:center;margin:8px 0"><label>単位</label><select data-d="u">${opts}</select></div><div class="btns" style="display:flex;justify-content:flex-end;gap:6px"><button class="btn" data-d="x">やめる</button><button class="btn primary" data-d="ok">読み込む</button></div></div>`;
   document.body.appendChild(d);d.addEventListener('click',e=>{const a=e.target.dataset.d;if(a==='x'){d.remove();res(null)}else if(a==='ok'){const u=+d.querySelector('select').value;d.remove();res(R.conv(DXFU[u][1]))}})})}
 async function importFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();let data;
-  if(ext==='ai'||ext==='pdf'){const t=new TextDecoder('latin1').decode(new Uint8Array(await file.arrayBuffer()));const j=projectFrom(t);if(j&&X().app.openText){if(X().app.openText(j,file.name))X().toast('イラレ形式（.ai）の型紙を開きました（縫い合わせ・配置もそのまま）');return}}
+  if(ext==='ai'||ext==='pdf'){const t=new TextDecoder('latin1').decode(new Uint8Array(await file.arrayBuffer()));const j=projectFrom(t);if(j&&X().app.openText){if(X().app.openText(j,file.name))X().toast('.ai を開きました（縫い合わせ・配置もそのまま）');return}}
   try{if(ext==='dxf'){data=await dxfDlg(await file.text());if(!data)return 0}else if(ext==='svg'||file.type==='image/svg+xml')data=fromSVG(await file.text());else if(ext==='ai'||ext==='pdf'){const buf=await file.arrayBuffer(),head=new TextDecoder('latin1').decode(new Uint8Array(buf).slice(0,2048));
-      if(!head.includes('%PDF')&&head.includes('%!PS'))throw'古い形式の .ai です。イラストレーターで「PDF互換ファイルを作成」にチェックして保存し直すか、SVGで書き出してください';data=await fromPDF(buf)}
+      if(!head.includes('%PDF')&&head.includes('%!PS'))throw'古い .ai です。イラレで「PDF互換ファイルを作成」をオンにして保存し直すか、SVG で書き出してください';data=await fromPDF(buf)}
     else throw'SVG・.ai・PDF・DXF を選んでください';
     const ps=build(data),app=X().app;
     /* 今の型紙の右側に並べる */let ox=0;for(const P of app.st.pieces){const b=G().bbox(G().flat(P.pts));ox=Math.max(ox,b.x0+b.w+P.ox)}const minx=Math.min(...ps.map(p=>p.ox)),miny=Math.min(...ps.map(p=>p.oy)),shift=app.st.pieces.length?ox+8-minx:-minx;
@@ -337,8 +337,8 @@ async function importFile(file){const ext=(file.name.split('.').pop()||'').toLow
       app.select({type:'piece',p:ids[0],multi:ids.slice(1)});return true});
     if(app.autoArrange)app.autoArrange();
     PS.E&&PS.E.fit&&(PS.E.fit(),PS.E.render());
-    toast(`${ps.length} 枚のパーツを読み込みました。縫製ツール（N）で縫い合わせると3Dで着せられます`);return ps.length}
-  catch(e){toast('読み込めませんでした：'+(e&&e.message||e));console.error(e);return 0}}
+    toast(`${ps.length} 枚のパーツを読み込みました。縫製ツール（N）で縫うと3Dで着せられます`);return ps.length}
+  catch(e){toast('読み込めません：'+(e&&e.message||e));console.error(e);return 0}}
 function pickFile(){const i=document.createElement('input');i.type='file';i.accept='.svg,.ai,.pdf,.dxf,image/svg+xml,application/pdf';i.onchange=()=>{if(i.files[0])importFile(i.files[0])};i.click()}
 /* 2Dの画面にファイルを落としても読み込む */
 addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.items||[]].some(x=>x.kind==='file'))e.preventDefault()});
@@ -376,25 +376,25 @@ function applyLinked(ps){const app=X().app,g=G();const byId=new Map(app.st.piece
   return{upd,add}}
 const LK={h:null,last:0,sig:'',busy:false,timer:null};
 const geomSig=()=>{const st=X().app.st;return JSON.stringify((st.pieces||[]).map(P=>[P.id,P.name,P.ox,P.oy,P.pts.map(p=>[p.x,p.y,p.hi,p.ho]),P.lines,P.sa,P.saE,P.notches,P.grain,P.hidden]))};
-async function writeLink(){if(!LK.h)return;const svg=linkSVG();if(!svg)return;LK.busy=true;try{const w=await LK.h.createWritable();await w.write(svg);await w.close();const f=await LK.h.getFile();LK.last=f.lastModified;LK.sig=geomSig();LK.text=svg}catch(e){toast('連携ファイルに書き込めませんでした：'+(e.message||e));stopLink()}finally{LK.busy=false}}
+async function writeLink(){if(!LK.h)return;const svg=linkSVG();if(!svg)return;LK.busy=true;try{const w=await LK.h.createWritable();await w.write(svg);await w.close();const f=await LK.h.getFile();LK.last=f.lastModified;LK.sig=geomSig();LK.text=svg}catch(e){toast('連携ファイルに書き込めません：'+(e.message||e));stopLink()}finally{LK.busy=false}}
 async function pollLink(){if(!LK.h||LK.busy)return;try{const f=await LK.h.getFile();
-    if(f.lastModified>LK.last+1){/* イラストレーターで保存された */LK.busy=true;const text=await f.text();LK.last=f.lastModified;if(text!==LK.text){const data=/\.svg$/i.test(f.name)?fromSVG(text):await fromPDF(await f.arrayBuffer());const r=applyLinked(build(data));LK.sig=geomSig();LK.text=text;toast(`イラストレーターの変更を反映しました（更新 ${r.upd}・追加 ${r.add}）`)}LK.busy=false;return}
+    if(f.lastModified>LK.last+1){/* イラストレーターで保存された */LK.busy=true;const text=await f.text();LK.last=f.lastModified;if(text!==LK.text){const data=/\.svg$/i.test(f.name)?fromSVG(text):await fromPDF(await f.arrayBuffer());const r=applyLinked(build(data));LK.sig=geomSig();LK.text=text;toast(`イラレの変更を反映しました（更新 ${r.upd}・追加 ${r.add}）`)}LK.busy=false;return}
     if(geomSig()!==LK.sig)await writeLink();/* アプリ側で編集した → 連携ファイルを更新 */}
   catch(e){LK.busy=false;console.error(e)}}
-async function startLink(){if(!window.showSaveFilePicker){toast('この環境ではファイル連携が使えません（Chrome系のブラウザかデスクトップ版で使えます）');return}
+async function startLink(){if(!window.showSaveFilePicker){toast('ファイル連携は Chrome かアプリ版で使えます');return}
   try{LK.h=await showSaveFilePicker({suggestedName:fname('svg').replace(/\.svg$/,'_illustrator.svg'),types:[{description:'SVG（イラストレーター連携）',accept:{'image/svg+xml':['.svg']}}]})}catch(e){return}
-  await writeLink();clearInterval(LK.timer);LK.timer=setInterval(pollLink,1500);linkUI();toast('連携を始めました。このファイルをイラストレーターで開いて編集・保存すると、自動で反映されます')}
-async function openLink(){if(!window.showOpenFilePicker){toast('この環境ではファイル連携が使えません');return}
+  await writeLink();clearInterval(LK.timer);LK.timer=setInterval(pollLink,1500);linkUI();toast('連携しました。イラレで保存すると自動で反映します')}
+async function openLink(){if(!window.showOpenFilePicker){toast('ファイル連携は使えません');return}
   try{[LK.h]=await showOpenFilePicker({types:[{description:'SVG・.ai',accept:{'image/svg+xml':['.svg'],'application/postscript':['.ai'],'application/pdf':['.pdf']}}]})}catch(e){return}
   const f=await LK.h.getFile();LK.last=f.lastModified;const data=/\.svg$/i.test(f.name)?fromSVG(await f.text()):await fromPDF(await f.arrayBuffer());LK.text=/\.svg$/i.test(f.name)?await f.text():'';
   const ps=build(data);if(ps.some(q=>q.rid))applyLinked(ps);else await importFile(f);LK.sig=geomSig();
-  if(!/\.svg$/i.test(f.name)){toast('.ai は読み込みのみ連携します（アプリ側の変更は書き込みません）');LK.ro=true}else LK.ro=false;
-  clearInterval(LK.timer);LK.timer=setInterval(()=>LK.ro?pollRO():pollLink(),1500);linkUI();toast('連携を始めました。イラストレーターで保存するたびに反映されます')}
-async function pollRO(){if(!LK.h||LK.busy)return;const f=await LK.h.getFile();if(f.lastModified>LK.last+1){LK.busy=true;LK.last=f.lastModified;try{const r=applyLinked(build(await fromPDF(await f.arrayBuffer())));toast(`イラストレーターの変更を反映しました（更新 ${r.upd}・追加 ${r.add}）`)}catch(e){toast(String(e))}LK.busy=false}}
+  if(!/\.svg$/i.test(f.name)){toast('.ai は読み込みだけ連携します（アプリの変更は書き込みません）');LK.ro=true}else LK.ro=false;
+  clearInterval(LK.timer);LK.timer=setInterval(()=>LK.ro?pollRO():pollLink(),1500);linkUI();toast('連携しました。イラレで保存すると反映します')}
+async function pollRO(){if(!LK.h||LK.busy)return;const f=await LK.h.getFile();if(f.lastModified>LK.last+1){LK.busy=true;LK.last=f.lastModified;try{const r=applyLinked(build(await fromPDF(await f.arrayBuffer())));toast(`イラレの変更を反映しました（更新 ${r.upd}・追加 ${r.add}）`)}catch(e){toast(String(e))}LK.busy=false}}
 function stopLink(){clearInterval(LK.timer);LK.h=null;linkUI();toast('連携を止めました')}
 function linkUI(){const b=document.getElementById('aiLink');if(b){b.classList.toggle('on',!!LK.h);b.textContent=LK.h?'イラレ ●':'イラレ';b.title=LK.h?`連携中：${LK.h.name}（クリックで止める）`:'イラストレーターと自動で連携する'}}
 function linkMenu(btn){if(LK.h){stopLink();return}document.querySelectorAll('.ctx').forEach(m=>m.remove());const m=document.createElement('div');m.className='ctx';
-  m.innerHTML=`<div class="ch">イラストレーターと連携</div><button data-k="new">今の型紙から連携ファイルを作る…</button><button data-k="open">イラレのファイルと連携する…（SVG・.ai）</button><hr><button data-k="imp">イラレのファイルを読み込む…</button><button data-k="ai">.ai で保存（PDF互換）</button><button data-k="svg">SVG で保存（レイヤー付き）</button>`;
+  m.innerHTML=`<div class="ch">イラストレーターと連携</div><button data-k="new">今の型紙から連携ファイルを作る…</button><button data-k="open">イラレと連携…（SVG・.ai）</button><hr><button data-k="imp">イラレのファイルを読み込む…</button><button data-k="ai">.ai で保存（PDF互換）</button><button data-k="svg">SVG で保存（レイヤー付き）</button>`;
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-6,r.left)+'px';m.style.top=r.bottom+4+'px';
   const off=e=>{if(!m.contains(e.target)&&e.target!==btn){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
   m.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;m.remove();({new:startLink,open:openLink,imp:pickFile,ai:()=>exportAI('ai'),svg:svgLayered})[b.dataset.k]()}}

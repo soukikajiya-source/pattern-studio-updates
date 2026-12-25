@@ -156,9 +156,9 @@ const dxfOut=(L,o)=>{for(const m of L){if(m.s!=null)o.text(m,m.h,m.s);else if(m.
 /* ---------- ツール ---------- */
 let D=null,hov=null;
 const TOOLS=new Set(['mkl','grainT','mke']);
-const HINT={mkl:'製図線：線の種類を右のパネルで選んで、パーツの上をドラッグ（Shiftで45°）。クリックだけなら、その位置でパーツの端から端まで引きます。BP などの点はクリック',
-  grainT:'地の目：パーツの上を、布目を通したい向きにドラッグ（Shiftで45°きざみ＝バイアス）。記号が付き、3Dの布の伸び方も変わります',
-  mke:'いせ・わ：種類を右のパネルで選んで、辺をクリック（もう一度クリックで外す）。記号が付き、3Dの布も縮む・伸びる'};
+const HINT={mkl:'製図線：右のパネルで種類を選び、パーツをドラッグ（Shiftで45°）。クリックなら端から端まで引きます。BP などはクリック',
+  grainT:'地の目：布目の向きにドラッグ（Shiftで45°きざみ）。3Dの布の伸び方も変わります',
+  mke:'いせ・わ：右のパネルで種類を選び、辺をクリック（もう一度で外す）。3Dの布も縮む・伸びる'};
 const locP=(P,q)=>({x:q.x-P.ox,y:q.y-P.oy}),r3=p=>({x:+p.x.toFixed(3),y:+p.y.toFixed(3)});
 const target=q=>{const P=I().pieceAt(q);if(P&&P.kind!=='line'&&!P.open)return P;const s=PS.draft.findSeg(q,{noLine:true});return s&&s.P.kind!=='line'&&!s.P.open?s.P:null};
 /* 点 p を通る縦／横の線を、パーツの端から端まで */
@@ -174,7 +174,7 @@ function down2(e,q,h,tool){if(!TOOLS.has(tool))return false;const app=A();
     app.apply(()=>{if(k==='wa'){P.foldE=P.foldE||{};if(P.foldE[id]){delete P.foldE[id];on=false}else P.foldE[id]=true;if(!Object.keys(P.foldE).length)delete P.foldE}
       else{P.ez=P.ez||{};if(P.ez[id]&&P.ez[id].k===k){delete P.ez[id];on=false}else{P.ez[id]={k};if(EDGES[k].r)P.ez[id].r=Math.max(1,Math.min(30,+(opt().mkEz??EDGES[k].r)))}if(!Object.keys(P.ez).length)delete P.ez}
       app.select({type:'edge',p:P.id,i:s.i});return true});
-    app.hint(on?`「${EDGES[k].n}」を入れました${k==='wa'?'・半身のパーツは右のパネルの「全身に開く」で3Dに着せられます':''}`:`「${EDGES[k].n}」を外しました`);return true}
+    app.hint(on?`「${EDGES[k].n}」を入れました${k==='wa'?'・半身は右のパネルの「全身に開く」で3Dに着せられます':''}`:`「${EDGES[k].n}」を外しました`);return true}
   const P=target(q);if(!P){app.hint(HINT[tool]);return true}
   const a=snapQ(q,e);D={P,tool,a,b:a,q0:q};return true}
 function move(e,q){const t=A().tool;if(D){if(D.tool!==t)D=null;else{D.b=ortho(D.a,e.shiftKey?q:snapQ(q,e),e);I().render();return true}}
@@ -182,9 +182,9 @@ function move(e,q){const t=A().tool;if(D){if(D.tool!==t)D=null;else{D.b=ortho(D.
 function up(){if(!D)return false;const app=A(),{P,tool,a,b}=D;D=null;const la=locP(P,a),lb=locP(P,b),far=G.dist(a,b)>Math.max(.3,5*I().px());
   if(!app.st.pieces.includes(P))return true;
   if(tool==='grainT'){if(!far){app.hint(HINT.grainT);I().render();return true}app.apply(()=>{setGrain(P,la,lb);app.select({type:'piece',p:P.id});return true});app.hint(`「${P.name}」の地の目を入れました（${P.grain}°${P.nap?'・'+GRAINS[P.nap].slice(4):''}）`);return true}
-  const k=lineK(),K=LINES[k];let p=[la,lb];if(K.pt)p=[{x:la.x-.5,y:la.y},{x:la.x+.5,y:la.y}];else if(!far){p=through(P,la,K.ax);if(!p){app.hint('パーツの内側をクリックするか、ドラッグで線を引いてください');I().render();return true}}
+  const k=lineK(),K=LINES[k];let p=[la,lb];if(K.pt)p=[{x:la.x-.5,y:la.y},{x:la.x+.5,y:la.y}];else if(!far){p=through(P,la,K.ax);if(!p){app.hint('パーツの内側をクリックかドラッグしてください');I().render();return true}}
   app.apply(()=>{const L=newLine(P,k,p[0],p[1]);app.select({type:'line',p:P.id,l:L.id});return true});
-  app.hint(`${K.n}を入れました${k==='open'?'・右のパネルの「前を開く」で、この線で左右に切り分けて3Dでも開きます':k==='cf'||k==='cb'?'・3Dではこの線を体の中心に合わせます':''}`);return true}
+  app.hint(`${K.n}を入れました${k==='open'?'・右のパネルの「前を開く」で、3Dでも開きます':k==='cf'||k==='cb'?'・3Dではこの線を体の中心に合わせます':''}`);return true}
 function key(e){if(e.key==='Escape'&&D){D=null;I().render();return true}return false}
 function overlay(c){const t=A().tool;let s='';if(D&&t==='grainT'){const k=grainK(),r=k==='gyaku';for(const L of grainPts(r?D.b:D.a,r?D.a:D.b,k,9*c.u))s+=`<polyline class="prev" points="${L.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke-width="${c.sw(1)}"/>`}
   if(D&&t==='mkl'&&!LINES[lineK()].pt)s+=`<line class="prev" x1="${D.a.x}" y1="${D.a.y}" x2="${D.b.x}" y2="${D.b.y}" stroke-width="${c.sw(1.8)}"/>`;

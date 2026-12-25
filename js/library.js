@@ -37,7 +37,7 @@ async function render(){const box=$('#libdlg');if(!box)return;const items=await 
       <label class="lck" title="まとめて開く服として選ぶ"><input type="checkbox"${view.sel.has(it.id)?' checked':''} data-act="pick"></label>
       <div class="lth">${it.thumb?`<img src="${it.thumb}" alt="">`:'<span>画像なし</span>'}</div>
       <div class="lnm" title="${esc(it.name)}">${esc(it.name)}</div><div class="lmeta">${esc(it.folder)}・${fmt(it.date)}・パーツ${it.n||'?'}${it.ver?`・v${it.ver}${it.parentName?`（元：${esc(it.parentName)}）`:''}`:''}</div>${(it.tags||[]).length?`<div class="ltags">${it.tags.map(t=>`<button type="button" class="ltag" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
-      <div class="lbt"><button class="btn" data-act="open" title="今の服と入れ替えて開く">開く</button><button class="btn" data-act="add" title="今の服はそのままで、この服を追加して重ね着">重ね着に追加</button><button class="btn" data-act="more" title="名前・フォルダ・上書き・削除">…</button></div></div>`).join(''):`<p class="lempty">${view.folder==='*'?'まだ保存した服はありません。上の「今の服を保存」で保存できます。':'このフォルダにはまだ服がありません。'}</p>`;
+      <div class="lbt"><button class="btn" data-act="open" title="今の服と入れ替えて開く">開く</button><button class="btn" data-act="add" title="今の服はそのままで、この服を追加して重ね着">重ね着に追加</button><button class="btn" data-act="more" title="名前・フォルダ・上書き・削除">…</button></div></div>`).join(''):`<p class="lempty">${view.folder==='*'?'まだありません。上の「今の服を保存」で保存できます。':'このフォルダにはまだ服がありません。'}</p>`;
   const n=view.sel.size;$('#libMulti').hidden=!n;$('#libMulti').querySelector('b').textContent=n}
 
 /* タグ：ドキュメント情報のタグ・シーズン・カテゴリ・素材・ブランド（検索とフィルタに使う） */
@@ -51,7 +51,7 @@ async function openItems(ids,mode){const its=[];for(const id of ids){const it=aw
   const parts=its.map(it=>JSON.parse(it.data));A.combine(parts,mode,its.map(i=>i.name),its[0].body);close()}
 
 function more(it,anchor){const m=document.createElement('div');m.className='lmenu';const fs=folders.get();
-  m.innerHTML=`<button data-m="rename">名前を変える</button><button data-m="over" title="今の服でこの保存を上書き">今の服で上書き保存</button><button data-m="ver" title="この服は残したまま、今の服を次の版として保存（版の枝）">今の服を新しい版として保存</button><div class="lmh">フォルダを移動</div>${fs.filter(f=>f!==it.folder).map(f=>`<button data-m="mv" data-f="${esc(f)}">→ ${esc(f)}</button>`).join('')||'<div class="lmh">（ほかのフォルダがありません）</div>'}<button data-m="file">ファイルに書き出す</button><button data-m="del" class="danger">削除</button>`;
+  m.innerHTML=`<button data-m="rename">名前を変える</button><button data-m="over" title="今の服でこの保存を上書き">今の服で上書き保存</button><button data-m="ver" title="この服を残して、次の版として保存">今の服を新しい版として保存</button><div class="lmh">フォルダを移動</div>${fs.filter(f=>f!==it.folder).map(f=>`<button data-m="mv" data-f="${esc(f)}">→ ${esc(f)}</button>`).join('')||'<div class="lmh">（ほかのフォルダがありません）</div>'}<button data-m="file">ファイルに書き出す</button><button data-m="del" class="danger">削除</button>`;
   document.body.appendChild(m);const r=anchor.getBoundingClientRect();m.style.left=Math.min(innerWidth-200,r.left)+'px';m.style.top=Math.min(innerHeight-m.offsetHeight-8,r.bottom+4)+'px';
   const off=e=>{if(!m.contains(e.target)){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
   m.onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;m.remove();document.removeEventListener('pointerdown',off,true);const k=b.dataset.m;
@@ -73,8 +73,8 @@ function open(){if($('#libdlg'))return;const d=document.createElement('div');d.i
   d.innerHTML=`<div class="libbox"><div class="lib-head"><h2>服のライブラリ</h2>
     <form class="lib-save" id="libSaveF"><input id="libName" class="nu2" placeholder="名前（例：白シャツ）" maxlength="60"><select id="libFolder" aria-label="保存するフォルダ"></select><button class="btn primary">今の服を保存</button></form>
     <input id="libQ" class="nu2" placeholder="名前で探す" aria-label="名前で探す"><button class="btn" id="libClose" title="閉じる（Esc）">閉じる</button></div>
-    <div class="lib-body"><nav class="lib-side" aria-label="フォルダ"></nav><div class="lib-main"><div class="lib-multi" id="libMulti" hidden><b>0</b> 着を選択中：<button class="btn primary" data-act="openSel" title="選んだ服を1つの画面にまとめて開く（今の服と入れ替え）">まとめて開く</button><button class="btn" data-act="addSel" title="今の服に選んだ服を追加">今の服に追加</button><button class="btn" data-act="zipSel" title="選んだ服を ZIP にまとめて書き出す（.pspattern・サムネイル・一覧 CSV）">まとめて書き出し（ZIP）</button><button class="btn" data-act="clearSel">選択をやめる</button></div>
-    <p class="lib-tip">「重ね着に追加」は今の服を残したまま追加します。チェックを入れると、別々のフォルダの服を何着でもまとめて開けます（シャツ＋パンツなど）。</p><div class="lib-grid"></div></div></div></div>`;
+    <div class="lib-body"><nav class="lib-side" aria-label="フォルダ"></nav><div class="lib-main"><div class="lib-multi" id="libMulti" hidden><b>0</b> 着を選択中：<button class="btn primary" data-act="openSel" title="選んだ服をまとめて開く（今の服と入れ替え）">まとめて開く</button><button class="btn" data-act="addSel" title="今の服に選んだ服を追加">今の服に追加</button><button class="btn" data-act="zipSel" title="選んだ服を ZIP で書き出す（.pspattern・画像・CSV）">まとめて書き出し（ZIP）</button><button class="btn" data-act="clearSel">選択をやめる</button></div>
+    <p class="lib-tip">「重ね着に追加」は今の服を残して追加します。複数選ぶと、まとめて開けます（シャツ＋パンツなど）。</p><div class="lib-grid"></div></div></div></div>`;
   document.body.appendChild(d);$('#libName').placeholder=`名前（例：${A.defaultName()}）`;
   $('#libClose').onclick=close;d.addEventListener('pointerdown',e=>{if(e.target===d&&!d.classList.contains('libwin'))close()});
   $('#libSaveF').onsubmit=e=>{e.preventDefault();saveCurrent()};
@@ -92,7 +92,7 @@ function open(){if($('#libdlg'))return;const d=document.createElement('div');d.i
   winMode(d);
   render();setTimeout(()=>$('#libName').focus(),50)}
 function winMode(d){const ap=window.__ps&&window.__ps.app,st=window.__ps&&window.__ps.store;const on=!(ap&&ap.opt&&ap.opt.libModal);const box=d.querySelector('.libbox'),hd=d.querySelector('.lib-head');
-  const tb=document.createElement('span');tb.className='libwbtn';tb.innerHTML=`<button class="btn" type="button" data-lw="dock" title="画面の左にドッキング（マーベラスのライブラリと同じ位置）">左にドッキング</button><button class="btn" type="button" data-lw="mode" title="別ウィンドウ（作業しながら使う）／画面いっぱいの表示を切り替え">${on?'大きく表示':'別ウィンドウで表示'}</button>`;hd.insertBefore(tb,$('#libClose'));
+  const tb=document.createElement('span');tb.className='libwbtn';tb.innerHTML=`<button class="btn" type="button" data-lw="dock" title="画面の左に固定">左にドッキング</button><button class="btn" type="button" data-lw="mode" title="別ウィンドウ／全画面を切り替え">${on?'大きく表示':'別ウィンドウで表示'}</button>`;hd.insertBefore(tb,$('#libClose'));
   tb.onclick=e=>{const b=e.target.closest('[data-lw]');if(!b)return;if(b.dataset.lw==='mode'){ap.opt.libModal=on;st.set('opt',ap.opt);close();open();return}const P={x:0,y:Math.max(40,(document.querySelector('#topbar,header')||{offsetHeight:40}).offsetHeight||40),w:Math.min(420,innerWidth*.4),h:innerHeight-60};if(!on){ap.opt.libModal=false;st.set('opt',ap.opt);st.set('libPos',P);close();open();return}st.set('libPos',P);place(P)};
   if(!on)return;d.classList.add('libwin');const P0=st.get('libPos',null)||{x:Math.max(10,innerWidth-760),y:70,w:Math.min(720,innerWidth-20),h:Math.min(620,innerHeight-90)};
   const place=P=>{P.w=Math.max(320,Math.min(innerWidth,P.w));P.h=Math.max(260,Math.min(innerHeight,P.h));P.x=Math.max(0,Math.min(innerWidth-80,P.x));P.y=Math.max(0,Math.min(innerHeight-40,P.y));Object.assign(box.style,{left:P.x+'px',top:P.y+'px',width:P.w+'px',height:P.h+'px'})};place(P0);

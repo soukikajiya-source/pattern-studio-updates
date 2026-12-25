@@ -25,7 +25,7 @@ const disp=c=>c?c.replace(/Space$/,'Space'):'';
 
 /* ---- メニュー以外の操作（キーでしか呼べないもの） ---- */
 const XTRA=[
- ['x:space','シミュレーション再生／停止（2Dでは押したままドラッグで画面の移動）','Space'],
+ ['x:space','シミュレーション再生／停止（2Dでは押しながらドラッグで画面移動）','Space'],
  ['x:fit','全体を表示（2D）','F'],
  ['x:cmdline','コマンドラインに入力','/'],
  ['x:guideMk','ガイドを作成','⌘5'],['x:guideRel','ガイドを解除','⌥⌘5'],
@@ -72,7 +72,7 @@ const setKey=(id,c)=>{const a=app();if(!a)return;const x=all().find(y=>y.id===id
   if(c===x.def)delete k[id];else k[id]=c;
   for(const y of moved)if(y.def===''&&k[y.id]==='')delete k[y.id];
   save();if(moved.length)ps().toast(`「${disp(c)}」を「${moved.map(y=>y.label).join('」「')}」から外して、「${x.label}」に割り当てました`)};
-const save=()=>{const a=app();ps().store.set('opt',a.opt);ps().store.set('keys',a.opt.keys||{});/* 保存できたか読み直して確かめる */try{const chk=JSON.parse(localStorage.getItem('ps2.opt')||'{}');if(JSON.stringify(chk.keys||{})!==JSON.stringify(a.opt.keys||{}))ps().toast('ショートカットを保存できませんでした');else ps().toast('ショートカットを保存しました')}catch(e){}rebuild();a.keysChanged&&a.keysChanged();draw()};
+const save=()=>{const a=app();ps().store.set('opt',a.opt);ps().store.set('keys',a.opt.keys||{});/* 保存できたか読み直して確かめる */try{const chk=JSON.parse(localStorage.getItem('ps2.opt')||'{}');if(JSON.stringify(chk.keys||{})!==JSON.stringify(a.opt.keys||{}))ps().toast('ショートカットを保存できません');else ps().toast('ショートカットを保存しました')}catch(e){}rebuild();a.keysChanged&&a.keysChanged();draw()};
 addEventListener('keydown',e=>{
   if(REC){if(!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();
     if(isModKey(e)){REC.btn.textContent=(comboOf(e).replace(/[^⌃⌥⇧⌘]/g,'')||'')+'…';return}
@@ -104,7 +104,7 @@ function draw(){if(!box||!box.isConnected)return;if(!MAP)rebuild();const L=all()
   const n=Object.keys(K()).length;
   box.querySelector('.klist').innerHTML=G.length?G.map(([g,xs])=>`<details data-kg="${esc(g)}"${nq||open.has(g)?' open':''}><summary>${esc(g)} <small>${xs.length}</small></summary>${xs.map(row).join('')}</details>`).join(''):'<p class="note">見つかりません</p>';
   const r=box.querySelector('[data-kresetall]');if(r)r.disabled=!n;const cn=box.querySelector('.kcount');if(cn)cn.textContent=n?`変更したキー：${n}個`:''}
-const html=()=>`<div class="kset"><h3>キーボードショートカット</h3><p class="note">キーのボタンを押してから、割り当てたいキーを押します（⇧ ⌘ ⌥ ⌃ との組み合わせもOK）。Esc でやめる・× か delete でキーなし・↺ で初期のキーに戻す。ほかで使っているキーを割り当てると、そちらからは外れます（2Dツールと3Dツールは別の画面なので同じキーを使えます）。⌘Q・⌘W などブラウザが使うキーは割り当てられないことがあります。</p><div class="ktop"><input type="search" class="kfind" placeholder="探す（例：ペン、縫製、⌘J）" spellcheck="false"><span class="kcount note"></span></div><div class="klist"></div><div class="btns"><button type="button" class="btn" data-kresetall>すべて初期設定に戻す</button></div></div>`;
+const html=()=>`<div class="kset"><h3>キーボードショートカット</h3><p class="note">ボタンを押してから、使いたいキーを押します。Esc でやめる・× か delete でキーなし・↺ で初期に戻す。ほかで使っているキーは、そちらから外れます（2Dと3Dは同じキーを使えます）。⌘Q・⌘W などは使えないことがあります。</p><div class="ktop"><input type="search" class="kfind" placeholder="探す（例：ペン、縫製、⌘J）" spellcheck="false"><span class="kcount note"></span></div><div class="klist"></div><div class="btns"><button type="button" class="btn" data-kresetall>すべて初期設定に戻す</button></div></div>`;
 const mount=el=>{box=el;if(!box)return;ALL=null;rebuild();
   const f=box.querySelector('.kfind');f.value=q;f.addEventListener('input',()=>{q=f.value;draw()});
   box.addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details[data-kg]');if(d&&!q.trim())d.open?open.add(d.dataset.kg):open.delete(d.dataset.kg)},true);

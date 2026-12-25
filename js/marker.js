@@ -292,7 +292,7 @@ async function auto(mode,all){
     const len=lenOf(G.items,R.pl);if(mode==='more'&&ok){had=true;if(len>now.len-.05)continue;gain+=now.len-len}Object.assign(res,R.pl)}
   V.job=null;if(!active()||A().docId!==docId)return;
   if(Object.keys(res).length)save(m=>{Object.assign(m.pl,res);V.sel=null});else if(V.snap)save();
-  if(mode==='more')V.msg=gain>.05?`${cm(gain)} cm 短くなりました`:had?'これより短い並びは見つかりませんでした。今の並びのままです':'並べ直しました';draw()}
+  if(mode==='more')V.msg=gain>.05?`${cm(gain)} cm 短くなりました`:had?'これより短い並びはありません。今のままです':'並べ直しました';draw()}
 function progress(){const b=$('#mkBar');if(b)b.style.width=Math.round(V.prog*100)+'%';const t=$('#mkBest');if(t&&V.best)t.textContent=`計算中… いま ${mt(V.best)} m`}
 
 /* ---- 画面 ---- */
@@ -313,9 +313,9 @@ function sideHTML(){const st=A().st,M=st.marker,GR=st.grading,L=usable(st),off=M
   <div class="mkr"><label for="mkG">パーツの間</label><span><input id="mkG" type="number" min="0" max="5" step=".1" value="${M.gap}" data-n="gap"> cm</span></div>
   <div class="mkr"><label for="mkQ">着数</label><span><input id="mkQ" type="number" min="1" max="30" step="1" value="${M.qty||1}" data-n="qty"> 着</span></div>
   <div class="mkr"><label for="mkF">布の置き方</label><select id="mkF" data-f><option value="">広げて裁つ</option><option value="1"${M.fold?' selected':''}>二つ折り（わで裁つ）</option></select></div>
-  ${ck('oneway','上下の向きをそろえる',M.oneway,'毛並みや一方向の柄がある布。180° の入れ替えを使いません')}${ck('rot90','90° 回転も使う（地の目が横になる）',M.rot90,'地の目を横にしてもよい布だけ')}
+  ${ck('oneway','上下の向きをそろえる',M.oneway,'毛並みや一方向の柄の布。180° 回転を使いません')}${ck('rot90','90° 回転も使う（地の目が横になる）',M.rot90,'地の目を横にしてもよい布だけ')}
   ${GR?`<h3>サイズ</h3>${GR.sizes.map(z=>`<label class="mkc"><input type="checkbox" data-z="${esc(z)}"${(M.sizes&&M.sizes.length?M.sizes:[GR.active]).includes(z)?' checked':''}>${esc(z)}</label>`).join('')}`:''}
-  <h3>パーツ</h3>${L.map(P=>{const c=String(P.cutN??(P.link?'2':'1')),pr=partner(st,P),sel=V.sel&&V.sel.split('~')[0]===P.id;return`<div class="mkp${sel?' on':''}"><input type="checkbox" data-pc="${esc(P.id)}" aria-label="${esc(P.name)}を並べる"${off[P.id]||c==='0'?'':' checked'}${c==='0'?' disabled':''}><i style="background:${esc(P.color||'#789')}"></i><button data-go="${esc(P.id)}" title="${esc(P.name)}">${esc(P.name)}${foldLine(P)?' <small>わ</small>':''}</button>${pr&&c==='2'?'<small title="左右の両方が型紙に描いてあるので、1枚ずつ並べます">左右1組</small>':`<select data-cut="${esc(P.id)}" aria-label="${esc(P.name)}の裁断枚数">${CUTS.map(([v,l])=>`<option value="${v}"${v===c?' selected':''}>${l}</option>`).join('')}</select>`}</div>`}).join('')}`}
+  <h3>パーツ</h3>${L.map(P=>{const c=String(P.cutN??(P.link?'2':'1')),pr=partner(st,P),sel=V.sel&&V.sel.split('~')[0]===P.id;return`<div class="mkp${sel?' on':''}"><input type="checkbox" data-pc="${esc(P.id)}" aria-label="${esc(P.name)}を並べる"${off[P.id]||c==='0'?'':' checked'}${c==='0'?' disabled':''}><i style="background:${esc(P.color||'#789')}"></i><button data-go="${esc(P.id)}" title="${esc(P.name)}">${esc(P.name)}${foldLine(P)?' <small>わ</small>':''}</button>${pr&&c==='2'?'<small title="左右とも型紙にあるので、1枚ずつ並べます">左右1組</small>':`<select data-cut="${esc(P.id)}" aria-label="${esc(P.name)}の裁断枚数">${CUTS.map(([v,l])=>`<option value="${v}"${v===c?' selected':''}>${l}</option>`).join('')}</select>`}</div>`}).join('')}`}
 function drawTop(){const el=$('#mkTop');if(!el)return;const M=A().st.marker,J=V.J=judge(V.items,plNow(),pageW(),M.fold),er=[];
   if(J.bad.size)er.push(`重なり ${J.bad.size} 枚`);const wide=V.items.filter(it=>orient(it.s,(plNow()[it.key]||{r:0}).r).w>pageW()+.03);if(wide.length)er.push(`「${esc(wide[0].P.name)}」が${M.fold?'二つ折りの幅':'布幅'}より大きい`);
   const sk=V.items.filter(it=>{const p=plNow()[it.key];return p&&Math.abs(Math.sin(p.r*Math.PI/180))>.002});if(sk.length)er.push(`地の目がたてでない ${sk.length} 枚`);
@@ -323,15 +323,15 @@ function drawTop(){const el=$('#mkTop');if(!el)return;const M=A().st.marker,J=V.
     <span><span class="k">用尺</span><b class="big">${mt(J.len)} m</b> <span class="k">${cm(J.len)} cm</span></span><span><span class="k">利用率</span><b class="big">${(J.eff*100).toFixed(1)}%</b></span><span><span class="k">裁つ枚数</span>${J.count} 枚</span>${(M.qty||1)*Math.max(1,(M.sizes||[]).length)>1?`<span><span class="k">1着あたり</span>${mt(J.len/(M.qty||1)/Math.max(1,(M.sizes||[]).length))} m</span>`:''}${er.length?`<span class="err" role="status">⚠ ${er.join('・')}</span>`:''}`}
 function drawBar(){const el=$('#mkBtns');if(!el)return;const it=V.items.find(q=>q.key===V.sel),p=it&&plNow()[it.key],lock=A().opt.mkLock!==false,snap=A().opt.mkSnap!==false;
   el.innerHTML=V.job?`<span id="mkBest">計算中…</span><button class="btn" data-a="stop">ここで止めて使う</button><button class="btn" data-a="cancel">やめる</button>`:
-  `<button class="btn primary" data-a="auto" title="今の並びを捨てて、最初から並べ直す">自動配置</button><button class="btn" data-a="more" title="時間をかけて、今より短くなる並びを探す。短くならなければ今のまま">最適化</button>
-  <label title="ON：地の目はいつもたて。回せるのは 180° だけ／OFF：好きな角度に回せる"><input type="checkbox" data-t="mkLock"${lock?' checked':''}>地の目ロック</label><label title="動かしたパーツを、ほかのパーツのふちや布の端に吸い付ける（⌘ を押している間は切れる）"><input type="checkbox" data-t="mkSnap"${snap?' checked':''}>スナップ</label>
+  `<button class="btn primary" data-a="auto" title="今の並びを捨てて、最初から並べ直す">自動配置</button><button class="btn" data-a="more" title="時間をかけて、もっと短い並びを探す">最適化</button>
+  <label title="ON：回転は 180° だけ／OFF：好きな角度"><input type="checkbox" data-t="mkLock"${lock?' checked':''}>地の目ロック</label><label title="ふちや布の端に吸い付ける（⌘ で一時オフ）"><input type="checkbox" data-t="mkSnap"${snap?' checked':''}>スナップ</label>
   ${it&&p?`<span class="note">${esc(it.P.name)}</span><button class="btn" data-a="r180" title="R">180° 回す</button>${lock||it.s.pin?'':`<label>角度 <input type="number" id="mkA" step="1" value="${+norm180(p.r).toFixed(1)}">°</label>`}<button class="btn" data-a="up">上に詰める</button>${it.s.pin?'':'<button class="btn" data-a="left">左に詰める</button><button class="btn" data-a="right">右に詰める</button>'}`:`<span class="note">${esc(V.msg||'パーツをドラッグして動かせます')}</span>`}
   <span class="sp"></span><button class="btn" data-a="zo" aria-label="縮小">−</button><button class="btn" data-a="zi" aria-label="拡大">＋</button><button class="btn" data-a="fit">全体</button>`}
 const plNow=()=>V.tmp?{...A().st.marker.pl,[V.tmp.key]:V.tmp.p}:A().st.marker.pl;
 const PAD={l:9,t:8,r:9,b:4};/* まわりの余白（cm）。目盛りの字が切れないよう、縮小した時は広げる */
 const pad=()=>{PAD.l=Math.max(9,46/V.sc);PAD.r=Math.max(5,16/V.sc);PAD.t=Math.max(5,34/V.sc)};
 function drawCloth(){const el=$('#mkView');if(!el)return;
-  if(!V.items.length){el.innerHTML=`<p class="mke">${usable(A().st).length?'並べるパーツがありません。左の一覧でパーツにチェックを入れてください。':'型紙がありません。「型紙」でパーツを作ると、ここに並びます。'}</p>`;return}
+  if(!V.items.length){el.innerHTML=`<p class="mke">${usable(A().st).length?'並べるパーツがありません。左の一覧で選んでください。':'型紙がありません。「型紙」でパーツを作ってください。'}</p>`;return}
   const W=pageW(),J=V.J,pl=plNow(),H=V.drag?V.drag.H:Math.max(30,J.len)+Math.max(20,J.len*.12),cw=el.clientWidth-4,ch=el.clientHeight-4;
   if(V.fit&&!V.drag&&cw>120&&ch>50){const sw=(cw-64)/(W+2);V.sc=Math.max(.8,Math.min(sw,Math.max(2.2,(ch-40)/(H+PAD.b))))}
   V.sc=V.sc||3;pad();const tw=W+PAD.l+PAD.r,th=H+PAD.t+PAD.b;
@@ -389,7 +389,7 @@ function cancel(e){if(e&&V.drag&&e.pointerId!==V.drag.id)return;endDrag();V.tmp=
 function sideOn(){const id=V.sel&&V.sel.split('~')[0];document.querySelectorAll('#mkSide .mkp').forEach(d=>d.classList.toggle('on',!!id&&d.querySelector('[data-pc]').dataset.pc===id))}
 function turn(r){const it=V.items.find(q=>q.key===V.sel);if(!it)return;const p=A().st.marker.pl[it.key],o=orient(it.s,p.r);save(M=>{M.pl[it.key]=rotated(it,{x:p.x+o.w/2,y:p.y+o.h/2},r)});draw()}
 function push(dir){const it=V.items.find(q=>q.key===V.sel);if(!it)return;const pl={...A().st.marker.pl};
-  if(!slide(V.items,pl,it,dir,pageW(),A().st.marker.gap||0)){X().toast(V.J.bad.has(it.key)?'重なっているので詰められません。空いている所へ動かしてください':'これ以上詰められません');return}save(M=>{M.pl[it.key]=pl[it.key]});draw()}
+  if(!slide(V.items,pl,it,dir,pageW(),A().st.marker.gap||0)){X().toast(V.J.bad.has(it.key)?'重なっています。空いている所へ動かしてください':'これ以上詰められません');return}save(M=>{M.pl[it.key]=pl[it.key]});draw()}
 function act(k){
   if(k==='auto')auto('auto');else if(k==='more')auto('more');else if(k==='stop'){V.job&&V.job.h&&V.job.h.finish()}else if(k==='cancel'){stopJob();draw()}
   else if(k==='r180')turn((A().st.marker.pl[V.sel]||{r:0}).r+180);else if(k==='up'||k==='left'||k==='right')push(k);

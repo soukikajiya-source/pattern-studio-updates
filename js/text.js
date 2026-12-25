@@ -91,7 +91,7 @@ function setRange(T,a,b,k,v){const R=T.runs||(T.runs=[]);const L=[];for(const r 
   for(const r of L)if(r.a>=a&&r.b<=b){if(v==null||v==='')delete r[k];else r[k]=v}
   T.runs=L.filter(r=>Object.keys(r).length>2).sort((x,y)=>x.a-y.a);if(!T.runs.length)delete T.runs}
 /* ---- アウトラインを作成：文字の形を線のパス（塗り＝文字の色）にする ---- */
-function outline(T){const a=A(),E=PS.editor,TR=PS.imgTrace&&PS.imgTrace._t;if(!a||!T||!TR){ps().toast('アウトラインを作れませんでした');return}
+function outline(T){const a=A(),E=PS.editor,TR=PS.imgTrace&&PS.imgTrace._t;if(!a||!T||!TR){ps().toast('アウトラインを作れません');return}
   const fs=T.s||12*PT,K=Math.max(30,Math.min(160,240/fs));/* 1cm あたりの画素 */const lines=layout(T),ld=T.ld||fs*1.25;
   let x0=1e9,x1=-1e9,y0=T.y-fs*1.3,y1=T.y+ld*(lines.length-1)+fs*.5;const Wl=lines.map(ln=>lineW(T,ln));
   lines.forEach((ln,k)=>{const lw=Wl[k],al=T.al||'start',x=al==='middle'?T.x-lw/2:al==='end'?T.x-lw:T.x;x0=Math.min(x0,x);x1=Math.max(x1,x+lw)});x0-=fs*.5;x1+=fs*.5;
@@ -107,7 +107,7 @@ function outline(T){const a=A(),E=PS.editor,TR=PS.imgTrace&&PS.imgTrace._t;if(!a
       P.pts=o.pts.map(q=>PS.G.P(+(q.x-P.ox).toFixed(3),+(q.y-P.oy).toFixed(3)));P.sub=o.holes.filter(h=>h.length>=3).map(h=>h.map(q=>({x:+(q.x-P.ox).toFixed(3),y:+(q.y-P.oy).toFixed(3)})));if(!P.sub.length)delete P.sub;
       P.lfill=T.c&&T.c!=='none'?T.c:'#000000';P.stroke=T.sc&&T.sc!=='none'?T.sc:'none';if(T.sc)P.sw=(T.sw||1);P.grp=gid;P.no3d=true;a.st.pieces.push(P);ids.push(P.id)}
     a.st.texts=a.st.texts.filter(x=>x!==T);a.sel=ids.length?{type:'piece',p:ids[0],multi:ids.slice(1)}:{type:null};return true});
-  ps().toast('アウトラインを作成しました（⌘Z で文字に戻せます）')}
+  ps().toast('アウトラインを作成しました（⌘Z で戻す）')}
 function rdp(P,eps){if(P.length<4)return P;const keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;const st=[[0,P.length-1]];while(st.length){const [i,j]=st.pop();let md=0,mi=-1;const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1e-9;for(let k=i+1;k<j;k++){const d=Math.abs((P[k].x-a.x)*dy-(P[k].y-a.y)*dx)/L;if(d>md){md=d;mi=k}}if(md>eps&&mi>0){keep[mi]=1;st.push([i,mi],[mi,j])}}return P.filter((_,k)=>keep[k])}
 /* ---- キー（イラレと同じ）：文字を選んでいる時 ⌥←→ トラッキング・⌥↑↓ 行送り・⇧⌘L/C/R/J/F 揃え・⇧⌘O アウトラインを作成 ---- */
 function nudge(T,k,big){const a=A();if(!a||!T)return;a.apply(()=>{const n=big?5:1,fs=T.s||12*PT;if(k==='ArrowLeft'||k==='ArrowRight'){const v=(T.tr||0)+(k==='ArrowRight'?20:-20)*n;if(v)T.tr=v;else delete T.tr;a.hint&&a.hint(`トラッキング ${T.tr||0}`)}

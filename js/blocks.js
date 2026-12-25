@@ -188,13 +188,13 @@ const KINDS={
   pants:{title:'パンツ原型を作図',def:PANTS_DEF,make:pants,av:b=>({W:b.W,H:b.H,inseam:b.inseam}),
     fields:()=>[['W','ウエスト',40,150],['H','ヒップ',60,180],['rise','股上',18,45],['inseam','股下',45,110,'床まで（裾は 6cm 上）'],['thick','厚み',12,50,'ヒップの厚み'],['belt','ベルト幅',1,12],['ext','持ち出し',0,12],EASE],
     info:(c,v)=>[['仕上がりウエスト',f1(c.fin)],['前／後ろの幅（股上線）',`${f1(c.fH)}／${f1(c.bH)}`],['前／後ろのまた幅',`${f1(c.fc)}／${f1(c.bc)}`],['裾幅 前／後ろ',`${f1(c.knee*2)}／${f1(c.knee*2+4)}`],['ダーツ（前・後ろ）',c.nd?`${c.nd}本ずつ・1本 ${f1(c.dw)}`:'なし'],['ベルトの長さ',f1(c.beltLen)]],
-    warn:c=>c.nd===2&&c.dw>4?'ウエストとヒップの差が大きいので、ダーツが 1本 4cm を超えます。':c.nd<2?`ウエストとヒップの差が小さいので、ダーツは${c.nd?'1本ずつ':'なし'}にします。`:''},
+    warn:c=>c.nd===2&&c.dw>4?'ウエストとヒップの差が大きく、ダーツが 1本 4cm を超えます。':c.nd<2?`ウエストとヒップの差が小さいので、ダーツは${c.nd?'1本ずつ':'なし'}にします。`:''},
   bodice:{title:'身頃原型を作図',def:BODICE_DEF,make:bodice,av:(b,v)=>v.ver==='m'?{C:b.B,neck:b.neck,sl:b.arm}:v.ver==='std'?{B:b.B,nk:b.neck,sh:b.shoulder,BW:b.shoulder-3,CW:b.shoulder-5,BPw:b.B*16/84,sl:b.arm}:{B:b.B,sh:b.shoulder},
     fields:v=>[['ver','種類',[['w24',VER.w24.name],['w22',VER.w22.name],['std',VER.std.name],['m','男子（ベーシックスローパー）']]],...(v.ver==='m'?[['C','チェスト',70,140],['neck','カラー寸法',30,52,'首回り'],['mback','背丈',34,56],['total','総丈',0,175,'意匠背丈の線を引くとき。なければ 0'],['sleeve','袖',[['1','作図する'],['0','作図しない']]],...(v.sleeve!=='0'?[['sl','袖丈',25,75]]:[]),EASE]
       :v.ver==='std'?[['form','形',[['full','全身（3Dで着せる）'],['half','半身（中心はわ）']]],['nk','首回り',28,50],['sh','背肩幅',30,56],['BW','背幅',26,50],['CW','胸幅',24,48],['B','胸回り',70,130],['loose','ゆるみ',0,30],['back','背丈',32,50],['BPw','乳頭間',12,26],['sleeve','袖',[['1','作図する'],['0','作図しない']]],...(v.sleeve!=='0'?[['sl','袖丈',25,75],EASE]:[])]
       :[['sd','後ろの肩ダーツ',[['1','あり'],['0','なし']]],['B','バスト',70,130],['back','背丈',32,50],...(v.sd==='0'?[['sh','肩幅',32,56]]:[])])],
     info:(c,v)=>[['前／後ろの身幅',`${f1(c.wF)}／${f1(c.wB)}`],['胸幅／背幅',`${f1(c.ch)}／${f1(c.bk)}`],['後ろの天幅',f1(c.T)],['肩の長さ 前／後ろ',`${f1(c.fsh||c.shoulder)}／${f1(c.shoulder)}`],['袖ぐり 前／後ろ',`${f1(c.FAH)}／${f1(c.BAH)}`],c.dh?['胸ダーツ',f1(c.dh)]:null,c.tot?['袖幅',f1(c.tot)]:null].filter(Boolean),
-    warn:(c,v)=>v.ver!=='m'&&v.ver!=='std'&&v.sd==='0'&&v.sh/2<c.bk?'肩幅の半分が背幅より小さいので、肩先が背幅線より内側に入ります。':''}};
+    warn:(c,v)=>v.ver!=='m'&&v.ver!=='std'&&v.sd==='0'&&v.sh/2<c.bk?'肩幅が背幅に対して狭く、肩先が背幅線の内側に入ります。':''}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function preview(o){const ps=o.pieces.filter(P=>P.kind!=='line');let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const P of ps){const b=G.bbox(G.flat(P.pts));x0=Math.min(x0,b.x0+P.ox);y0=Math.min(y0,b.y0+P.oy);x1=Math.max(x1,b.x1+P.ox);y1=Math.max(y1,b.y1+P.oy)}
   const d=(P,z)=>'M'+G.flat(P.pts,P.open).map(p=>`${(p.x+P.ox).toFixed(2)} ${(p.y+P.oy).toFixed(2)}`).join('L')+z,m=3;
@@ -207,8 +207,8 @@ function ask(kind,done){const K=KINDS[kind],store=window.__ps.store,old=store.ge
     :`<div class="row"><label for="bk-${F[0]}">${F[1]} (cm)${F[4]?`<small>${F[4]}</small>`:''}</label><input type="number" inputmode="decimal" step="0.1" id="bk-${F[0]}" name="${F[0]}" value="${v[F[0]]}"></div>`).join('');A().unitize(box)};
   /* 入力の範囲を確かめて、見本と寸法を描き直す。作図できるときだけ true */
   const upd=()=>{let bad='';for(const F of K.fields(v)){if(typeof F[2]==='object')continue;const el=f.elements[F[0]],n=A().cmOf(el),ok=n>=F[2]&&n<=F[3];el.setAttribute('aria-invalid',ok?'false':'true');if(ok)v[F[0]]=n;else bad=bad||`${F[1]}は ${A().fmtN(F[2],1)}〜${A().fmtL(F[3],1)} で入れてください。`}
-    let o=null;if(!bad)try{o=K.make(v)}catch(e){console.error(e);bad='この寸法では作図できませんでした。'}
-    if(o&&kind==='bodice'&&o.calc.low<4){bad='背丈が短すぎます（バストラインより下が 4cm 以上必要です）。';o=null}
+    let o=null;if(!bad)try{o=K.make(v)}catch(e){console.error(e);bad='この寸法では作図できません。'}
+    if(o&&kind==='bodice'&&o.calc.low<4){bad='背丈が短すぎます（バストラインの下が 4cm 以上必要）。';o=null}
     if(o){d.querySelector('.blks').innerHTML=preview(o);d.querySelector('dl').innerHTML=K.info(o.calc,v).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
     const w=d.querySelector('.blkw');w.textContent=bad||K.warn(o.calc,v);w.classList.toggle('bad',!!bad);go.disabled=!!bad;d.querySelector('.blkp').style.opacity=bad?.35:1;return !bad};
   draw();upd();{const i=f.querySelector('input');i.focus();i.select()}

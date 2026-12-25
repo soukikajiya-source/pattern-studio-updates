@@ -14,7 +14,7 @@ function targetOf(el){if(!el||!el.closest)return null;const c=el.closest('#home 
 const nameOf=T=>T.k==='drive'?T.f.name.replace(/\.pspattern$/,''):A().fileName(T.id);
 /* ドライブの一覧だけにある型紙は、先にこの端末へ取り込む */
 const localId=async T=>T.k==='drive'?PS.gdrive.ensureLocal(T.f):T.id;
-const run=async f=>{try{await f()}catch(e){if(e.message!=='auth')toast('できませんでした：'+e.message)}};
+const run=async f=>{try{await f()}catch(e){if(e.message!=='auth')toast('できません：'+e.message)}};
 const push=()=>{const g=PS.gdrive;if(g&&g.active())g.pushOne()};
 const rename=T=>askName(nameOf(T),v=>run(async()=>{const id=await localId(T);if(!id)return;const n=await A().renameFile(id,v);toast(`名前を「${n}」にしました`);push()}));
 const dup=T=>run(async()=>{const id=await localId(T);if(!id)return;const c=await A().dupFile(id);toast(c?`「${c.name}」を作りました（ホームの一覧にあります）`:'パーツがまだないので複製できません');if(c)push()});
