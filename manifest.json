@@ -1,7 +1,7 @@
 {
- "version": "0.14.36",
+ "version": "0.14.37",
  "minShell": "0.5.0",
- "notes": "地の目線を本の記号と同じ「太い実線＋両端が開いた矢印」に直しました",
+ "notes": "パーツ・ガイドをなめらかに動かせるようにし、ほかの線の近くで引っかかって止まるのを直しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "760da93ac207b1dc23af377e75d34a9d40534cff1b2040e032d32e2ddfb147ab"
+   "sha256": "d90818a63a4b01361aa48d0002b3757fcb503d5e19ab0850c3566f649c115dd1"
   },
   {
    "path": "js/cloth.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "9c0b5894b9bae8d8a327c6f809b166f8a141374313a7580ddf8c86d4a5dec5b7"
+   "sha256": "b8fae57d52dff28219fc98fc700f590f186b277658d12d8e128a0e131ba10e40"
   },
   {
    "path": "js/filecollab.js",
