@@ -1,7 +1,7 @@
 {
- "version": "0.14.43",
+ "version": "0.14.44",
  "minShell": "0.5.0",
- "notes": "パターン修正ツールでくっつけたパーツを、ほかの作業をした後でも元の位置に戻せるようにしました",
+ "notes": "Mac アプリからも Google でログインして、ドライブに型紙を保存・同期できるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "16290b886f118a2adb9029ee3e1391c8261bac551b7339e7da51797c950cc4b1"
+   "sha256": "7be325bc21abb02f4451320d7b199379862ed4807aeea220af0c7bac957bdf62"
   },
   {
    "path": "js/ai.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "e69db08a2232da34ac38a1dbec57c66aa7cc0532641231e60dcae914d7dee1d7"
+   "sha256": "0f09778d8cf1267047ffc20714f32eda5153bb9c46a6d2f3cecc053f8a6251a3"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/gdrive.js",
-   "sha256": "cf43bf06cbd7d10a9087ccff5c3cdc9efb038023ee4579b12630b10863f8d94c"
+   "sha256": "0caeea4cd7354cfdaf85b9d0dd41d6ed4689ef42e7ebba07604c6b84d528a9aa"
   },
   {
    "path": "js/geom.js",
