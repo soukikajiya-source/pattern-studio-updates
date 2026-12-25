@@ -1,6 +1,6 @@
 /* Google ドライブ連携
    ・Google アカウントでログイン（Google Identity Services。パスワードはこのアプリに入りません）
-   ・ホームに「だれが使うか」のアカウント選択と、ドライブの型紙一覧（番号・名前）
+   ・右上の角の丸いアイコンでアカウントを切り替え。ホームにドライブの型紙一覧（番号・名前）
    ・型紙はドライブの「Pattern Studio」フォルダへ自動で保存。iPad でもパソコンでも同じファイルを開ける
    ・公開（リンクを知っている人が見られる）／非公開の切り替え、メールで共有
    ・型紙ごとのコメント（ドライブのコメント機能を使うので、ドライブの画面からもコメントが見える）
@@ -223,7 +223,7 @@ async function resolve(id,useDrive){const f=GD.conflict[id];if(!f)return;
     refresh(true)}catch(e){if(e.message!=='auth')toast('できませんでした：'+e.message)}}
 
 /* ---------- 下の小さな表示（作業中） ---------- */
-function pill(){let p=document.getElementById('gdpill');if(!active()||location.hash==='#home'||!location.hash){p&&p.remove();return}
+function pill(){acctBtn();let p=document.getElementById('gdpill');if(!active()||location.hash==='#home'||!location.hash){p&&p.remove();return}
   if(!p){p=document.createElement('button');p.id='gdpill';p.type='button';p.className='gdpill';p.addEventListener('click',()=>{if(!hasAuth())signIn(active());else{location.hash='#home'}});document.body.appendChild(p)}
   const nc=Object.keys(GD.conflict).length;
   const warn=!hasAuth()||nc||GD.err;p.className='gdpill'+(warn?' warn':'');
@@ -235,18 +235,33 @@ setInterval(pill,3000);setTimeout(pill,800);
 /* ---------- ホーム ---------- */
 const av=(a,sz)=>a&&a.picture?`<img class="gdav" style="width:${sz}px;height:${sz}px" src="${esc(a.picture)}" alt="" referrerpolicy="no-referrer">`:`<span class="gdav gdav0" style="width:${sz}px;height:${sz}px;font-size:${sz*.45}px">${esc(((a&&(a.name||a.email))||'?').slice(0,1).toUpperCase())}</span>`;
 function section(){const L=accounts(),cur=acct(),w=whyNot();
-  const users=`<div class="gdusers">${L.map(a=>`<button type="button" class="gdu${a.email===active()?' on':''}" data-gdsw="${esc(a.email)}" title="${esc(a.email)}">${av(a,40)}<span><b>${esc(a.name)}</b><small>${esc(a.email)}</small></span>${a.email===active()?'<i>使用中</i>':''}</button>`).join('')}
-    <button type="button" class="gdu gdadd" data-gdadd="1"><span class="gdav gdav0" style="width:40px;height:40px;font-size:22px">＋</span><span><b>${L.length?'別のアカウント':'Google でログイン'}</b><small>パスワードは Google の画面で入れます</small></span></button></div>`;
   let body='';
   if(w&&!L.length)body=`<p class="note">${esc(w)}</p>`;
-  else if(!cur)body='<p class="note">上でアカウントを選ぶと、Google ドライブの「Pattern Studio」フォルダの型紙が「最近使ったもの」に入ります。</p>';
+  else if(!cur)body='<p class="note">ログインすると、型紙が自動で自分の Google ドライブ「Pattern Studio」フォルダに保存され、iPad でもパソコンでも同じものを開けます。</p><button type="button" class="btn" data-gdadd="1">Google でログイン</button>';
   else if(!hasAuth())body=`<div class="gdwarn">Google との接続が切れています${devMode()?'':'（安全のため1時間ごとに切れます）'}。<button type="button" class="btn primary" data-gdre="1">再接続</button></div>`;
   else{const C=Object.keys(GD.conflict);
     body=`${C.length?`<div class="gdwarn">⚠ ${C.map(id=>{const r=recent(id);return`<span class="gdcf">「${esc((r&&r.name)||id)}」はこの端末とほかの端末の両方で変わっています。<button type="button" class="btn" data-gdcd="${esc(id)}">ドライブの版を使う</button><button type="button" class="btn" data-gdcl="${esc(id)}">この端末の版で上書き</button></span>`}).join('')}</div>`:''}
     ${GD.err?`<div class="gdwarn">${esc(GD.err)}</div>`:''}`}
   const st=cur&&hasAuth()?`<span class="note gdst">${esc(GD.status||(GD.listing?'更新しています…':GD.last?'最後の保存 '+fmtD(GD.last):''))}</span>`:'';
   return`<h3>Google ドライブ<span class="gdh">${cur&&hasAuth()?`<button type="button" class="btn" data-gdsave="1">今の型紙を保存</button><button type="button" class="btn" data-gdall="1" title="ログインする前からこの端末にあった型紙も、ぜんぶドライブへ保存します">この端末の型紙をぜんぶ保存</button><button type="button" class="btn" data-gdrf="1">更新</button>`:''}<button type="button" class="btn" data-gdset="1">設定</button></span></h3>
-    <p class="note">使う人を選んでください。型紙は自動でその人の Google ドライブ「${FOLDER}」フォルダに保存され、iPad でもパソコンでも同じものを開けます。${st}</p>${users}${body}`}
+    ${cur?`<p class="note">型紙は ${esc(cur.email)} の Google ドライブ「${FOLDER}」フォルダに自動で保存されます。${st}</p>`:''}${body}`}
+/* 右上の角の丸いアイコン：今のアカウント。押すと、ほかのアカウントへの切り替えと追加が出る */
+const PERSON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-4 4-5.8 7.5-5.8s6.5 1.8 7.5 5.8"/></svg>';
+function acctBtn(){const top=document.querySelector('header.top');if(!top)return;let b=document.getElementById('gdacct');
+  if(!b){b=document.createElement('button');b.id='gdacct';b.type='button';b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>document.querySelector('.gdmenu')?closeMenu():openMenu());top.appendChild(b)}
+  const c=acct(),off=!!c&&!hasAuth(),key=JSON.stringify([c&&c.email,c&&c.name,c&&c.picture,off]);if(b._k===key)return;b._k=key;
+  b.innerHTML=(c?av(c,26):`<span class="gdav gdav0" style="width:26px;height:26px">${PERSON}</span>`)+(off?'<i></i>':'');
+  b.title=c?`${c.name}（${c.email}）${off?'：再接続が必要':''}\n押すと、ほかのアカウントに切り替えられます`:'Google でログイン';b.setAttribute('aria-label',c?`アカウント：${c.name}`:'Google でログイン')}
+function closeMenu(focus){const m=document.querySelector('.gdmenu');if(!m)return;m.remove();const b=document.getElementById('gdacct');if(b){b.setAttribute('aria-expanded','false');if(focus)b.focus()}}
+function openMenu(){closeMenu();const b=document.getElementById('gdacct'),m=document.createElement('div'),L=accounts(),e=active();m.className='gdmenu';m.setAttribute('role','menu');m.setAttribute('aria-label','アカウント');
+  m.innerHTML=L.slice().sort((x,y)=>(y.email===e)-(x.email===e)).map(a=>{const on=a.email===e;return`<button type="button" role="menuitemradio" aria-checked="${on}" class="gdmi" data-gdsw="${esc(a.email)}">${av(a,28)}<span><b>${esc(a.name)}</b><small>${esc(a.email)}</small></span>${on?`<i>${hasAuth()?'✓':'再接続'}</i>`:''}</button>`}).join('')+(L.length?'<hr>':'')+
+    `<button type="button" role="menuitem" class="gdmi" data-gdadd="1"><span class="gdav gdav0" style="width:28px;height:28px;font-size:16px">＋</span><span><b>${L.length?'別のアカウントを追加…':'Google でログイン…'}</b></span></button>`;
+  document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=r.bottom+6+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';b.setAttribute('aria-expanded','true');m.querySelector('button').focus({preventScroll:true})}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.gdmenu,#gdacct'))closeMenu()},true);
+document.addEventListener('keydown',e=>{const m=document.querySelector('.gdmenu');if(!m)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeMenu(true)}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();const B=[...m.querySelectorAll('button')],i=B.indexOf(document.activeElement);B[(i+(e.key==='ArrowDown'?1:B.length-1)+B.length)%B.length].focus()}},true);
+window.addEventListener('resize',()=>closeMenu());window.addEventListener('hashchange',()=>closeMenu());
 /* ドライブの中身の一覧（番号つき）：ホームの一番下にたたんで置く */
 function listHtml(){if(!acct()||!hasAuth())return'';const F=GD.files.slice().sort((a,b)=>(+((b.appProperties||{}).psNo)||0)-(+((a.appProperties||{}).psNo)||0));
   return`<details class="hfold" data-fold="gd"${S().get('home.gd',false)?' open':''}><summary>ドライブに保存した型紙の一覧${GD.listed?`（${F.length}）`:''}</summary>
@@ -256,7 +271,7 @@ ${F.length?`<table class="gdtab"><thead><tr><th>No.</th><th>名前</th><th>更�
         <td><button type="button" class="gdpub${isPublic(f)?' on':''}" data-gdpub="${f.id}" title="押すと切り替わります">${isPublic(f)?'公開':'非公開'}</button>${f.shared&&!isPublic(f)?'<small class="gdsh">共有中</small>':''}</td>
         <td class="gdbt"><button type="button" class="btn" data-fmenu="1" title="名前を変更・複製など" aria-label="メニュー">⋯</button><button type="button" class="btn" data-gdop="${f.id}">開く</button><button type="button" class="btn" data-gdsh="${f.id}">共有…</button><button type="button" class="btn" data-gdcm="${f.id}">コメント</button><button type="button" class="btn" data-gdtr="${f.id}" title="ドライブのゴミ箱へ">🗑</button></td></tr>`}).join('')}</tbody></table>`
       :`<p class="note">${GD.listed?'まだドライブに型紙がありません。型紙を作ると自動でここに保存されます。':'読み込んでいます…'}</p>`}</details>`}
-function rerender(){const h=document.getElementById('home');if(!h)return;const m=h.querySelector('.hmain');if(!m)return;
+function rerender(){acctBtn();const h=document.getElementById('home');if(!h)return;const m=h.querySelector('.hmain');if(!m)return;
   let s=document.getElementById('gdsec');if(!s){s=document.createElement('div');s.id='gdsec';s.className='gdsec';/* 「最近使ったもの」の下、「新規作成」の上 */m.insertBefore(s,m.querySelector('.hnew'))}
   let l=document.getElementById('gdlist');if(!l){l=document.createElement('div');l.id='gdlist';l.className='gdsec'}if(m.lastElementChild!==l)m.appendChild(l);l.innerHTML=listHtml();
   s.innerHTML=section();pill()}
@@ -267,7 +282,8 @@ hook();
 document.addEventListener('click',e=>{const t=e.target,g=k=>{const el=t.closest(`[data-${k}]`);return el?el.dataset[k.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]:null};
   let v;
   if(t.closest('[data-gd]')||t.closest('[data-gdset]')){e.preventDefault();setupDlg();return}
-  if(!t.closest('#gdsec,#gdlist'))return;
+  if(!t.closest('#gdsec,#gdlist,.gdmenu'))return;
+  if(t.closest('.gdmenu button'))setTimeout(closeMenu,0);
   if(t.closest('[data-gdadd]')){signIn('');return}
   if(t.closest('[data-gdre]')){signIn(active());return}
   if(t.closest('[data-gdrf]')){refresh(true);return}
@@ -360,13 +376,13 @@ function setupDlg(){const c=cfg(),ok=originOk();
 /* ---------- 見た目 ---------- */
 const css=document.createElement('style');css.textContent=`
 .gdsec{margin:0 0 22px}.gdsec h3{display:flex;align-items:center;gap:8px}.gdh{margin-left:auto;display:flex;gap:6px}.gdh .btn{font-size:12px;padding:4px 10px}
-.gdusers{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
-.gdu{display:flex;align-items:center;gap:10px;min-width:220px;max-width:320px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pane);color:inherit;cursor:pointer;text-align:left;position:relative;font:inherit}
-.gdu:hover{border-color:var(--acc,#2f7bff)}.gdu.on{border-color:var(--acc,#2f7bff);box-shadow:0 0 0 1px var(--acc,#2f7bff) inset}
-.gdu span{display:flex;flex-direction:column;min-width:0}.gdu b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gdu small{opacity:.65;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gdu i{position:absolute;top:6px;right:8px;font-style:normal;font-size:10px;color:var(--acc,#2f7bff)}
+#gdacct{position:sticky;right:0;z-index:2;flex:none;margin-left:auto;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center}
+/* 上のバーが横に長いとき、下を通るボタンが丸の横からのぞかないように敷く */#gdacct::before{content:'';position:absolute;inset:-6px -8px -6px -6px;background:inherit;z-index:-1}
+#gdacct:hover .gdav,#gdacct[aria-expanded=true] .gdav{box-shadow:0 0 0 2px var(--acc,#2f7bff)}#gdacct i{position:absolute;right:0;bottom:0;width:9px;height:9px;border-radius:50%;background:#e0a000;border:1.5px solid var(--pane)}
+.gdmenu{position:fixed;z-index:300;width:270px;max-width:calc(100vw - 16px);max-height:70vh;overflow:auto;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--pane);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.gdmenu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}.gdmi{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}.gdmi:hover,.gdmi:focus-visible{background:var(--pane2);outline:none}
+.gdmi>span:not(.gdav){display:flex;flex-direction:column;min-width:0;flex:1}.gdmi b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gdmi small{opacity:.65;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gdmi i{font-style:normal;font-size:12px;flex:none}
 .gdav{border-radius:50%;object-fit:cover;flex:none}.gdav0{display:inline-flex;align-items:center;justify-content:center;background:var(--line);color:inherit;font-weight:600}
-.gdadd{border-style:dashed}
 .gdtab{width:100%;border-collapse:collapse;font-size:13px}.gdtab th{text-align:left;font-weight:500;opacity:.6;padding:6px 8px;border-bottom:1px solid var(--line)}
 .gdtab td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.gdtab tr.cur td{background:rgba(47,123,255,.07)}
 .gdno{font-variant-numeric:tabular-nums;width:42px;opacity:.75}.gdmt{font-size:12px;opacity:.7;white-space:nowrap}

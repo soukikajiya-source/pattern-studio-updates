@@ -1,7 +1,7 @@
 {
- "version": "0.14.62",
+ "version": "0.14.63",
  "minShell": "0.5.0",
- "notes": "原型の脇と肩を前後で同じ長さにし、3Dで着られるように直しました",
+ "notes": "Googleアカウントの切り替えを右上の小さな丸いアイコンにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "6d409846759ad87ef340e6017b3ad10b9c4c1122616e077bf7fe8b867fe5739c"
+   "sha256": "6d8476681748a735e0ef6c3b5f612d75d92441ccf0e2220e48e395b6f61b8ed6"
   },
   {
    "path": "js/ai.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "83d251fee53c3ba1df18095bad05e387bc9ac2b1454d109120e8ae61025ec652"
+   "sha256": "06a83cced17d213a4ea074aa5b85e00a628bc0f4896bc3ddee78d3cf45cbbb6b"
   },
   {
    "path": "js/cloth.js",
@@ -97,7 +97,7 @@
   },
   {
    "path": "js/gdrive.js",
-   "sha256": "b02cb84bdcb05bb8b2fa27ad27140dea7470e8c946bd971ec40470f9d8b31ede"
+   "sha256": "22f8ba787b2d14dcc30c920366b4e531f2618fea294dcfc334fb1d7fd9ddf7d2"
   },
   {
    "path": "js/geom.js",
