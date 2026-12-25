@@ -118,7 +118,9 @@ function signOut(email){const t=TK.get(email);if(t&&window.google&&google.accoun
 async function api(url,o={}){const t=await getTok();if(!t){GD.needAuth=!!active();throw new Error('auth')}
   const r=await fetch(url.startsWith('http')?url:API+url,{...o,headers:{Authorization:'Bearer '+t,...(o.headers||{})}});
   if(r.status===401){TK.del(active());if(devMode()&&RT.get(active())&&!o._re)return api(url,{...o,_re:1});GD.needAuth=true;rerender();throw new Error('auth')}
-  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(m||('HTTP '+r.status))}
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}
+    if(/has not been used in project|is disabled/i.test(m)){const pj=(m.match(/project[= ](\d+)/)||[])[1]||'';throw new Error('Google Cloud で「Google Drive API」がまだ有効になっていません。Google Cloud のプロジェクトで有効にしてから、数分待ってもう一度開いてください'+(pj?'（https://console.cloud.google.com/apis/library/drive.googleapis.com?project='+pj+'）':''))}
+    throw new Error(m||('HTTP '+r.status))}
   return r.status===204?null:(o.raw?r:r.json())}
 const qs=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
 async function folderId(){const e=active();if(GD.folder[e])return GD.folder[e];
@@ -206,7 +208,7 @@ async function pushOne(){const a=A();if(!cfg().auto||!active()||!hasAuth()||GD.b
       f=await updateFile(f.id,pick,txt)}
     else f=await createFile(pick,txt);
     const i=GD.files.findIndex(x=>x.id===f.id);if(i>=0)GD.files[i]=f;else GD.files.unshift(f);
-    setLink(pick.id,{f:f.id,mod:f.modifiedTime,lt:Date.now(),h:hash(txt)});GD.status='';GD.last=Date.now()}
+    setLink(pick.id,{f:f.id,mod:f.modifiedTime,lt:Date.now(),h:hash(txt)});GD.status='';GD.err='';GD.last=Date.now()}
   catch(e){GD.status='';if(e.message!=='auth'){GD.err='保存できませんでした：'+e.message}}
   GD.busy=false;pill();if(location.hash==='#home'||!location.hash)rerender()}
 setInterval(()=>{if(document.hidden)return;pushOne()},6000);

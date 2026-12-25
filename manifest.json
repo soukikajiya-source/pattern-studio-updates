@@ -1,7 +1,7 @@
 {
- "version": "0.14.53",
+ "version": "0.14.54",
  "minShell": "0.5.0",
- "notes": "Mac と iPad の「最近使ったもの」がドライブ経由でつながるようにしました",
+ "notes": "ドライブ保存のエラー表示をわかりやすくしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "aefd4dfa16a6a26e7d82c1c3e8b5b667c8eae8dbccff8c4080d614dbcde5cda5"
+   "sha256": "f0e17dfbb70228a9b841cddf7c033e19df17c4b40f94ee81b4918ec206a16774"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/gdrive.js",
-   "sha256": "d786fe3fa2827ffb88b19f1e205a9bcb5b0e30ae68da70de2b66f64f213c4b2f"
+   "sha256": "20ba046c2eefc8b258ef1fb7c4ce3fc7cd1031ca14b89307d260d7685a683ad4"
   },
   {
    "path": "js/geom.js",
