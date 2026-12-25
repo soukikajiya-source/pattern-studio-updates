@@ -1,7 +1,7 @@
 {
- "version": "0.14.50",
+ "version": "0.14.51",
  "minShell": "0.5.0",
- "notes": "3Dモデルの首を、体と顔が1枚の皮ふでなめらかにつながるように作り直しました",
+ "notes": "Google ログインの準備がいらなくなりました（Mac アプリ・iPad とも、ログインボタンを押してコードを入れるだけ）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b09e1536e1a3e202cd05c9ebe213371e68ef5a663b6cdc4d92355006edb6263e"
+   "sha256": "c3c1242c0e73753ab25593b61de1ed3bef1e2caaee2fa5826ab942bcade0a4c1"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/gdrive.js",
-   "sha256": "0caeea4cd7354cfdaf85b9d0dd41d6ed4689ef42e7ebba07604c6b84d528a9aa"
+   "sha256": "75c4907d4142d5f551fccf03e48f53093ea2c4013f769129dea64bf93fdc5c9a"
   },
   {
    "path": "js/geom.js",

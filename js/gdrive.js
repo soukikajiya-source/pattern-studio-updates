@@ -15,8 +15,14 @@ const SCOPE='https://www.googleapis.com/auth/drive.file openid email profile';
 const API='https://www.googleapis.com/drive/v3',UP='https://www.googleapis.com/upload/drive/v3';
 const FOLDER='Pattern Studio',EXT='.pspattern';
 
-const DEFAULT_DEVICE_ID='',DEFAULT_DEVICE_SECRET='';
-const cfg=()=>Object.assign({clientId:DEFAULT_CLIENT_ID,dClientId:DEFAULT_DEVICE_ID,dSecret:DEFAULT_DEVICE_SECRET,auto:true},S().get('gd.cfg',{}));
+/* Mac アプリ・コード入力式ログイン用（種類「テレビと入力が限られたデバイス」）。
+   インストールするアプリのクライアントシークレットは Google の決まりでも秘密扱いにならない（アプリに入れて配るもの） */
+const DEFAULT_DEVICE_ID='871294613284-en4ig6egtqt3g9fc5l2qs6d6np48asmk.apps.googleusercontent.com',DEFAULT_DEVICE_SECRET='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';
+const cfg=()=>{const o=Object.assign({auto:true},S().get('gd.cfg',{}));
+  /* 設定で空のまま保存されていても、組み込みの ID を使う */
+  /* テレビ用の ID がウェブ用の欄に入っていると「アクセスをブロック」になるので外す */
+  if(o.clientId&&(o.clientId===DEFAULT_DEVICE_ID||o.clientId===o.dClientId))o.clientId='';
+  if(!o.clientId)o.clientId=DEFAULT_CLIENT_ID;if(!o.dClientId||!o.dSecret){o.dClientId=DEFAULT_DEVICE_ID;o.dSecret=DEFAULT_DEVICE_SECRET}return o};
 const setCfg=o=>S().set('gd.cfg',Object.assign(cfg(),o));
 const accounts=()=>{const L=S().get('gd.accounts',[]);return Array.isArray(L)?L:[]};
 const active=()=>S().get('gd.active','')||'';
@@ -31,7 +37,8 @@ const TK={get(e){try{const o=JSON.parse(sessionStorage.getItem('ps2.gd.tok.'+e)|
 const token=()=>active()?TK.get(active()):null;
 /* Mac アプリ（file://）では Google のポップアップが使えないので「デバイスのコード」方式でログインする。
    こちらはリフレッシュトークンをこの端末に残すので、1時間ごとのログインし直しは要らない */
-const devMode=()=>!originOk();
+/* ブラウザ版でもウェブ用のクライアント ID が無ければ、同じコード入力式でログインする（設定なしで使える） */
+const devMode=()=>!originOk()||(!cfg().clientId&&!!(cfg().dClientId&&cfg().dSecret));
 const RT={get:e=>S().get('gd.rt.'+e,'')||'',set:(e,v)=>S().set('gd.rt.'+e,v),del:e=>{try{localStorage.removeItem('ps2.gd.rt.'+e)}catch(x){}}};
 const hasAuth=()=>!!(active()&&(TK.get(active())||(devMode()&&RT.get(active()))));
 const OA='https://oauth2.googleapis.com';
@@ -313,25 +320,27 @@ async function commentDlg(f){const d=dlg('gdcmdlg','<h3>コメント</h3><p clas
   draw()}
 
 /* ---------- 設定 ---------- */
-function setupDlg(){const c=cfg(),dv=devMode();
-  const web=`<div class="gdrow"><label for="gd-cid">クライアント ID</label><input id="gd-cid" style="flex:1" placeholder="1234567890-xxxx.apps.googleusercontent.com" value="${esc(c.clientId)}"></div>
+function setupDlg(){const c=cfg(),ok=originOk();
+  const web=ok?`<h4 class="gdh4">ブラウザ版（ポップアップでログイン）</h4>
+    <div class="gdrow"><label for="gd-cid">ウェブ用 ID</label><input id="gd-cid" style="flex:1" placeholder="空なら下のコード入力式を使います" value="${esc(c.clientId)}"></div>
     <div class="gdrow"><label>この画面のアドレス</label><input readonly style="flex:1" value="${esc(location.origin)}" data-sel="1"></div>
-    <p class="note">Google Cloud Console で種類「ウェブ アプリケーション」のクライアント ID を作り、「承認済みの JavaScript 生成元」に上のアドレスをそのまま入れてください。</p>`;
-  const mac=`<p class="note">Mac アプリでは、スマホやブラウザに出るコードを入れてログインします（一度ログインすれば、そのあとは入れ直しは要りません）。Google Cloud Console の同じプロジェクトで、種類「テレビと入力が限られたデバイス」のクライアントを作り、ID とシークレットを入れてください。ブラウザ版と同じプロジェクトなら、同じ型紙が見えます。</p>
-    <div class="gdrow"><label for="gd-did">クライアント ID</label><input id="gd-did" style="flex:1" placeholder="1234567890-yyyy.apps.googleusercontent.com" value="${esc(c.dClientId)}"></div>
+    <p class="note">種類「ウェブ アプリケーション」のクライアント ID を使うときだけ入れます。「承認済みの JavaScript 生成元」に上のアドレスを入れてください。<b>テレビ用の ID をここに入れると「アクセスをブロック」になります。</b></p>`:'';
+  const dev=`<h4 class="gdh4">コード入力式（Mac アプリ・iPad で使えます）</h4>
+    <p class="note">種類「テレビと入力が限られたデバイス」のクライアントの ID とシークレットを入れます。ログインのときはコードが出るので、スマホかブラウザの google.com/device に入れます。</p>
+    <div class="gdrow"><label for="gd-did">クライアント ID</label><input id="gd-did" style="flex:1" placeholder="（最後が .apps.googleusercontent.com）" value="${esc(c.dClientId)}"></div>
     <div class="gdrow"><label for="gd-dsc">シークレット</label><input id="gd-dsc" style="flex:1" placeholder="GOCSPX-…" value="${esc(c.dSecret)}"></div>`;
-  const d=dlg('gdsetdlg',`<h3>Google ドライブ連携の設定${dv?'（Mac アプリ）':''}</h3>${dv?mac:web}
+  const d=dlg('gdsetdlg',`<h3>Google ドライブ連携の設定</h3>${web}${dev}
   <label class="gdrow" style="cursor:pointer"><input type="checkbox" id="gd-au"${c.auto?' checked':''}><span>自動で保存（型紙を変えると数秒後にドライブへ保存します）</span></label>
   <p class="note">このアプリが触れるのは、このアプリで作ったファイルだけです（drive.file）。ドライブのほかのファイルは見えません。</p>
-  <div class="btns"><button type="button" class="btn" data-x>閉じる</button><button type="button" class="btn primary" data-sv>保存してログイン</button></div>`,580);
+  <div class="btns"><button type="button" class="btn" data-x>閉じる</button><button type="button" class="btn primary" data-sv>保存してログイン</button></div>`,600);
   const okId=v=>!v||/\.apps\.googleusercontent\.com$/.test(v);
-  d.querySelector('[data-sv]').addEventListener('click',()=>{const auto=d.querySelector('#gd-au').checked;
-    if(dv){const id=d.querySelector('#gd-did').value.trim(),sc=d.querySelector('#gd-dsc').value.trim();
-      if(!okId(id)){toast('クライアント ID は「….apps.googleusercontent.com」で終わる文字です');return}
-      setCfg({dClientId:id,dSecret:sc,auto});d.remove();rerender();if(id&&sc)signIn(active()&&!hasAuth()?active():'');return}
-    const id=d.querySelector('#gd-cid').value.trim();
-    if(!okId(id)){toast('クライアント ID は「….apps.googleusercontent.com」で終わる文字です');return}
-    setCfg({clientId:id,auto});d.remove();rerender();if(!id)return;
+  d.querySelector('[data-sv]').addEventListener('click',()=>{const auto=d.querySelector('#gd-au').checked,w=d.querySelector('#gd-cid'),cid=w?w.value.trim():c.clientId,
+      did=d.querySelector('#gd-did').value.trim(),sc=d.querySelector('#gd-dsc').value.trim();
+    if(!okId(cid)||!okId(did)){toast('クライアント ID は「….apps.googleusercontent.com」で終わる文字です');return}
+    if(cid&&did&&cid===did){toast('ウェブ用 ID の欄にテレビ用の ID が入っています。ウェブ用の欄は空にしてください');return}
+    setCfg({clientId:cid,dClientId:did,dSecret:sc,auto});d.remove();rerender();
+    if(devMode()){if(did&&sc)signIn(active()&&!hasAuth()?active():'');return}
+    if(!cid)return;
     if(window.google&&google.accounts&&google.accounts.oauth2)signIn(active()&&!hasAuth()?active():'');else loadGSI().then(()=>{toast('準備ができました。ホームの「Google でログイン」を押してください');rerender()}).catch(e=>toast(e.message))})}
 
 /* ---------- 見た目 ---------- */
@@ -357,6 +366,7 @@ const css=document.createElement('style');css.textContent=`
 .gdpill{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));z-index:40;font:12px system-ui,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#ccc);background:var(--pane,#fff);color:inherit;opacity:.85;cursor:pointer}
 .gdpill.warn{border-color:#e0a000;color:#b07800}
 .gdrow{display:flex;align-items:center;gap:8px;margin:6px 0}.gdrow>label[for],.gdrow>label:not([style]){width:96px;flex:none;opacity:.65;font-size:12px}.gdrow input{min-width:0}
+.gdh4{margin:14px 0 4px;font-size:13px}
 .gddev{line-height:1.8;padding-left:20px;margin:6px 0}.gddevrow{display:flex;align-items:center;gap:18px;margin:10px 0}.gdcode{font:600 30px ui-monospace,Menlo,monospace;letter-spacing:.12em;padding:10px 16px;border:1px solid var(--line);border-radius:10px;user-select:all}.gdqr svg{width:120px;height:120px;background:#fff;padding:4px;border-radius:6px}
 .gdpl{display:flex;flex-direction:column;gap:6px;margin:10px 0}.gdpi{display:flex;align-items:center;gap:10px}.gdpi span:first-child{flex:1;display:flex;flex-direction:column}.gdpi small{opacity:.6}
 .gdcl{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px;margin:6px 0 10px}
