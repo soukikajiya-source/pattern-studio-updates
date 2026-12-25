@@ -596,7 +596,7 @@ function changes(){const el=$('#changes');if(!el||!PS.changes)return;const C=PS.
   el.innerHTML=`<div class="lyh"><span>今やっている作業</span><span class="cnt">${C.doing.length}</span></div><ul class="chl doing">${C.doing.map(x=>`<li><i class="cdot"></i>${esc(x)}</li>`).join('')}</ul>`
     +C.done.map((d,k)=>`<div class="lyh"><span>v${esc(d.v)}${k===0?' <b class="cnew">いまの版</b>':''}</span><span class="cnt">できた作業</span></div><ul class="chl">${d.items.map(x=>`<li><i class="cok">✓</i>${esc(x)}</li>`).join('')}</ul>`).join('')}
 function newsCheck(){if(!PS.changes)return;const v=PS.changes.done[0].v,seen=X().store.get('seenVer',null);if(seen===v)return;const d=document.querySelector('#dtabs .ndot');if(d)d.hidden=false;
-  if(seen){X().toast(`v${v} に更新しました：${PS.changes.done[0].items.slice(0,2).join('・')}…（右の「更新」タブで一覧）`)}else X().store.set('seenVer',v)}
+  if(seen){X().toast(`v${v} に更新しました：${PS.changes.done[0].items.slice(0,2).join('・')}…（${PS.panelOpen&&PS.panelOpen('changes')?'右の「更新」タブ':'ウィンドウ → 更新'}で一覧）`)}else X().store.set('seenVer',v)}
 function bar(){const cv=$('#cv');if(!cv||$('#cbar'))return;const b=document.createElement('div');b.id='cbar';b.className='cbar';cv.appendChild(b)}
 function init(){if(!window.__ps||!A().st){setTimeout(init,200);return}for(const ev of ['pointerdown','keydown','contextmenu','dragstart'])document.addEventListener(ev,pinLy,true);{const app=A(),oc=app.commit;app.commit=function(snap,...r){try{zFix(snap)}catch(e){console.warn(e)}return oc.call(this,snap,...r)};app.sortByLayer=()=>sortByLayer(app.st)}tabs();bar();wireCbar();wireLayers();folds();secApply();secMenu();setTimeout(newsCheck,1500);
   document.addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('#mbar,.mdrop,.lymenu')))lyDel=null},true);

@@ -1,7 +1,7 @@
 {
- "version": "0.14.67",
+ "version": "0.14.68",
  "minShell": "0.5.0",
- "notes": "ダイアログのデザインと角度の丸を、イラレと同じにしました",
+ "notes": "右の「更新」タブを、ウィンドウメニューから消せるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "fa64591a703638d533817536b71f2cda560bbcd4ed139e541b0214efbf537e97"
+   "sha256": "e1185b1c2a2217295ec838850aeb438e714eb0c80d5789c5b318496e0f715f6c"
   },
   {
    "path": "js/cloth.js",
@@ -113,7 +113,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "15cd08564f6b29cd573da59ab33e28349c824dea8d14a8e1b3bb6d5f1a687c2c"
+   "sha256": "1f8d8d9b17cc798c28944db54cda6e18c4cb9a07cbad0bb71ada2501bd4c7b82"
   },
   {
    "path": "js/imgtrace.js",
@@ -125,7 +125,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "fb5d9d0124721fa6f5a9015182d7306494d78906840b83ac3a7bd493133cd025"
+   "sha256": "5b6f2a3cb548cbbde17622e6651c6f41abbaffb3434670df1aa67a98f11f7a9c"
   },
   {
    "path": "js/library.js",
@@ -141,7 +141,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "eb7da203b08538e5da6bf821446515a52a51843980bc752a12316c1e334070a4"
+   "sha256": "76001e453ffe058bdf929caec7f59ceba384a6d3fc4d79c77afcd82cb3cf23fa"
   },
   {
    "path": "js/mhage.js",
