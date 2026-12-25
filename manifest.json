@@ -1,7 +1,7 @@
 {
- "version": "0.14.81",
+ "version": "0.14.82",
  "minShell": "0.5.0",
- "notes": "右のパネルのタブを固定し、スライダーを細く長くして数字の下に置きました",
+ "notes": "用尺でパーツを右クリックすると、パーツごとに「わ」にするかどうかを選べるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "1b421307fda734272fd8c649c203edc22b65526755e81faa2c9a1695ddf8cfbc"
+   "sha256": "b3c67d3ce2553c6d5b9abf33de56640b142a3b63144c7d43f5489bd178d57524"
   },
   {
    "path": "js/cloth.js",
@@ -117,7 +117,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "48b597ee510987ec086e2595bbc90a827051bce45fe27d56a638628f4918fadb"
+   "sha256": "9643822e49ef75c0739ecdc42e2402c2f126e54588384ebb6e1326710f68b87c"
   },
   {
    "path": "js/imgtrace.js",
@@ -137,7 +137,7 @@
   },
   {
    "path": "js/marker.js",
-   "sha256": "9f6bfd6dbe4044635072d145bec629ebf7f7f2534b0fc7e728d920f86dbe0299"
+   "sha256": "e7997012aa3ad7a0d44656281fd36fd054d8512dccbc4fd6ced4f44869909452"
   },
   {
    "path": "js/marks.js",
