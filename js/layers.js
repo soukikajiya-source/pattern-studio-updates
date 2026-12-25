@@ -453,6 +453,9 @@ function tabs(){const dock=$('#dock');if(!dock||$('#dtabs'))return;
   const dt=$('#dockT');if(dt){bar.appendChild(dt);dt.classList.add('dkt')}
   const DEF={g:[['panel','seams','hist','changes'],['layers']],act:['panel','layers'],sp:.56};
   let C=(()=>{const c=X().store.get('dock2',null);if(!c||!Array.isArray(c.g)||c.g.length!==2)return JSON.parse(JSON.stringify(DEF));c.g=c.g.map(a=>a.filter(k=>NM[k]));return c})();
+  /* タブは1段に固定。入りきらない時は、全部入るまで文字と余白を小さくする */
+  const fitTabs=tb=>{if(!tb.clientWidth)return;for(let f=12;;f-=.5){tb.style.setProperty('--tf',f+'px');tb.style.setProperty('--tp',Math.max(2,8-(12-f)*3)+'px');if(f<=6||tb.scrollWidth<=tb.clientWidth)break}};
+  for(const g of GR){const tb=g.querySelector('.gtabs'),fit=()=>fitTabs(tb);new ResizeObserver(fit).observe(tb);new MutationObserver(fit).observe(tb,{childList:true,subtree:true,characterData:true});document.fonts?.ready.then(fit)}
   const save=()=>X().store.set('dock2',C);
   const where=k=>C.g[0].includes(k)?0:C.g[1].includes(k)?1:-1;
   const DRAW={};PS.dockDraw=()=>{for(const k in DRAW)if(!EL[k].hidden)try{DRAW[k](EL[k])}catch(e){console.warn(e)}};

@@ -1,7 +1,7 @@
 {
- "version": "0.14.80",
+ "version": "0.14.81",
  "minShell": "0.5.0",
- "notes": "数字の欄に▲▼ボタンを付け、用尺で生地端からの距離と縫い代込みのサイズを出せるようにしました",
+ "notes": "右のパネルのタブを固定し、スライダーを細く長くして数字の下に置きました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "b9ce651b3af96cf0a807fd00afda4de94501ab99ba2a9b1d0793025eb372be57"
+   "sha256": "533f12e760f02175fcf8f0d7163eff844c4b1f06c2fd11862d20dcd361c3eb7e"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "7fb0186f4c217c7433ed38d0ab1e1696390fc5ad22f67a2a81ab79166d504195"
+   "sha256": "13dfd7e7759eb50094bac26a9b9044a7ce519befb000e97f7f0f77e8a5c263f1"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "9c15ab1f33fc62909c59cfd22b760584f5922248e0cdc1bea6a5dd29ed64f3b8"
+   "sha256": "1b421307fda734272fd8c649c203edc22b65526755e81faa2c9a1695ddf8cfbc"
   },
   {
    "path": "js/cloth.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "536304b2b3c862fbf436c373ebee37ca29042522862604c1971c74fd460d831f"
+   "sha256": "a21320863eb6395cae3f4bd0223eb6bd83f1d930af6ec7d898bb9d3ef4b69c1c"
   },
   {
    "path": "js/library.js",
