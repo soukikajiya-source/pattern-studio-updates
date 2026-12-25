@@ -208,6 +208,9 @@ G.segPts=(pts,e)=>{const n=pts.length,a=pts[e],b=pts[(e+1)%n],c=G.curve(a,b);if(
   const L=G.dist(a,c[1])+G.dist(c[1],c[2])+G.dist(c[2],b);let k=Math.max(4,Math.min(64,Math.ceil(L/1.2)));/* 画面に描く時だけ（G.fineTol＝許せるズレ[cm]）：曲がり具合から必要な細かさを計算して（Wang の式）、どれだけ拡大しても折れ線のカクカクが見えないようにする */if(G.fineTol>0){const M=Math.max(Math.hypot(a.x-2*c[1].x+c[2].x,a.y-2*c[1].y+c[2].y),Math.hypot(c[1].x-2*c[2].x+b.x,c[1].y-2*c[2].y+b.y));k=Math.max(k,Math.min(1024,Math.ceil(Math.sqrt(.75*M/G.fineTol))))}const out=[];for(let i=0;i<k;i++){const q=G.bez(c,i/k);q.e=e;q.t=i/k;out.push(q)}return out};
 G.flat=(pts,open)=>{const out=[];const m=open?pts.length-1:pts.length;for(let e=0;e<m;e++)out.push(...G.segPts(pts,e));if(open&&pts.length){const q=pts[pts.length-1];out.push({x:q.x,y:q.y,e:pts.length-1,t:0})}return out};
 /* 開いたパス（内部線）はパーツ（布）にならない線 */G.fl=P=>G.flat(P.pts,P.open);G.isLine=P=>!!(P&&P.kind==='line');
+/* 裁断枚数：P.cutN は「枚数」か「枚数＋s」（s＝全部同じ向き。無ければ左右対称に1枚おきに裏返す）。0 は裁断しない */
+G.cuts=P=>{const c=String(P.cutN??(P.link?'2':'1')),k=parseInt(c),n=isNaN(k)?1:Math.max(0,k),same=/s$/.test(c);return{n,same,label:!n?'裁断しない':n===1?'1枚':`${n}枚（${same?'同じ向き':'左右対称'}）`}};
+G.cutVal=(n,same)=>{n=Math.max(0,Math.min(99,Math.round(+n)||0));return n+(same&&n>1?'s':'')};
 G.hasCurve=pts=>pts.some(p=>p.hi||p.ho);
 /* 曲線上の位置 t で分割して新しいアンカーを入れる（形を保つ） */
 G.splitAt=(pc,e,t)=>{const n=pc.pts.length,a=pc.pts[e],b=pc.pts[(e+1)%n],c=G.curve(a,b);let P;

@@ -39,7 +39,7 @@ function dxfAAMA(o){o=o||{};const ps=pieces();if(!ps.length){toast('パーツが
   const line=(a,b,ly)=>{w(0,'LINE');w(8,ly);w(10,mm(a.x));w(20,mm(-a.y));w(30,0);w(11,mm(b.x));w(21,mm(-b.y));w(31,0)};
   const pt=(a,ly)=>{w(0,'POINT');w(8,ly);w(10,mm(a.x));w(20,mm(-a.y));w(30,0)};
   const text=(a,s,ly,h)=>{w(0,'TEXT');w(8,ly);w(10,mm(a.x));w(20,mm(-a.y));w(30,0);w(40,((h||1)*10).toFixed(2));w(1,asc(s))};
-  const qty=P=>{const c=String(P.cutN??(P.link?'2':'1'));return c==='2s'?2:+c||0},size=(X.app.st.grade&&X.app.st.grade.base)||'M';
+  const qty=P=>PS.G.cuts(P).n,size=(X.app.st.grade&&X.app.st.grade.base)||'M';
   w(0,'SECTION');w(2,'HEADER');w(9,'$ACADVER');w(1,'AC1009');w(9,'$INSUNITS');w(70,4);w(0,'ENDSEC');
   w(0,'SECTION');w(2,'BLOCKS');
   ps.forEach((P0,k)=>{const P=P0,T=p=>({x:p.x+P.ox,y:p.y+P.oy}),FL=g.flat(P.pts).map(T),SP=o.sa==='none'?[]:g.saPoly(P).map(T),b=g.bbox(FL);
@@ -257,7 +257,7 @@ function ecoDlg(){const app=X.app,o=app.opt;document.querySelector('.ecodlg')?.r
     <div class="btns"><button type="button" class="btn" data-x>閉じる</button></div></form>`;document.body.appendChild(d);app.unitize(d);const R=d.querySelector('.ecor');
   const calc=()=>{const W=app.cmOf(d.querySelector('#eco-w'))||140,N=Math.max(1,Math.round(+d.querySelector('#eco-n').value||1));for(const el of d.querySelectorAll('[data-f]'))FK[el.dataset.f]=+el.value||0;o.fabW=W;o.ecoN=N;o.ecoK=FK;X.store.set('opt',o);
     const ps=pieces();if(!ps.length){R.innerHTML='<p class="note">パーツがありません</p>';return}const g=G();let area=0,mass=0,co2=0;const byF=new Map();
-    for(const P of ps){const F=g.flat(P.pts),SP=g.saPoly?g.saPoly(P):F;let a=0;for(let i=0,j=SP.length-1;i<SP.length;j=i++)a+=(SP[j].x+SP[i].x)*(SP[j].y-SP[i].y);a=Math.abs(a)/2/1e4;const q=String(P.cutN??(P.link?'2':'1'))==='2s'?2:(+(P.cutN??(P.link?2:1))||0);const f=C().FAB[P.fabric]||{},wt=(f.weight||150)/1000,fb=fiberOf(P.fabric||'cotton');const A=a*q*N;area+=A;mass+=A*wt;co2+=A*wt*FK[fb];const e=byF.get(P.fabric)||{n:f.name||P.fabric,A:0};e.A+=A;byF.set(P.fabric,e)}
+    for(const P of ps){const F=g.flat(P.pts),SP=g.saPoly?g.saPoly(P):F;let a=0;for(let i=0,j=SP.length-1;i<SP.length;j=i++)a+=(SP[j].x+SP[i].x)*(SP[j].y-SP[i].y);a=Math.abs(a)/2/1e4;const q=PS.G.cuts(P).n;const f=C().FAB[P.fabric]||{},wt=(f.weight||150)/1000,fb=fiberOf(P.fabric||'cotton');const A=a*q*N;area+=A;mass+=A*wt;co2+=A*wt*FK[fb];const e=byF.get(P.fabric)||{n:f.name||P.fabric,A:0};e.A+=A;byF.set(P.fabric,e)}
     const MK=(marker(W)||[]).filter(r=>!r.err),LEN=MK.reduce((t,r)=>t+r.len,0),m=MK.length?{len:LEN}:null,eff=LEN?MK.reduce((t,r)=>t+r.eff*r.len,0)/LEN:0,used=m?m.len*W/1e4*N:0,loss=used?Math.max(0,used-area):0,lossM=area?loss*(mass/area):0;
     R.innerHTML=`<table class="ecot"><tr><th>型紙の面積（縫い代込み）</th><td>${area.toFixed(2)} m²</td></tr><tr><th>用尺（布幅 ${app.fmtL(W,1)} で並べた長さ）</th><td>${m?(m.len*N/100).toFixed(2):'-'} m（${used.toFixed(2)} m²${MK.length>1?`・生地 ${MK.length} 種類の合計`:''}）</td></tr><tr><th>布の使用効率</th><td>${(eff*100).toFixed(0)}%</td></tr><tr><th>捨てる布（ロス）</th><td>${loss.toFixed(2)} m²・約 ${(lossM*1000).toFixed(0)} g</td></tr><tr><th>服の生地の重さ</th><td>約 ${(mass*1000).toFixed(0)} g</td></tr><tr><th>CO2 の目安（生地をつくるまで）</th><td>約 ${co2.toFixed(2)} kg CO2e${used?`（ロスも含めると 約 ${(co2*used/Math.max(area,1e-9)).toFixed(2)} kg）`:''}</td></tr></table>
       <p class="note">${[...byF.values()].map(e=>`${esc2(e.n)} ${e.A.toFixed(2)} m²`).join('・')}</p><p class="note">使用効率を上げるには、パーツの向きや布幅を変えて「用尺」で並べ直してください。</p>`};

@@ -18,7 +18,7 @@ function packShift(ps,o){const g=G(),gap=1.2,B=ps.map(P=>{const F=((P.sa>0||Obje
   return best.pos}
 const PAPER={A4:[21,29.7],A3:[29.7,42],B4:[25.7,36.4],B5:[18.2,25.7],Letter:[21.59,27.94]};
 /* パーツのラベル（イラレ・CAD の型紙と同じ）：品番・サイズ・裁断枚数と生地・寸法 */
-function labelOf(P,b){const st=X().app.st,gr=st.grading,cn=P.cutN??(P.link?'2':'1'),CN={'1':'×1','2':'×2（左右対称）','2s':'×2','4':'×4','0':'裁断しない'}[cn]||'×'+cn,CM={lining:'裏地',fuse:'芯',contrast:'別布'}[P.cutM]||'表地';return[(st.doc||{}).style,gr&&gr.active?`サイズ ${gr.active}`:'',`${CM} ${CN}`,`${b.w.toFixed(1)} × ${b.h.toFixed(1)} cm`].filter(Boolean).join('　')}
+function labelOf(P,b){const st=X().app.st,gr=st.grading,ct=PS.G.cuts(P),CN=!ct.n?'裁断しない':'×'+ct.n+(ct.n>1&&!ct.same?'（左右対称）':''),CM={lining:'裏地',fuse:'芯',contrast:'別布'}[P.cutM]||'表地';return[(st.doc||{}).style,gr&&gr.active?`サイズ ${gr.active}`:'',`${CM} ${CN}`,`${b.w.toFixed(1)} × ${b.h.toFixed(1)} cm`].filter(Boolean).join('　')}
 function shapes(o){o=o||{};const g=G(),ps=pieces();if(!ps.length)return null;const out=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const SH=o.pack?packShift(ps,o):null;
   const ext=p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)};
   for(const P of ps){const sh=SH?SH.get(P.id):null,T=sh?p=>({x:p.x+sh.dx,y:p.y+sh.dy}):p=>({x:p.x+P.ox,y:p.y+P.oy}),n=P.pts.length;

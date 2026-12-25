@@ -1,7 +1,7 @@
 {
- "version": "0.14.79",
+ "version": "0.14.80",
  "minShell": "0.5.0",
- "notes": "用尺タブで、いろんな配置の案を作って見くらべられるようにしました",
+ "notes": "数字の欄に▲▼ボタンを付け、用尺で生地端からの距離と縫い代込みのサイズを出せるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,15 +21,15 @@
   },
   {
    "path": "index.html",
-   "sha256": "0e48acb39588256f7bc5b15facdb19e4ea4606ef7c99b41a5646d30b6a7066cf"
+   "sha256": "b9ce651b3af96cf0a807fd00afda4de94501ab99ba2a9b1d0793025eb372be57"
   },
   {
    "path": "js/ai.js",
-   "sha256": "d1b3178630902b98a4937b1372e682039c29805db5712b1678076b91f7f49fcd"
+   "sha256": "8c0f1ef08915f4e1e567eb0c4a477debbf4389fee9a5a6709f5559db4fbadf09"
   },
   {
    "path": "js/app.js",
-   "sha256": "04f0f4a60f9f778a767a5d6a1112a4e6db96c397a4da3f39e7f5f0a93fdcb6d0"
+   "sha256": "7fb0186f4c217c7433ed38d0ab1e1696390fc5ad22f67a2a81ab79166d504195"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a914b12183664334ff6c66e327e68ba864931d886453b109730e267366bcda26"
+   "sha256": "9c15ab1f33fc62909c59cfd22b760584f5922248e0cdc1bea6a5dd29ed64f3b8"
   },
   {
    "path": "js/cloth.js",
@@ -69,7 +69,7 @@
   },
   {
    "path": "js/color.js",
-   "sha256": "42a368e0ab932f1f1d94d823248828a4bd65c55f1397a96d4a2983a0c7d41b03"
+   "sha256": "001338d6c11cb3b0cc8be620897d48e07c8b170ad0fe061309a50697cf02118a"
   },
   {
    "path": "js/cursor.js",
@@ -85,7 +85,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "c128eb91499a4bb63a21e97597e179368aa5350ea9568b2e51783aa5ce12ea61"
+   "sha256": "078a89429ac905f0ed81bc8a59a42984ad8cc5a1fde13756a582622c3c6be7cb"
   },
   {
    "path": "js/fabric.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "83eed36f1c120cb5bcb680748e6832ebb13bb99519379bb01703a0f85a2d7d90"
+   "sha256": "11746b1c2a8f7075aa03725bcfaca7940dc45a44c61f47daf4f5477fd101c21e"
   },
   {
    "path": "js/help.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "c03428d05bc1214639b61597d32656ab4bfcd8a90c39d3a714ae202a44362261"
+   "sha256": "536304b2b3c862fbf436c373ebee37ca29042522862604c1971c74fd460d831f"
   },
   {
    "path": "js/library.js",
@@ -137,7 +137,7 @@
   },
   {
    "path": "js/marker.js",
-   "sha256": "eff7f192f313cfda7d643b858bfa4506499bea8d468b4d5efe1ddf5f422b5c8e"
+   "sha256": "9f6bfd6dbe4044635072d145bec629ebf7f7f2534b0fc7e728d920f86dbe0299"
   },
   {
    "path": "js/marks.js",
@@ -185,7 +185,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "c4799e08b9440cb5afd013d394333cf6147b8fb253b99880ebfa691639e0d29b"
+   "sha256": "061e5ea38d4ece0c3e157cfd2ad8d6e4bd75b93bf57b0cf8d2b383ea6df7f1ec"
   },
   {
    "path": "js/rbhead.js",
@@ -209,7 +209,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "da4a190f5e353f30e0f1cb69609f6a5528dc7bf035baf361ec16a2c4e901b610"
+   "sha256": "3cae464fb2e47942f3e396d09ba3fd3f732cd6c25869052c7e6165dad349c595"
   },
   {
    "path": "js/text.js",

@@ -16,8 +16,8 @@ function pick(init,done,anchor,opt){opt=opt||{};if(open)open.close(false);const 
   const d=document.createElement('div');d.className='cpk';d.innerHTML=`<div class="cph"><b>${opt.title||'カラーピッカー'}</b><button class="cpx" data-x aria-label="閉じる">×</button></div>
   <div class="cpb"><div class="cpsv"><canvas width="200" height="160"></canvas><i class="cpd"></i></div><div class="cphu"><canvas width="16" height="160"></canvas><i class="cpd2"></i></div>
   <div class="cpf"><div class="cpsw2"><span class="cpnew" title="新しい色"></span><span class="cpold" title="元の色（押すと戻す）"></span></div>
-  <div class="cpg">${['H','S','B'].map((k,i)=>`<label>${k}<input data-f="hsb${i}" inputmode="decimal"><i>${i?'%':'°'}</i></label>`).join('')}${['R','G','B'].map((k,i)=>`<label>${k}<input data-f="rgb${i}" inputmode="decimal"></label>`).join('')}</div>
-  <div class="cpg">${['C','M','Y','K'].map((k,i)=>`<label>${k}<input data-f="cmyk${i}" inputmode="decimal"><i>%</i></label>`).join('')}</div>
+  <div class="cpg">${['H','S','B'].map((k,i)=>`<label>${k}<input data-f="hsb${i}" inputmode="decimal" data-num="1" min="0" max="${i?100:360}"><i>${i?'%':'°'}</i></label>`).join('')}${['R','G','B'].map((k,i)=>`<label>${k}<input data-f="rgb${i}" inputmode="decimal" data-num="1" min="0" max="255"></label>`).join('')}</div>
+  <div class="cpg">${['C','M','Y','K'].map((k,i)=>`<label>${k}<input data-f="cmyk${i}" inputmode="decimal" data-num="1" min="0" max="100"><i>%</i></label>`).join('')}</div>
   <label class="cphex">#<input data-f="hex" maxlength="7" spellcheck="false"></label>
   <button class="btn cpeye" data-eye title="スポイト：画面の色を拾う">スポイト</button></div></div>
   <div class="cpsl"><div class="cpst">スウォッチ <button class="cpadd" data-add title="今の色をスウォッチに追加">＋ 追加</button></div><div class="cpss"></div></div>
@@ -38,8 +38,7 @@ function pick(init,done,anchor,opt){opt=opt||{};if(open)open.close(false);const 
   d.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const v=e.target.value.trim();
     if(f==='hex'){const h=hex2rgb('#'+v.replace(/^#/,''));if(h){rgb=h;fromRGB();upd(e.target)}return}if(v===''||isNaN(+v))return;const n=+v,i=+f.slice(-1);
     if(f.startsWith('hsb')){hsb[i]=clamp(n,0,i?100:360);fromHSB()}else if(f.startsWith('rgb')){rgb[i]=clamp(n,0,255);fromRGB()}else{const cm=rgb2cmyk(...rgb);cm[i]=clamp(n,0,100);rgb=cmyk2rgb(...cm);fromRGB()}upd(e.target)});
-  d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();close(true)}if(e.key==='Escape'){e.preventDefault();close(false)}
-    const t=e.target;if(t.dataset&&t.dataset.f&&t.dataset.f!=='hex'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();t.value=(+t.value||0)+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?10:1);t.dispatchEvent(new Event('input',{bubbles:true}))}});
+  d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();close(true)}if(e.key==='Escape'){e.preventDefault();close(false)}});/* ↑↓ と ▲▼ は app.js の numStep */
   d.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-x]')){close(false);return}if(t.closest('[data-ok]')){close(true);return}if(t.closest('.cpold')){rgb=hex2rgb(start);fromRGB();upd();return}
     const sw=t.closest('[data-c]');if(sw){rgb=hex2rgb(sw.dataset.c);fromRGB();upd();if(e.detail>1)close(true);return}
     if(t.closest('[data-add]')&&app){const hx=rgb2hex(...rgb),L=app.opt.swatches||(app.opt.swatches=[]);if(!L.includes(hx)){L.unshift(hx);app.opt.swatches=L.slice(0,48);window.__ps.store.set('opt',app.opt)}sws();return}
