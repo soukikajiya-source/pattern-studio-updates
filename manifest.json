@@ -1,7 +1,7 @@
 {
- "version": "0.14.55",
+ "version": "0.14.56",
  "minShell": "0.5.0",
- "notes": "Mac と iPad の型紙の同期を速く・もれなくしました",
+ "notes": "ホームに今のバージョンを小さく表示するようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "340763fcae2ddf66fa2c08b38f64ebdbb6f279f69219a0c91861669068a5e64d"
+   "sha256": "1794a646e7474dbcd49245dbc903c07ce9122d3b48bdc58864cf8e68340be854"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "de315a561b41892d468fc3f5f8ebeacae5a6e41a43c68718edd532a2acd8855c"
+   "sha256": "8abb590a243f0d47d2d3ac858dfa419e8fc7bdc96c5a9f3bad8ec870bc82c864"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "c6f7f66bb7451ff17aa0c6b6545556164b6073474d5d25f0ce40ce2569de92e6"
+   "sha256": "d738d5092e9ba4eb96a34e418fac1da49c5e0cd66af065068936ca613d67a7de"
   },
   {
    "path": "js/cloth.js",

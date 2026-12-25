@@ -3048,12 +3048,15 @@ app.openRecent=id=>{const r=recents().find(x=>x.id===id);if(!r)return;if(!r.st){
   app.renderTabs=renderTabs;setInterval(()=>{if(!document.hidden)renderTabs()},1000);setTimeout(renderTabs,300)}
 const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'たった今':s<3600?Math.floor(s/60)+'分前':s<86400?Math.floor(s/3600)+'時間前':s<86400*7?Math.floor(s/86400)+'日前':new Date(t).toLocaleDateString('ja-JP')};
 const PTH={};
+/* 今のバージョン（更新履歴のいちばん新しい版）。changes.js はこのファイルより後に読み込まれるので、そろってからもう一度入れる */
+const verText=()=>{const c=PS.changes&&PS.changes.done&&PS.changes.done[0];return c?'v'+c.v:''};
+addEventListener('DOMContentLoaded',()=>{const el=$('#home .hver');if(el)el.textContent=verText()});
 app.homePanel=()=>{if(app.st&&!recents().some(r=>r.id===app.docId))saveRecent();const q=(($('#hq')||{}).value||'').trim();const L=recents().filter(r=>!q||r.name.includes(q));
   const tpl=Object.entries(PS.presets).map(([k,v])=>{if(!(k in PTH))try{PTH[k]=k==='empty'?'':thumbOf(v.make())}catch(e){PTH[k]=''}
     return `<button class="hcard" data-new="${k}"><div class="hth">${PTH[k]?`<img src="${PTH[k]}" alt="">`:'<span class="blank">＋</span>'}</div><div class="hnm">${esc(k==='empty'?'白紙から':v.name.replace(/（.*?）/,''))}</div><div class="hmt">${k==='empty'?'何もない型紙':v.tag||'ひな形'}</div></button>`}).join('');
   const rc=L.map(r=>`<div class="hcard${r.id===app.docId?' cur':''}" role="button" tabindex="0" data-open="${r.id}">${r.id===app.docId?'<span class="tag">作業中</span>':''}<button class="hx" data-del="${r.id}" title="一覧から消す" aria-label="一覧から消す">✕</button><div class="hth">${r.thumb?`<img src="${r.thumb}" alt="">`:'<span class="blank">—</span>'}</div><div class="hnm" title="ダブルクリックで名前を変える">${esc(r.name)}</div><div class="hmt">${r.n}パーツ・${ago(r.t)}</div></div>`).join('');
   const had=document.activeElement&&document.activeElement.id==='hq';
-  $('#home').innerHTML=`<aside class="hside"><div class="hlogo">Pattern <b>Studio</b></div>
+  $('#home').innerHTML=`<aside class="hside"><div class="hlogo">Pattern <b>Studio</b><small class="hver">${esc(verText())}</small></div>
     <button class="btn primary" data-new="empty">＋ 新規作成</button><button class="btn" data-h="open">ファイルを開く…</button><button class="btn" data-h="cont">続きから編集</button>
     <button class="btn" data-h="lib">服のライブラリ</button><button class="btn" data-h="avatar">アバター編集</button><button class="btn" data-h="settings">設定</button>
     <p class="note">左上の「Pattern Studio」を押すと、いつでもこのホームに戻れます。作業中の型紙は自動で「最近使ったもの」に残ります。</p></aside>
