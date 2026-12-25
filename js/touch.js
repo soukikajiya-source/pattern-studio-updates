@@ -35,6 +35,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none}
 /* 3D画面：右にあった表示ボタンの列は、道具の列のとなり（左）に2列で置く。再生バーの上までに収めて、入らないときは列の中でスクロール */
 html:is(.light,:not(.light)) #tools3{max-height:var(--h3t,calc(100% - 16px))!important;overscroll-behavior:contain;scrollbar-width:none}
 html:is(.light,:not(.light)) #ov3{left:50px!important;right:auto!important;top:40px!important;display:grid!important;grid-template-columns:36px 36px!important;gap:2px!important;padding:4px!important;max-height:var(--h3o,calc(100% - 110px))!important;overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}
+html:is(.light,:not(.light)) .v3.tbwide>#ov3{left:calc(var(--tw) + 12px)!important}
 html:is(.light,:not(.light)) #ov3>.btn,html:is(.light,:not(.light)) #ov3 .seg>.btn{width:36px!important;height:36px!important}
 html:is(.light,:not(.light)) #ov3 .gsw{grid-column:1/-1;display:grid!important;grid-template-columns:36px 36px;flex-direction:row!important}
 html:is(.light,:not(.light)) #ov3 #v3mode{grid-column:1/-1;width:100%!important;height:30px!important;min-height:0!important;font-size:11px!important;color:inherit}

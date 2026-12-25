@@ -1,7 +1,7 @@
 {
- "version": "0.14.39",
+ "version": "0.14.40",
  "minShell": "0.5.0",
- "notes": "連結ツールをパターン修正ツールと同じ操作にそろえ、ドラッグでもくっつくように、長さの違う辺でも形がゆがまないようにしました",
+ "notes": "左のツールバーを、右端のドラッグで1〜4列に広げられるようにしました（3Dのツールバーも）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "358532c846f1d86b6e71df7f0f1bdadc1a616ee88d3d0c02c48711ca49822150"
+   "sha256": "16290b886f118a2adb9029ee3e1391c8261bac551b7339e7da51797c950cc4b1"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "da57a735aa06b45fee5890d71f6063fcc87a34385fde435e58a29a2a761ddf30"
+   "sha256": "51a1d104118346426ff8cd79be82b3b724d1f176b4602550339626f802700f33"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "06f989d8dd9ee730756e330485ca28caf9c1e0011b762a34edcdc65ee7b41cf7"
+   "sha256": "5fc2d92bbf3e733b4f86826597e59022fdb702c5b481944b6fabb0783ba3b810"
   },
   {
    "path": "js/cloth.js",
@@ -205,7 +205,7 @@
   },
   {
    "path": "js/touch.js",
-   "sha256": "156bba5258ca70cca9f37b0da5c69a1a637b499a2a08e4749668ceb9d3140e79"
+   "sha256": "c4fe28343b525504d1f16b5281fa1a06adb960cf3523bdd7f787418780fbdaf6"
   },
   {
    "path": "js/tpl.js",
