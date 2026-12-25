@@ -1,7 +1,7 @@
 {
- "version": "0.14.58",
+ "version": "0.14.59",
  "minShell": "0.5.0",
- "notes": "「3Dを消す」ボタンで、2Dだけの軽い表示にできるようにしました",
+ "notes": "「いせる」の印が自動で付くのを全部なくしました（自分で付けた分だけ出ます）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "28f2b9e22f9a4a643953069ffe63a12ab3b7377d87782520e02e44a78b55e29b"
+   "sha256": "cb4af02c847d610f3bdbfee4d748c51d23b6c093bc2c7ece51dc1a1ae3384e02"
   },
   {
    "path": "js/cloth.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "e40c5cbcb42f104f08caf26525f7368bf641f0159f1462faa0cccd3ad0280159"
+   "sha256": "7154702740d471f15d8c6232f0d78762e4c0e798249371a0233d41f127eb459a"
   },
   {
    "path": "js/filecollab.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/marks.js",
-   "sha256": "d78d53edfce4db6d7eeec411c18240fc9f2c643136691df3c781d117f2c4aaea"
+   "sha256": "5ef634f3f74039bae8adfae2d4dae73711a397814c5edc2dd767773f1486c2eb"
   },
   {
    "path": "js/menu.js",

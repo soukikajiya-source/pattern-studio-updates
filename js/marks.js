@@ -121,18 +121,11 @@ function rightMarks(out,P,skip,k){const n=P.pts.length;if(n<3)return;const F=G.f
   for(const L of P.lines||[]){if(L.hidden||L.path||L.kind==='tuck'||L.kind==='pleat'||L.kind==='shirr'||(L.mk&&LINES[L.mk]&&LINES[L.mk].pt))continue;const len=G.dist(L.a,L.b);if(len<1)continue;
     for(const [p,o] of [[L.a,L.b],[L.b,L.a]]){const q=G.nearestEdge(F,p.x,p.y);if(!q||q.d>.06)continue;const e=unit(sub(F[(q.i+1)%F.length],F[q.i]));if(P.pts.some(z=>G.dist(z,p)<.3))continue;rightAt(out,p,unit(sub(o,p)),e,len,k)}}}
 
-/* いせ込みの印：長い側に「いせる」。{パーツid:{辺の始まりid:%}}
-   長さがちがうだけでは付けない（パンツの股下などに勝手に出さない）。付けるのは、袖付け（袖と身頃）と、差がいせ量（s.ease）として決めてある縫い目だけ */
-function autoEase(st){const R={},byId=new Map(st.pieces.map(P=>[P.id,P])),arm=x=>G.parts(x).some(q=>/^arm/.test((byId.get(q.p)||{}).slot||'')),cap=s=>arm(s.a)!==arm(s.b);
-  for(const s of st.seams||[]){if(s.kind||s.pucker)continue;const side=x=>{let L=0;for(const q of G.parts(x)){const P=byId.get(q.p),sp=P&&!q.line&&G.sidePts(P,q);if(!sp)return null;L+=G.polyLen(sp)}return L},a=side(s.a),b=side(s.b);if(!a||!b)continue;
-    const d=Math.abs(a-b),r=d/Math.min(a,b)*100;if(d<.3||r<1||r>20)continue;if(!cap(s)&&d>Math.abs(+s.ease||0)+.1)continue;for(const q of G.parts(a>b?s.a:s.b)){const P=byId.get(q.p),n=P.pts.length;let best=null;for(let i=G.idx(P,q.from),g=0;i!==G.idx(P,q.to)&&g++<n;i=(i+1)%n){const E=G.segEnds(P,i),/* 袖は、カマ底のそばではなく袖山の上の方に */up=/^arm/.test(P.slot||'')?-(E[0].y+E[1].y)*100:0,l=G.segLen(P,i)+up;if(!best||l>best.l)best={l,id:P.pts[i].id}}if(best)(R[P.id]||(R[P.id]={}))[best.id]=+r.toFixed(1)}}
-  return R}
-
-/* パーツ P の記号ぜんぶ。k：文字や矢印の大きさの倍率（画面で小さくなりすぎない用）。o.ease：autoEase の結果 */
+/* パーツ P の記号ぜんぶ。k：文字や矢印の大きさの倍率（画面で小さくなりすぎない用）。いせる・伸ばすなどの印は「いせ・わ」ツールで付けた辺（P.ez）だけ。縫い合わせる長さが違っても自動では付けない */
 function prims(P,st,o){o=o||{};const k=o.k||1,out=[];if(!P.pts)return out;
   /* 折り角度を入れた内部線（線のオブジェクト）は、折り山線の記号にする */if(P.kind==='line'){if(P.fold&&P.pts.length>1){const F=G.fl(P),h=Math.floor((F.length-1)/2);out.push({pts:F,w:'b',d:'dash'});label(out,LINES.fold.t,F[h],F[h+1],.5,.8*k)}return out}const skip=new Set();
   for(const s of st.seams||[]){if(s.kind==='dart'&&s.a.p===P.id){for(const id of [s.a.from,s.a.to,s.b.to])skip.add(id);dartMark(out,P,s)}else if((s.kind==='tuck'||s.kind==='pleat')&&s.a.p===P.id&&s.a.line)tuckMark(out,P,s,st,k)}
-  if(!P.open){const ez=P.ez||{},au=(o.ease||{})[P.id]||{};for(let i=0;i<P.pts.length;i++){const id=P.pts[i].id,z=ez[id];if(z&&EDGES[z.k])edgeMark(out,P,edgePts(P,i),z.k,k,z.k==='join'?0:z.r);else if(au[id])edgeMark(out,P,edgePts(P,i),'ise',k,au[id])}}
+  if(!P.open){const ez=P.ez||{};for(let i=0;i<P.pts.length;i++){const id=P.pts[i].id,z=ez[id];if(z&&EDGES[z.k])edgeMark(out,P,edgePts(P,i),z.k,k,z.k==='join'?0:z.r);}}
   const seen=new Set();for(const L of P.lines||[]){if(L.hidden||(o.hid&&o.hid(L)))continue;const first=!L.path||!seen.has(L.path);if(L.path)seen.add(L.path);
     if(L.mk)lineMark(out,P,L,k,first);else if(L.fold&&L.kind!=='tuck'&&L.kind!=='pleat')lineMark(out,P,{...L,mk:'fold'},k,first)}
   for(const B of P.buttons||[])buttonMark(out,B);
@@ -147,13 +140,13 @@ const DASH={dash:[1,.45],thin:[.4,.25],dd:[1.2,.3,.2,.3]};
 const f3=v=>(+v).toFixed(3);
 /* 2Dの画面 */
 function svg(P,st,c){if(opt().mkShow===false)return'';const k=Math.max(1,Math.min(4,9*c.u/.8));let s='';
-  for(const m of prims(P,st,{k,ease:c.ease,hid:c.hid})){if(m.btn)continue;
+  for(const m of prims(P,st,{k,hid:c.hid})){if(m.btn)continue;
     if(m.s!=null){s+=`<text class="mkt" x="${f3(m.x)}" y="${f3(m.y)}" font-size="${f3(m.h)}" text-anchor="middle" dominant-baseline="central"${m.rot?` transform="rotate(${m.rot.toFixed(1)} ${f3(m.x)} ${f3(m.y)})"`:''}>${esc(m.s)}</text>`;continue}
     const w=`stroke-width="${c.sw(m.w==='b'?1.8:1)}"`;if(m.c){s+=`<circle class="mk" cx="${f3(m.c.x)}" cy="${f3(m.c.y)}" r="${f3(m.r)}" ${w}/>`;continue}
     s+=`<polyline class="mk${m.sq?' sq':''}" points="${m.pts.map(p=>f3(p.x)+','+f3(p.y)).join(' ')}" ${w}${m.d?` stroke-dasharray="${DASH[m.d].map(v=>f3(v*Math.min(k,2))).join(' ')}"`:''}/>`}
   return s}
 /* 書き出す時：T でパーツの座標 → 用紙の座標 */
-const exp=(P,st,T)=>prims(P,st,{ease:autoEase(st)}).map(m=>m.s!=null?{...m,...T(m)}:m.c?{...m,c:T(m.c)}:{...m,pts:m.pts.map(T)});
+const exp=(P,st,T)=>prims(P,st).map(m=>m.s!=null?{...m,...T(m)}:m.c?{...m,c:T(m.c)}:{...m,pts:m.pts.map(T)});
 const svgOut=L=>L.map(m=>m.s!=null?`<text x="${f3(m.x)}" y="${f3(m.y+m.h*.35)}" font-size="${f3(m.h)}" text-anchor="middle" font-family="Hiragino Sans, sans-serif" fill="#000" stroke="none"${m.rot?` transform="rotate(${m.rot.toFixed(1)} ${f3(m.x)} ${f3(m.y)})"`:''}>${esc(m.s)}</text>`
   :m.c?`<circle cx="${f3(m.c.x)}" cy="${f3(m.c.y)}" r="${f3(m.r)}" fill="none" stroke="#000" stroke-width="0.03"/>`
   :`<polyline points="${m.pts.map(p=>f3(p.x)+','+f3(p.y)).join(' ')}" fill="none" stroke="#000" stroke-width="${m.w==='b'?.06:.03}"${m.d?` stroke-dasharray="${DASH[m.d].join(' ')}"`:''}/>`).join('');
@@ -224,5 +217,5 @@ document.addEventListener('change',e=>{const t=e.target,app=A();if(!t.dataset||!
   if('mklk' in t.dataset){const L=lineOf(P,app.sel.l),K=LINES[t.value];if(L&&K){app.apply(()=>{L.mk=t.value;if(K.no3d)L.no3d=true;else delete L.no3d;if(t.value==='fold')L.fold=L.fold||180;else delete L.fold;if(t.value==='div')L.n=L.n||2;return true});app.panel()}}
   if('mkez' in t.dataset){const a=P.pts[app.sel.i],z=a&&(P.ez||{})[a.id];if(z&&+t.value>0)app.apply(()=>{z.r=Math.max(1,Math.min(30,+t.value));return true})}});
 
-PS.marks={LINES,EDGES,prims,svg,exp,svgOut,dxfOut,autoEase,toolHTML,selHTML,fdOf,DASH};
+PS.marks={LINES,EDGES,prims,svg,exp,svgOut,dxfOut,toolHTML,selHTML,fdOf,DASH};
 })();
