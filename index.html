@@ -700,6 +700,9 @@ html:is(.light,:not(.light)) body :is(.brand,.hside .hlogo){font-weight:500;lett
 html:not(.hc) body .top .tabs{border:0;background:none;gap:2px}
 html:not(.hc) body .top .tabs a{padding:4px 9px;color:var(--mute);background:none}html:not(.hc) body .top .tabs a:hover{color:var(--ink)}
 html:not(.hc) body .top .tabs a.on{background:none;color:var(--ink);font-weight:500;box-shadow:inset 0 -2px 0 var(--ink)}
+/* 画面の切り替え（型紙・アバター・用尺・仕様書）：設定の右に、細い枠でひとまとめ */
+html:is(.light,:not(.light)) body .top .tabs{border:0;background:none}.tabs .modes{display:flex;border:1px solid var(--mute);margin-left:4px}html:is(.light,:not(.light)) body .top .modes a{border-radius:0;padding:3px 9px}.modes a+a{border-left:1px solid var(--edge,var(--line))}
+html:not(.hc) body .top .modes a:not(.on):hover{background:var(--hov)}html:not(.hc) body .top .modes a.on{background:var(--act)}
 /* ボタン：枠なし。さわると薄く色が付く */
 html:not(.hc) body:not(#_) .btn:not(.primary,.on,.dlg *,.uvdlg *,.rdlg *,.prowrap *){border-color:transparent;background:var(--hov)}
 html:not(.hc) body:not(#_) .btn:not(.primary,.on,.dlg *,.uvdlg *,.rdlg *,.prowrap *):hover{background:var(--act)}
@@ -737,7 +740,7 @@ html:not(.hc) body:not(#_) .hcard:not(:hover,:focus-visible){border-color:transp
 <body>
 <header class="top">
   <a class="brand" href="#home" id="brand" title="ホームに戻る"><svg class="bmark" viewBox="0 0 200 200" aria-hidden="true"><rect x="6" y="6" width="188" height="188" rx="44" fill="#ff9ccf"/><rect x="40" y="40" width="26" height="120" fill="#1b2350"/><path d="M64,40 H66 A32,32 0 0 1 66,104 H64 Z" fill="#1b2350"/><path d="M162,108 A17,17 0 1 0 145,125 A17,17 0 1 1 128,142" fill="none" stroke="#1b2350" stroke-width="15"/></svg>Pattern <b>Studio</b></a>
-  <nav class="tabs" aria-label="ページ"><a href="#work" id="nWork" class="on" title="型紙と3D">型紙</a><a href="#avatar" id="nAvatar" title="アバター編集">アバター</a><a href="#marker" id="nMarker" title="必要な布の長さを出す">用尺</a><a href="#spec" id="nSpec">仕様書</a><a href="#settings" id="nSet">設定</a></nav>
+  <nav class="tabs" aria-label="ページ"><a href="#settings" id="nSet">設定</a><span class="modes" role="group" aria-label="画面の切り替え"><a href="#work" id="nWork" class="on" title="型紙と3D">型紙</a><a href="#avatar" id="nAvatar" title="アバター編集">アバター</a><a href="#marker" id="nMarker" title="必要な布の長さを出す">用尺</a><a href="#spec" id="nSpec">仕様書</a></span></nav>
   <select id="preset" aria-label="テンプレート"></select>
   <button class="btn" id="undo" title="元に戻す" data-key="⌘Z" aria-label="元に戻す"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3.5 3 7.5l4 4"/><path d="M3 7.5h9.25a4.25 4.25 0 0 1 0 8.5H7.5"/></svg></button><button class="btn" id="redo" title="やり直す" data-key="⇧⌘Z" aria-label="やり直す"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 3.5 4 4-4 4"/><path d="M17 7.5H7.75a4.25 4.25 0 0 0 0 8.5h4.75"/></svg></button>
   <div class="sp"></div>

@@ -1,7 +1,7 @@
 {
- "version": "0.14.82",
+ "version": "0.14.83",
  "minShell": "0.5.0",
- "notes": "用尺でパーツを右クリックすると、パーツごとに「わ」にするかどうかを選べるようにしました",
+ "notes": "型紙・アバター・用尺・仕様書を設定の右に移し、枠でまとめました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "533f12e760f02175fcf8f0d7163eff844c4b1f06c2fd11862d20dcd361c3eb7e"
+   "sha256": "98ac744a9b8e151cec874afd6d27e30fa3e807a64d8d77b92493bb675ca3177e"
   },
   {
    "path": "js/ai.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b3c67d3ce2553c6d5b9abf33de56640b142a3b63144c7d43f5489bd178d57524"
+   "sha256": "dceb5ea1badb66204e87c183db4fc4b8d63d5ee20fe14d90f7e5c84c78fe0d3e"
   },
   {
    "path": "js/cloth.js",
