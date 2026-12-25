@@ -136,7 +136,7 @@ function hpgl(o){const a=A(),g=G(),ps=a.st.pieces.filter(P=>!P.hidden&&!(g.isLin
     for(const N of P.notches||[]){const q=g.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);poly([T(P,q),T(P,{x:q.x+q.nx*L,y:q.y+q.ny*L})],false,1)}}
     for(const L of P.lines||[])poly([T(P,L.a),T(P,L.b)],false,2);
     if(o.txt!=='no'){const b=g.bbox(F);for(const L of g.grainMark(P))poly(L.map(p=>T(P,p)),false,2);
-      out.push('SP2;',`PU${C({x:b.cx-b.w*.25,y:b.cy-b.h*.15})};`,'SI0.4,0.6;',`LB${'P'+(i+1)+(asc(P.name)?' '+asc(P.name):'')}${String.fromCharCode(3)}`,'PU;')}});
+      out.push('SP2;',`PU${C({x:b.cx-b.w*.25,y:g.nameY(P,.6,.6)+P.oy})};`,'SI0.4,0.6;',`LB${'P'+(i+1)+(asc(P.name)?' '+asc(P.name):'')}${String.fromCharCode(3)}`,'PU;')}});
   out.push('SP0;');const txt=out.join('\n');if(o.noSave)return txt;dl(fsafe(a.docName||'pattern')+'.plt',txt,'application/vnd.hp-HPGL');toast(`HPGL（.plt）を書き出しました（${ps.length} パーツ・1cm＝400 単位）。パーツ名は P1・P2… の番号で描きます`);return txt}
 
 
