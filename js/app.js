@@ -620,9 +620,9 @@ app.panel=()=>{
     h+=`<h3>パーツ</h3><div class="row"><label for="f-name">名前</label><input type="text" id="f-name" data-k="name" value="${esc(P.name)}"></div>`;h+=sel('cutN','裁断枚数',{'1':'1枚','2':'2枚（左右対称）','2s':'2枚（同じ向き）','4':'4枚','0':'裁断しない（型紙だけ）'},String(P.cutN??(P.link?'2':'1')))+sel('cutM','裁断する生地',{'':'表地','lining':'裏地','fuse':'芯','contrast':'別布'},P.cutM||'');
     h+='<h3>配置（3D）</h3>'+sel('slot','配置',C.SLOTS,P.slot)+rng('top','配置の高さ',.3,1.9,.01,P.top??1.6,' m')+rng('shift','周方向ずらし',-40,40,.5,P.shift||0,' cm');
     h+='<h3>外観</h3>';{const cats={};for(const [k,v] of Object.entries(C.FAB))(cats[v.cat||'その他']||(cats[v.cat||'その他']=[])).push([k,v.name]);
-      h+=`<div class="row"><label for="f-fabric">生地</label><select id="f-fabric" data-k="fabric">${Object.entries(cats).map(([c,L])=>`<optgroup label="${esc(c)}">${L.map(([k,n])=>`<option value="${k}"${k===P.fabric?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div>`}
+      h+=`<div class="row"><label for="f-fabric">生地</label><select id="f-fabric" data-k="fabric">${Object.entries(cats).map(([c,L])=>`<optgroup label="${esc(c)}">${L.map(([k,n])=>`<option value="${k}"${k===P.fabric?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div><div class="btns"><button class="btn sm" data-a="matLib" title="厚み・透け感・仕上げ・織り目など">素材を細かく設定…</button></div>`}
     h+=sel('print','柄',PRINTS,P.print||'plain');if((P.print&&P.print!=='plain')||P.texImg)h+=rng('prS','柄の大きさ',20,400,5,P.prS||100,' %')+rng('prA','柄の角度',-180,180,1,P.prA||0,'°');
-    {const vs=(C.FAB[P.fabric]||C.FAB.cotton).vis||{};h+=rng('gloss','光沢',0,100,1,P.gloss??Math.round(Math.min(1,Math.max(0,((vs.sh??.35)-.15)/.85))*100),'')+rng('op3','透け（3D・100＝透けない）',15,100,1,P.op3??Math.round((vs.op??1)*100),' %')+`<div class="btns"><button class="btn sm" data-a="mkLining" title="同じ形の裏地を内側に縫い付けます">裏地を作る</button>${P.gloss!=null||P.op3!=null||P.prS||P.prA?'<button class="btn sm" data-a="lookReset">生地の見た目を戻す</button>':''}</div>`}
+    {const vs=(C.FAB[P.fabric]||C.FAB.cotton).vis||{};h+=rng('gloss','光沢',0,100,1,P.gloss??Math.round(Math.min(1,Math.max(0,((vs.sh??.35)-.15)/.85))*100),'')+rng('op3','透け（3D・100＝透けない）',15,100,1,P.op3??Math.round((vs.op??1)*100),' %')+`<div class="btns"><button class="btn sm" data-a="mkLining" title="同じ形の裏地を内側に縫い付けます">裏地を作る</button>${P.gloss!=null||P.op3!=null||P.prS||P.prA||P.look?'<button class="btn sm" data-a="lookReset">生地の見た目を戻す</button>':''}</div>`}
     h+=`<div class="row"><label>生地の画像</label><div class="btns" style="margin:0"><label class="btn" for="f-teximg" style="cursor:pointer">${P.texImg?'画像を変える':'画像を読み込む'}</label><input type="file" id="f-teximg" accept="image/*" hidden>${P.texImg?'<button class="btn" data-a="texx">外す</button>':''}</div></div>`+(P.texImg?rng('texCm','画像1枚の大きさ',1,100,.5,P.texCm||20,' cm'):'');
     h+=`<div class="row"><label>色</label><div class="sws">${[...COLORS,...(app.opt.swatches||[])].map(c=>`<button class="sw${c===P.color?' on':''}" data-color="${c}" style="background:${c}" aria-label="色 ${c}"></button>`).join('')}<button class="sw swadd" data-a="swAdd" title="いまの色をスウォッチに登録">＋</button></div></div><div class="row"><label for="f-pcolor">色を指定</label><input type="color" id="f-pcolor" data-k="color" value="${/^#[0-9a-f]{6}$/i.test(P.color||'')?P.color:'#2f4a7a'}"></div>`;
     h+=`<div class="row"><label for="f-backOn">裏の色を決める（オフなら薄い色）</label><input type="checkbox" id="f-backOn" data-k="backOn"${P.backColor?' checked':''}></div>`+(P.backColor?`<div class="row"><label for="f-backColor">裏の色</label><input type="color" id="f-backColor" data-k="backColor" value="${P.backColor}"></div><div class="row"><label for="f-inside">裏返す（裏を外に）</label><input type="checkbox" id="f-inside" data-k="inside"${P.inside?' checked':''}></div>`:'')+`<div class="row"><label for="f-fuse">接着芯を貼る</label><input type="checkbox" id="f-fuse" data-k="fuse"${P.fuse?' checked':''}></div>`+`<div class="row"><label for="f-note">メモ</label><input id="f-note" data-k="note" class="nu2" value="${esc(P.note||'')}" placeholder="テックパックに載ります"></div>`;h+=rng('layer','重ね順（0が内側）',0,5,1,P.layer||0,'')+rng('grain','地の目',-90,90,1,P.grain||0,'°')+rng('sa','縫い代',0,4,.1,P.sa??1,' cm');
@@ -924,7 +924,7 @@ function onPanel(e,final){
     if(k==='edge.bulge')return G.setBulge(P,s.i,+v);
     if(k==='edge.off'){if(!v)return false;return G.segOffset(P,s.i,+v)}
     if(k==='edge.div'){app.opt.segDiv=Math.max(2,Math.min(50,Math.round(+v)||2));return false}
-    /* 外観（生地・柄・色など）は選んでいるパーツ全部に入れる（範囲選択した全部に柄が入る） */if(['fabric','print','color','texCm','nrmCm','nrmK','grain','backColor','prS','prA','gloss','op3'].includes(k)){for(const Q of selIds().map(piece).filter(Boolean)){Q[k]=v;if(k==='grain')Q.gs=1}return true}
+    /* 外観（生地・柄・色など）は選んでいるパーツ全部に入れる（範囲選択した全部に柄が入る） */if(['fabric','print','color','texCm','nrmCm','nrmK','grain','backColor','prS','prA','gloss','op3'].includes(k)){for(const Q of selIds().map(piece).filter(Boolean)){if(k==='fabric'&&Q.fabric!==v)delete Q.look;Q[k]=v;if(k==='grain')Q.gs=1}return true}
     if(k!=='name'){for(const Q of selIds().map(piece).filter(Boolean))Q[k]=v;return true}
     P[k]=v;return true});
   if(k==='color'||k==='print'||k==='grain'||k==='fabric'||k==='texCm'||k==='nrmCm'||k==='nrmK'||k==='prS'||k==='prA'||k==='gloss'||k==='op3')refreshMats();
@@ -982,7 +982,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='pivReset'){E.pivot=null;E.render()}
   if(a==='phReset'&&P)app.apply(()=>{delete P.phys;return true});
   if(a==='primgx'){app.printImg=null;app.panel()}
-  if(a==='lookReset'&&P){app.apply(()=>{for(const Q of selIds().map(piece).filter(Boolean))for(const k of ['gloss','op3','prS','prA'])delete Q[k];return true});refreshMats()}
+  if(a==='lookReset'&&P){app.apply(()=>{for(const Q of selIds().map(piece).filter(Boolean))for(const k of ['gloss','op3','prS','prA','look'])delete Q[k];return true});refreshMats()}
   if(a==='mkLining'&&P){app.autoSnap('裏地を作る');/* 裏地：同じ形（縫い代も同じ）を内側の重ね順で、生地はポリエステル（キュプラのような薄く滑る生地）。同じ辺どうしを縫い合わせる */app.apply(()=>{const out=[];for(const Q0 of selIds().map(piece).filter(Q=>Q&&!G.isLine(Q))){const Q=app.clonePiece(Q0,0,0);Q.name=Q0.name+'（裏地）';Q.fabric='poly';Q.color='#e8e2d8';Q.layer=Math.max(0,(Q0.layer||0)-1);Q0.layer=Math.max(Q0.layer||0,1);Q.lining=Q0.id;delete Q.print;delete Q.texImg;delete Q.prints;delete Q.link;app.st.pieces.splice(app.st.pieces.indexOf(Q0)+1,0,Q);const n=Q0.pts.length;for(let i=0;i<n;i++)app.st.seams.push({id:G.uid('s'),a:G.edgeSide(Q0,i),b:G.edgeSide(Q,i)});out.push(Q.id)}if(!out.length)return false;app.select({type:'piece',p:out[0],multi:out.slice(1)});return true});toast('裏地を作りました（外周を縫い合わせ済み）')}
   if(a==='texx'&&P){app.apply(()=>{delete P.texImg;delete P.texCm;return true});refreshMats()}
   if(a==='grOn')app.apply(()=>{app.st.grading={sizes:['S','M','L','XL'],base:'M',active:'M'};return true});
@@ -1239,7 +1239,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(P&&MP().length>1&&['lock','hide','hide3','front','back','fab','sa','o3d','flipN'].includes(c)){const L=MP();
       if(c==='front'||c==='back'){ap(()=>{const a=app.st.pieces,keep=L.slice().sort((x,y)=>a.indexOf(x)-a.indexOf(y));for(const Q of keep)a.splice(a.indexOf(Q),1);if(c==='front')a.push(...keep);else a.unshift(...keep)});return}
       const on=c==='lock'?!L.every(Q=>Q.locked):c==='hide3'?!L.every(Q=>Q.hide3):c==='sa'?!L.every(Q=>(Q.sa||0)>0):c==='o3d'?!L.every(Q=>Q.no3d):c==='flipN'?!L.every(Q=>Q.inside):true;
-      ap(()=>{for(const Q of L){if(c==='lock'){if(on)Q.locked=true;else delete Q.locked}if(c==='hide')Q.hidden=true;if(c==='hide3'){if(on)Q.hide3=true;else delete Q.hide3}if(c==='fab'){Q.fabric=b.dataset.f;delete Q.phys}if(c==='sa'){if(on){if(!((Q.sa||0)>0))Q.sa=+((app.st.doc&&app.st.doc.saDef)??1)||1}else{Q.sa=0;delete Q.saE}}if(c==='o3d'){if(on)Q.no3d=true;else delete Q.no3d}if(c==='flipN'){if(on)Q.inside=true;else delete Q.inside}}});
+      ap(()=>{for(const Q of L){if(c==='lock'){if(on)Q.locked=true;else delete Q.locked}if(c==='hide')Q.hidden=true;if(c==='hide3'){if(on)Q.hide3=true;else delete Q.hide3}if(c==='fab'){Q.fabric=b.dataset.f;delete Q.phys;delete Q.look}if(c==='sa'){if(on){if(!((Q.sa||0)>0))Q.sa=+((app.st.doc&&app.st.doc.saDef)??1)||1}else{Q.sa=0;delete Q.saE}}if(c==='o3d'){if(on)Q.no3d=true;else delete Q.no3d}if(c==='flipN'){if(on)Q.inside=true;else delete Q.inside}}});
       if(c==='hide')app.select({type:null});if(c==='fab'&&typeof refreshMats==='function')refreshMats();toast(`${L.length}個のパーツに適用しました`);return}
     if(c==='hDel'&&P&&ex.pt!=null){E.delHandle(P,ex.pt,ex.hd);return}
     if(c==='aDel'&&P&&ex.pt!=null){/* メニューの「アンカーポイントを削除」はイラレと同じく形を閉じたまま点を消す（縫い合わせも保つ） */const S=app.sel,AL=S.type==='point'?[{p:S.p,i:S.i},...(S.more||[])]:[{p:P.id,i:ex.pt}];let n=0;app.apply(()=>{const by={};for(const m of AL)(by[m.p]||(by[m.p]=[])).push(m.i);for(const [pid,I] of Object.entries(by)){const Q=piece(pid);if(!Q||Q.locked)continue;for(const i of I.slice().sort((a,b)=>b-a))if(E.delAnchor(Q,i,true))n++}app.sel={type:'piece',p:P.id};return n>0});if(n)toast(`アンカーを${n}個削除しました`);return}
@@ -1331,7 +1331,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(c==='fold')app.fold3(P,b.dataset.l);
     if(c==='join')app.joinPieces();if(c.startsWith('pf-'))app.pathfinder(c.slice(3));
     if(c==='sa')ap(()=>{if((P.sa||0)>0){P.sa=0;delete P.saE}else P.sa=+((app.st.doc&&app.st.doc.saDef)??1)||1});
-    if(c==='fab'){ap(()=>{P.fabric=b.dataset.f;delete P.phys});refreshMats()}
+    if(c==='fab'){ap(()=>{P.fabric=b.dataset.f;delete P.phys;delete P.look});refreshMats()}
     /* ---- 線の右クリック（マーベラス式）：長さ・等分割・分割・反転など ---- */
     const tAtLen=(i,d)=>{const [a,c2]=G.segEnds(P,i),cv=G.curve(a,c2),M=400;let acc=0,pv=a;for(let k=1;k<=M;k++){const tt=k/M,q=cv?G.bez(cv,tt):{x:a.x+(c2.x-a.x)*tt,y:a.y+(c2.y-a.y)*tt},l=Math.hypot(q.x-pv.x,q.y-pv.y);if(acc+l>=d)return(k-1+(d-acc)/(l||1))/M;acc+=l;pv=q}return 1};
     const splitE=tt=>ap(()=>{G.splitAt(P,eidx,Math.max(.01,Math.min(.99,tt)));app.select({type:'point',p:P.id,i:eidx+1})});
@@ -1687,7 +1687,7 @@ function run(line){const a=line.trim().split(/\s+/),c=(a[0]||'').toLowerCase(),n
     case'sa':{const p=need();if(!(n[0]>=0))throw '使い方：sa 縫い代cm';app.apply(()=>{p.sa=n[0];return true});return`縫い代 ${n[0]} cm`}
     case'grain':{const p=need();app.apply(()=>{p.grain=n[0]||0;p.gs=1;return true});refreshMats();return`地の目 ${n[0]||0}°`}
     case'name':{const p=need(),nm=a.slice(1).join(' ');if(!nm)throw '使い方：name 名前';app.apply(()=>{p.name=nm;return true});return`名前を「${nm}」に`}
-    case'fabric':{const p=need(),f=(a[1]||'').toLowerCase();if(!C.FAB[f])throw '生地：'+Object.keys(C.FAB).join(' ');app.apply(()=>{p.fabric=f;return true});refreshMats();return`生地：${C.FAB[f].name}`}
+    case'fabric':{const p=need(),f=(a[1]||'').toLowerCase();if(!C.FAB[f])throw '生地：'+Object.keys(C.FAB).join(' ');app.apply(()=>{p.fabric=f;delete p.look;return true});refreshMats();return`生地：${C.FAB[f].name}`}
     case'dart':{if(n[0]>0)app.opt.dartW=n[0];if(n[1]>0)app.opt.dartD=n[1];store.set('opt',app.opt);setTool('dart');return`ダーツ 幅${app.opt.dartW} 長さ${app.opt.dartD} cm：辺をクリック`}
     case'tuck':{if(n[0]>0)app.opt.tuckW=n[0];if(n[1]>0)app.opt.tuckD=n[1];store.set('opt',app.opt);setTool('tuck');return`タック 幅${app.opt.tuckW} 深さ${app.opt.tuckD} cm：辺をクリック`}
     case'slash':{const v=+a[1];if(v>0)app.opt.slashAmt=v;if(a[2]==='parallel'||a[2]==='rotate')app.opt.slashMode=a[2];store.set('opt',app.opt);setTool('knife');return`切り開き ${app.opt.slashAmt} cm（${app.opt.slashMode==='rotate'?'回転':'平行'}）：線を引いてください`}
@@ -2135,9 +2135,7 @@ function tileFor(P){const c=document.createElement('canvas');c.width=c.height=25
   if(pr==='check'){g.globalAlpha=.5;for(const o of [0,128]){g.fillRect(o+10,0,8,256);g.fillRect(0,o+10,256,8);g.fillRect(o+60,0,3,256);g.fillRect(0,o+60,256,3)}g.globalAlpha=1}
   if(pr==='gingham'){g.globalAlpha=.42;g.fillRect(0,0,64,256);g.fillRect(128,0,64,256);g.fillRect(0,0,256,64);g.fillRect(0,128,256,64);g.globalAlpha=1}
   if(pr==='dot'){for(const [x,y] of [[64,64],[192,192],[192,64],[64,192]]){g.beginPath();g.arc(x,y,13,0,7);g.fill()}}
-  const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
-  g.globalAlpha=pr==='twill'?.14:.06;g.fillStyle='#000';for(let i=-256;i<256;i+=pr==='twill'?6:3)if(pr==='twill'){g.save();g.translate(i,0);g.rotate(.5);g.fillRect(0,-50,2,400);g.restore()}else{g.fillRect(0,i+256,256,1);g.fillRect(i+256,0,1,256)}
-  g.globalAlpha=.05;for(let i=0;i<1400;i++){g.fillStyle=rnd()>.5?'#fff':'#000';g.fillRect(rnd()*256,rnd()*256,1,1)}g.globalAlpha=1;
+  if(pr==='twill'){g.globalAlpha=.14;g.fillStyle='#000';for(let i=-256;i<256;i+=6){g.save();g.translate(i,0);g.rotate(.5);g.fillRect(0,-50,2,400);g.restore()}g.globalAlpha=1}
   return c}
 const imgCache=new Map();
 /* パーツ全体の布テクスチャ：10cmごとの柄を地の目の向きに敷き、プリントを重ねる（UVはパーツの外接矩形） */
@@ -2145,14 +2143,9 @@ const imgCache=new Map();
 function fabDetail(g,W,H,ppc,vs,grain,seed){const w=vs.w||'plain';let sd=[...String(seed)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0||1;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   g.save();g.translate(W/2,H/2);g.rotate(-grain*Math.PI/180);const R=Math.hypot(W,H)/2+4;const line=(x0,y0,x1,y1,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
   const mm=ppc/10;
-  if(w==='twill'){/* 綾目：斜めの細い線（白い横糸がのぞく）＋縦糸の太さむら（節・色落ち） */const st=Math.max(2.2,2.6*mm);g.globalCompositeOperation='screen';for(let d=-2*R;d<2*R;d+=st){line(d-R,R,d+R,-R,'rgba(255,255,255,'+(.05+rnd()*.05)+')',Math.max(.8,st*.35))}
-    g.globalCompositeOperation='multiply';for(let x=-R;x<R;x+=Math.max(1.2,1.4*mm)){/* 縦のむらはごく薄く（濃いとひっかき傷やシワに見える） */if(rnd()<.25){const y0=-R+rnd()*2*R,L=(20+rnd()*120)*mm;line(x,y0,x,y0+L,'rgba(0,0,0,'+(.02+rnd()*.035)+')',Math.max(1,1.2*mm))}}
+  /* 織り目そのものは js/fabric.js が描く。ここでは大きな色むらだけ：デニムの縦落ち・革や起毛のむら */
+  if(vs.w==='twill'&&vs.shr){g.globalCompositeOperation='multiply';for(let x=-R;x<R;x+=Math.max(1.2,1.4*mm)){/* 縦のむらはごく薄く（濃いとひっかき傷やシワに見える） */if(rnd()<.25){const y0=-R+rnd()*2*R,L=(20+rnd()*120)*mm;line(x,y0,x,y0+L,'rgba(0,0,0,'+(.02+rnd()*.035)+')',Math.max(1,1.2*mm))}}
     g.globalCompositeOperation='screen';for(let x=-R;x<R;x+=Math.max(1.5,1.6*mm)){if(rnd()<.1){const y0=-R+rnd()*2*R,L=(10+rnd()*60)*mm;line(x,y0,x,y0+L,'rgba(255,255,255,'+(.015+rnd()*.03)+')',Math.max(1,1.1*mm))}}}
-  else if(w==='slub'){g.globalCompositeOperation='multiply';for(let i=0;i<W*H/(400*mm*mm+1)/4;i++){const x=-R+rnd()*2*R,y=-R+rnd()*2*R,L=(8+rnd()*40)*mm;line(x,y,x+(rnd()<.5?L:0),y+(rnd()<.5?0:L),'rgba(0,0,0,'+(.05+rnd()*.08)+')',Math.max(1,(1+rnd()*1.5)*mm))}}
-  else if(w==='wool'||w==='tweed'){const n=W*H/((w==='tweed'?6:14)*mm*mm+1);const cols=w==='tweed'?['255,255,255','0,0,0','200,80,40','60,90,160','230,200,90']:['255,255,255','0,0,0'];for(let i=0;i<Math.min(n,200000);i++){const x=-R+rnd()*2*R,y=-R+rnd()*2*R;g.fillStyle='rgba('+cols[(rnd()*cols.length)|0]+','+(.05+rnd()*.12)+')';g.fillRect(x,y,Math.max(1,(1+rnd()*2)*mm),Math.max(1,mm*.8))}}
-  else if(w==='cord'){const st=3*mm;for(let x=-R;x<R;x+=st){const gr=g.createLinearGradient(x,0,x+st,0);gr.addColorStop(0,'rgba(0,0,0,.22)');gr.addColorStop(.5,'rgba(255,255,255,.08)');gr.addColorStop(1,'rgba(0,0,0,.22)');g.fillStyle=gr;g.fillRect(x,-R,st,2*R)}}
-  else if(w==='knit'||w==='rib'){const st=(w==='rib'?2.5:1.2)*mm;g.globalCompositeOperation='multiply';for(let x=-R;x<R;x+=st*2)g.fillStyle='rgba(0,0,0,'+(w==='rib'?.14:.05)+')',g.fillRect(x,-R,st,2*R)}
-  else if(w==='basket'){const st=1.5*mm;g.globalCompositeOperation='multiply';for(let x=-R;x<R;x+=st*2)for(let y=-R;y<R;y+=st*2){g.fillStyle='rgba(0,0,0,.06)';g.fillRect(x,y,st,st);g.fillRect(x+st,y+st,st,st)}}
   else if(w==='leather'||w==='suede'||w==='pile'||w==='fleece'){for(let i=0;i<60;i++){const x=-R+rnd()*2*R,y=-R+rnd()*2*R,r=(15+rnd()*60)*mm,gr=g.createRadialGradient(x,y,0,x,y,r),dk=rnd()<.5;gr.addColorStop(0,dk?'rgba(0,0,0,.07)':'rgba(255,255,255,.05)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}}
   g.restore();g.globalCompositeOperation='source-over'}
 function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(24,4096/Math.max(b.w,b.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(b.w*ppc));c.height=Math.max(8,Math.ceil(b.h*ppc));
@@ -2164,18 +2157,19 @@ function texFor(P){const Q=simPiece(P),b=G.bbox(G.flat(Q.pts)),ppc=Math.min(24,4
   let wait=0;for(const R of P.prints||[])if(R.img&&!imgCache.has(R.img)){const im=new Image();im.src=R.img;imgCache.set(R.img,im);wait++;im.onload=()=>{if(--wait===0){g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);draw()}}}
   draw();return t}
 const simPiece=P=>{const gr=app.st.grading;return gr?G.graded(P,gr.active):P};
-const RELIEF={quilt:.009,cable:.005,waffle:.0028,wcord:.003};
 function matFor(P){const fab=P.fabric;let m=mats.get(P.id);if(!m){m=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,roughness:.9,sheenRoughness:.7,sheenColor:new THREE.Color(0xffffff),vertexColors:true});mats.set(P.id,m)}
-  const bb=G.bbox(G.flat(simPiece(P).pts)),key=JSON.stringify([P.color,P.print,P.grain,P.prints||[],bb,P.texImg?P.texImg.length:0,P.texCm,fab,P.nrmImg?P.nrmImg.length:0,P.nrmCm,P.nrmK,P.prS,P.prA]);
+  const bb=G.bbox(G.flat(simPiece(P).pts)),key=JSON.stringify([P.color,P.print,P.grain,P.prints||[],bb,P.texImg?P.texImg.length:0,P.texCm,fab,P.nrmImg?P.nrmImg.length:0,P.nrmCm,P.nrmK,P.prS,P.prA,P.look&&[P.look.bump,P.look.scale]]);
   const f=C.FAB[fab]||C.FAB.cotton,vs=f.vis||{};
   if(m.userData.key!==key){if(m.map)m.map.dispose();m.map=texFor(P);m.userData.key=key;
-    if(m.normalMap)m.normalMap.dispose();const W=weaveTex(vs.w||'plain'),UN=P.nrmImg&&imgCache.get(P.nrmImg);if(P.nrmImg&&!UN){const im=new Image();im.onload=()=>{m.userData.key=null;refreshMats()};im.src=P.nrmImg;imgCache.set(P.nrmImg,im)}
-    if(UN&&UN.complete&&UN.naturalWidth){m.normalMap=bakeTile(UN,P.nrmCm||10,bb,P.grain);m.normalScale.set(P.nrmK??1,P.nrmK??1)}else{m.normalMap=bakeTile(W.n.image,W.cm,bb,P.grain);/* 織り目が画面で細かすぎる時は凹凸を弱める（スジに見えないように） */const kk=W.k*.6*m.normalMap.userData.fine;m.normalScale.set(kk,kk)}if((P.prints||[]).some(R=>R.emb))embNormals(m.normalMap,P,bb,m.normalScale.x);
+    /* 織り目・毛羽・透け・ツヤは js/fabric.js が付ける。ここでは読み込んだ凹凸画像・刺繍・大きい凹凸だけを画像にする */
+    if(m.normalMap){m.normalMap.dispose();m.normalMap=null}const UN=P.nrmImg&&imgCache.get(P.nrmImg);if(P.nrmImg&&!UN){const im=new Image();im.onload=()=>{m.userData.key=null;refreshMats()};im.src=P.nrmImg;imgCache.set(P.nrmImg,im)}
+    if(UN&&UN.complete&&UN.naturalWidth){m.normalMap=bakeTile(UN,P.nrmCm||10,bb,P.grain);m.normalScale.set(P.nrmK??1,P.nrmK??1)}else if((P.prints||[]).some(R=>R.emb)){m.normalMap=bakeTile(flatNrm(),4,bb,0);m.normalScale.set(.6,.6)}if(m.normalMap&&(P.prints||[]).some(R=>R.emb))embNormals(m.normalMap,P,bb,m.normalScale.x);
     /* 大きい凹凸（キルト・ケーブル編み・ワッフル・太畝コーデュロイ）は、表示用の細かい網目を本当に凸凹させる（光だけでなく形と輪郭も変わる） */
-    if(m.displacementMap){m.displacementMap.dispose();m.displacementMap=null}{const dz=RELIEF[vs.w];if(dz&&W.h){m.displacementMap=bakeTile(W.h,W.cm,bb,P.grain);m.displacementScale=dz;m.displacementBias=-dz*.5}else{m.displacementScale=1;m.displacementBias=0}}
-    if(m.alphaMap){m.alphaMap.dispose();m.alphaMap=null}if(vs.alpha){const A=weaveTex(vs.alpha);m.alphaMap=bakeTile(A.a.image,A.cm,bb,P.grain);m.alphaTest=.45;m.alphaToCoverage=true/* 透け柄（レース・メッシュ）の穴のふちもMSAAでなめらかに */}else{m.alphaTest=0;m.alphaToCoverage=false}m.needsUpdate=true}
-  m.envMapIntensity=.75;{/* 光沢（シーン）の色は生地の色を明るくしたもの：白っぽく浮かず、布らしい柔らかい照りになる */const bc=new THREE.Color(P.color||'#888').convertSRGBToLinear(),hsl={};bc.getHSL(hsl);m.sheenColor.setHSL(hsl.h,Math.min(1,hsl.s*.8),Math.min(.95,.55+hsl.l*.6))}m.roughness=vs.r??.88;m.sheen=vs.sh??.35;/* パーツごとの光沢（0〜100）：上げるほど照りが強く、表面がなめらかに */if(P.gloss!=null){const g=P.gloss/100;m.sheen=.15+g*.85;m.roughness=Math.max(.25,.95-g*.65);m.sheenRoughness=Math.max(.2,.8-g*.55)}m.sheenRoughness=vs.shr??.7;m.clearcoat=vs.coat||0;m.clearcoatRoughness=vs.ccr??.35;m.metalness=vs.metal||0;
-  const op=P.op3!=null?P.op3/100:(vs.op??1);if((op<1)!==m.transparent){m.transparent=op<1;m.needsUpdate=true}m.opacity=op;m.depthWrite=op>=1;return m}
+    if(m.displacementMap){m.displacementMap.dispose();m.displacementMap=null}{const sp=PS.fabric.spec(fab),R=sp.rel&&PS.fabric.tile(sp.t,sp).rel,lk=P.look||{},dz=(sp.rel||0)*(lk.bump??100)/100;if(R&&dz){m.displacementMap=bakeTile(R,sp.cm*(lk.scale||100)/100,bb,P.grain);m.displacementScale=dz;m.displacementBias=-dz*.5}else{m.displacementScale=1;m.displacementBias=0}}
+    m.needsUpdate=true}
+  m.envMapIntensity=.75;{/* 光沢（シーン）の色は生地の色を明るくしたもの：白っぽく浮かず、布らしい柔らかい照りになる */const bc=new THREE.Color(P.color||'#888').convertSRGBToLinear(),hsl={};bc.getHSL(hsl);m.sheenColor.setHSL(hsl.h,Math.min(1,hsl.s*.8),Math.min(.95,.55+hsl.l*.6))}
+  PS.fabric.apply(m,P,f,bb);return m}
+let flatN=null;const flatNrm=()=>{if(!flatN){flatN=document.createElement('canvas');flatN.width=flatN.height=64;const g=flatN.getContext('2d');g.fillStyle='rgb(128,128,255)';g.fillRect(0,0,64,64)}return flatN};
 /* 織りの模様をパーツの大きさの画像に敷き詰める（three.js r147 は地図ごとの繰り返し設定が効かないため） */
 /* 刺繍・ワッペン：プリントの形を高さにして、斜めのサテン目の糸の凹凸を付け、法線マップに書き込む */
 function embNormals(tex,P,bb,ns=1){const c=tex.image,g=c.getContext('2d'),ppc=c.width/Math.max(1e-6,bb.w);
@@ -2190,37 +2184,6 @@ function embNormals(tex,P,bb,ns=1){const c=tex.image,g=c.getContext('2d'),ppc=c.
     g.save();const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;tmp.getContext('2d').putImageData(out,0,0);g.translate(bx+w/2,by+h/2);g.rotate((R.rot||0)*Math.PI/180);g.drawImage(tmp,-w/2,-h/2);g.restore()}tex.needsUpdate=true}
 function bakeTile(img,cm,bb,grain){const ppc=Math.min(20,3072/Math.max(bb.w,bb.h,1)),c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(bb.w*ppc));c.height=Math.max(8,Math.ceil(bb.h*ppc));const g=c.getContext('2d'),tp=Math.max(10,cm*ppc);/* 織り目の画像を縮める時は、先にきれいに縮小してから敷き詰める（そのまま縮めると細かい綾目がつぶれて縦スジ＝にせのシワに見える） */let src=img;if(tp<img.width*.9){const sz=Math.max(4,Math.round(tp)),c2=document.createElement('canvas');c2.width=c2.height=sz;const g2=c2.getContext('2d');g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality='high';let cur=img,w=img.width;while(w/2>=sz){const c3=document.createElement('canvas');c3.width=c3.height=Math.round(w/2);const g3=c3.getContext('2d');g3.imageSmoothingQuality='high';g3.drawImage(cur,0,0,c3.width,c3.height);cur=c3;w=c3.width}g2.drawImage(cur,0,0,sz,sz);src=c2}const pat=g.createPattern(src,'repeat');
   pat.setTransform(new DOMMatrix().rotate(-(grain||0)).scale(tp/src.width));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.userData.fine=Math.max(.25,Math.min(1,tp/64));return t}
-/* 織り・編みの凹凸（法線マップ）と透かし（チュール・レース）。1枚が何cmかも返す */
-const WEAVE={};
-function weaveTex(w){if(WEAVE[w])return WEAVE[w];const N=128,h=new Float32Array(N*N),rnd=(sd=>()=>(sd=(sd*16807)%2147483647)/2147483647)(w.length*97+11),cmOf={plain:.6,basket:.8,gauze:1,slub:1.2,fine:.3,crepe:.8,satin:.6,net:.8,lace:6,wool:1.5,twill:1.4,tweed:2,cord:1.2,pile:1,fleece:1.5,suede:1,knit:.8,rib:1,leather:2.5,quilt:16,cable:8,waffle:2.4,wcord:3.2,sequin:1.2,fur:2,neo:1}[w]||1;
-  const H=(fn)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)h[y*N+x]=fn(x/N,y/N)};const s2=t=>Math.sin(t*Math.PI*2);
-  const noise=(()=>{const g=new Float32Array(16*16).map(()=>rnd());return(u,v)=>{const X=u*16,Y=v*16,x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0,G2=(i,j)=>g[((j+16)%16)*16+((i+16)%16)];const a=G2(x0,y0),b=G2(x0+1,y0),c=G2(x0,y0+1),d=G2(x0+1,y0+1),sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}})();
-  let k=.6,alpha=null;
-  if(w==='plain'||w==='fine'||w==='basket'||w==='gauze'||w==='slub'){const n=w==='basket'?4:4;H((u,v)=>{const cu=Math.floor(u*n*2),cv=Math.floor(v*n*2),over=(cu+cv)%2;return(over?Math.abs(s2(v*n)):Math.abs(s2(u*n)))*.8+(w==='slub'?noise(u,v*.2)*.6:0)+(w==='gauze'?noise(u,v)*.5:0)});k=w==='fine'?.25:w==='gauze'?.9:.6}
-  else if(w==='twill'){/* 綾目の畝をくっきり（片側が急・片側がなだらかな斜めの山）＋糸の太さむら。デニムらしいザラッとした凹凸 */H((u,v)=>{const t=(u*8+v*16)%1,ridge=t<.7?t/.7:(1-t)/.3,warp=Math.abs(s2(u*16))*.25;return ridge*.85+warp+noise(u,v*.25)*.35});k=1.5}
-  else if(w==='satin'){H((u,v)=>Math.abs(s2(u*8))*.3+noise(u,v)*.1);k=.2}
-  else if(w==='crepe'){H((u,v)=>noise(u,v)*.7+noise(u*2%1,v*2%1)*.5);k=.5}
-  else if(w==='cord'){H((u,v)=>Math.pow(Math.abs(s2(u*4)),.5));k=.65}
-  else if(w==='rib'){H((u,v)=>Math.pow(Math.abs(s2(u*6)),.6)+Math.abs(s2(v*10))*.2);k=1.2}
-  else if(w==='knit'){H((u,v)=>{const cu=u*8,cv=v*10,o=Math.floor(cu)%2?.5:0;return Math.abs(Math.sin((cv+o+(cu%1-.5)*1.2)*Math.PI))*.9});k=.8}
-  else if(w==='wool'||w==='tweed'||w==='pile'||w==='fleece'||w==='suede'){H((u,v)=>noise(u,v)*.6+noise(u*4%1,v*4%1)*.4+(w==='tweed'?Math.abs(s2((u+v)*6))*.4:0));k=w==='tweed'?1:w==='suede'||w==='pile'?.15:w==='fleece'?.35:.5}
-  else if(w==='leather'){H((u,v)=>{let m=1e9;for(let i=0;i<5;i++)for(let j=0;j<5;j++){const px=(i+noise(i/5,j/5))/5,py=(j+noise(j/5,i/5))/5;const dx=Math.min(Math.abs(u-px),1-Math.abs(u-px)),dy=Math.min(Math.abs(v-py),1-Math.abs(v-py));m=Math.min(m,Math.hypot(dx,dy))}return Math.min(1,m*7)});k=.5}
-  else if(w==='cable'){H((u,v)=>{const col=u*4%1,ci=Math.floor(u*4);if(ci%2===1)return Math.pow(Math.abs(s2(u*16)),.6)*.35;const x=(col-.5)*2,ph=v*2*Math.PI,a=Math.sin(ph)*.45,b=-a,d1=Math.abs(x-a),d2=Math.abs(x-b),top=Math.cos(ph)>0?d1:d2;return Math.max(0,1-Math.min(d1,d2)*2.2)*(.75+.25*(top===Math.min(d1,d2)?1:0))});k=1.6}
-  else if(w==='waffle'){const f=t=>Math.abs(((t*2)%1)-.5);H((u,v)=>{const m=Math.max(f(u),f(v));return .2+.8*Math.min(1,Math.max(0,(m-.3)/.12))});k=1.4}
-  else if(w==='wcord'){H((u,v)=>Math.pow(Math.abs(s2(u*4)),.45));k=1.1}
-  else if(w==='quilt'){H((u,v)=>{const a=(u+v)%1,b=(u-v+1)%1;return Math.pow(Math.max(0,Math.sin(Math.PI*a)*Math.sin(Math.PI*b)),.45)});k=2.2}
-  /* スパンコール：うろこ状に重なった小さな円盤（1枚ずつ傾きが違うので、光がキラキラ散る） */else if(w==='sequin'){H((u,v)=>{let m=0;for(const [ox,oy] of [[0,0],[.5,.5],[1,0],[0,1],[1,1]]){const cx=(Math.floor(u*4-ox+.5)+ox)/4,cy=(Math.floor(v*4-oy+.5)+oy)/4,d=Math.hypot(u-cx,v-cy)*4;if(d<.48){const t=noise(cx%1,cy%1);m=Math.max(m,.5+(u-cx)*4*(t-.5)*1.6+(v-cy)*4*(.5-t)*1.6)}}return m});k=2.2}
-  /* ファー：長い毛の流れ（縦方向の筋＋ゆらぎ） */else if(w==='fur'){H((u,v)=>Math.abs(s2(u*24+noise(u,v)*3))*.5+noise(u*2%1,v)*.6);k=.9}
-  else if(w==='neo'){H((u,v)=>noise(u*4%1,v*4%1)*.3);k=.12}
-  else if(w==='net'){H((u,v)=>{const a=Math.min(Math.abs(s2(u*4+v*2)),Math.abs(s2(u*4-v*2)));return a});alpha=(u,v)=>{const a=Math.abs(s2(u*4+v*2)),b=Math.abs(s2(u*4-v*2));return Math.min(a,b)<.35?1:0};k=.5}
-  else if(w==='lace'){const fl=(u,v)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);return r<.12+.07*Math.cos(a*6)?1:0};H((u,v)=>fl(u,v)*.6+Math.abs(s2(u*12+v*12))*.2);
-    alpha=(u,v)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx),petal=r<.16+.09*Math.cos(a*6),ring=Math.abs(r-.36)<.035,net=Math.min(Math.abs(s2(u*10+v*5)),Math.abs(s2(u*10-v*5)))<.3,corner=Math.hypot(Math.min(u,1-u),Math.min(v,1-v))<.1;return petal||ring||net||corner?1:0};k=.6}
-  const cn=document.createElement('canvas');cn.width=cn.height=N;const g=cn.getContext('2d'),im=g.createImageData(N,N);
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const hx=h[y*N+(x+1)%N]-h[y*N+(x-1+N)%N],hy=h[((y+1)%N)*N+x]-h[((y-1+N)%N)*N+x],nx=-hx*2,ny=-hy*2,nz=1,l=Math.hypot(nx,ny,nz),i=(y*N+x)*4;im.data[i]=(nx/l*.5+.5)*255;im.data[i+1]=(ny/l*.5+.5)*255;im.data[i+2]=(nz/l*.5+.5)*255;im.data[i+3]=255}
-  g.putImageData(im,0,0);const tn=new THREE.CanvasTexture(cn);tn.wrapS=tn.wrapT=THREE.RepeatWrapping;tn.anisotropy=4;
-  let ta=null;if(alpha){const ca=document.createElement('canvas');ca.width=ca.height=N;const ga=ca.getContext('2d'),ia=ga.createImageData(N,N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=alpha(x/N,y/N)*255,i=(y*N+x)*4;ia.data[i]=ia.data[i+1]=ia.data[i+2]=v;ia.data[i+3]=255}ga.putImageData(ia,0,0);ta=new THREE.CanvasTexture(ca);ta.wrapS=ta.wrapT=THREE.RepeatWrapping}
-  let mx=-1e9,mn=1e9;for(const q of h){if(q>mx)mx=q;if(q<mn)mn=q}const ch=document.createElement('canvas');ch.width=ch.height=N;{const gh=ch.getContext('2d'),ih=gh.createImageData(N,N);for(let i=0;i<N*N;i++){const v=(h[i]-mn)/((mx-mn)||1)*255;ih.data[i*4]=ih.data[i*4+1]=ih.data[i*4+2]=v;ih.data[i*4+3]=255}gh.putImageData(ih,0,0)}
-  return WEAVE[w]={n:tn,a:ta,cm:cmOf,k,h:ch}}
 /* 3Dの表示・非表示：隠したパーツも計算はそのまま続ける（消すのではなく見えなくするだけ。マーベラスと同じ） */
 function vis3(){bodyView();if(!S)return;const flat=V3M==='wire'||V3M==='sil';for(const p of S.pieces){const Q=piece(p.pc.id),v=!app.opt.hideCloth&&!(Q&&(Q.hidden||Q.hide3));if(p.mesh)p.mesh.visible=v;if(p.back&&(!v||flat))p.back.visible=false;if(p.rim)p.rim.visible=v&&!flat}}
 app.vis3=()=>vis3();
@@ -2336,7 +2299,7 @@ function buildSim(keep,now){if(!F)buildBody();if(off3()&&!now){late3={keep:!!kee
       const B=[];for(const [k,c] of cnt)if(c===1)B.push(Math.floor(k/262144),k%262144);const P0=piece(p.pc.id),fb=C.FAB[(P0&&P0.fabric)]||C.FAB.cotton,th=Math.max(.0006,((P0&&P0.phys&&P0.phys.thick)??fb.thick??.5)/1000*1.6);
       if(B.length&&th>.0007){const rg=new THREE.BufferGeometry(),ne=B.length/2;rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(ne*12),3));const ix=[];for(let e=0;e<ne;e++){const o=e*4;ix.push(o,o+1,o+2,o,o+2,o+3)}rg.setIndex(ix);
         const col=new THREE.Color((P0&&P0.color)||'#888').convertSRGBToLinear().multiplyScalar(.7);p.rim=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:col,roughness:.95,side:THREE.DoubleSide}));p.rim.frustumCulled=false;p.rimB=Int32Array.from(B);p.rimT=th;clothGroup.add(p.rim)}}
-    {const P=piece(p.pc.id);if(P){/* 裏面：指定がなければ表の色を白っぽく・くすませた色にして、表裏がひと目で分かるように */const bc=P.backColor?new THREE.Color(P.backColor):new THREE.Color(P.color||'#888').lerp(new THREE.Color('#dcd8d0'),.55).multiplyScalar(.82);p.back=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:bc.convertSRGBToLinear(),roughness:.97,side:THREE.BackSide}));p.back.castShadow=true;p.back.frustumCulled=false;p.back.userData.p=p;clothGroup.add(p.back)}}}
+    {const P=piece(p.pc.id);if(P){/* 裏面：指定がなければ表の色を白っぽく・くすませた色にして、表裏がひと目で分かるように */const bc=P.backColor?new THREE.Color(P.backColor):new THREE.Color(P.color||'#888').lerp(new THREE.Color('#dcd8d0'),.55).multiplyScalar(.82);p.back=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:bc.convertSRGBToLinear(),roughness:.97,side:THREE.BackSide}));PS.fabric.apply(p.back.material,P,C.FAB[P.fabric]||C.FAB.cotton,G.bbox(G.flat(simPiece(P).pts)),true);/* 透ける生地は影を落とさない */p.back.castShadow=p.mesh.castShadow=!(p.back.material.userData.sheer<.65);p.back.frustumCulled=false;p.back.userData.p=p;clothGroup.add(p.back)}}}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(Math.max(1,S.sa.length)*6),3));
   const col=new Float32Array(Math.max(1,S.sa.length)*6),ids=app.st.seams.map(m=>m.id);for(let c=0;c<S.sa.length;c++){const cc=new THREE.Color(E.seamColor(Math.max(0,ids.indexOf(S.seamOf[c]))));col.set([cc.r,cc.g,cc.b,cc.r,cc.g,cc.b],c*6)}
   sg.setAttribute('color',new THREE.BufferAttribute(col,3));seamLines=new THREE.LineSegments(sg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.6}));clothGroup.add(seamLines);buildSeamRib();seamCol();
@@ -3557,7 +3520,7 @@ app.blendDlg=()=>{const s=app.sel,ids=s&&s.type==='piece'?[s.p,...(s.multi||[])]
     app.apply(()=>{for(let i=1;i<=n;i++){const t=i/(n+1),Q=app.clonePiece(A,0,0);Q.pts=G.blendPts(A.pts,B.pts,t);Q.ox=+(A.ox+(B.ox-A.ox)*t).toFixed(2);Q.oy=+(A.oy+(B.oy-A.oy)*t).toFixed(2);Q.name=`${A.name}→${B.name} ${i}/${n+1}`;Q.lines=[];Q.notches=[];Q.prints=[];Q.buttons=[];
       if(A.sa!=null&&B.sa!=null)Q.sa=+(A.sa+(B.sa-A.sa)*t).toFixed(2);app.st.pieces.push(Q);nw.push(Q.id)}app.select({type:'piece',p:nw[0],multi:nw.slice(1)});return true});toast(`あいだの形を ${n} 枚作りました`)})};
 /* ---------- パーツ別の保存：型紙だけ・アバターだけ・生地だけをファイルにして、別の服でも使えるように ---------- */
-const FABK=['fabric','color','print','phys','texImg','texCm','nrmImg','nrmCm','nrmK'];
+const FABK=['fabric','color','print','phys','texImg','texCm','nrmImg','nrmCm','nrmK','look','gloss','op3','prS','prA'];
 const fabOf=P=>{const f={};for(const k of FABK)if(P[k]!=null)f[k]=JSON.parse(JSON.stringify(P[k]));return f};
 const fabName=P=>((C.FAB[P.fabric]||{}).name||'生地')+(P.color?' '+P.color:'');
 const fileSafe=s=>String(s||'').replace(/[\\/:*?"<>|\s#%]+/g,'_').slice(0,60)||'untitled';
@@ -3567,7 +3530,7 @@ app.exportPart=kind=>{const base={app:'pattern-studio',version:2,part:kind};let 
   else{const P=app.sel&&app.sel.p&&piece(app.sel.p)||app.st.pieces[0];if(!P){toast('パーツがありません');return}data={...base,name:fabName(P),fab:fabOf(P)};name=fileSafe(data.name)+'.psfabric'}
   dl(name,JSON.stringify(data),'application/octet-stream');toast(`${name} を保存しました`)};
 const myFabs={get:()=>store.get('myFabs',[]),set:L=>{try{localStorage.setItem('ps2.myFabs',JSON.stringify(L));return true}catch(e){return false}}};
-app.saveMyFab=P=>{app.askText('この生地の名前',fabName(P)).then(n=>{if(!n)return;const L=myFabs.get().filter(f=>f.name!==n);L.push({id:'mf'+Date.now().toString(36),name:n,fab:fabOf(P)});if(!myFabs.set(L)){toast('画像が大きくて保存できません。「ファイルに保存」を使ってください');return}app.panel();toast(`「${n}」をマイ生地に入れました`)})};
+app.saveMyFab=P=>app.askText('この生地の名前',fabName(P)).then(n=>{if(!n)return;const L=myFabs.get().filter(f=>f.name!==n);L.push({id:'mf'+Date.now().toString(36),name:n,fab:fabOf(P)});if(!myFabs.set(L)){toast('画像が大きくて保存できません。「ファイルに保存」を使ってください');return}app.panel();toast(`「${n}」をマイ生地に入れました`)});
 app.applyFab=(fab,ids)=>{const L=(ids&&ids.length?ids:app.sel&&app.sel.type==='piece'?[app.sel.p,...(app.sel.multi||[])]:app.st.pieces.map(P=>P.id)).map(piece).filter(Boolean);if(!L.length)return 0;
   app.apply(()=>{for(const P of L){for(const k of FABK)delete P[k];Object.assign(P,JSON.parse(JSON.stringify(fab)))}return true});refreshMats();return L.length};
 app.importPart=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.pspattern,.psavatar,.psfabric,.psshare,.json';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){toast('読めないファイルです');return}
@@ -3716,37 +3679,8 @@ app.rotSymCopy=n0=>{const P=app.sel&&app.sel.p&&piece(app.sel.p);if(!P){toast('�
         G.transform(Q,(x,y)=>({x:x*c-y*s,y:x*s+y*c}),h=>({x:h.x*c-h.y*s,y:h.x*s+h.y*c}));const pc={x:b.cx+P.ox-C0.x,y:b.cy+P.oy-C0.y},np={x:C0.x+pc.x*c-pc.y*s,y:C0.y+pc.x*s+pc.y*c},b2=G.bbox(G.flat(Q.pts));Q.ox=np.x-b2.cx;Q.oy=np.y-b2.cy;app.st.pieces.push(Q);ids.push(Q.id)}
       app.sel={type:'piece',p:ids[0],multi:ids.slice(1)};return true});if(!window.__noToast)toast(`${n}枚を回転対称に並べました`)},{any:true})};
 
-/* ---------- 素材ライブラリ：カテゴリ・検索・お気に入り・球のサムネイル・マイ生地の保存／書き出し／読み込み ---------- */
-const thumbCache=new Map();let thumbR=null,thumbScene=null,thumbCam=null,thumbBall=null;
-function fabThumb(key,fab){const ck=key+':'+JSON.stringify([fab.fabric,fab.color,fab.print,fab.gloss,fab.op3,fab.texImg?fab.texImg.length:0]);if(thumbCache.has(ck))return thumbCache.get(ck);
-  try{if(!thumbR){const c=document.createElement('canvas');c.width=c.height=112;thumbR=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});thumbR.setPixelRatio(2);thumbR.setSize(112,112,false);thumbR.outputColorSpace=renderer.outputColorSpace;thumbR.toneMapping=renderer.toneMapping;
-      thumbScene=new THREE.Scene();thumbScene.add(new THREE.HemisphereLight(0xffffff,0x404040,.9));const k=new THREE.DirectionalLight(0xffffff,1.6);k.position.set(1.5,2,2.5);thumbScene.add(k);const r=new THREE.DirectionalLight(0xbfd2ff,.5);r.position.set(-2,.5,-1);thumbScene.add(r);if(scene.environment)thumbScene.environment=scene.environment;
-      thumbCam=new THREE.PerspectiveCamera(30,1,.1,10);thumbCam.position.set(0,0,3.9);thumbBall=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),new THREE.MeshBasicMaterial());thumbScene.add(thumbBall)}
-    const fp=Object.assign({id:'__thumb',pts:[{x:0,y:0},{x:40,y:0},{x:40,y:40},{x:0,y:40}],fabric:'cotton',color:'#8899aa'},JSON.parse(JSON.stringify(fab)));fp.id='__thumb';fp.pts=[{x:0,y:0},{x:40,y:0},{x:40,y:40},{x:0,y:40}];
-    mats.delete('__thumb');const m=matFor(fp);m.vertexColors=false;m.side=THREE.FrontSide;m.needsUpdate=true;thumbBall.material=m;thumbBall.rotation.set(.3,.5,0);thumbR.render(thumbScene,thumbCam);const url=thumbR.domElement.toDataURL('image/png');m.dispose();mats.delete('__thumb');thumbCache.set(ck,url);return url}
-  catch(e){const url='';thumbCache.set(ck,url);return url}}
-app.matLib=()=>{document.querySelectorAll('.mlib').forEach(x=>x.remove());const d=document.createElement('div');d.className='dlg mlib';let cat='すべて',q='';
-  const favs=()=>app.opt.favFab||[],isFav=k=>favs().includes(k),togFav=k=>{const L=favs().slice(),i=L.indexOf(k);if(i<0)L.push(k);else L.splice(i,1);app.opt.favFab=L;store.set('opt',app.opt)};
-  const items=()=>{const L=[];{const TC=['#3f5f8f','#c9473d','#3f6b5a','#8a7b5a','#d8cbb0','#7a2f3c','#c9a3d4','#e3a72f','#6f8fb0','#2b2b2e'];let i=0;for(const [k,v] of Object.entries(C.FAB)){const col=v.color||(/デニム/.test(v.name)?'#3b5a85':/レザー|革|スエード/.test(v.name)?'#6a4630':/リネン|麻/.test(v.name)?'#cfc3a8':/シルク|サテン/.test(v.name)?'#d9c19a':TC[i%TC.length]);i++;L.push({key:k,name:v.name,cat:v.cat||'その他',tags:[v.cat||'その他'],fab:{fabric:k,color:col},mine:false})}}for(const f of myFabs.get())L.push({key:f.id,name:f.name,cat:'マイ生地',tags:['マイ生地',...(f.tags||[])],fab:f.fab,mine:true});return L};
-  const draw=()=>{const L=items(),cats=['すべて','お気に入り','マイ生地',...new Set(L.filter(x=>!x.mine).map(x=>x.cat))],tagsMine=[...new Set(myFabs.get().flatMap(f=>f.tags||[]))];
-    const sh=L.filter(x=>(cat==='すべて'||(cat==='お気に入り'?isFav(x.key):x.tags.includes(cat)))&&(!q||(x.name+' '+x.tags.join(' ')).toLowerCase().includes(q.toLowerCase())));
-    d.innerHTML=`<form onsubmit="return false" style="width:min(760px,92vw)"><h3>素材ライブラリ</h3><div class="mlbar"><input type="search" class="mlq" placeholder="生地の名前・タグで探す" value="${esc(q)}"><button type="button" class="btn sm" data-ml="save">今の生地を保存</button><button type="button" class="btn sm" data-ml="imp">読み込む（.psfabric/.fabric/.json）</button><button type="button" class="btn sm" data-ml="expAll">マイ生地を全部書き出す</button></div>
-      <div class="mlcats">${[...cats,...tagsMine.filter(t=>!cats.includes(t))].map(c=>`<button type="button" class="chip${c===cat?' on':''}" data-cat="${esc(c)}">${c==='お気に入り'?'★ ':''}${esc(c)}</button>`).join('')}</div>
-      <div class="mlgrid">${sh.map(x=>`<div class="mlc" data-k="${esc(x.key)}" title="選んだパーツに使う（未選択なら全部）"><img alt="" src="${fabThumb(x.key,x.fab)}"><b>${esc(x.name)}</b><small>${esc(x.tags.filter(t=>t!=='マイ生地').join('・'))}</small><button type="button" class="mlfav${isFav(x.key)?' on':''}" data-fav="${esc(x.key)}" title="お気に入り">★</button>${x.mine?`<span class="mlact"><button type="button" data-tag="${esc(x.key)}" title="タグを付ける">#</button><button type="button" data-exp="${esc(x.key)}" title="ファイルに書き出す">↧</button><button type="button" data-del="${esc(x.key)}" title="削除">×</button></span>`:''}</div>`).join('')||'<p class="note">見つかりません</p>'}</div>
-      <div class="btns" style="justify-content:flex-end"><button type="button" class="btn primary" data-x>閉じる</button></div></form>`;
-    const qi=d.querySelector('.mlq');qi.oninput=()=>{q=qi.value;const pos=qi.selectionStart;draw();const n=d.querySelector('.mlq');n.focus();n.setSelectionRange(pos,pos)}};
-  d.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-x]')){d.remove();return}
-    const c=t.closest('[data-cat]');if(c){cat=c.dataset.cat;draw();return}
-    const fv=t.closest('[data-fav]');if(fv){togFav(fv.dataset.fav);draw();return}
-    const tg=t.closest('[data-tag]');if(tg){const L=myFabs.get(),f=L.find(x=>x.id===tg.dataset.tag);if(!f)return;app.askText('タグ（読点か空白で区切る。例：シャツ地、春夏）',(f.tags||[]).join('、')).then(v=>{if(v==null)return;f.tags=String(v).split(/[、,\s]+/).map(x=>x.trim()).filter(Boolean);myFabs.set(L);draw()});return}
-    const ex=t.closest('[data-exp]');if(ex){const f=myFabs.get().find(x=>x.id===ex.dataset.exp);if(f){dl(fileSafe(f.name)+'.fabric',JSON.stringify({app:'pattern-studio',version:2,part:'fabric',name:f.name,tags:f.tags||[],fab:f.fab}),'application/json');toast(`${f.name}.fabric を書き出しました`)}return}
-    const de=t.closest('[data-del]');if(de){myFabs.set(myFabs.get().filter(x=>x.id!==de.dataset.del));draw();return}
-    const ml=t.closest('[data-ml]');if(ml){const a=ml.dataset.ml;
-      if(a==='save'){const P=app.sel&&app.sel.p&&piece(app.sel.p);if(!P){toast('保存したい生地のパーツを選んでください');return}app.saveMyFab(P);setTimeout(draw,600);return}
-      if(a==='expAll'){const L=myFabs.get();if(!L.length){toast('マイ生地がありません');return}dl('my-fabrics.json',JSON.stringify({app:'pattern-studio',version:2,part:'fabrics',list:L}),'application/json');toast(`マイ生地 ${L.length} 件を書き出しました`);return}
-      if(a==='imp'){const inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.accept='.psfabric,.fabric,.json';inp.onchange=async()=>{let n=0;const L=myFabs.get();for(const f of inp.files){try{const o=JSON.parse(await f.text());const arr=o.list||(o.fab?[{name:o.name||f.name.replace(/\.[^.]+$/,''),tags:o.tags||[],fab:o.fab}]:[]);for(const x of arr){if(!x.fab)continue;const i=L.findIndex(y=>y.name===x.name);const it={id:'mf'+Date.now().toString(36)+n,name:x.name,tags:x.tags||[],fab:x.fab};if(i>=0)L[i]=it;else L.push(it);n++}}catch(e){}}if(myFabs.set(L)){toast(n?`${n} 件の生地を読み込みました`:'生地のファイルではないようです');cat='マイ生地';draw()}else toast('大きすぎて保存できません')};inp.click();return}}
-    const card=t.closest('.mlc');if(card){const k=card.dataset.k,f=myFabs.get().find(x=>x.id===k);const n=f?app.applyFab(f.fab):(()=>{const L=(app.sel&&app.sel.type==='piece'?[app.sel.p,...(app.sel.multi||[])]:app.st.pieces.map(P=>P.id)).map(piece).filter(Boolean);app.apply(()=>{for(const P of L)P.fabric=k;return true});refreshMats();return L.length})();toast(`「${card.querySelector('b').textContent}」を ${n} 枚に使いました`)}});
-  d.addEventListener('keydown',e=>{if(e.key==='Escape')d.remove()});document.body.appendChild(d);draw()};
+/* ---------- 素材ライブラリ（画面と見本は js/fabric.js） ---------- */
+PS.fabric.init({app,store,toast,piece,esc,myFabs,fileSafe,dl,COLORS,PRINTS,FAB:C.FAB,FABK,mats,matFor,refreshMats});app.matLib=()=>PS.fabric.open();
 
 /* ---------- 共同作業（ファイルで共有）：コメントと共有ファイル。相手の共有ファイルを読み込むと、変わったパーツを選んで取り込める ---------- */
 app.myName=async()=>{let n=store.get('myName','');if(!n){n=await app.askText('あなたの名前（コメントに付きます）','');if(!n)return null;store.set('myName',n)}return n};

@@ -1,7 +1,7 @@
 {
- "version": "0.14.70",
+ "version": "0.14.71",
  "minShell": "0.5.0",
- "notes": "アプリ内の文面を短くわかりやすくしました",
+ "notes": "素材の見た目をリアルにし、厚みや仕上げを細かく選べるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "062469dff5b97cbda91c2012e3266eebf0f44e3dfa3f5e5b224d3bb2501f774f"
+   "sha256": "dcbd5cae42fcfeab44e3248e5ef85b73f4a4c211023cc9ec5c4ce7281915a0b8"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "5f77cf5e321d92dd6f71e2b6ffcb96fc380f138c972f2dbe4ade60683280dd02"
+   "sha256": "73cdcadd41aba0a6a043c4ad268c8bf4f779a22c15e56b18c91e1db6dc4ddf5e"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "651919f16a58226b6a62945641f71df8ed2dd9c610c0d8f7f32c32764e744a27"
+   "sha256": "066141193a54663adfe7b9913f81ca33c30f3d3bed9f533576b1c2cb0ea3aa8d"
   },
   {
    "path": "js/cloth.js",
@@ -86,6 +86,10 @@
   {
    "path": "js/editor2d.js",
    "sha256": "60102165d6bb3a55e9c7b111bfec2f4313f224291746d0103acaa8973e5c5d5a"
+  },
+  {
+   "path": "js/fabric.js",
+   "sha256": "0409db9d8d29b6a851ff3848411911c9dae39721e53f1bf932283fabe0736b73"
   },
   {
    "path": "js/filecollab.js",
