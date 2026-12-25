@@ -281,6 +281,7 @@ G.unloopPath=pts=>{for(let guard=0;guard<30;guard++){const F=G.flat(pts,true),N=
 G.pathReach=(pc,L,full,near)=>{const fl=G.flat(pc.pts),R=L.map(q=>({...q})),big=1e4;
   const one=end=>{const F=G.flat(R,true);if(F.length<2)return;if(end)F.reverse();const p=F[0];let q=F[1];for(const f of F){if(G.dist(f,p)>1e-3){q=f;break}}
     const l=G.dist(p,q);if(l<1e-9)return;const dx=(p.x-q.x)/l,dy=(p.y-q.y)/l,ne=G.nearestAnchorEdge(pc,p.x,p.y),on=ne&&ne.d<=near,ins=G.inside(fl,p.x,p.y);let d=0;
+    /* full==='near'：線の先でいちばん近い辺へ向けて伸ばす */if(ins&&full==='near'&&ne&&ne.d>near){/* 後ろへ折り返すと細い切れ端になるので、線の進む側にある所から選ぶ */let B=null;fl.forEach((u,i)=>{const w=fl[(i+1)%fl.length],m=Math.max(1,Math.ceil(G.dist(u,w)*2)),t=c=>{const vx=c.x-p.x,vy=c.y-p.y,h=Math.hypot(vx,vy);if(h>1e-6&&vx*dx+vy*dy>=h*.25&&(!B||h<B.h))B={x:c.x,y:c.y,h}};t(G.proj(u,w,p.x,p.y));for(let k=0;k<m;k++)t({x:u.x+(w.x-u.x)*k/m,y:u.y+(w.y-u.y)*k/m})});if(!B)return;const k=(B.h+.5)/B.h,X={x:p.x+(B.x-p.x)*k,y:p.y+(B.y-p.y)*k};delete R[end?R.length-1:0][end?'ho':'hi'];end?R.push(X):R.unshift(X);return}
     if(ins&&(full||on)){const h=G.lineHits(pc,p,{x:p.x+dx,y:p.y+dy}).filter(h=>h.u>-1e-6)[0];if(!h)return;if(!full&&h.u>near*4)return;d=h.u+.5}else if(on)d=.5;
     if(!d||d>big)return;const X={x:p.x+dx*d,y:p.y+dy*d},i=end?R.length-1:0,j=end?i-1:1,ki=end?'hi':'ho',kj=end?'ho':'hi';
     /* まっすぐな線なら端の点を動かすだけ、カーブなら先にまっすぐな線を足す */if(!R[i][ki]&&!R[j][kj]){R[i].x=X.x;R[i].y=X.y}else{delete R[i][end?'ho':'hi'];end?R.push(X):R.unshift(X)}};

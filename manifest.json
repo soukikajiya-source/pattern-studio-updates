@@ -1,7 +1,7 @@
 {
- "version": "0.14.74",
+ "version": "0.14.75",
  "minShell": "0.5.0",
- "notes": "文字をシャープなフォントに変え、画面全体をミニマルなデザインにしました",
+ "notes": "内部線のカットで、切るパーツを選べるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "3629547fd612cde1daaa97b73f5ee2952f09eaf7a0d4b6b4a8c057bac3eb3e51"
+   "sha256": "6a625cf77daac609171db431bbfa66c72f0d3aa8522c73dff383035119366021"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "6d2e1b5d80f90604c60e60f62f6c11dd759673b56ff79464aa4ccd9faa436623"
+   "sha256": "f86c442b3bef1d20afa84ffdf74ca3deca05e3b9eb3c36987610a98a9a8b11c1"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "10207400980511ac419203c2da44d1ee5928066e240256a9f8fd39c04bf08c7e"
+   "sha256": "ce08f3ea1ea5591ca88a303fb0ab8b61ebf43b54c8db56e5292f6a8a0d6a8651"
   },
   {
    "path": "js/cloth.js",
@@ -109,7 +109,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "3fb331052b2dfd5f68ec29b9d2d55c3e40c868dd1aedc2ac51d63ead8ac63d2d"
+   "sha256": "83eed36f1c120cb5bcb680748e6832ebb13bb99519379bb01703a0f85a2d7d90"
   },
   {
    "path": "js/help.js",
