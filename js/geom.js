@@ -359,6 +359,8 @@ G.pleats=(pc,e,n,w,depth)=>{const out=[];for(let k=0;k<n;k++){const s=G.tuck(pc,
 G.stitchPts=(pc,st)=>{const sp=G.sidePts(pc,st.side);if(!sp||sp.length<2)return null;if(st.side.line||!st.off)return sp.map(p=>({x:p.x,y:p.y}));
   const F=G.flat(pc.pts),out=[];/* 内側の向きは、辺のまん中で1回だけ決める（角の点で調べると外に出ることがある） */let sg=1;{const k=Math.floor((sp.length-1)/2),a=sp[k],b=sp[k+1],L=G.dist(a,b)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,nx=-(b.y-a.y)/L,ny=(b.x-a.x)/L,e=Math.min(.3,Math.max(.05,st.off*.5));if(!G.inside(F,mx+nx*e,my+ny*e))sg=-1}
   for(let i=0;i<sp.length;i++){const a=sp[Math.max(0,i-1)],b=sp[Math.min(sp.length-1,i+1)],L=G.dist(a,b)||1;const nx=-(b.y-a.y)/L*sg,ny=(b.x-a.x)/L*sg;const m=sp[i];out.push({x:m.x+nx*st.off,y:m.y+ny*st.off})}return out};
+/* ボタンホールの穴の幅の半分（細長い楕円。長さは B.d） */
+G.holeW=B=>Math.max(.08,Math.min(.22,(B.d||1.5)*.09));
 window.PS=window.PS||{};PS.G=G;
 /* ホイールの種類を見分ける：'pinch'＝トラックパッドのピンチ（ブラウザが Ctrl 付きで送る）、'pad'＝トラックパッドの2本指スクロール、'mouse'＝マウスのホイール。
    一連の動き（0.25 秒以内に続くもの）は最初に決めた種類のまま（途中でマウス扱いに変わってガクッとしないように） */

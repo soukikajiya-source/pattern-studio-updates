@@ -132,7 +132,7 @@ function hangerSVG(view){const st=A().st,Gm=G(),L=fabs().filter(P=>viewOf(P).inc
   for(const o of polys){const P=o.P,t=T.get(P.id);out+=`<path d="${o.pts.map((p,k)=>`${k?'L':'M'}${X2(p)} ${Y2(p)}`).join('')}${P.open?'':'Z'}" fill="#fff" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>`;
     for(const L2 of P.lines||[]){const a=ap(t,L2.a),b=ap(t,L2.b);out+=`<line x1="${X2(a)}" y1="${Y2(a)}" x2="${X2(b)}" y2="${Y2(b)}" stroke="#1a1a1a" stroke-width=".9" stroke-dasharray="${L2.fold?'0':'3 2'}"/>`}
     if((P.sa||0)>0||true){/* 端ミシン風のステッチ（裾・袖口に1本） */}
-    for(const B of P.buttons||[]){const c=ap(t,B);out+=`<circle cx="${X2(c)}" cy="${Y2(c)}" r="${Math.max(2.5,(B.d||1.5)*sc/2)}" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>`}}
+    for(const B of P.buttons||[]){const c=ap(t,B);if(B.kind==='hole'){const a=(+B.rot||0)*Math.PI/180,r=(B.d||1.5)/2,u=ap(t,{x:B.x+Math.cos(a)*r,y:B.y-Math.sin(a)*r}),rx=Math.max(3,r*sc);out+=`<ellipse cx="${X2(c)}" cy="${Y2(c)}" rx="${rx.toFixed(1)}" ry="${Math.max(1.2,rx*.22).toFixed(1)}" transform="rotate(${(Math.atan2(u.y-c.y,u.x-c.x)*180/Math.PI).toFixed(1)} ${X2(c)} ${Y2(c)})" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>`;continue}out+=`<circle cx="${X2(c)}" cy="${Y2(c)}" r="${Math.max(2.5,(B.d||1.5)*sc/2)}" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>`}}
   const w=Math.round((bb.w+pad*2)*sc),h=Math.round((bb.h+pad*2)*sc);
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="background:#fff">${out}</svg>`)}
 

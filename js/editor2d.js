@@ -335,7 +335,7 @@ function render0a(){
       s+=`<rect class="prh${on?' on':''}" data-p="${P.id}" data-r="${R.id}" x="${-R.w/2}" y="${-R.h/2}" width="${R.w}" height="${R.h}" transform="${tr}" stroke-width="${sw(1.2)}"/>`}
     for(const B of P.buttons||[]){const on=S.type==='btn'&&S.b===B.id,r=B.d/2;
       const k=B.kind||'button',sh=B.shape||'round',fc=B.color?` style="fill:${B.color}"`:'',cl=`class="bt${on?' on':''}"${fc} stroke-width="${sw(on?2:1.2)}"`;
-      if(k==='hole'){const an=(+B.rot||0)*Math.PI/180,cx=r*Math.cos(an),cy=-r*Math.sin(an);s+=`<line class="bh${on?' on':''}" x1="${B.x-cx}" y1="${B.y-cy}" x2="${B.x+cx}" y2="${B.y+cy}" stroke-width="${sw(on?3.5:2.5)}"/>`}
+      if(k==='hole'){s+=`<ellipse class="bh${on?' on':''}"${fc} cx="${B.x}" cy="${B.y}" rx="${r}" ry="${G.holeW(B)}" transform="rotate(${-(+B.rot||0)} ${B.x} ${B.y})" stroke-width="${sw(on?2:1.2)}"/>`}
       else if(k==='snap')s+=`<circle ${cl} cx="${B.x}" cy="${B.y}" r="${r*.8}"/><circle class="bt2" cx="${B.x}" cy="${B.y}" r="${r*.35}" style="fill:none;stroke:#555" stroke-width="${sw(1)}"/>`;
       else if(k==='rivet')s+=`<circle ${cl} cx="${B.x}" cy="${B.y}" r="${r*.8}"/><circle class="bt2" cx="${B.x-r*.2}" cy="${B.y-r*.2}" r="${r*.2}" style="fill:#fff;opacity:.6"/>`;
       else if(k==='hook')s+=`<path ${cl} style="fill:none" d="M${B.x-r*.6} ${B.y+r*.4}V${B.y-r*.2}a${r*.5} ${r*.5} 0 0 1 ${r} 0V${B.y+r*.1}"/>`;
@@ -678,7 +678,7 @@ function down(e){
   /* イラレと同じ：回転・拡大縮小・リフレクトツールで Alt＋クリック＝そこを基準点にして数値のダイアログを開く */
   if(['rotate','scale','reflect'].includes(tool)&&e.altKey&&e.button===0&&!(tool==='reflect'&&(pieceAt(q)||app.sel.type==='piece'))){const hasSel=app.sel.type&&app.sel.type!=='seam';if(!hasSel){const T=pieceAt(q);if(!T){app.hint('先に変形したいものを選んでください');return}app.select({type:'piece',p:T.id})}E.pivot={x:q.x,y:q.y};render();app.tfDlg(tool);return}
   /* 選んでいないパーツには触れない：別のパーツをクリックしたら、まず選ぶだけ（編集はしない） */
-  if([...(app.sel.type&&app.sel.type!=='seam'?[]:['rotate','reflect','scale']),'dart','tuck','pleat','notch','button','bhole','print','satool','seg','direct','stitch','pen','iline','irect','iell','ipoly','aadd','adel','aconv','curve'].includes(tool)&&!(pre&&pre.click)&&!cdraft){
+  if([...(app.sel.type&&app.sel.type!=='seam'?[]:['rotate','reflect','scale']),'dart','tuck','pleat','notch','print','satool','seg','direct','stitch','pen','iline','irect','iell','ipoly','aadd','adel','aconv','curve'].includes(tool)&&!(pre&&pre.click)&&!cdraft){
     const el=h.pt||h.hd||h.eh||h.il||h.bt||h.pr||h.nt||h.st||h.ish||h.pc;let T=el?pc(el.dataset.p):pieceAt(q);if(tool==='pen'&&(pen||!h.eh))T=null;
     if(T&&!canEdit(T)&&['direct','curve','aconv','aadd','adel'].includes(tool)&&!T.locked&&!(e.shiftKey&&['point','edge'].includes(app.sel.type))){/* 点・線の道具は、別のパーツでもそのまま編集できる（イラストレーターと同じ） */app.select({type:'piece',p:T.id})}
     else if(T&&!canEdit(T)&&!(e.shiftKey&&['direct','curve','aconv','aadd','adel'].includes(tool)&&['point','edge'].includes(app.sel.type))){E.pivot=null;app.select({type:'piece',p:T.id});app.hint(`「${T.name}」を選びました。もう一度クリックで編集します`);render();return}}
@@ -690,7 +690,7 @@ function down(e){
     if(P.locked){app.hint('このパーツはロックされています');return}
     const b=G.bbox(G.flat(P.pts)),c=E.pivot||{x:b.cx+P.ox,y:b.cy+P.oy};drag={k:'rot',P,c,a0:Math.atan2(q.y-c.y,q.x-c.x),orig:JSON.parse(JSON.stringify(P)),snap:JSON.stringify(app.st),q0:q,deg:0,alt0:e.altKey};return}
   /* 何もない所を左ドラッグしたら画面を動かす（線やパーツの上では各ツールの操作） */
-  if(['sew','msew','zip','dart','tuck','pleat','notch','button','bhole','stitch','print','satool'].includes(tool)&&!h.eh&&!h.sac&&!h.pt&&!h.bt&&!h.pr&&!h.nt&&!h.st&&!pieceAt(q)){drag={k:'marq',a:q,add:e.shiftKey};return}
+  if(['sew','msew','zip','dart','tuck','pleat','notch','button','btnF','bhole','bholeF','stitch','print','satool'].includes(tool)&&!h.eh&&!h.sac&&!h.pt&&!h.bt&&!h.pr&&!h.nt&&!h.st&&!pieceAt(q)){drag={k:'marq',a:q,add:e.shiftKey};return}
   if(tool==='zoom'){if(e.altKey){E.zoom(1.6,q);return}pre={k:'zoom',a:q,r:{x:q.x,y:q.y,w:0,h:0}};drag={k:'zoom'};return}
   if(tool==='select'&&((h.bbh&&h.bbh.dataset.mx)||(h.bbr&&h.bbr.dataset.mx))){const b=mixBox();if(b){const hk=(h.bbh||h.bbr).dataset.h,c={x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2};
       if(h.bbr){drag={k:'xrot',bb:1,c,O:xOrig(),a0:Math.atan2(q.y-c.y,q.x-c.x),snap:JSON.stringify(app.st),q0:q,deg:0};return}
@@ -803,8 +803,7 @@ function down(e){
   if(tool==='print'){if(h.pr){app.select({type:'prt',p:h.pr.dataset.p,r:h.pr.dataset.r});return}const P=pieceAt(q);if(!P){app.hint('パーツの中をクリック');return}const l=local(P,q),img=app.printImg;
     app.apply(()=>{const R={id:G.uid('r'),x:+l.x.toFixed(1),y:+l.y.toFixed(1),rot:0};if(img){R.img=img.src;R.w=app.opt.prW;R.h=+(app.opt.prW*img.h/img.w).toFixed(2)}else{R.text=app.opt.prText||'LOGO';R.h=app.opt.prH;R.w=+(R.h*.62*R.text.length).toFixed(2);R.color=app.opt.prColor}
       (P.prints||(P.prints=[])).push(R);app.select({type:'prt',p:P.id,r:R.id});return true});return}
-  if(tool==='button'||tool==='bhole'){if(h.bt){app.select({type:'btn',p:h.bt.dataset.p,b:h.bt.dataset.b});return}const P=pieceAt(q);if(!P){app.hint('パーツの中をクリック');return}const l=local(P,snapPt(q,e));
-    app.apply(()=>{const B={id:G.uid('b'),x:+l.x.toFixed(2),y:+l.y.toFixed(2),d:app.opt.btnD,kind:app.opt.btnKind,shape:app.opt.btnShape||'round',holes:+(app.opt.btnHoles??4),mat:app.opt.btnMat||undefined};if(tool==='bhole'){/* ボタンホールのツール（ボタンツールを長押しで出る） */B.kind='hole';B.d=app.opt.bhD||app.opt.btnD||1.5;B.holes=0;delete B.mat;if(app.opt.bhAng)B.rot=+app.opt.bhAng}(P.buttons||(P.buttons=[])).push(B);app.select({type:'btn',p:P.id,b:B.id});return true});return}
+  if(PS.buttons.isTool(tool)){drag=PS.buttons.down(q,h,tool,{pieceAt,snap:()=>snapPt(q,e)});return}
   if(tool==='pleat'){/* マーベラス式：① 範囲の始点（辺の上）→ ② 範囲の終点（同じ辺）→ ③ ひだの長さと向きを決めてクリック */
     if(pre&&pre.k==='pleatp'){if(pre.stage===1){pre.stage=2;pleatHint();render();return}pleatApply();return}
     let P=h.eh?pc(h.eh.dataset.p):null,i=h.eh?+h.eh.dataset.e:-1;if(!P){const u=px();let bd=10*u;for(const Q of app.st.pieces){if(Q.hidden||Q.locked)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;P=Q;i=ne.e}}}
@@ -1132,7 +1131,7 @@ function move1(e){
     /* イラレのスマートガイド風：近くのアンカー／パスを強調して「アンカー」「パス」と表示 */
     if(HOVT.includes(app.tool)&&!space){const na=nearAnchor(q,HITT.includes(app.tool)?hitA():9);let nh=null;if(na)nh={k:'a',P:na.P,i:na.i};else if(HOVE.includes(app.tool)){const u=px();let bd=(HITT.includes(app.tool)?hitE(14)/2:7)*u;for(const Q of app.st.pieces){if(Q.hidden)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;nh={k:'e',P:Q,x:ne.x+Q.ox,y:ne.y+Q.oy}}}}
       const key=nh?nh.k+nh.P.id+(nh.i??Math.round(nh.x*4)+','+Math.round(nh.y*4)):'';if(key!==hovKey){hovKey=key;hovA=nh;svg.classList.toggle('onA',!!(nh&&nh.k==='a'));svg.classList.toggle('onE',!!(nh&&nh.k==='e'));if(!['pen','iline'].includes(app.tool))render()}}
-    if(['pen','rect','ellipse','knife','measure','iline','button','bhole','scissors','knifef'].includes(app.tool)){const s=snapPt(q,e);const was=hover&&hover.snapped;hover=s;svg.classList.toggle('snap',!!s.snapped);if(s.snapped||was||hovA)render()}return}
+    if(['pen','rect','ellipse','knife','measure','iline','btnF','bholeF','scissors','knifef'].includes(app.tool)){const s=snapPt(q,e);const was=hover&&hover.snapped;hover=s;svg.classList.toggle('snap',!!s.snapped);if(s.snapped||was||hovA)render()}return}
   if(drag.k==='org'){const s2=snapPt(q,e);pre={k:'org',x:s2.x,y:s2.y};render();return}
   if(drag.k==='newguide'){const s=snapS(q,e);pre.pos=pre.dir==='h'?s.y:s.x;render();return}
   if(drag.k==='guide'){const g=drag.g,o=drag.o;let dx=q.x-drag.q0.x,dy=q.y-drag.q0.y;const r=gridQ;if(e.shiftKey)[dx,dy]=c45(dx,dy);/* ガイドもアンカー・中心・線にぴたっと吸い付く（イラレのポイントにスナップ）。⇧（向きを決めて動かす）・⌥（複製）の間も吸い付く。複製中は元の場所には吸い付かない */let sp=null;const SN=true,sh=e.shiftKey&&(g.k==='a'||g.k==='path'),bk=(x,y)=>drag.dup&&Math.hypot(x,y)<1e-3;E.alignG=null;
