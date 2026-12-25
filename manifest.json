@@ -1,7 +1,7 @@
 {
- "version": "0.14.78",
+ "version": "0.14.79",
  "minShell": "0.5.0",
- "notes": "パーツ名の自動のカッコをなくし、ラベルを編集できるようにしました",
+ "notes": "用尺タブで、いろんな配置の案を作って見くらべられるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "f9f8bdec5abb45390dea3647e6b6e3af27f7e640d96bfc0780217c928e8ccbf6"
+   "sha256": "a914b12183664334ff6c66e327e68ba864931d886453b109730e267366bcda26"
   },
   {
    "path": "js/cloth.js",
@@ -113,11 +113,11 @@
   },
   {
    "path": "js/help.js",
-   "sha256": "8d7c318ae7985e9040dfab31f813c5415fa09b059eff60be14577e1bbc56dbcc"
+   "sha256": "55db8be2aec352a1ba282ceb64fa770d4126aeaddd44e3ef788a21603d5d63be"
   },
   {
    "path": "js/i18n.js",
-   "sha256": "509d1173171fefb915f1bb9ad20d1460fa62d2fe827d93679e6bdb086082fcbb"
+   "sha256": "48b597ee510987ec086e2595bbc90a827051bce45fe27d56a638628f4918fadb"
   },
   {
    "path": "js/imgtrace.js",
@@ -137,7 +137,7 @@
   },
   {
    "path": "js/marker.js",
-   "sha256": "f283e4a4673dad5b9c835bbe27cea79245366cc72cc19946c77917e6e19ea9be"
+   "sha256": "eff7f192f313cfda7d643b858bfa4506499bea8d468b4d5efe1ddf5f422b5c8e"
   },
   {
    "path": "js/marks.js",

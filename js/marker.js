@@ -3,6 +3,7 @@
    ・裁断枚数（1枚／左右対称で2枚／同じ向きで2枚／4枚／裁断しない）と「わ」を考えて、本当に裁つ形を本当の枚数だけ並べる
    ・並べ方：布をたての細い列に分け、ほかのパーツの下や間の空きも使って、いちばん上に詰まる所へ置く。
      置く順番・向きを何百〜何千通りも入れ替え、短くなったものを残す（焼きなまし）
+   ・配置案：向きや並べ方を変えた並びをいくつか作り、用尺をくらべて選べる（案は保存しない。使った案だけ型紙に入る）
    ・手で直した並びは型紙（app.st.marker）に保存する。仕様書・コスト計算もその並びを使う */
 (()=>{
 const g=()=>PS.G,X=()=>window.__ps,A=()=>X()&&X().app,$=s=>document.querySelector(s);
@@ -143,9 +144,11 @@ function insert(E,o,n,a,b){
   else if(j-i>1){const d=j-i-1;for(let k=j;k<n;k++){E[o+(k-d)*2]=E[o+k*2];E[o+(k-d)*2+1]=E[o+k*2+1]}n-=d}
   E[o+i*2]=a;E[o+i*2+1]=b;return n}
 const rng=seed=>()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* 設定で使ってよい向き */
+const rotsOf=o=>o.oneway?[0]:o.rot90?[0,180,90,270]:[0,180];
 /* 少しずつ計算を進める。one(p) を何度も呼び（p：進み具合 0〜1）、done() で今いちばん短い並びを取り出す */
 function solver(items,o){
-  const W=o.W,gap=Math.max(0,o.gap||0),rots=o.oneway?[0]:o.rot90?[0,180,90,270]:[0,180],rnd=rng(o.seed||20261224);
+  const W=o.W,gap=Math.max(0,o.gap||0),rots=o.rots||rotsOf(o),rnd=rng(o.seed||20261224);
   const ok=[],big=[];for(const it of items)(rots.some(r=>(!it.s.pin||r%180===0)&&orient(it.s,r).w<=W+1e-6)?ok:big).push(it);
   /* 同じ形には同じ番号（同じ形どうしを入れ替えても意味がないので、ためさない） */
   const cls=new Map();for(const it of ok){const k=(it.s.pin?'p':'')+it.s.pts.map(p=>p.x.toFixed(2)+','+p.y.toFixed(2)).join();if(!cls.has(k))cls.set(k,cls.size);it.cl=cls.get(k)}
@@ -254,12 +257,15 @@ function markerSVG(m){
     return`<polygon points="${q.pts.map(p=>`${((p.x+q.x)*sc).toFixed(1)},${((p.y+q.y)*sc).toFixed(1)}`).join(' ')}" fill="${esc(q.P.color||'#789')}" fill-opacity=".55" stroke="#333" stroke-width=".6"/><text x="${cx}" y="${cy.toFixed(1)}" font-size="9" text-anchor="middle" fill="#222">${esc(q.P.name)}${q.z?' '+esc(q.z):''}${q.r===180?' ↻':q.r===90||q.r===270?' ⟲90':''}</text>`}).join('')}</svg>`}
 
 /* ================= 用尺ページ ================= */
-const V={fab:null,sel:null,sc:0,fit:true,drag:null,job:null,items:[],GS:[],tmp:null};
+const V={fab:null,sel:null,sc:0,fit:true,drag:null,job:null,items:[],GS:[],tmp:null,plans:null,prev:null};
 const active=()=>location.hash==='#marker';
-const pageW=()=>{const M=A().st.marker;return M.fold?M.W/2:M.W};
+/* 今の設定。配置案を見ている間は、その案の設定 */
+const cfg=()=>V.prev?{...A().st.marker,...V.prev.set}:A().st.marker;
+const pageW=()=>{const M=cfg();return M.fold?M.W/2:M.W};
+const onIds=()=>{const off=A().st.marker.off||{};return new Set(usable(A().st).filter(P=>!off[P.id]).map(P=>P.id))};
 const cm=v=>(Math.round(v*10)/10).toFixed(1),mt=v=>(v/100).toFixed(2);
-function build(){const M=A().st.marker,st=A().st,off=M.off||{},ids=new Set(usable(st).filter(P=>!off[P.id]).map(P=>P.id));
-  V.GS=groups(st,{ids,sizes:M.sizes,qty:M.qty,fold:M.fold});if(!V.GS.some(q=>q.key===V.fab))V.fab=V.GS.length?V.GS[0].key:null;const G=V.GS.find(q=>q.key===V.fab);V.items=G?G.items:[]}
+function build(){const M=A().st.marker,st=A().st;if(V.plans&&V.plans.sig!==planSig())dropPlans();
+  V.GS=V.prev?V.prev.GS:groups(st,{ids:onIds(),sizes:M.sizes,qty:M.qty,fold:M.fold});if(!V.GS.some(q=>q.key===V.fab))V.fab=V.GS.length?V.GS[0].key:null;const G=V.GS.find(q=>q.key===V.fab);V.items=G?G.items:[]}
 /* 初めて開いた時の設定（前に使った布幅などを引きつぐ） */
 function setup(){const o=A().opt,st=A().st;if(!st.marker){st.marker={W:+o.fabW||110,gap:o.fabGap??.5,qty:1,pl:{}};return true}st.marker.pl=st.marker.pl||{};return false}
 /* 1回分の変更をまとめて「元に戻す」に入れる */
@@ -280,9 +286,9 @@ function drop(items,M,it,W){
   if(!best){best={x:0,y:lenOf(items,M.pl),r:0}}M.pl[it.key]={x:best.x,y:best.y,r:best.r};slide(items,M.pl,it,'up',W,M.gap||0)}
 
 /* ---- 自動配置・最適化 ---- */
-function stopJob(){if(V.job){V.job.cancel();V.job=null}if(V.snap)save()}
+function stopJob(){if(V.job){V.job.cancel();V.job=null;if(V.plans){V.plans.wait=[];if(!V.plans.L.length)dropPlans()}}if(V.snap)save()}
 async function auto(mode,all){
-  if(V.job)stopJob();const M=A().st.marker;build();const todo=all?V.GS:V.GS.filter(q=>q.key===V.fab);if(!todo.length){if(V.snap)save();draw();return}
+  if(V.job)stopJob();V.prev=null;const M=A().st.marker;build();const todo=all?V.GS:V.GS.filter(q=>q.key===V.fab);if(!todo.length){if(V.snap)save();draw();return}
   const W=pageW(),docId=A().docId,seed=mode==='more'?(Date.now()&0x7fffffff):0,job={cancel(){this.dead=true;this.h&&this.h.cancel()}};V.job=job;V.msg='';drawBar();drawCloth();
   const res={};let gain=0,had=false;
   for(let i=0;i<todo.length;i++){const G=todo[i],now=judge(G.items,M.pl,W,M.fold),ok=!now.bad.size&&!now.out.size&&!now.miss.length,ms=(mode==='more'?15000:6000)/(todo.length>2?1.6:1);
@@ -293,7 +299,70 @@ async function auto(mode,all){
   V.job=null;if(!active()||A().docId!==docId)return;
   if(Object.keys(res).length)save(m=>{Object.assign(m.pl,res);V.sel=null});else if(V.snap)save();
   if(mode==='more')V.msg=gain>.05?`${cm(gain)} cm 短くなりました`:had?'これより短い並びはありません。今のままです':'並べ直しました';draw()}
-function progress(){const b=$('#mkBar');if(b)b.style.width=Math.round(V.prog*100)+'%';const t=$('#mkBest');if(t&&V.best)t.textContent=`計算中… いま ${mt(V.best)} m`}
+/* ---- 配置案：向き・並べ方のちがう並びをいくつか作って見くらべる ---- */
+/* 型紙・枚数・布幅・間が同じ間だけ、作った案を使える（布の置き方と向きは案ごとに持つので入れない） */
+function planSig(){const st=A().st,M=st.marker;return JSON.stringify([A().docId,M.W,M.gap,groups(st,{ids:onIds(),sizes:M.sizes,qty:M.qty}).map(G=>[G.key,G.items.map(it=>[it.key,it.mir,it.s.pts.map(p=>[+p.x.toFixed(2),+p.y.toFixed(2)])])])])}
+function dropPlans(){V.plans=null;V.prev=null;if(V.job&&V.job.plans){V.job.cancel();V.job=null}}
+/* 段に分ける：背の高い物から順に、入る段の右へ足していく。段と段の間はまっすぐ切れる */
+function shelves(items,W,gap){
+  const R=[],pl={},big=[];
+  for(const it of items.slice().sort((a,b)=>b.s.h-a.s.h||b.s.w-a.s.w)){const w=it.s.w;if(w>W+1e-6){big.push(it);continue}
+    let q=R.find(q=>q.w+gap+w<=W+1e-6&&!(it.s.pin&&q.pin));if(!q){q={w:-gap,h:it.s.h,L:[],pin:false};R.push(q)}
+    q.w+=gap+w;if(it.s.pin){q.pin=true;q.L.unshift(it)}else q.L.push(it)}
+  let y=0;for(const q of R){let x=0;for(const it of q.L){pl[it.key]={x,y,r:0};x+=it.s.w+gap}y+=q.h+gap}
+  return{pl,big}}
+/* 作る案の一覧。rots：使ってよい向き　than：この案の並びも候補に入れる（向きの制限がゆるい案が、きつい案より長くならないように） */
+function planList(M){
+  const keep={fold:!!M.fold,oneway:!!M.oneway,rot90:!!M.rot90},S=o=>({fold:!!M.fold,oneway:false,rot90:false,...o}),cur=rotsOf(M),many=(M.qty||1)*Math.max(1,(M.sizes||[]).length)>1;
+  return[{id:'one',name:'上下の向きをそろえる',note:'回転なし。毛並みや一方向の柄の布に',rots:[0],set:S({oneway:true})},
+    {id:'std',name:'180° 回転で詰める',note:'地の目はたてのまま。無地の布に',rots:[0,180],set:S(),than:['one'],need:r=>r===180},
+    {id:'r90',name:'90° 回転も使う',note:'地の目が横になるパーツがあります',rots:[0,180,90,270],set:S({rot90:true}),than:['one','std'],need:r=>r===90||r===270},
+    {id:'yoko',name:'全部よこ地にする',note:'全部のパーツの地の目が横。すそ柄などの布に',rots:[90,270],set:S({rot90:true})},
+    {id:'row',name:'段に分けて並べる',note:'段ごとにまっすぐ切り分けられます',rots:[0],set:keep},
+    ...(many?[{id:'each',name:'1着ずつ分ける',note:'1着分ずつ切り分けられます',rots:cur,set:keep}]:[]),
+    {id:'fold',name:M.fold?'布を広げて裁つ':'布を二つ折りにする',note:M.fold?'布を1枚に広げて並べます':'「わ」で左右2枚を一度に裁てます',rots:cur,set:{...keep,fold:!M.fold}}]}
+const clean=(j)=>!j.bad.size&&!j.out.size&&!j.miss.length;
+async function plans(){
+  stopJob();V.prev=null;build();if(!V.items.length)return;
+  const M=JSON.parse(JSON.stringify(A().st.marker)),docId=A().docId,n=V.planN=(V.planN||0)+1,todo=planList(M),job={plans:true,cancel(){this.dead=true;this.h&&this.h.cancel()}};
+  const P=V.plans={sig:planSig(),L:[],skip:[],wait:todo.map(q=>q.name)};V.job=job;V.sel=null;V.msg='';V.prog=0;V.fit=true;draw();
+  const ids=onIds(),GF={},gs=f=>GF[f]||(GF[f]=groups(A().st,{ids,sizes:M.sizes,qty:M.qty,fold:!!+f})),gap=M.gap||0;
+  for(let i=0;i<todo.length;i++){
+    const T=todo[i],GS=gs(T.set.fold?1:0),W=T.set.fold?M.W/2:M.W,pl={},big=[];
+    for(let k=0;k<GS.length;k++){
+      const G=GS[k],best={},ms=2600/Math.min(3,GS.length),run=async(items,ms,p0,p1)=>{job.h=solveAsync(items,{W,gap,rots:T.rots,seed:20261224+n*7919},ms,p=>{V.prog=(i+(k+p0+(p1-p0)*p)/GS.length)/todo.length;progress()});return job.h.promise};
+      if(T.id==='row'){const R=shelves(G.items,W,gap);big.push(...R.big);Object.assign(best,R.pl)}
+      else if(T.id==='each'){const C=new Map();for(const it of G.items){const q=it.key.split('~'),c=q[1]+'~'+q[2];C.has(c)?C.get(c).push(it):C.set(c,[it])}
+        let y=0,u=0;for(const L of C.values()){const R=await run(L,Math.max(300,ms/C.size),u/C.size,(u+1)/C.size);if(!R||job.dead)return;u++;big.push(...R.big);for(const key in R.pl)best[key]={...R.pl[key],y:R.pl[key].y+y};y+=lenOf(L,R.pl)+gap}}
+      else{const R=await run(G.items,ms,0,1);if(!R||job.dead)return;big.push(...R.big);Object.assign(best,R.pl);
+        /* 今の並びや、向きの制限がきつい案の方が短ければ、そちらを使う */
+        let len=lenOf(G.items,best);const C=(T.than||[]).map(id=>P.L.concat(P.skip).find(q=>q.id===id)).filter(q=>q&&q.pl).map(q=>q.pl);if(!!M.fold===T.set.fold)C.push(M.pl);
+        for(const c of C){if(!G.items.every(it=>c[it.key]&&T.rots.includes(norm360(c[it.key].r))))continue;const j=judge(G.items,c,W,T.set.fold);if(clean(j)&&j.len<len-.05){len=j.len;for(const it of G.items)best[it.key]={...c[it.key]}}}}
+      Object.assign(pl,best)}
+    P.wait.shift();
+    const all=GS.flatMap(G=>G.items);
+    if(big.length)P.skip.push({id:T.id,name:T.name,why:`「${big[0].P.name}」が${T.set.fold?'二つ折りの幅':'布幅'}に入りません`});
+    else if(T.need&&!all.some(it=>!it.s.pin&&T.need(norm360(pl[it.key].r))))P.skip.push({id:T.id,name:T.name,pl,why:'回しても短くなりません'});
+    else{const J={};for(const G of GS)J[G.key]=judge(G.items,pl,W,T.set.fold);P.L.push({...T,no:P.L.length+1,GS,pl,W,J,total:Object.values(J).reduce((t,j)=>t+j.len,0)})}
+    V.prog=(i+1)/todo.length;progress();drawPlans();
+    await new Promise(r=>setTimeout(r,0));if(job.dead)return}
+  V.job=null;if(!active()||A().docId!==docId)return;draw()}
+function usePlan(){const q=V.prev;if(!q)return;stopJob();V.prev=null;V.sel=null;V.msg=`案${q.no}「${q.name}」にしました`;V.fit=true;
+  save(m=>{Object.assign(m.pl,JSON.parse(JSON.stringify(q.pl)));for(const k of ['fold','oneway','rot90'])if(q.set[k])m[k]=true;else delete m[k]});draw()}
+/* 見ている案を切り替える。同じ案をもう一度押すと、今の並びに戻る */
+function showPlan(no){const q=V.plans&&V.plans.L.find(q=>q.no===no);if(!q)return;V.prev=V.prev===q?null:q;V.sel=null;V.fit=true;draw();const v=$('#mkView');if(v)v.scrollTop=0}
+/* 小さい絵。長さをくらべられるように、どの案も同じ縮尺で描く */
+function planSVG(q,G,sc){const j=q.J[G.key],f=v=>(v*sc).toFixed(1);
+  return`<svg width="${f(q.W)}" height="${f(j.len)}" aria-hidden="true"><rect width="100%" height="100%" fill="#f4f1ea"/>${G.items.map(it=>{const p=q.pl[it.key],o=orient(it.s,p.r);return`<polygon points="${o.pts.map(a=>f(a.x+p.x)+','+f(a.y+p.y)).join(' ')}" fill="${esc(it.P.color||'#789')}" fill-opacity=".6" stroke="#333" stroke-width=".6"/>`}).join('')}${q.set.fold?'<path d="M.75 0V9999" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 2"/>':''}</svg>`}
+function drawPlans(){const el=$('#mkPlans');if(!el)return;const P=V.plans;el.hidden=!P;if(!P){el.innerHTML='';return}
+  const M=A().st.marker,GN=groups(A().st,{ids:onIds(),sizes:M.sizes,qty:M.qty,fold:M.fold}).find(G=>G.key===V.fab),now=GN&&judge(GN.items,M.pl,M.fold?M.W/2:M.W,M.fold),ok=now&&clean(now);
+  const L=P.L.map(q=>({q,G:q.GS.find(G=>G.key===V.fab)})).filter(r=>r.G),lens=L.map(r=>r.q.J[V.fab].len),min=Math.min(...lens),H=innerWidth<=820?84:124,sc=Math.min(H/Math.max(1,...lens),124/M.W);
+  const same=q=>q.set.fold===!!M.fold&&q.GS.every(G=>G.items.every(it=>{const a=q.pl[it.key],b=M.pl[it.key];return b&&Math.abs(a.x-b.x)<.01&&Math.abs(a.y-b.y)<.01&&norm360(a.r)===norm360(b.r)}));
+  const box=el.querySelector('.mkpl'),sl=box?box.scrollLeft:0,ae=document.activeElement,fo=el.contains(ae)&&ae.dataset.plan;
+  el.innerHTML=`<div class="mkph"><b>配置案</b>${!P.L.length&&!P.wait.length?`<span class="note">布幅に入らないパーツがあるので、案を作れません。生地幅を広げてください</span>`:P.skip.length?`<span class="note" title="${esc(P.skip.map(s=>s.name+'：'+s.why).join('\n'))}">省いた案：${esc(P.skip.map(s=>`${s.name}（${s.why}）`).join('、'))}</span>`:''}<span class="sp"></span><button class="btn" data-a="noplans">閉じる</button></div><div class="mkpl">${L.map(({q,G})=>{
+    const j=q.J[V.fab],d=ok?j.len-now.len:0,cur=same(q);return`<button class="mkpc${V.prev===q?' on':''}" data-plan="${q.no}" aria-pressed="${V.prev===q}" title="${esc(q.note)}"><span class="th" style="height:${H}px">${planSVG(q,G,sc)}</span><span class="nm">案${q.no}　${esc(q.name)}</span><span class="ln"><b>${mt(j.len)} m</b>${j.len<min+.05?'<em>最短</em>':''}${cur?'<em class="cu">使用中</em>':''}</span><small>利用率 ${(j.eff*100).toFixed(1)}%${ok&&!cur?`・今${Math.abs(d)<.05?'と同じ':d<0?`より −${cm(-d)} cm`:`より ＋${cm(d)} cm`}`:''}</small>${q.GS.length>1?`<small>全部の生地 ${mt(q.total)} m</small>`:''}</button>`}).join('')}${P.wait.map(n=>`<div class="mkpc wt"><span class="th" style="height:${H}px">計算中…</span><span class="nm">${esc(n)}</span></div>`).join('')}</div>`;
+  const b2=el.querySelector('.mkpl');b2.scrollLeft=sl;if(fo){const b=el.querySelector(`[data-plan="${fo}"]`);b&&b.focus({preventScroll:true})}}
+function progress(){const b=$('#mkBar');if(b)b.style.width=Math.round(V.prog*100)+'%';const t=$('#mkBest');if(t&&V.best&&!(V.job&&V.job.plans))t.textContent=`計算中… いま ${mt(V.best)} m`}
 
 /* ---- 画面 ---- */
 const CSS=`#pg-marker.on{display:grid;grid-template-columns:290px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -303,7 +372,10 @@ const CSS=`#pg-marker.on{display:grid;grid-template-columns:290px minmax(0,1fr);
 .mkm{display:flex;flex-direction:column;min-width:0;min-height:0}.mkt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--pane)}.mkt b.big{font-size:20px;font-variant-numeric:tabular-nums}.mkt .k{color:var(--mute);font-size:11px;margin-right:4px}.mkt .err{color:#f0776c}html.light .mkt .err{color:#c0392b}
 .mkb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--pane);min-height:28px;font-size:12px}.mkb .sp{flex:1}.mkb label{display:flex;align-items:center;gap:5px}.mkb .note{margin:0;color:var(--mute)}
 .mkv{flex:1;min-height:0;overflow:auto;background:var(--bg);position:relative}.mkv svg{display:block;margin:0 auto;user-select:none;-webkit-user-select:none}.mkv .pc{cursor:grab;touch-action:none}.mkv .pc.dr{cursor:grabbing}.mkv .rh{cursor:crosshair;touch-action:none}
-.mkprog{height:3px;background:transparent}.mkprog i{display:block;height:3px;width:0;background:var(--pro)}.mke{padding:60px 20px;text-align:center;color:var(--mute)}
+.mkprog{height:3px;background:transparent}.mkprog i{display:block;height:3px;width:0;background:var(--pro)}
+.mkpls{border-bottom:1px solid var(--line);background:var(--pane);padding:6px 12px 8px;font-size:12px;flex:none}.mkpls[hidden]{display:none}.mkph{display:flex;align-items:center;gap:10px;margin-bottom:6px}.mkph .sp{flex:1}.mkph .note{margin:0;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.mkph .btn{flex:none}.mkpl{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px}
+.mkpc{all:unset;box-sizing:border-box;flex:0 0 172px;display:flex;flex-direction:column;gap:3px;padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--pane2);color:var(--ink);cursor:pointer}.mkpc:hover{border-color:var(--mute)}.mkpc:focus-visible{outline:2px solid var(--sel);outline-offset:1px}.mkpc.on{border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}.mkpc.wt{cursor:default;color:var(--mute)}.mkpc .th{display:flex;align-items:flex-start;justify-content:center;overflow:hidden}.mkpc.wt .th{align-items:center}.mkpc .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mkpc .ln{display:flex;align-items:center;gap:6px}.mkpc .ln b{font-size:16px;font-variant-numeric:tabular-nums}.mkpc em{font-style:normal;font-size:10px;padding:1px 5px;border-radius:2px;background:var(--sel);color:#fff}.mkpc em.cu{background:transparent;color:var(--mute);border:1px solid var(--line)}.mkpc small{color:var(--mute);font-size:11px;white-space:nowrap}
+.mke{padding:60px 20px;text-align:center;color:var(--mute)}
 @media(max-width:820px){#pg-marker.on{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(60vh,1fr)}.mks{border-right:0;border-bottom:1px solid var(--line);max-height:44vh}}
 @media(pointer:coarse){.mkb .btn{min-height:34px}.mkp{min-height:38px}}`;
 function css(){if($('#marker-css'))return;const s=document.createElement('style');s.id='marker-css';s.textContent=CSS;document.head.appendChild(s)}
@@ -316,18 +388,20 @@ function sideHTML(){const st=A().st,M=st.marker,GR=st.grading,L=usable(st),off=M
   ${ck('oneway','上下の向きをそろえる',M.oneway,'毛並みや一方向の柄の布。180° 回転を使いません')}${ck('rot90','90° 回転も使う（地の目が横になる）',M.rot90,'地の目を横にしてもよい布だけ')}
   ${GR?`<h3>サイズ</h3>${GR.sizes.map(z=>`<label class="mkc"><input type="checkbox" data-z="${esc(z)}"${(M.sizes&&M.sizes.length?M.sizes:[GR.active]).includes(z)?' checked':''}>${esc(z)}</label>`).join('')}`:''}
   <h3>パーツ</h3>${L.map(P=>{const c=String(P.cutN??(P.link?'2':'1')),pr=partner(st,P),sel=V.sel&&V.sel.split('~')[0]===P.id;return`<div class="mkp${sel?' on':''}"><input type="checkbox" data-pc="${esc(P.id)}" aria-label="${esc(P.name)}を並べる"${off[P.id]||c==='0'?'':' checked'}${c==='0'?' disabled':''}><i style="background:${esc(P.color||'#789')}"></i><button data-go="${esc(P.id)}" title="${esc(P.name)}">${esc(P.name)}${foldLine(P)?' <small>わ</small>':''}</button>${pr&&c==='2'?'<small title="左右とも型紙にあるので、1枚ずつ並べます">左右1組</small>':`<select data-cut="${esc(P.id)}" aria-label="${esc(P.name)}の裁断枚数">${CUTS.map(([v,l])=>`<option value="${v}"${v===c?' selected':''}>${l}</option>`).join('')}</select>`}</div>`}).join('')}`}
-function drawTop(){const el=$('#mkTop');if(!el)return;const M=A().st.marker,J=V.J=judge(V.items,plNow(),pageW(),M.fold),er=[];
+function drawTop(){const el=$('#mkTop');if(!el)return;const M=cfg(),J=V.J=judge(V.items,plNow(),pageW(),M.fold),er=[];
   if(J.bad.size)er.push(`重なり ${J.bad.size} 枚`);const wide=V.items.filter(it=>orient(it.s,(plNow()[it.key]||{r:0}).r).w>pageW()+.03);if(wide.length)er.push(`「${esc(wide[0].P.name)}」が${M.fold?'二つ折りの幅':'布幅'}より大きい`);
   const sk=V.items.filter(it=>{const p=plNow()[it.key];return p&&Math.abs(Math.sin(p.r*Math.PI/180))>.002});if(sk.length)er.push(`地の目がたてでない ${sk.length} 枚`);
   el.innerHTML=`${V.GS.length>1?`<select class="btn" data-fab aria-label="生地">${V.GS.map(q=>`<option value="${esc(q.key)}"${q.key===V.fab?' selected':''}>${esc(q.name)}</option>`).join('')}</select>`:`<span>${esc((V.GS[0]||{}).name||'')}</span>`}
     <span><span class="k">用尺</span><b class="big">${mt(J.len)} m</b> <span class="k">${cm(J.len)} cm</span></span><span><span class="k">利用率</span><b class="big">${(J.eff*100).toFixed(1)}%</b></span><span><span class="k">裁つ枚数</span>${J.count} 枚</span>${(M.qty||1)*Math.max(1,(M.sizes||[]).length)>1?`<span><span class="k">1着あたり</span>${mt(J.len/(M.qty||1)/Math.max(1,(M.sizes||[]).length))} m</span>`:''}${er.length?`<span class="err" role="status">⚠ ${er.join('・')}</span>`:''}`}
+const ZOOM=`<span class="sp"></span><button class="btn" data-a="zo" aria-label="縮小">−</button><button class="btn" data-a="zi" aria-label="拡大">＋</button><button class="btn" data-a="fit">全体</button>`;
 function drawBar(){const el=$('#mkBtns');if(!el)return;const it=V.items.find(q=>q.key===V.sel),p=it&&plNow()[it.key],lock=A().opt.mkLock!==false,snap=A().opt.mkSnap!==false;
-  el.innerHTML=V.job?`<span id="mkBest">計算中…</span><button class="btn" data-a="stop">ここで止めて使う</button><button class="btn" data-a="cancel">やめる</button>`:
-  `<button class="btn primary" data-a="auto" title="今の並びを捨てて、最初から並べ直す">自動配置</button><button class="btn" data-a="more" title="時間をかけて、もっと短い並びを探す">最適化</button>
+  const use=V.prev?`<b>案${V.prev.no}：${esc(V.prev.name)}</b><button class="btn primary" data-a="use">この案を使う</button><button class="btn" data-a="unprev">今の並びに戻る</button>`:'';
+  el.innerHTML=V.job&&V.job.plans?`${use}<span id="mkBest">配置案を計算中…</span><button class="btn" data-a="cancel">ここで止める</button>`+ZOOM:V.prev?use+`<span class="note">${esc(V.prev.note)}</span>`+ZOOM:V.job?`<span id="mkBest">計算中…</span><button class="btn" data-a="stop">ここで止めて使う</button><button class="btn" data-a="cancel">やめる</button>`:
+  `<button class="btn primary" data-a="auto" title="今の並びを捨てて、最初から並べ直す">自動配置</button><button class="btn" data-a="more" title="時間をかけて、もっと短い並びを探す">最適化</button><button class="btn" data-a="plans" title="向きや並べ方を変えた案をいくつか作って、用尺を見くらべる">配置案を生成</button>
   <label title="ON：回転は 180° だけ／OFF：好きな角度"><input type="checkbox" data-t="mkLock"${lock?' checked':''}>地の目ロック</label><label title="ふちや布の端に吸い付ける（⌘ で一時オフ）"><input type="checkbox" data-t="mkSnap"${snap?' checked':''}>スナップ</label>
   ${it&&p?`<span class="note">${esc(it.P.name)}</span><button class="btn" data-a="r180" title="R">180° 回す</button>${lock||it.s.pin?'':`<label>角度 <input type="number" id="mkA" step="1" value="${+norm180(p.r).toFixed(1)}">°</label>`}<button class="btn" data-a="up">上に詰める</button>${it.s.pin?'':'<button class="btn" data-a="left">左に詰める</button><button class="btn" data-a="right">右に詰める</button>'}`:`<span class="note">${esc(V.msg||'パーツをドラッグして動かせます')}</span>`}
-  <span class="sp"></span><button class="btn" data-a="zo" aria-label="縮小">−</button><button class="btn" data-a="zi" aria-label="拡大">＋</button><button class="btn" data-a="fit">全体</button>`}
-const plNow=()=>V.tmp?{...A().st.marker.pl,[V.tmp.key]:V.tmp.p}:A().st.marker.pl;
+  ${ZOOM}`}
+const plNow=()=>V.prev?V.prev.pl:V.tmp?{...A().st.marker.pl,[V.tmp.key]:V.tmp.p}:A().st.marker.pl;
 const PAD={l:9,t:8,r:9,b:4};/* まわりの余白（cm）。目盛りの字が切れないよう、縮小した時は広げる */
 const pad=()=>{PAD.l=Math.max(9,46/V.sc);PAD.r=Math.max(5,16/V.sc);PAD.t=Math.max(5,34/V.sc)};
 function drawCloth(){const el=$('#mkView');if(!el)return;
@@ -340,8 +414,8 @@ function drawCloth(){const el=$('#mkView');if(!el)return;
   s+=`<rect data-bg x="0" y="0" width="${W}" height="${f(H)}" fill="#f4f1ea"/>`;
   if(J.len>0)s+=`<rect x="0" y="${f(J.len)}" width="${W}" height="${f(Math.max(0,H-J.len))}" fill="#000" opacity=".14" pointer-events="none"/>`;
   /* 目盛り */for(let y=0;y<=H;y+=10){const m=y%100===0,h=y%50===0;s+=`<line x1="${f((m?-10:h?-7:-4)*px)}" y1="${y}" x2="0" y2="${y}" stroke="${ink}" stroke-width="${px}"/>`;if(m||h||sc>3.2)s+=`<text x="${f(-13*px)}" y="${y}" font-size="${f(10*px)}" text-anchor="end" dominant-baseline="middle" fill="${ink}">${y}</text>`}
-  s+=`<text x="${W/2}" y="${f(-PAD.t+13*px)}" font-size="${f(12*px)}" text-anchor="middle" fill="var(--ink)">${A().st.marker.fold?`二つ折り ${W} cm（布幅 ${A().st.marker.W} cm）`:`布幅 ${W} cm`}</text><path d="M0 ${f(-6*px)}H${W}" stroke="${ink}" stroke-width="${px}"/>`;
-  if(A().st.marker.fold)s+=`<path d="M0 0V${f(H)}" stroke="#c0392b" stroke-width="${f(2*px)}" stroke-dasharray="${f(10*px)} ${f(4*px)} ${f(2*px)} ${f(4*px)}"/><text x="0" y="${f(-10*px)}" font-size="${f(11*px)}" text-anchor="middle" fill="#e05a4a">わ</text>`;
+  s+=`<text x="${W/2}" y="${f(-PAD.t+13*px)}" font-size="${f(12*px)}" text-anchor="middle" fill="var(--ink)">${cfg().fold?`二つ折り ${W} cm（布幅 ${cfg().W} cm）`:`布幅 ${W} cm`}</text><path d="M0 ${f(-6*px)}H${W}" stroke="${ink}" stroke-width="${px}"/>`;
+  if(cfg().fold)s+=`<path d="M0 0V${f(H)}" stroke="#c0392b" stroke-width="${f(2*px)}" stroke-dasharray="${f(10*px)} ${f(4*px)} ${f(2*px)} ${f(4*px)}"/><text x="0" y="${f(-10*px)}" font-size="${f(11*px)}" text-anchor="middle" fill="#e05a4a">わ</text>`;
   const ord=V.items.filter(it=>pl[it.key]).sort((a,b)=>(a.key===V.sel)-(b.key===V.sel));
   for(const it of ord){const p=pl[it.key],o=orient(it.s,p.r),bad=J.bad.has(it.key)||J.out.has(it.key),on=it.key===V.sel,P=L=>L.map(q=>f(q.x)+','+f(q.y)).join(' '),nm=it.P.name+(it.z?' '+it.z:''),b=o,c=lines(o),fs=Math.max(9*px,Math.min(13*px,c.w/Math.max(3,nm.length)*.95));
     /* 地の目の矢印：パーツといっしょに回るので、たてになっているか見て分かる */const t=p.r*Math.PI/180,gl=Math.min(b.h*.26,14),ux=it.s.pin?0:-Math.sin(t),uy=it.s.pin?1:Math.cos(t),skew=Math.abs(Math.sin(t))>.002,gc=skew?'#c0392b':'#222',ah=5*px,gy=Math.min(c.y+fs*.9+gl/2,Math.max(c.y+fs*.5,b.h-gl/2-6*px)),H2=(x,y,d)=>`M${f(x+(-ux*.9+uy*.5)*ah*d)} ${f(y+(-uy*.9-ux*.5)*ah*d)}L${f(x)} ${f(y)}L${f(x+(-ux*.9-uy*.5)*ah*d)} ${f(y+(-uy*.9+ux*.5)*ah*d)}`;
@@ -352,10 +426,10 @@ function drawCloth(){const el=$('#mkView');if(!el)return;
 /* 名前を書く所：形の中のいちばん広い横幅 */
 const lines=o=>o._c||(o._c=core(o.pts)||{x:o.w/2,y:o.h/2,w:o.w});
 function draw(){if(!active()||!A().st.marker)return;css();build();const M=A().st.marker;
-  if(V.items.length&&!V.job)settle(M);if(V.sel&&!V.items.some(it=>it.key===V.sel))V.sel=null;
-  const el=$('#pg-marker');if(!$('#mkSide'))el.innerHTML='<aside class="mks" id="mkSide" aria-label="用尺の設定"></aside><section class="mkm"><div class="mkt" id="mkTop"></div><div class="mkb" id="mkBtns"></div><div class="mkprog"><i id="mkBar"></i></div><div class="mkv" id="mkView"></div></section>';
+  if(V.items.length&&!V.job&&!V.prev)settle(M);if(V.sel&&!V.items.some(it=>it.key===V.sel))V.sel=null;
+  const el=$('#pg-marker');if(!$('#mkSide'))el.innerHTML='<aside class="mks" id="mkSide" aria-label="用尺の設定"></aside><section class="mkm"><div class="mkt" id="mkTop"></div><div class="mkb" id="mkBtns"></div><div class="mkprog"><i id="mkBar"></i></div><div class="mkpls" id="mkPlans" hidden></div><div class="mkv" id="mkView"></div></section>';
   const sd=$('#mkSide'),y=sd.scrollTop,ae=document.activeElement,fid=sd.contains(ae)&&ae.id;sd.innerHTML=sideHTML();sd.scrollTop=y;if(fid&&$('#'+fid))$('#'+fid).focus();
-  drawTop();drawBar();if(!V.job)$('#mkBar').style.width='0';drawCloth()}
+  drawTop();drawBar();if(!V.job)$('#mkBar').style.width='0';drawPlans();drawCloth()}
 const live=()=>{drawTop();drawCloth()};
 
 /* ---- 操作 ---- */
@@ -371,7 +445,7 @@ function snapTo(it,p,tol){
   for(const ax of ['x','y']){if(done[ax])continue;const L=cand(ax);let k=0;for(const d of L){if(++k>40)break;const x=q.x+(ax==='x'?d:0),y=q.y+(ax==='y'?d:0);if(!inX(x)||y<0)continue;if(!hit(x,y)){q.x=x;q.y=y;break}}}
   return q}
 function pt(e){const s=$('#mkSvg'),r=s.getBoundingClientRect();return{x:(e.clientX-r.left)/V.sc-PAD.l,y:(e.clientY-r.top)/V.sc-PAD.t}}
-function down(e){if(e.button>0||V.job)return;const rh=e.target.closest('[data-rh]'),k=rh?V.sel:(e.target.closest('.pc')||{dataset:{}}).dataset.k;
+function down(e){if(e.button>0||V.job||V.prev)return;const rh=e.target.closest('[data-rh]'),k=rh?V.sel:(e.target.closest('.pc')||{dataset:{}}).dataset.k;
   if(!k){if(e.target.closest('svg')&&V.sel){V.sel=null;draw()}return}
   const it=V.items.find(q=>q.key===k);if(!it)return;e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   V.sel=k;V.msg='';const p=A().st.marker.pl[k],o=orient(it.s,p.r),m=pt(e),J=V.J;V.fit=false;
@@ -391,21 +465,22 @@ function turn(r){const it=V.items.find(q=>q.key===V.sel);if(!it)return;const p=A
 function push(dir){const it=V.items.find(q=>q.key===V.sel);if(!it)return;const pl={...A().st.marker.pl};
   if(!slide(V.items,pl,it,dir,pageW(),A().st.marker.gap||0)){X().toast(V.J.bad.has(it.key)?'重なっています。空いている所へ動かしてください':'これ以上詰められません');return}save(M=>{M.pl[it.key]=pl[it.key]});draw()}
 function act(k){
-  if(k==='auto')auto('auto');else if(k==='more')auto('more');else if(k==='stop'){V.job&&V.job.h&&V.job.h.finish()}else if(k==='cancel'){stopJob();draw()}
+  if(k==='plans')plans();else if(k==='use')usePlan();else if(k==='unprev'){V.prev=null;V.fit=true;draw()}else if(k==='noplans'){dropPlans();V.fit=true;draw()}
+  else if(k==='auto')auto('auto');else if(k==='more')auto('more');else if(k==='stop'){V.job&&V.job.h&&V.job.h.finish()}else if(k==='cancel'){stopJob();draw()}
   else if(k==='r180')turn((A().st.marker.pl[V.sel]||{r:0}).r+180);else if(k==='up'||k==='left'||k==='right')push(k);
   else if(k==='fit'){V.fit=true;drawCloth()}else if(k==='zi'||k==='zo'){V.fit=false;V.sc=Math.max(.8,Math.min(20,V.sc*(k==='zi'?1.25:.8)));drawCloth()}}
 /* 設定を変えたら、全部の生地を並べ直す（手で直した並びは「元に戻す」で戻せる） */
-function setOpt(fn){stopJob();const a=A();V.snap=JSON.stringify(a.st);/* 設定と並べ直しは、まとめて1回で元に戻せるように */const M=a.st.marker;fn(M);M.pl={};a.opt.fabW=M.W;a.opt.fabGap=M.gap;X().store.set('opt',a.opt);V.sel=null;V.fit=true;draw();auto('auto',true)}
+function setOpt(fn){stopJob();dropPlans();const a=A();V.snap=JSON.stringify(a.st);/* 設定と並べ直しは、まとめて1回で元に戻せるように */const M=a.st.marker;fn(M);M.pl={};a.opt.fabW=M.W;a.opt.fabGap=M.gap;X().store.set('opt',a.opt);V.sel=null;V.fit=true;draw();auto('auto',true)}
 function bind(){const el=$('#pg-marker');if(!el||el.__b)return;el.__b=1;
   el.addEventListener('pointerdown',down);
-  el.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){act(a.dataset.a);return}const go=e.target.closest('[data-go]');if(go){const all=V.GS.find(q=>q.items.some(it=>it.pid===go.dataset.go));if(!all){X().toast('このパーツは並べていません');return}V.fab=all.key;const L=all.items.filter(it=>it.pid===go.dataset.go),i=L.findIndex(it=>it.key===V.sel);V.sel=L[(i+1)%L.length].key;draw();const n=$('#mkSvg [data-k="'+CSS_esc(V.sel)+'"]');n&&n.scrollIntoView({block:'nearest'})}});
+  el.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){act(a.dataset.a);return}const pc=e.target.closest('[data-plan]');if(pc){showPlan(+pc.dataset.plan);return}const go=e.target.closest('[data-go]');if(go){if(V.prev){V.prev=null;build()}const all=V.GS.find(q=>q.items.some(it=>it.pid===go.dataset.go));if(!all){X().toast('このパーツは並べていません');return}V.fab=all.key;const L=all.items.filter(it=>it.pid===go.dataset.go),i=L.findIndex(it=>it.key===V.sel);V.sel=L[(i+1)%L.length].key;draw();const n=$('#mkSvg [data-k="'+CSS_esc(V.sel)+'"]');n&&n.scrollIntoView({block:'nearest'})}});
   el.addEventListener('change',e=>{const t=e.target,d=t.dataset;
     if(d.n){const lim={W:[20,400],gap:[0,5],qty:[1,30]}[d.n];let v=parseFloat(t.value);if(!isFinite(v)){t.value=A().st.marker[d.n];return}v=Math.max(lim[0],Math.min(lim[1],v));if(d.n==='qty')v=Math.round(v);if(v===A().st.marker[d.n]){t.value=v;return}setOpt(M=>{M[d.n]=v})}
     else if('f' in d)setOpt(M=>{M.fold=!!t.value});else if(d.o)setOpt(M=>{M[d.o]=t.checked;if(t.checked)delete M[d.o==='oneway'?'rot90':'oneway']});
     else if(d.z!=null){const L=[...el.querySelectorAll('[data-z]:checked')].map(q=>q.dataset.z);if(!L.length){t.checked=true;X().toast('サイズは1つ以上選んでください');return}setOpt(M=>{M.sizes=L})}
-    else if(d.pc){/* 外したパーツの場所は覚えておき、戻した時にまだ空いていればそこへ、ふさがっていれば空いている所へ入れる */stopJob();save(M=>{M.off=M.off||{};if(t.checked)delete M.off[d.pc];else M.off[d.pc]=1;build();if(t.checked)for(const G of V.GS){const j=judge(G.items,M.pl,pageW(),M.fold);for(const it of G.items)if(it.pid===d.pc&&(j.bad.has(it.key)||j.out.has(it.key)))delete M.pl[it.key]}settle(M)});draw()}
+    else if(d.pc){/* 外したパーツの場所は覚えておき、戻した時にまだ空いていればそこへ、ふさがっていれば空いている所へ入れる */stopJob();dropPlans();build();save(M=>{M.off=M.off||{};if(t.checked)delete M.off[d.pc];else M.off[d.pc]=1;build();if(t.checked)for(const G of V.GS){const j=judge(G.items,M.pl,pageW(),M.fold);for(const it of G.items)if(it.pid===d.pc&&(j.bad.has(it.key)||j.out.has(it.key)))delete M.pl[it.key]}settle(M)});draw()}
     else if(d.cut)setOpt(()=>{const P=A().st.pieces.find(q=>q.id===d.cut);if(P)P.cutN=t.value});
-    else if('fab' in d){V.fab=t.value;V.sel=null;V.fit=true;stopJob();draw()}
+    else if('fab' in d){V.fab=t.value;V.sel=null;V.fit=true;if(!(V.job&&V.job.plans))stopJob();draw()}
     else if(d.t){A().opt[d.t]=t.checked;X().store.set('opt',A().opt);
       /* ロックを戻したら、斜めのパーツは近い方のたてに戻す */if(d.t==='mkLock'&&t.checked){const M0=A().st.marker,sk=V.items.filter(it=>{const p=M0.pl[it.key];return p&&Math.abs(Math.sin(p.r*Math.PI/180))>.002&&!(M0.rot90&&Math.abs(Math.cos(p.r*Math.PI/180))<.002)});if(sk.length)save(M=>{for(const it of sk){const p=M.pl[it.key],o=orient(it.s,p.r);M.pl[it.key]=rotated(it,{x:p.x+o.w/2,y:p.y+o.h/2},Math.abs(norm180(p.r))<=90?0:180)}})}draw()}
     else if(t.id==='mkA'){const v=parseFloat(t.value);if(isFinite(v))turn(v)}});
@@ -418,12 +493,12 @@ addEventListener('keydown',e=>{if(!active()||document.querySelector('.dlg,.prowr
   if((e.key===' '||e.key==='Enter')&&t&&t.matches&&t.matches('button,a,input,summary')){e.stopImmediatePropagation();return}
   const M={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(M&&it&&!V.job){e.preventDefault();const k=e.shiftKey?5:.5;save(m=>{const p=m.pl[it.key];m.pl[it.key]=clampP(it,{...p,x:p.x+M[0]*k,y:p.y+M[1]*k})});draw()}
-  else if(M)return;else if(e.key==='Escape'){if(V.drag)cancel();else if(V.job){stopJob();draw()}else if(V.sel){V.sel=null;draw()}}
+  else if(M)return;else if(e.key==='Escape'){if(V.drag)cancel();else if(V.job){stopJob();draw()}else if(V.prev){V.prev=null;V.fit=true;draw()}else if(V.sel){V.sel=null;draw()}}
   else if((e.key==='r'||e.key==='R')&&it&&!V.job){e.preventDefault();turn(A().st.marker.pl[it.key].r+180)}
   e.stopImmediatePropagation()},true);
 /* 元に戻す・型紙を開いた時に描き直す */
 function hook(){const a=A();if(!a||a.__mk)return;a.__mk=1;const op=a.panel;a.panel=function(...x){const r=op.apply(this,x);if(active()&&!V.drag){if(!a.st.marker)open();else if(!V.busy){V.busy=1;requestAnimationFrame(()=>{V.busy=0;draw()})}}return r}}
-function open(){if(!A()||!A().st)return;hook();css();bind();const fresh=setup();V.sel=null;V.msg='';V.fit=true;
+function open(){if(!A()||!A().st)return;hook();css();bind();const fresh=setup();V.sel=null;V.prev=null;V.msg='';V.fit=true;
   build();const none=!Object.keys(A().st.marker.pl).length;draw();requestAnimationFrame(()=>{if(active()&&V.fit)drawCloth()});
   if((fresh||none)&&V.items.length)auto('auto',true)}
 /* 型紙の画面で選んだパーツだけで並べる（右クリック →「選んだパターンの用尺…」） */
