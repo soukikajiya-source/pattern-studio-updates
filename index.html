@@ -665,6 +665,57 @@ html:is(.light,:not(.light)) :is(#panel,#avpanel,#setpanel) h3{color:var(--ink);
 html:is(.light,:not(.light)) .hmain h3,html:is(.light,:not(.light)) .hfold>summary{color:var(--ink);font-size:13px;letter-spacing:.04em}
 html:is(.light,:not(.light)) .hcard:not(:hover):not(:focus-visible){border-color:var(--edge)}
 </style>
+<style id="minui">
+/* ===== 文字とミニマルな見た目 =====
+   文字：IBM Plex Sans JP を絞り込んだ「PS Gothic」（vendor/fonts、ライセンスは OFL.txt）。太さは 400 と 500 の2つだけで、500 より太い指定も 500 で描く
+   見た目：枠で囲まず、余白と細い線で分ける。色を付けるのは一番大事なボタンだけ。ハイコントラスト（.hc）では枠を消さない。ダイアログの形はイラレ風のまま文字だけ変える */
+@font-face{font-family:"PS Gothic";src:url(vendor/fonts/ps-gothic-400.woff2) format("woff2");font-weight:100 400;font-display:swap}
+@font-face{font-family:"PS Gothic";src:url(vendor/fonts/ps-gothic-500.woff2) format("woff2");font-weight:500 900;font-display:swap}
+html:is(.light,:not(.light)) body{--font:"PS Gothic","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;font-family:var(--font);font-feature-settings:"palt" 1,"kern" 1;letter-spacing:.02em}
+html:is(.light,:not(.light)) :is(kbd,.kbtn,.cmd label,.cmd input,#info2d,.dragTag,.errb,#svg .rtx){font-family:var(--font)!important}
+html:is(.light,:not(.light)) :is(input,textarea){font-feature-settings:normal}
+html:is(.light,:not(.light)) body :is(.note,.tip,.hmain p){font-feature-settings:normal;letter-spacing:0}
+/* 線は薄く、文字はしっかり */
+html:not(.hc){--edge:#4a4a4a;--line:#444;--hov:rgba(255,255,255,.08);--act:rgba(255,255,255,.15);--fld:rgba(0,0,0,.22)}
+html.light:not(.hc){--edge:color-mix(in srgb,var(--t6) 70%,var(--t2));--line:color-mix(in srgb,var(--t6) 55%,var(--t2));--mute:#505050;--hov:rgba(0,0,0,.06);--act:rgba(0,0,0,.12);--fld:rgba(255,255,255,.42)}
+/* 上の帯：ロゴは1色、ページの切り替えは下線だけ */
+html:is(.light,:not(.light)) body :is(.brand,.hside .hlogo){font-weight:500;letter-spacing:.01em}html:is(.light,:not(.light)) body :is(.brand,.hside .hlogo) b{color:inherit;font-weight:inherit}
+html:not(.hc) body .top .tabs{border:0;background:none;gap:2px}
+html:not(.hc) body .top .tabs a{padding:4px 9px;color:var(--mute);background:none}html:not(.hc) body .top .tabs a:hover{color:var(--ink)}
+html:not(.hc) body .top .tabs a.on{background:none;color:var(--ink);font-weight:500;box-shadow:inset 0 -2px 0 var(--ink)}
+/* ボタン：枠なし。さわると薄く色が付く */
+html:not(.hc) body:not(#_) .btn:not(.primary,.on,.dlg *,.uvdlg *,.rdlg *,.prowrap *){border-color:transparent;background:var(--hov)}
+html:not(.hc) body:not(#_) .btn:not(.primary,.on,.dlg *,.uvdlg *,.rdlg *,.prowrap *):hover{background:var(--act)}
+html:not(.hc) body:not(#_) .top .btn:not(.primary,.on):not(:hover){background:none}
+html:not(.hc) body:not(#_) :is(.btn,.ib).on:not(.dlg *,.uvdlg *,.rdlg *,.prowrap *){background:var(--act);border-color:transparent;color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+html:not(.hc) body .ib:not(.on,.dlg *,.uvdlg *,.rdlg *,.prowrap *){border-color:transparent}
+html:not(.hc) body .seg:not(.dlg *,.uvdlg *,.rdlg *,.prowrap *){border-color:transparent}
+html:is(.light,:not(.light)) body .btn.primary{font-weight:500}
+/* 入力欄：囲まず、うすい面と下の線だけ */
+html:not(.hc) body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea,.tfi):not(.dlg *,.uvdlg *,.rdlg *,.prowrap *,#spec *,.tfi *,#ov3 *,.top *){background-color:var(--fld);border-color:transparent transparent var(--edge)}
+html:not(.hc) body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea,.tfi):not(.dlg *,.uvdlg *,.rdlg *,.prowrap *,#spec *,.tfi *):is(:focus,:focus-within){border-bottom-color:var(--ink);outline-color:var(--ink)}
+/* 道具の帯：枠を消して面だけに。選んでいる道具は薄い面＋細い印 */
+html:not(.hc):is(.light,:not(.light)) body :is(#tools3,#tools.pal,#ov3){border-color:transparent!important}
+html:not(.hc) body .tb.on{background:var(--act);border-color:transparent;color:var(--ink);box-shadow:inset 2px 0 0 var(--ink)}
+html:not(.hc):is(.light,:not(.light)) body #ov3 .btn:is(.on,.act){background:var(--act)!important;color:var(--ink)!important;box-shadow:inset -2px 0 0 var(--ink)!important}
+html:not(.hc):is(.light,:not(.light)) body #ov3 .seg{border-bottom-color:var(--line)!important}
+html:not(.hc):is(.light,:not(.light)) body:not(#_) :is(.vwb,.vwl,.zbar,.mini2,.pleg,.infoP){border-color:transparent!important}
+html:not(.hc) body .vwb button.on:not([data-rec]){background:var(--act)}
+html:not(.hc) body :is(.dtabs,.doctabs){background:var(--pane);border-color:var(--line)}
+html:not(.hc) body .dtabs button.on{background:none;color:var(--ink);font-weight:500;box-shadow:inset 0 -2px 0 var(--ink)}
+html:not(.hc) body .doctab{border-color:transparent}html:not(.hc) body .doctab.on{background:none;border-color:transparent;color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+html:not(.hc) body #status{background:none;color:var(--mute);padding-left:0}
+html:not(.light):not(.hc) body #help3{color:var(--ink)}
+/* 見出し：線をやめて余白で分ける */
+html:not(.hc) body :is(#panel,#avpanel,#setpanel) h3{border-top:0;margin:18px 0 6px;padding-top:0;font-size:12px;font-weight:500;letter-spacing:.02em}
+html:not(.hc) body .setcols section{background:none;border:0;padding-left:0;padding-right:0}
+/* ホーム */
+html:not(.hc) body:not(#_) .hside .btn:not(.primary){background:none;padding-left:8px}html:not(.hc) body:not(#_) .hside .btn:not(.primary):hover{background:var(--act)}
+html:is(.light,:not(.light)) body .hmain h2{font-size:24px;font-weight:500;letter-spacing:0}
+html:is(.light,:not(.light)) body :is(.hmain h3,.hfold>summary){font-weight:500;letter-spacing:.02em}
+html:not(.hc) body:not(#_) .tourask{background:var(--pane);border-color:transparent}
+html:not(.hc) body:not(#_) .hcard:not(:hover,:focus-visible){border-color:transparent}
+</style>
 </head>
 <body>
 <header class="top">

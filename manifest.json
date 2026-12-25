@@ -1,7 +1,7 @@
 {
- "version": "0.14.73",
+ "version": "0.14.74",
  "minShell": "0.5.0",
- "notes": "「ひな形」の表記を「テンプレート」に変えました",
+ "notes": "文字をシャープなフォントに変え、画面全体をミニマルなデザインにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "add83e7ea87bb67b5ac4a1e79e2cbaa3a5783c05dabd83c3dcd6c53c7ab314fa"
+   "sha256": "3629547fd612cde1daaa97b73f5ee2952f09eaf7a0d4b6b4a8c057bac3eb3e51"
   },
   {
    "path": "js/ai.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "6003301a8efd4dc85ec1d4c51959924a3f2af4f5b7cb908ecfe88091fe34a928"
+   "sha256": "10207400980511ac419203c2da44d1ee5928066e240256a9f8fd39c04bf08c7e"
   },
   {
    "path": "js/cloth.js",
@@ -230,6 +230,18 @@
   {
    "path": "vendor/OrbitControls.js",
    "sha256": "b4c6e53f98538535b11fd6655627d47fb5877b3ad972568bff0a7026c4b6d5c4"
+  },
+  {
+   "path": "vendor/fonts/OFL.txt",
+   "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+  },
+  {
+   "path": "vendor/fonts/ps-gothic-400.woff2",
+   "sha256": "aa71e2a24ad5eaffe51faf9b30c2befc4f6662c99b66ec2277d01830f9ec9afc"
+  },
+  {
+   "path": "vendor/fonts/ps-gothic-500.woff2",
+   "sha256": "e84bf9249328356eb5a4a37897a322ec17694a17f149500d049a3ab0fb0aa745"
   },
   {
    "path": "vendor/rb_f001_hair.jpg",
