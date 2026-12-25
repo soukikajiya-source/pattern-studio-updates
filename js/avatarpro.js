@@ -29,14 +29,14 @@ function bodyShade(F,m){if(!F||!F.sample||!m||!m.pos)return null;const P=m.pos,N
 
 /* ---------- 肌のシェーダー：bodyMat の onBeforeCompile の最後に呼ぶ ---------- */
 const _tl=new THREE.TextureLoader(),_skT=(n)=>{const t=_tl.load('vendor/'+n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
-const U={uSkD:{value:_skT('rb_skin_d.png')},uSkN:{value:_skT('rb_skin_n.png')},uSSS:{value:.4},uPore:{value:1},uAOk:{value:.7},uDbg:{value:0},uHC:{value:99},uHT:{value:0},uHZ:{value:0},uHS:{value:99},uHM:{value:9}};
+const U={uSkD:{value:_skT('rb_skin_d.png')},uSkN:{value:_skT('rb_skin_n.png')},uSSS:{value:.4},uPore:{value:1},uAOk:{value:.7},uDbg:{value:0}};
 function skin(sh){Object.assign(sh.uniforms,U);
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aSk;attribute vec3 aRest;attribute vec3 aHC;attribute vec3 aNk;uniform float uHS,uHT,uHZ;varying vec3 vSk;varying vec3 vRest;varying vec3 vHC;')
-    .replace('#include <begin_vertex>','#include <begin_vertex>\nvSk=aSk;vRest=aRest;vHC=aHC;transformed+=aNk;');
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aSk;attribute vec3 aRest;attribute float aCl;attribute float aPt;varying vec3 vSk;varying vec3 vRest;varying float vCl;varying float vPt;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nvSk=aSk;vRest=aRest;vCl=aCl;vPt=aPt;');
   let f=sh.fragmentShader;
-  /* スキャン顔をのせる時は、体の頭を首の所から上だけ消す */f=f.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vHC.y>uHC+min(uHM,uHT*max(0.,uHZ-vHC.z))&&abs(vHC.x)<.13)discard;');
+  /* スキャン顔をのせる時は、体の頭を首の所から上だけ消す */f=f.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vCl>0.)discard;');
   f=f.replace('#include <common>',`#include <common>
-varying vec3 vSk;varying vec3 vRest;varying vec3 vHC;uniform float uSSS,uPore,uAOk,uDbg,uHC,uHT,uHZ,uHM;uniform sampler2D uSkD,uSkN;
+varying vec3 vSk;varying vec3 vRest;varying float vCl;varying float vPt;uniform float uSSS,uPore,uAOk,uDbg;uniform sampler2D uSkD,uSkN;
 /* 本物の肌（スキャン顔の首の肌）の細かい模様を、3方向から貼る */
 vec3 avTri(sampler2D t,vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;return texture2D(t,p.yz).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}
 float avH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -81,6 +81,8 @@ float avPH(vec3 x){float p=avPore(x);return smoothstep(.0,.16,p)*.8+.2*avN(x*3.7
 
   f=f.replace(/vec3 irradiance = mix\( vec3\( dotNL \), wrapNL \* vec3\( 1\.0, 0\.78, 0\.68 \), 0\.22 \) \* directLight\.color;/,
     'vec3 irradiance = avSSS( geometry.normal, directLight.direction, geometry.viewDir, directLight.color, avCurv, vSk.y );');
+  /* ツヤは回り込ませない：光の当たらない向き（あごの下・首の横のふち）でツヤの計算があふれて、白い線が光っていた */
+  f=f.replace(/reflectedLight\.directSpecular \+= irradiance \*/g,'reflectedLight.directSpecular += dotNL * directLight.color *').replace(/sheenSpecular \+= irradiance \* BRDF_Sheen/g,'sheenSpecular += dotNL * directLight.color * BRDF_Sheen');
   f=f.replace('#include <lights_fragment_begin>','{vec3 nW=normalize(vNormal);avCurv=clamp(length(fwidth(nW))/max(length(fwidth(vFW)),1e-5)*.012,0.,1.);}\n#include <lights_fragment_begin>');
   /* くぼみ：環境光と映り込みを暗く（色つき）、直接光も少しだけ */
   f=f.replace('#include <aomap_fragment>',`#include <aomap_fragment>

@@ -1,7 +1,7 @@
 {
- "version": "0.14.49",
+ "version": "0.14.50",
  "minShell": "0.5.0",
- "notes": "Delete キーで、レイヤーパネルや縫製タブでクリックした物も消せるようにしました",
+ "notes": "3Dモデルの首を、体と顔が1枚の皮ふでなめらかにつながるように作り直しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "73ca2531f3cbeaa73104e9f3c4c56efe68715974922651a827f8ff1cc943d9ac"
+   "sha256": "340763fcae2ddf66fa2c08b38f64ebdbb6f279f69219a0c91861669068a5e64d"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "0e9aac3b9b5b23854aff5fbc100ad4d74728f43109ec32b96d3b0023634e028e"
+   "sha256": "de315a561b41892d468fc3f5f8ebeacae5a6e41a43c68718edd532a2acd8855c"
   },
   {
    "path": "js/assist.js",
@@ -37,7 +37,7 @@
   },
   {
    "path": "js/avatarpro.js",
-   "sha256": "af1547bf771699c8796b04446ff20b22d647d3bc8d557c4f89edc71d5be7557e"
+   "sha256": "ffdb93ee3ce77e9c8b2377a2cb41129dd6e9aa83ffe151beff46d2d28aefab34"
   },
   {
    "path": "js/biz.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "76dfdb64fdd7de7b425a268bb9fb4e18bcc082263040690dfda33d82925dbe50"
+   "sha256": "b09e1536e1a3e202cd05c9ebe213371e68ef5a663b6cdc4d92355006edb6263e"
   },
   {
    "path": "js/cloth.js",
@@ -160,6 +160,10 @@
    "sha256": "ea61e873b8ceec595feae6cb07e15a8844b48ad70c98e61e1804ffe3936c8789"
   },
   {
+   "path": "js/neck.js",
+   "sha256": "1820b738ba03e05fdbfdeb978adf5bb48530ecf3feb5943ab351ad072781d641"
+  },
+  {
    "path": "js/plugins.js",
    "sha256": "6264d459510c74ebb92e050b13c052783bb3dd990b9d93fd818fef9a97104ebf"
   },
@@ -173,7 +177,7 @@
   },
   {
    "path": "js/rbhead.js",
-   "sha256": "1c9dbd4a6a4237355d3bb5bcd71e9d7d101ecbc30a90022a8b5f79a5e45c60b6"
+   "sha256": "5fc05f9206322749b87cb6b15cc3e6540eb5d35cedb51dc28bd333dd878530da"
   },
   {
    "path": "js/roles.js",
