@@ -3,7 +3,11 @@
 const G=PS.G;
 const TOP_FRONT=[[-26,66],[-25,22],[-21,18.5],[-19.5,12],[-19,4],[-8,0],[-6,5.5],[0,8.5],[6,5.5],[8,0],[19,4],[19.5,12],[21,18.5],[25,22],[26,66]];
 const TOP_BACK =[[-26,66],[-25,22],[-21.5,17],[-20,11],[-19,4],[-8,0],[-5,2],[0,2.5],[5,2],[8,0],[19,4],[20,11],[21.5,17],[25,22],[26,66]];
-const SLEEVE=[[-17,22],[-18,10],[-12,4],[-6,.8],[0,0],[6,.8],[12,4],[18,10],[17,22]];
+/* 袖：いせは入れない。袖山を CAP cm にして、前（x>0）・後ろ（x<0）それぞれの袖山のカーブが、身頃の袖ぐりと同じ長さになる袖幅にする（袖丈は変えない） */
+const CAP=8,sleevePts=(b,f)=>{const h=CAP/10;return[[-(b-1),22],[-b,CAP],[-b*2/3,4*h],[-b/3,.8*h],[0,0],[f/3,.8*h],[f*2/3,4*h],[f,CAP],[f-1,22]]};
+const runLen=(P,i,j)=>{let L=0;for(;i<j;i++)L+=G.segLen(P,i);return L};
+function sleeveFor(back,front){let b=17,f=17;const draw=()=>sm({pts:sleevePts(b,f).map(([x,y])=>G.P(x,y))},[2,3,4,5,6]);
+  for(let k=0;k<40;k++){const S=draw();b+=back-runLen(S,1,4);f+=front-runLen(S,4,7)}return sleevePts(b,f)}
 const dressify=a=>[[-34,100],[-24.5,52],[-22,40],...a.slice(1,-1),[22,40],[24.5,52],[34,100]];
 const SK=[[-19,0],[19,0],[23.5,14],[31,58],[-31,58],[-23.5,14]];
 const COL={tshirt:'#2f4a7a',skirt:'#7a2f3c',dress:'#3f6b5a'};
@@ -15,9 +19,11 @@ function seam(pa,a0,a1,pb,b0,b1){return{id:G.uid('s'),a:{p:pa.id,from:pa.pts[a0]
 function top(kind){
   const d=kind==='dress',f=d?dressify(TOP_FRONT):TOP_FRONT,b=d?dressify(TOP_BACK):TOP_BACK,o=d?2:0,c=COL[kind];
   const F=piece('前身頃',f,{ox:-42,oy:0,slot:'front',color:c}),B=piece('後ろ身頃',b,{ox:42,oy:0,slot:'back',color:c});
-  const SL=piece('左袖',SLEEVE,{ox:-28,oy:d?112:80,slot:'armL',color:c}),SR=piece('右袖',SLEEVE,{ox:28,oy:d?112:80,slot:'armR',color:c});
   const n=f.length-1,iU=1+o,iSh=4+o,iN=5+o,iN2=9+o,iSh2=10+o,iU2=13+o;
-  {const ix=TOP_SM.map(i=>i+o).concat(d?[1,2,n-2,n-1]:[]);sm(F,ix);sm(B,ix);sm(SL,[2,3,4,5,6]);sm(SR,[2,3,4,5,6])}
+  {const ix=TOP_SM.map(i=>i+o).concat(d?[1,2,n-2,n-1]:[]);sm(F,ix);sm(B,ix)}
+  const SV=sleeveFor(runLen(B,iU,iSh),runLen(F,iU,iSh));
+  const SL=piece('左袖',SV,{ox:-28,oy:d?112:80,slot:'armL',color:c}),SR=piece('右袖',SV,{ox:28,oy:d?112:80,slot:'armR',color:c});
+  sm(SL,[2,3,4,5,6]);sm(SR,[2,3,4,5,6]);
   const s=[seam(F,0,iU,B,iU2,n),seam(F,iU2,n,B,0,iU),seam(F,iSh,iN,B,iN2,iSh2),seam(F,iN2,iSh2,B,iSh,iN),
     seam(SL,0,1,SL,7,8),seam(SR,0,1,SR,7,8),
     seam(F,iSh2,iU2,SL,4,7),seam(B,iU,iSh,SL,1,4),seam(F,iU,iSh,SR,4,7),seam(B,iSh2,iU2,SR,1,4)];

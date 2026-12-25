@@ -1,7 +1,7 @@
 {
- "version": "0.14.60",
+ "version": "0.14.61",
  "minShell": "0.5.0",
- "notes": "ホームの「最近使ったもの」を一番上にし、型紙を右クリック（長押し）で名前の変更・複製ができるようにしました",
+ "notes": "ひな形の袖山を袖ぐりと同じ長さに引き直しました（いせなし）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "0bb29a1d5f19b44a94fa71642bbee6462d8409ce903e284fd6b190364040a449"
+   "sha256": "0d96cefa8937997f15832e88a9dd6f17fd8feefe95d873a6d034a666e15fb312"
   },
   {
    "path": "js/cloth.js",
@@ -173,7 +173,7 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "e36b8c751349a62b92340dfde3c54d48670af8e614cb33931cb243f0c9426f5d"
+   "sha256": "5acb8ac1535e42ef9ed3e637d073f150c696e74288dfbbc4ef3df63c33aceaac"
   },
   {
    "path": "js/pro.js",
