@@ -29,7 +29,7 @@ function dxf(o){o=o||{};const ps=pieces();if(!ps.length){toast('パーツがあ�
     for(const L of P.lines||[])if(!L.mk)line(T(L.a),T(L.b),'INTERNAL');
     for(const B of P.buttons||[]){const c=T(B);line({x:c.x-.3,y:c.y},{x:c.x+.3,y:c.y},'DRILL');line({x:c.x,y:c.y-.3},{x:c.x,y:c.y+.3},'DRILL')}
     for(const L of g.grainMark(P)){const q=L.map(T);if(q.length===2)line(q[0],q[1],'GRAIN');else poly(q,'GRAIN',false)}PS.marks.dxfOut(PS.marks.exp(P,X.app.st,T),{line:(a,c)=>line(a,c,'MARK'),poly:(q,c)=>poly(q,'MARK',c),text:(p,h,s)=>text(p,h,s,'MARK')});
-    const ny=g.nameY(P,1.5,3.7)+P.oy;text({x:b.cx,y:ny},1.5,P.name,'TEXT');text({x:b.cx,y:ny+2.2},1,`${(C().FAB[P.fabric]||{}).name||''}　${PS.ai&&PS.ai.labelOf?PS.ai.labelOf(P0,b):''}`,'TEXT')}
+    const LB=g.lblLines(P),ny=g.nameY(P,1.5,3.7+LB.length*1.5)+P.oy;text({x:b.cx,y:ny},1.5,P.name,'TEXT');LB.forEach((t,i)=>text({x:b.cx,y:ny+(i+1)*1.5},1,t,'TEXT'));text({x:b.cx,y:ny+2.2+LB.length*1.5},1,`${(C().FAB[P.fabric]||{}).name||''}　${PS.ai&&PS.ai.labelOf?PS.ai.labelOf(P0,b):''}`,'TEXT')}
   w(0,'ENDSEC');w(0,'EOF');download(out.join('\r\n'),fname('dxf'),'application/dxf')}
 
 /* ---------- AAMA / ASTM DXF（アパレル CAD の交換形式）：パーツごとに BLOCK、決まった番号のレイヤー

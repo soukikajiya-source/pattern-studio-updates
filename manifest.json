@@ -1,7 +1,7 @@
 {
- "version": "0.14.77",
+ "version": "0.14.78",
  "minShell": "0.5.0",
- "notes": "「元に戻す」「やり直す」のアイコンを新しくしました",
+ "notes": "パーツ名の自動のカッコをなくし、ラベルを編集できるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,19 +21,19 @@
   },
   {
    "path": "index.html",
-   "sha256": "8ae36d7a642a27276ffca54b058bdea1254f8f382bee8c7accde2bcc7b6a2ab6"
+   "sha256": "0e48acb39588256f7bc5b15facdb19e4ea4606ef7c99b41a5646d30b6a7066cf"
   },
   {
    "path": "js/ai.js",
-   "sha256": "559b45f752504a7f0f10a4a3b086e5a46d180b2f6b9c01a981cbd68e7f8610b3"
+   "sha256": "d1b3178630902b98a4937b1372e682039c29805db5712b1678076b91f7f49fcd"
   },
   {
    "path": "js/app.js",
-   "sha256": "d16986818995114dc4bd743089ed1db9e948d3648c39a472e1b9d3bde1c44a84"
+   "sha256": "04f0f4a60f9f778a767a5d6a1112a4e6db96c397a4da3f39e7f5f0a93fdcb6d0"
   },
   {
    "path": "js/assist.js",
-   "sha256": "567d42807e69bfb45327df9005d9fc6f959f78b417d4590ca73a3a6d0b65f492"
+   "sha256": "6e83ec5626916598f36e4a4b6a665d59b450f66c7ce5bd441fd8c03ae72458c1"
   },
   {
    "path": "js/avatarpro.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "aefc1182b28589e17d6e6539f66d11e828b7896c5d04bbbba4070041080932de"
+   "sha256": "f9f8bdec5abb45390dea3647e6b6e3af27f7e640d96bfc0780217c928e8ccbf6"
   },
   {
    "path": "js/cloth.js",
@@ -85,7 +85,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "60102165d6bb3a55e9c7b111bfec2f4313f224291746d0103acaa8973e5c5d5a"
+   "sha256": "c128eb91499a4bb63a21e97597e179368aa5350ea9568b2e51783aa5ce12ea61"
   },
   {
    "path": "js/fabric.js",
@@ -141,7 +141,7 @@
   },
   {
    "path": "js/marks.js",
-   "sha256": "63cb3866812b7789c68aabe1b7093e9c9eb38fb4760be6fcf08a7ee622e52dca"
+   "sha256": "f128cb17ff5c2322ad8a70daa92138ff480d1290df8cf5dd76ed6a0bfe659dbb"
   },
   {
    "path": "js/menu.js",
@@ -185,7 +185,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "e4460b191f94d5cfa774d039a3c8f80e248efff32671789f2253ffaeabb0c127"
+   "sha256": "c4799e08b9440cb5afd013d394333cf6147b8fb253b99880ebfa691639e0d29b"
   },
   {
    "path": "js/rbhead.js",

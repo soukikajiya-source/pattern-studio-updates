@@ -47,6 +47,8 @@ G.grainSeg=(P,b)=>{const D=down(P),seg=(c,l)=>[add(c,D,-l/2),add(c,D,l/2)];if(P.
   const near=[...(P.lines||[]),...ref].some(L=>{const v=unit(sub(L.b,L.a));return Math.abs(dot(v,D))>.98&&Math.abs(dot(sub(mix(L.a,L.b,.5),mid),N)-o)<w*.03});if(near)o+=(N.x+N.y<0?-1:1)*w*.06;
   const c=add(mid,N,o);for(const k of [1,.8,.6]){const S=seg(c,L0*k);if([0,.25,.5,.75,1].every(t=>{const q=mix(S[0],S[1],t);return G.inside(F,q.x,q.y)}))return S}
   return seg(c,L0*.5)};
+/* ラベルの追加情報（品番・備考など）：空の行を除いた行の列 */
+G.lblLines=P=>String(P.lbl||'').split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
 /* パーツ名の高さ（文字の下の線の y）。真ん中の地の目線と重ならないよう、線のすぐ下（入らなければ上）に置く。up：1行目の高さ・tot：全体の高さ */
 G.nameY=(P,up,tot,b)=>{b=b||G.bbox(G.flat(P.pts));const y0=b.cy-b.h*.08;if(!G.grainOn(P))return y0;const S=G.grainSeg(P,b),lo=Math.min(S[0].x,S[1].x),hi=Math.max(S[0].x,S[1].x),gap=up*.5,x=b.w*.18;
   if(hi<b.cx-x||lo>b.cx+x)return y0;const t=Math.min(S[0].y,S[1].y),d=Math.max(S[0].y,S[1].y);return d+gap+tot<=b.y1||t-gap-tot<b.y0?d+gap+up:t-gap-tot+up};

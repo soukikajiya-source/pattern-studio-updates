@@ -89,7 +89,7 @@ function traceDlg(){const i=document.createElement('input');i.type='file';i.acce
     d.addEventListener('change',e=>{const t=e.target;if(t.id==='tr-t')st.thr=+t.value;if(t.id==='tr-s')st.simp=+t.value;if(t.id==='tr-i')st.inv=t.checked;if(t.id==='tr-w')st.width=A().cmOf(t)||st.width;draw()});
     d.addEventListener('click',e=>{if(e.target.closest('[data-x]'))d.remove()});d.addEventListener('keydown',e=>{if(e.key==='Escape')d.remove()});
     d.addEventListener('submit',e=>{e.preventDefault();if(!poly)return;const a=A();const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),k=st.width/(Math.max(...xs)-x0);const pts=poly.map(p=>[+((p[0]-x0)*k).toFixed(2),+((p[1]-y0)*k).toFixed(2)]);
-      const c=PS.editor.center();const P=PS.newPiece((fname||'トレース').replace(/\.[^.]+$/,'')+'（トレース）',pts,{ox:c.x-st.width/2,oy:c.y-(Math.max(...ys)-y0)*k/2,color:'#8a9a7a',top:1.45});a.apply(()=>{a.st.pieces.push(P);a.select({type:'piece',p:P.id});return true});d.remove();T('写真からパーツを作りました（カーブはペンやスムーズで整えてください）')})}}
+      const c=PS.editor.center();const P=PS.newPiece((fname||'トレース').replace(/\.[^.]+$/,''),pts,{ox:c.x-st.width/2,oy:c.y-(Math.max(...ys)-y0)*k/2,color:'#8a9a7a',top:1.45});a.apply(()=>{a.st.pieces.push(P);a.select({type:'piece',p:P.id});return true});d.remove();T('写真からパーツを作りました（カーブはペンやスムーズで整えてください）')})}}
 
 PS.assist={checks,checkDlg,labelDlg,nl,traceDlg,guess};
 })();
