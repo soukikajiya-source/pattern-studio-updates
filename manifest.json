@@ -1,7 +1,7 @@
 {
- "version": "0.14.66",
+ "version": "0.14.67",
  "minShell": "0.5.0",
- "notes": "画面全体をシャープなデザインにしました",
+ "notes": "ダイアログのデザインと角度の丸を、イラレと同じにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "7953c2e2da85a0473c06d36e6091ff2cd3914691d554dc6de0796c737310446e"
+   "sha256": "da55226173d3b939856f8dd8f53ddf1c68de9669c225f5ca29bd2ff141e6706b"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "331171ed707bccde373fbcba66927ebc498b0eb5f813d0e51183bbac41ca5819"
+   "sha256": "cd5fe8cb927855423896130e7817c07d596351db2b4edff87319fd58446fb2ec"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "804d5e51c377bdea4419bae1247f49ea4b747122cf58679e7a44bf1c9ad7cc3f"
+   "sha256": "fa64591a703638d533817536b71f2cda560bbcd4ed139e541b0214efbf537e97"
   },
   {
    "path": "js/cloth.js",
@@ -74,6 +74,10 @@
   {
    "path": "js/cursor.js",
    "sha256": "878e2c67a4af87f13e4554b80dae257be33cbcf384c54b628b0f984ee52eb54a"
+  },
+  {
+   "path": "js/dlgui.js",
+   "sha256": "b84b139d82c267b68e36858ef9631b4320fb379805a69a7261509d7ae07a9fdd"
   },
   {
    "path": "js/drafting.js",
@@ -109,7 +113,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "cfca8136e7825e630056349babe34c7e4ecd5dd793b1322eb27d32071149da63"
+   "sha256": "15cd08564f6b29cd573da59ab33e28349c824dea8d14a8e1b3bb6d5f1a687c2c"
   },
   {
    "path": "js/imgtrace.js",
@@ -125,7 +129,7 @@
   },
   {
    "path": "js/library.js",
-   "sha256": "75854a69f26d3fb6538987d8ddd44287b9bbf10306ad1893fea8eaa39b81ccd5"
+   "sha256": "4066d39333b44d799a9373e52ad9c178e38fa18e18b731f7d19f874c298235ee"
   },
   {
    "path": "js/marker.js",
@@ -213,7 +217,7 @@
   },
   {
    "path": "js/touch.js",
-   "sha256": "807f586971b1b2ce24c9bc80971360c72c209d41deec8ecb8c9eb44544b4c5f2"
+   "sha256": "9c99f901557bc72e586420c25d914df2cda0774f5b9495a8ddd7c5027720eee1"
   },
   {
    "path": "js/tpl.js",

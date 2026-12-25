@@ -17,7 +17,7 @@ const EN={
 'パーツ':'Piece','名前':'Name','生地':'Fabric','幅':'Width','高さ':'Height','角度':'Angle','色':'Color','閉じる':'Close','キャンセル':'Cancel','保存':'Save','削除':'Delete','追加':'Add','適用':'Apply','はい':'Yes','いいえ':'No','すべて':'All','なし':'None',
 'ドキュメント':'Document','品番':'Style no.','単位':'Units','定規とグリッド':'Rulers & grid','ガイド':'Guides','スナップ':'Snap','クイック操作':'Quick actions','何も選んでいません':'Nothing selected','新規作成':'New','最近使ったもの':'Recent','ようこそ':'Welcome','マイテンプレート':'My templates','サイズ':'Size','ひな形':'Template','白紙から':'Blank',
 '性別':'Gender','女性':'Female','男性':'Male','体型プリセット':'Body presets','ポーズ':'Pose','顔':'Face','靴':'Shoes','髪':'Hair','寸法（cm）':'Measurements (cm)','体つき':'Physique','下着・インナー':'Underwear','細め':'Slim','標準':'Standard','ふくよか':'Full',
-'見やすさ・操作':'Accessibility','表示の言語':'Language','文字・ボタンの大きさ':'UI size','ハイコントラスト':'High contrast','タッチ用の大きいボタン':'Large touch targets'};
+'水平方向':'Horizontal','垂直方向':'Vertical','水平':'Horizontal','垂直':'Vertical','移動距離':'Distance','位置':'Position','移動':'Move','シアー':'Shear','リフレクト':'Reflect','個別に変形':'Transform each','リフレクトの軸':'Axis','シアーの角度':'Shear angle','方向':'Direction','縦横比を固定':'Uniform','縦横比を変更':'Non-uniform','見やすさ・操作':'Accessibility','表示の言語':'Language','文字・ボタンの大きさ':'UI size','ハイコントラスト':'High contrast','タッチ用の大きいボタン':'Large touch targets'};
 const JA=new Map(Object.entries(EN));let on=false,mo=null,busy=false;
 const tr=s=>{if(!s)return null;const t=s.trim();if(!t)return null;let r=JA.get(t);if(r)return s.replace(t,r);const m=t.match(/^(.+?)([\s（(].*)$/);if(m&&JA.has(m[1]))return s.replace(m[1],JA.get(m[1]));return null};
 const ATTR=['title','placeholder','aria-label'];

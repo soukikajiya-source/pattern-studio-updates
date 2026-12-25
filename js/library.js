@@ -64,9 +64,9 @@ function more(it,anchor){const m=document.createElement('div');m.className='lmen
     render()}}
 
 /* 小さな入力・確認ダイアログ（ブラウザの prompt は使わない） */
-function ask(label,val){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.style.zIndex=40;d.innerHTML=`<form><h3>${esc(label)}</h3><input class="nu2" style="width:100%" maxlength="60"><div class="btns" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn" data-x>やめる</button><button class="btn primary">OK</button></div></form>`;
+function ask(label,val){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.style.zIndex=40;d.innerHTML=`<form><h3>${esc(label)}</h3><input class="nu2" style="width:100%" maxlength="60"><div class="btns" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">OK</button></div></form>`;
   document.body.appendChild(d);const i=d.querySelector('input');i.value=val||'';i.focus();i.select();d.querySelector('[data-x]').onclick=()=>{d.remove();res(null)};d.querySelector('form').onsubmit=e=>{e.preventDefault();d.remove();res(i.value.trim()||null)}})}
-function confirmBox(msg){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.style.zIndex=40;d.innerHTML=`<form><h3>${esc(msg)}</h3><div class="btns" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn" data-x>やめる</button><button class="btn primary">はい</button></div></form>`;
+function confirmBox(msg){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.style.zIndex=40;d.innerHTML=`<form><h3>${esc(msg)}</h3><div class="btns" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn" data-x>キャンセル</button><button class="btn primary">はい</button></div></form>`;
   document.body.appendChild(d);d.querySelector('[data-x]').onclick=()=>{d.remove();res(false)};d.querySelector('form').onsubmit=e=>{e.preventDefault();d.remove();res(true)}})}
 
 function open(){if($('#libdlg'))return;const d=document.createElement('div');d.id='libdlg';d.className='libwrap';d.setAttribute('role','dialog');d.setAttribute('aria-label','服のライブラリ');

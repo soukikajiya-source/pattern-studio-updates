@@ -66,7 +66,7 @@ html:is(.light,:not(.light)) #ov3.isfold{display:block!important;width:36px!impo
   const kpOpen=t=>{const key=t.dataset.k||t.id||t.name||'',same=kpEl&&kpEl!==t&&key&&key===kpKey&&!kpEl.isConnected;kpEl=t;kpKey=key;if(!same){kpFresh=true;kpV0=t.value}kp.classList.add('on');if(!same){kpPlace();/* 置きかえになることが見て分かるように、数字を選んだ状態にする */setTimeout(()=>{if(kpEl===t&&kpFresh&&document.activeElement===t)try{t.select()}catch(_){}},60)}kpShow()};
   const kpType=k=>{const t=kpIn();if(!t)return;const sel=(a,b)=>{try{t.setSelectionRange(a,b)}catch(_){}},ins=s=>{/* 打った字として入れる（元に戻す・確定の合図がふつうの入力と同じになる） */let ok=false;try{ok=s?document.execCommand('insertText',false,s):document.execCommand('delete')}catch(_){}if(!ok){t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.dataset.typed='1';t.dispatchEvent(new Event('input',{bubbles:true}))}};
     const n=t.value.length;if(k==='clr'){sel(0,n);if(n)ins('')}
-    else if(k==='neg'){const v=t.value.trim();sel(0,n);ins(/^-[\d.]+\s*[a-z"]*$/i.test(v)?v.slice(1):/^-\((.*)\)$/.test(v)?v.slice(2,-1):/^[\d.]*\s*[a-z"]*$/i.test(v)?'-'+v:'-('+v+')')}
+    else if(k==='neg'){const v=t.value.trim();sel(0,n);ins(/^-[\d.]+\s*[a-z"°%]*$/i.test(v)?v.slice(1):/^-\((.*)\)$/.test(v)?v.slice(2,-1):/^[\d.]*\s*[a-z"°%]*$/i.test(v)?'-'+v:'-('+v+')')}
     else if(k==='del'){if(kpFresh)sel(0,n);else if(t.selectionStart===t.selectionEnd)sel(Math.max(0,t.selectionStart-1),t.selectionEnd);if(t.selectionStart!==t.selectionEnd)ins('')}
     else{if(kpFresh){if(/[-+×÷]/.test(k)&&t.value.trim())sel(n,n);else sel(0,n)}ins(k)}
     kpFresh=false;kpShow()};
