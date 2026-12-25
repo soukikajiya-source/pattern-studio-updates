@@ -40,7 +40,7 @@ function importTpl(){const i=document.createElement('input');i.type='file';i.acc
     T(n?`${n}件のテンプレートを読み込みました${bad?`（${bad}件は読めませんでした）`:''}`:'テンプレートのファイル（.pstemplate）ではありませんでした');const a=A();a&&a.homePanel&&a.homePanel()};i.click()}
 
 /* ---------- ホーム：サイズの選択とマイテンプレート ---------- */
-function homeExtra(){const a=A(),home=document.getElementById('home');if(!a||!home)return;const g=home.querySelector('.hmain .hgrid');if(!g||home.querySelector('.tplsz'))return;const cur=a.opt.tplSize||'';
+function homeExtra(){const a=A(),home=document.getElementById('home');if(!a||!home)return;const g=home.querySelector('.hnew .hgrid');if(!g||home.querySelector('.tplsz'))return;const cur=a.opt.tplSize||'';
   const bar=document.createElement('div');bar.className='tplsz';bar.innerHTML=`<span>サイズ</span><div class="seg">${[['','ひな形のまま'],['av','アバターに合わせる'],['S','S'],['M','M'],['L','L'],['XL','XL']].map(([k,l])=>`<button type="button" class="btn${cur===k?' on':''}" data-tsz="${k}">${l}</button>`).join('')}</div><span class="note">S〜XL は${(a.body.form==='m')?'男性':'女性'}の標準寸法です（原型は寸法から引き直し、ほかのひな形は幅と丈を合わせます）</span>`;g.before(bar);
   const sec=document.createElement('div');sec.className='mytpl';sec.innerHTML=`<h3>マイテンプレート<span class="hbtns"><button class="btn sm" data-tp="import">ファイルから読み込む…</button><button class="btn sm" data-tp="save">今の型紙を保存</button></span></h3><div class="hgrid" data-tpl-list><p class="hempty">読み込み中…</p></div>`;g.after(sec);
   TPL.all().then(L=>{const box=sec.querySelector('[data-tpl-list]');if(!L.length){box.outerHTML='<p class="hempty" data-tpl-list>まだありません。型紙を開いて ファイル →「テンプレートとして保存…」で増やせます。配られた .pstemplate も読み込めます。</p>';return}

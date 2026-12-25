@@ -1,7 +1,7 @@
 {
- "version": "0.14.59",
+ "version": "0.14.60",
  "minShell": "0.5.0",
- "notes": "「いせる」の印が自動で付くのを全部なくしました（自分で付けた分だけ出ます）",
+ "notes": "ホームの「最近使ったもの」を一番上にし、型紙を右クリック（長押し）で名前の変更・複製ができるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "d5807d5dfbaa17320c584f7b05a3473ca0e024002812449158e3c04d37eb794e"
+   "sha256": "6d409846759ad87ef340e6017b3ad10b9c4c1122616e077bf7fe8b867fe5739c"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "63ea340fdb556ba697fe934f481384c6bfc5200c64d6d83f566b1eb0f1d868e1"
+   "sha256": "557aec89fe174ab510017a06380ee87a1b122178fc0d9e82b094aa19e0244822"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "cb4af02c847d610f3bdbfee4d748c51d23b6c093bc2c7ece51dc1a1ae3384e02"
+   "sha256": "0bb29a1d5f19b44a94fa71642bbee6462d8409ce903e284fd6b190364040a449"
   },
   {
    "path": "js/cloth.js",
@@ -88,12 +88,16 @@
    "sha256": "245fe0a31af88895f9caa7db2789ca157655458e700492c017211be5e443d4b3"
   },
   {
+   "path": "js/filemenu.js",
+   "sha256": "36c448d89586dcbb6e77d59b5e14b0a72570eb84f26aaa924f2b14b709144f1c"
+  },
+  {
    "path": "js/fit.js",
    "sha256": "04ff2f2659f5fa6687e885c721c92c3e8a0b0c2686cc6309fb8b6a42a942ec21"
   },
   {
    "path": "js/gdrive.js",
-   "sha256": "009e1c6a8d8e1275a8710ea29c33d5b0fb3528b1a71d703bba10a3861529b82b"
+   "sha256": "b02cb84bdcb05bb8b2fa27ad27140dea7470e8c946bd971ec40470f9d8b31ede"
   },
   {
    "path": "js/geom.js",
@@ -117,7 +121,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "d323f3eb63a26feed9dbccc22a0ce030cc9fdd3819e1a3c9faa13baa9d37cdd1"
+   "sha256": "fb5d9d0124721fa6f5a9015182d7306494d78906840b83ac3a7bd493133cd025"
   },
   {
    "path": "js/library.js",
@@ -213,7 +217,7 @@
   },
   {
    "path": "js/tpl.js",
-   "sha256": "7874e0bdab8eb3d78a4ffb9a7a12b821d58599c5218e68f65c3ced76d98e62c0"
+   "sha256": "c928e97bb1b4dba0be6e77c51e0a58a92db90a5c2e9efc534868704df7dc2c37"
   },
   {
    "path": "vendor/OrbitControls.js",

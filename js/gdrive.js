@@ -239,23 +239,26 @@ function section(){const L=accounts(),cur=acct(),w=whyNot();
     <button type="button" class="gdu gdadd" data-gdadd="1"><span class="gdav gdav0" style="width:40px;height:40px;font-size:22px">＋</span><span><b>${L.length?'別のアカウント':'Google でログイン'}</b><small>パスワードは Google の画面で入れます</small></span></button></div>`;
   let body='';
   if(w&&!L.length)body=`<p class="note">${esc(w)}</p>`;
-  else if(!cur)body='<p class="note">上でアカウントを選ぶと、Google ドライブの「Pattern Studio」フォルダの型紙がここに並びます。</p>';
+  else if(!cur)body='<p class="note">上でアカウントを選ぶと、Google ドライブの「Pattern Studio」フォルダの型紙が「最近使ったもの」に入ります。</p>';
   else if(!hasAuth())body=`<div class="gdwarn">Google との接続が切れています${devMode()?'':'（安全のため1時間ごとに切れます）'}。<button type="button" class="btn primary" data-gdre="1">再接続</button></div>`;
-  else{const F=GD.files.slice().sort((a,b)=>(+((b.appProperties||{}).psNo)||0)-(+((a.appProperties||{}).psNo)||0));
-    const C=Object.keys(GD.conflict);
+  else{const C=Object.keys(GD.conflict);
     body=`${C.length?`<div class="gdwarn">⚠ ${C.map(id=>{const r=recent(id);return`<span class="gdcf">「${esc((r&&r.name)||id)}」はこの端末とほかの端末の両方で変わっています。<button type="button" class="btn" data-gdcd="${esc(id)}">ドライブの版を使う</button><button type="button" class="btn" data-gdcl="${esc(id)}">この端末の版で上書き</button></span>`}).join('')}</div>`:''}
-    ${GD.err?`<div class="gdwarn">${esc(GD.err)}</div>`:''}
-    ${F.length?`<table class="gdtab"><thead><tr><th>No.</th><th>名前</th><th>更新</th><th>公開</th><th></th></tr></thead><tbody>${F.map(f=>{const p=f.appProperties||{},on=p.psId&&p.psId===A().docId;
-      return`<tr class="${on?'cur':''}"><td class="gdno">${esc(p.psNo||'—')}</td><td><button type="button" class="gdnm" data-gdop="${f.id}" title="開く">${esc(f.name.replace(/\.pspattern$/,''))}</button>${on?' <span class="tag">作業中</span>':''}</td>
-        <td class="gdmt">${fmtD(f.modifiedTime)}${f.lastModifyingUser&&!f.lastModifyingUser.me?'<br>'+esc(f.lastModifyingUser.displayName):''}</td>
-        <td><button type="button" class="gdpub${isPublic(f)?' on':''}" data-gdpub="${f.id}" title="押すと切り替わります">${isPublic(f)?'公開':'非公開'}</button>${f.shared&&!isPublic(f)?'<small class="gdsh">共有中</small>':''}</td>
-        <td class="gdbt"><button type="button" class="btn" data-gdop="${f.id}">開く</button><button type="button" class="btn" data-gdsh="${f.id}">共有…</button><button type="button" class="btn" data-gdcm="${f.id}">コメント</button><button type="button" class="btn" data-gdtr="${f.id}" title="ドライブのゴミ箱へ">🗑</button></td></tr>`}).join('')}</tbody></table>`
-      :`<p class="note">${GD.listed?'まだドライブに型紙がありません。型紙を作ると自動でここに保存されます。':'読み込んでいます…'}</p>`}`}
+    ${GD.err?`<div class="gdwarn">${esc(GD.err)}</div>`:''}`}
   const st=cur&&hasAuth()?`<span class="note gdst">${esc(GD.status||(GD.listing?'更新しています…':GD.last?'最後の保存 '+fmtD(GD.last):''))}</span>`:'';
   return`<h3>Google ドライブ<span class="gdh">${cur&&hasAuth()?`<button type="button" class="btn" data-gdsave="1">今の型紙を保存</button><button type="button" class="btn" data-gdall="1" title="ログインする前からこの端末にあった型紙も、ぜんぶドライブへ保存します">この端末の型紙をぜんぶ保存</button><button type="button" class="btn" data-gdrf="1">更新</button>`:''}<button type="button" class="btn" data-gdset="1">設定</button></span></h3>
     <p class="note">使う人を選んでください。型紙は自動でその人の Google ドライブ「${FOLDER}」フォルダに保存され、iPad でもパソコンでも同じものを開けます。${st}</p>${users}${body}`}
+/* ドライブの中身の一覧（番号つき）：ホームの一番下にたたんで置く */
+function listHtml(){if(!acct()||!hasAuth())return'';const F=GD.files.slice().sort((a,b)=>(+((b.appProperties||{}).psNo)||0)-(+((a.appProperties||{}).psNo)||0));
+  return`<details class="hfold" data-fold="gd"${S().get('home.gd',false)?' open':''}><summary>ドライブに保存した型紙の一覧${GD.listed?`（${F.length}）`:''}</summary>
+${F.length?`<table class="gdtab"><thead><tr><th>No.</th><th>名前</th><th>更新</th><th>公開</th><th></th></tr></thead><tbody>${F.map(f=>{const p=f.appProperties||{},on=p.psId&&p.psId===A().docId;
+      return`<tr class="${on?'cur':''}" data-gdrow="${f.id}"><td class="gdno">${esc(p.psNo||'—')}</td><td><button type="button" class="gdnm" data-gdop="${f.id}" title="開く">${esc(f.name.replace(/\.pspattern$/,''))}</button>${on?' <span class="tag">作業中</span>':''}</td>
+        <td class="gdmt">${fmtD(f.modifiedTime)}${f.lastModifyingUser&&!f.lastModifyingUser.me?'<br>'+esc(f.lastModifyingUser.displayName):''}</td>
+        <td><button type="button" class="gdpub${isPublic(f)?' on':''}" data-gdpub="${f.id}" title="押すと切り替わります">${isPublic(f)?'公開':'非公開'}</button>${f.shared&&!isPublic(f)?'<small class="gdsh">共有中</small>':''}</td>
+        <td class="gdbt"><button type="button" class="btn" data-fmenu="1" title="名前を変更・複製など" aria-label="メニュー">⋯</button><button type="button" class="btn" data-gdop="${f.id}">開く</button><button type="button" class="btn" data-gdsh="${f.id}">共有…</button><button type="button" class="btn" data-gdcm="${f.id}">コメント</button><button type="button" class="btn" data-gdtr="${f.id}" title="ドライブのゴミ箱へ">🗑</button></td></tr>`}).join('')}</tbody></table>`
+      :`<p class="note">${GD.listed?'まだドライブに型紙がありません。型紙を作ると自動でここに保存されます。':'読み込んでいます…'}</p>`}</details>`}
 function rerender(){const h=document.getElementById('home');if(!h)return;const m=h.querySelector('.hmain');if(!m)return;
-  let s=document.getElementById('gdsec');if(!s){s=document.createElement('div');s.id='gdsec';s.className='gdsec';const p=m.querySelector('h3');m.insertBefore(s,p||null)}
+  let s=document.getElementById('gdsec');if(!s){s=document.createElement('div');s.id='gdsec';s.className='gdsec';/* 「最近使ったもの」の下、「新規作成」の上 */m.insertBefore(s,m.querySelector('.hnew'))}
+  let l=document.getElementById('gdlist');if(!l){l=document.createElement('div');l.id='gdlist';l.className='gdsec'}if(m.lastElementChild!==l)m.appendChild(l);l.innerHTML=listHtml();
   s.innerHTML=section();pill()}
 function hook(){const a=A();if(!a||!a.homePanel){setTimeout(hook,200);return}if(a.__gdHooked)return;a.__gdHooked=true;const o=a.homePanel;a.homePanel=(...z)=>{const r=o(...z);if(hasAuth()&&Date.now()-(GD.listed||0)>15000)setTimeout(()=>refresh(true),50);try{rerender()}catch(e){console.warn('gdrive',e)}return r};
   rerender();if(hasAuth()&&!GD.listed)refresh(true)}
@@ -264,7 +267,7 @@ hook();
 document.addEventListener('click',e=>{const t=e.target,g=k=>{const el=t.closest(`[data-${k}]`);return el?el.dataset[k.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]:null};
   let v;
   if(t.closest('[data-gd]')||t.closest('[data-gdset]')){e.preventDefault();setupDlg();return}
-  if(!t.closest('#gdsec'))return;
+  if(!t.closest('#gdsec,#gdlist'))return;
   if(t.closest('[data-gdadd]')){signIn('');return}
   if(t.closest('[data-gdre]')){signIn(active());return}
   if(t.closest('[data-gdrf]')){refresh(true);return}
@@ -388,5 +391,8 @@ const css=document.createElement('style');css.textContent=`
 @media (max-width:760px){.gdbt .btn{margin:2px}.gdtab th:nth-child(3),.gdtab td:nth-child(3){display:none}}`;
 document.head.appendChild(css);
 
-PS.gdrive={signIn,signOut,switchTo,refresh,pushOne,openFromDrive,setupDlg,shareDlg,commentDlg,accounts,active,_GD:GD,_cfg:cfg};
+/* ドライブの一覧の型紙を、開かずにこの端末の一覧へ入れて id を返す（名前の変更・複製で使う） */
+async function ensureLocal(f){const id=(f.appProperties||{}).psId;if(id&&GD.conflict[id]){toast('先に、どちらの版を使うか選んでください');return null}if(id&&recent(id))return id;
+  const o=await download(f);o.t=Date.parse(f.modifiedTime)||Date.now();const r=putRecent(o);setLink(o.id,{f:f.id,mod:f.modifiedTime,lt:r.t,h:hash(textOf(r))});return o.id}
+PS.gdrive={ensureLocal,signIn,signOut,switchTo,refresh,pushOne,openFromDrive,setupDlg,shareDlg,commentDlg,accounts,active,_GD:GD,_cfg:cfg};
 })();

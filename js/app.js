@@ -2888,7 +2888,7 @@ $('#export').onclick=async()=>{const out=svgString();if(!out){toast('パーツ�
 if(window.desktop){let cur=null;const title=()=>document.title=(cur?cur.split(/[\\/]/).pop()+' — ':'')+'Pattern Studio';
   const valid=d=>d&&Array.isArray(d.pieces)&&Array.isArray(d.seams)&&d.pieces.every(p=>Array.isArray(p.pts));
   const save=async asNew=>{const isAI=!asNew&&cur&&/\.ai$/i.test(cur);let txt=JSON.stringify({app:'pattern-studio',version:2,...app.st,body:app.body},null,1);if(isAI&&PS.ai&&PS.ai.aiText){const t=await PS.ai.aiText();if(t)txt=t}const r=await window.desktop.savePattern(txt,asNew?null:cur);if(r){cur=r;title();toast('保存しました');PS.safety&&PS.safety.saved()}};
-  app._dsave=async asNew=>{await save(asNew);if(cur){const b=cur.split(/[\\/]/).pop().replace(/\.[^.]+$/,'');if(b&&b!==app.docName)app.renameDoc(b)}return cur};app._dcur=()=>cur;
+  app._dsave=async asNew=>{const was=cur;await save(asNew);/* 保存先が変わったときだけファイル名に合わせる（上書き保存で、付けた名前が元に戻らないように） */if(cur&&cur!==was){const b=cur.split(/[\\/]/).pop().replace(/\.[^.]+$/,'');if(b&&b!==app.docName)app.renameDoc(b)}return cur};app._dcur=()=>cur;
   /* 画面の中のメニュー（ファイル → 新規・開く・保存・別名で保存）からも同じ動き */app.fileCmd=cmd=>{if(cmd==='new'){location.hash='#home';cur=null;title()}else if(cmd==='open'){app.onOpened=p=>{cur=p;title()};app.openFile()}else if(cmd==='save')app.saveDlg(false);else if(cmd==='saveAs')app.saveDlg(true)};
   window.desktop.onMenu(async cmd=>{
     if(cmd==='new'){location.hash='#home';cur=null;title()}
@@ -3054,11 +3054,19 @@ app.openRecent=id=>{const r=recents().find(x=>x.id===id);if(!r)return;if(!r.st){
     stash();saveRecent();const src=d||r;load(src.st);store.set('st',app.st);if(src.body){Object.assign(app.body,src.body);store.set('body',app.body);scheduleBody()}app.docId=id;app.docName=src.name;store.set('docId',id);store.set('docName',src.name);restoreUM(id);renderTabs()};
   app.closeTab=id=>{const i=tabs.indexOf(id);if(i<0)return;if(id===app.docId)saveRecent();tabs.splice(i,1);store.set('tabs',tabs);delete UM[id];
     if(id===app.docId){const nx=tabs[Math.min(i,tabs.length-1)];if(nx){delete DOCS[id];app.switchTab(nx)}else{location.hash='#home'}}else delete DOCS[id];renderTabs()};
+  /* 名前を変える：開いている型紙・タブだけ開いている型紙・一覧だけの型紙のどれでも。時刻を新しくして、ドライブにも上がるようにする */
+  app.renameFile=async(id,n)=>{n=String(n||'').trim()||'無題の型紙';await rcReady;if(DOCS[id])DOCS[id].name=n;
+    if(id===app.docId)app.renameDoc(n);else{const r=recents().find(x=>x.id===id);if(r){r.t=Date.now();app.rcRename(id,n)}}
+    renderTabs();if(page==='home')app.homePanel();return n};
+  /* 複製：中身をまるごと写した別の型紙を一覧に足す（今の画面は切り替えない） */
+  app.dupFile=async id=>{await rcReady;if(id===app.docId)saveRecent();const r=recents().find(x=>x.id===id);if(!r||!r.st)return null;
+    const c=JSON.parse(JSON.stringify(r));c.id='d'+Date.now().toString(36);c.name=nameOf(id)+' のコピー';c.t=Date.now();RC=[c,...recents()];rcPut(c);if(page==='home')app.homePanel();return c};
+  app.fileName=nameOf;
   function renderTabs(){const cv=$('#cv');if(!cv)return;if(app.docId&&!tabs.includes(app.docId)){tabs.push(app.docId);store.set('tabs',tabs)}let el=$('#doctabs');if(!el){el=document.createElement('div');el.id='doctabs';el.className='doctabs';cv.appendChild(el);
-      el.addEventListener('click',e=>{const x=e.target.closest('[data-tx]');if(x){e.stopPropagation();app.closeTab(x.dataset.tx);return}const t=e.target.closest('[data-tab]');if(t){app.switchTab(t.dataset.tab);return}if(e.target.closest('[data-tnew]'))app.newFrom('empty')});
+      el.addEventListener('click',e=>{if(e.target.closest('[data-fmenu]'))return;const x=e.target.closest('[data-tx]');if(x){e.stopPropagation();app.closeTab(x.dataset.tx);return}const t=e.target.closest('[data-tab]');if(t){app.switchTab(t.dataset.tab);return}if(e.target.closest('[data-tnew]'))app.newFrom('empty')});
       el.addEventListener('auxclick',e=>{const t=e.target.closest('[data-tab]');if(t&&e.button===1)app.closeTab(t.dataset.tab)})}
     cv.classList.add('dt');const k=JSON.stringify([tabs,app.docId,tabs.map(nameOf)]);if(el.dataset.k===k)return;el.dataset.k=k;
-    el.innerHTML=tabs.map(id=>`<div class="doctab${id===app.docId?' on':''}" data-tab="${id}" title="${esc(nameOf(id))}"><span class="dtn">${id===app.docId&&app.dirty?'● ':''}${esc(nameOf(id))}</span><button class="dtx" data-tx="${id}" title="閉じる" aria-label="閉じる">×</button></div>`).join('')+`<button class="dtnew" data-tnew="1" title="新規ファイル" aria-label="新規ファイル">＋</button>`}
+    el.innerHTML=tabs.map(id=>`<div class="doctab${id===app.docId?' on':''}" data-tab="${id}" title="${esc(nameOf(id))}"><span class="dtn">${id===app.docId&&app.dirty?'● ':''}${esc(nameOf(id))}</span>${id===app.docId?'<button class="dtx dtm" data-fmenu="1" title="名前を変更・複製など" aria-label="このファイルのメニュー">▾</button>':''}<button class="dtx" data-tx="${id}" title="閉じる" aria-label="閉じる">×</button></div>`).join('')+`<button class="dtnew" data-tnew="1" title="新規ファイル" aria-label="新規ファイル">＋</button>`}
   app.renderTabs=renderTabs;setInterval(()=>{if(!document.hidden)renderTabs()},1000);setTimeout(renderTabs,300)}
 const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'たった今':s<3600?Math.floor(s/60)+'分前':s<86400?Math.floor(s/3600)+'時間前':s<86400*7?Math.floor(s/86400)+'日前':new Date(t).toLocaleDateString('ja-JP')};
 const PTH={};
@@ -3068,25 +3076,24 @@ addEventListener('DOMContentLoaded',()=>{const el=$('#home .hver');if(el)el.text
 app.homePanel=()=>{if(app.st&&!recents().some(r=>r.id===app.docId))saveRecent();const q=(($('#hq')||{}).value||'').trim();const L=recents().filter(r=>!q||r.name.includes(q));
   const tpl=Object.entries(PS.presets).map(([k,v])=>{if(!(k in PTH))try{PTH[k]=k==='empty'?'':thumbOf(v.make())}catch(e){PTH[k]=''}
     return `<button class="hcard" data-new="${k}"><div class="hth">${PTH[k]?`<img src="${PTH[k]}" alt="">`:'<span class="blank">＋</span>'}</div><div class="hnm">${esc(k==='empty'?'白紙から':v.name.replace(/（.*?）/,''))}</div><div class="hmt">${k==='empty'?'何もない型紙':v.tag||'ひな形'}</div></button>`}).join('');
-  const rc=L.map(r=>`<div class="hcard${r.id===app.docId?' cur':''}" role="button" tabindex="0" data-open="${r.id}">${r.id===app.docId?'<span class="tag">作業中</span>':''}<button class="hx" data-del="${r.id}" title="一覧から消す" aria-label="一覧から消す">✕</button><div class="hth">${r.thumb?`<img src="${r.thumb}" alt="">`:'<span class="blank">—</span>'}</div><div class="hnm" title="ダブルクリックで名前を変える">${esc(r.name)}</div><div class="hmt">${r.n}パーツ・${ago(r.t)}</div></div>`).join('');
+  const rc=L.map(r=>`<div class="hcard${r.id===app.docId?' cur':''}" role="button" tabindex="0" data-open="${r.id}">${r.id===app.docId?'<span class="tag">作業中</span>':''}<button class="hx" data-del="${r.id}" title="一覧から消す" aria-label="一覧から消す">✕</button><div class="hth">${r.thumb?`<img src="${r.thumb}" alt="">`:'<span class="blank">—</span>'}</div><button class="hmore" data-fmenu="1" title="名前を変更・複製など" aria-label="${esc(r.name)} のメニュー">⋯</button><div class="hnm" title="${esc(r.name)}">${esc(r.name)}</div><div class="hmt">${r.n}パーツ・${ago(r.t)}</div></div>`).join('');
   const had=document.activeElement&&document.activeElement.id==='hq';
   $('#home').innerHTML=`<aside class="hside"><div class="hlogo">Pattern <b>Studio</b><small class="hver">${esc(verText())}</small></div>
     <button class="btn primary" data-new="empty">＋ 新規作成</button><button class="btn" data-h="open">ファイルを開く…</button><button class="btn" data-h="cont">続きから編集</button>
     <button class="btn" data-h="lib">服のライブラリ</button><button class="btn" data-h="avatar">アバター編集</button><button class="btn" data-h="settings">設定</button>
     <p class="note">左上の「Pattern Studio」を押すと、いつでもこのホームに戻れます。作業中の型紙は自動で「最近使ったもの」に残ります。</p></aside>
-    <section class="hmain"><h2>ようこそ</h2><p class="note">ひな形を選んで始めるか、最近の型紙を開いてください。</p>
-    <h3>新規作成</h3><div class="hgrid">${tpl}</div>
-    <h3>最近使ったもの<input id="hq" class="hsearch" type="search" placeholder="名前で探す" value="${esc(q)}" aria-label="最近使ったものを名前で探す"></h3>${rc?`<div class="hgrid">${rc}</div>`:`<p class="hempty">${q?'見つかりませんでした':'まだありません'}</p>`}</section>`;
+    <section class="hmain"><h2>ようこそ</h2><p class="note">最近の型紙を開くか、下の「ひな形から新規作成」を開いて始めてください。</p>
+    <h3>最近使ったもの<input id="hq" class="hsearch" type="search" placeholder="名前で探す" value="${esc(q)}" aria-label="最近使ったものを名前で探す"></h3>${rc?`<div class="hgrid">${rc}</div>`:`<p class="hempty">${q?'見つかりませんでした':'まだありません'}</p>`}
+    <details class="hfold hnew" data-fold="tpl"${store.get('home.tpl',!rc&&!q)?' open':''}><summary>ひな形から新規作成</summary><div class="hgrid">${tpl}</div></details></section>`;
   if(had){const i=$('#hq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}};
+/* ひな形・ドライブの一覧の開け閉めを覚えておく（toggle は上に伝わらないので capture で受ける） */
+$('#home').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.fold;if(k&&e.target.isConnected&&store.get('home.'+k,null)!==e.target.open&&e.target._byUser)store.set('home.'+k,e.target.open)},true);
+$('#home').addEventListener('click',e=>{const s=e.target.closest('summary');if(s&&s.parentNode.dataset.fold)s.parentNode._byUser=true},true);
 $('#home').addEventListener('input',e=>{if(e.target.id==='hq')app.homePanel()});
-$('#home').addEventListener('click',async e=>{const t=e.target;const d=t.closest('[data-del]');if(d){e.stopPropagation();app.rcDel(d.dataset.del);app.homePanel();return}
+$('#home').addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-fmenu]'))return;const d=t.closest('[data-del]');if(d){e.stopPropagation();app.rcDel(d.dataset.del);app.homePanel();return}
   const n=t.closest('[data-new]');if(n){app.newFrom(n.dataset.new);return}const o=t.closest('[data-open]');if(o){app.openRecent(o.dataset.open);return}
   const h=t.closest('[data-h]');if(!h)return;const a=h.dataset.h;if(a==='cont')location.hash='#work';if(a==='avatar')location.hash='#avatar';if(a==='settings')location.hash='#settings';if(a==='open')app.openFile();if(a==='lib')app.openLibrary()});
 $('#home').addEventListener('keydown',e=>{if(e.key==='Enter'){const o=e.target.closest('[data-open]');if(o&&e.target===o)app.openRecent(o.dataset.open)}});
-$('#home').addEventListener('dblclick',e=>{const nm=e.target.closest('.hnm'),o=e.target.closest('[data-open]');if(!nm||!o)return;e.stopPropagation();
-  const inp=document.createElement('input');inp.value=nm.textContent;inp.className='hsearch';inp.style.width='100%';inp.setAttribute('aria-label','名前');nm.replaceWith(inp);inp.focus();inp.select();
-  const done=()=>{const v=inp.value.trim()||'無題の型紙',r=recents().find(x=>x.id===o.dataset.open);if(r)app.rcRename(r.id,v);if(o.dataset.open===app.docId){app.docName=v;store.set('docName',v)}app.homePanel()};
-  inp.addEventListener('keydown',k=>{if(k.key==='Enter')done();if(k.key==='Escape')app.homePanel()});inp.addEventListener('blur',done);inp.addEventListener('click',k=>k.stopPropagation())});
 /* ファイルを開く（デスクトップ版はOSのダイアログ、Web版はファイル選択） */
 const validSt=d=>d&&Array.isArray(d.pieces)&&Array.isArray(d.seams)&&d.pieces.every(p=>Array.isArray(p.pts));
 app.openText=(text,name)=>{try{if(/^%PDF/.test(text)){const j=PS.projectFrom&&PS.projectFrom(text);if(!j){toast('この .ai には型紙アプリの情報がありません（「イラレから読み込む」で形だけ取り込めます）');return false}text=j}const d=JSON.parse(text);if(!validSt(d))throw 0;saveRecent();if(d.body){Object.assign(app.body,d.body);buildBody()}undo.push(JSON.stringify(app.st));load({pieces:d.pieces,seams:d.seams,guides:d.guides||[]});store.set('st',app.st);
