@@ -1,7 +1,7 @@
 {
- "version": "0.14.37",
+ "version": "0.14.38",
  "minShell": "0.5.0",
- "notes": "パーツ・ガイドをなめらかに動かせるようにし、ほかの線の近くで引っかかって止まるのを直しました",
+ "notes": "地の目線を細くしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/ai.js",
-   "sha256": "0c4020ee16e4c45d5cd552d28230465e80a4664f5cb25c47b95fc4463ea6ea05"
+   "sha256": "9d2381397179b4df86677e12171e327fd91ae556b6b718a1df026348663949b5"
   },
   {
    "path": "js/app.js",
-   "sha256": "f9415b46e6a41a1b423a5c0d5e2650e3b73839aa2ec87761c5bab5c92716c793"
+   "sha256": "18bdffe062d8240945a453baaffb54297f9f2f1c28728defdf7506722b1f7a4c"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d90818a63a4b01361aa48d0002b3757fcb503d5e19ab0850c3566f649c115dd1"
+   "sha256": "bb8f64476272b6c312d173d28d18af0c0dfcd95f9aadf320eb3cc21b7380f8a2"
   },
   {
    "path": "js/cloth.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "b8fae57d52dff28219fc98fc700f590f186b277658d12d8e128a0e131ba10e40"
+   "sha256": "0da7eb5736a7d1fc2bd7000afc331bbfba47b66a13a7fc9313c6c7c4b7df4afb"
   },
   {
    "path": "js/filecollab.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/marks.js",
-   "sha256": "aa2c56eea5db43027c4208867163a9027c0243591f07eff6a78fceb467a425f4"
+   "sha256": "d0fade59de4524895009e1fa08c36cae72c52e46aaa3980f18b489a299476278"
   },
   {
    "path": "js/menu.js",

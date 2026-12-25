@@ -47,7 +47,7 @@ function pdfBytes(opt){opt=opt||{};const D=shapes(opt);if(!D)return null;const W
       const q=m.c?Array.from({length:25},(_,i)=>({x:m.c.x+m.r*Math.cos(i*Math.PI/12),y:m.c.y+m.r*Math.sin(i*Math.PI/12)})):m.pts;cs.mark.push(`${m.w==='b'?'1.2':'0.5'} w [${m.d?PS.marks.DASH[m.d].map(v=>f(v*K)).join(' '):''}]0 d ${q.map((p,i)=>P_(p)+(i?' l':' m')).join(' ')} S`)}
     if(cs.grain)for(const G1 of S.grain)cs.grain.push(G1.map((p,i)=>P_(p)+(i?' l':' m')).join(' ')+' S');
     if(cs.text)for(const t of [S.name,{...S.sub,h:S.name.h*.6}]){const fs=t.h*K,w=textW(t.s)*fs;cs.text.push(`BT /F1 ${f(fs)} Tf ${f((t.x-D.x0)*K-w/2)} ${f((D.y0+D.h-t.y)*K)} Td ${hex(t.s)} Tj ET`)}}
-  const style={mark:'0 0 0 RG 0 0 0 rg 0.5 w []0 d',fold:'0 0 0 RG 1.2 w [10 5]0 d',cut:'0 0 0 RG 0.6 w []0 d',sew:'0.2 0.2 0.2 RG 0.4 w [3 2]0 d',int:'0 0.35 0.8 RG 0.4 w [4 2]0 d',notch:'0.85 0.1 0.1 RG 0.6 w []0 d',grain:'0 0 0 RG 1.2 w []0 d',text:'0 0 0 rg'};
+  const style={mark:'0 0 0 RG 0 0 0 rg 0.5 w []0 d',fold:'0 0 0 RG 1.2 w [10 5]0 d',cut:'0 0 0 RG 0.6 w []0 d',sew:'0.2 0.2 0.2 RG 0.4 w [3 2]0 d',int:'0 0.35 0.8 RG 0.4 w [4 2]0 d',notch:'0.85 0.1 0.1 RG 0.6 w []0 d',grain:'0 0 0 RG 0.6 w []0 d',text:'0 0 0 rg'};
   let content='1 J 1 j\n';keys.forEach((k,i)=>{content+=`/OC /oc${i} BDC\nq ${style[k]}\n${cs[k].join('\n')}\nQ\nEMC\n`});
   /* オブジェクトを並べて xref を作る */
   const objs=[],add=s=>{objs.push(s);return objs.length};
@@ -131,7 +131,7 @@ function svgLayered(){const D=shapes();if(!D){toast('パーツがありません
     for(const F of S.folds){const m=F[Math.floor(F.length/2)];o.FOLD.push(`<polyline points="${F.map(p=>f(p.x)+','+f(p.y)).join(' ')}"/><text x="${f(m.x)}" y="${f(m.y)}" font-size="1.1" stroke="none" fill="#000">わ</text>`)}
     o.MARK.push(PS.marks.svgOut(S.marks));
     o.TEXT.push(`<text x="${f(S.name.x)}" y="${f(S.name.y)}" font-size="${f(S.name.h)}">${esc(S.name.s)}</text><text x="${f(S.sub.x)}" y="${f(S.sub.y)}" font-size="${f(S.name.h*.6)}">${esc(S.sub.s)}</text>`)}
-  const st={CUT:'fill="none" stroke="#000" stroke-width="0.03"',SEW:'fill="none" stroke="#333" stroke-width="0.02" stroke-dasharray="0.3 0.2"',INTERNAL:'fill="none" stroke="#0a5ad0" stroke-width="0.02" stroke-dasharray="0.4 0.2"',NOTCH:'stroke="#d01a1a" stroke-width="0.03"',GRAIN:'fill="none" stroke="#000" stroke-width="0.06" stroke-linejoin="round"',FOLD:'fill="none" stroke="#000" stroke-width="0.06" stroke-dasharray="1 0.45"',MARK:'fill="none"',TEXT:'fill="#000" text-anchor="middle" font-family="Hiragino Sans, Kozuka Gothic Pr6N, sans-serif"'};
+  const st={CUT:'fill="none" stroke="#000" stroke-width="0.03"',SEW:'fill="none" stroke="#333" stroke-width="0.02" stroke-dasharray="0.3 0.2"',INTERNAL:'fill="none" stroke="#0a5ad0" stroke-width="0.02" stroke-dasharray="0.4 0.2"',NOTCH:'stroke="#d01a1a" stroke-width="0.03"',GRAIN:'fill="none" stroke="#000" stroke-width="0.03" stroke-linejoin="round"',FOLD:'fill="none" stroke="#000" stroke-width="0.06" stroke-dasharray="1 0.45"',MARK:'fill="none"',TEXT:'fill="#000" text-anchor="middle" font-family="Hiragino Sans, Kozuka Gothic Pr6N, sans-serif"'};
   const svg=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${f(D.w*10)}mm" height="${f(D.h*10)}mm" viewBox="${f(D.x0)} ${f(D.y0)} ${f(D.w)} ${f(D.h)}">\n`+
     Object.keys(L).map(k=>`<g id="${k}" data-name="${L[k]}" ${st[k]}>\n${o[k].join('\n')}\n</g>`).join('\n')+'\n</svg>\n';
   download(svg,fname('svg'),'image/svg+xml')}
@@ -357,7 +357,7 @@ function linkSVG(){const st=X().app.st,g=G(),ps=(st.pieces||[]).filter(P=>!P.hid
     for(const G1 of g.grainMark(P))L.GRAIN.push(`<polyline points="${G1.map(T).map(p=>f(p.x)+','+f(p.y)).join(' ')}"/>`);
     L.TEXT.push(`<text x="${f(b.cx)}" y="${f(b.cy-b.h*.08)}" font-size="1.4">${esc(P.name)}</text>`)}
   const m=3;x0-=m;y0-=m;x1+=m;y1+=m;const W=x1-x0,H=y1-y0;
-  const st2={PATTERN:'fill="none" stroke="#000" stroke-width="0.03"',INTERNAL:'fill="none" stroke="#0a5ad0" stroke-width="0.02" stroke-dasharray="0.4 0.2"',SA:'fill="none" stroke="#999" stroke-width="0.02" stroke-dasharray="0.3 0.2"',NOTCH:'stroke="#d01a1a" stroke-width="0.03"',GRAIN:'fill="none" stroke="#000" stroke-width="0.06" stroke-linejoin="round"',TEXT:'fill="#000" text-anchor="middle" font-family="Hiragino Sans, Kozuka Gothic Pr6N, sans-serif"'};
+  const st2={PATTERN:'fill="none" stroke="#000" stroke-width="0.03"',INTERNAL:'fill="none" stroke="#0a5ad0" stroke-width="0.02" stroke-dasharray="0.4 0.2"',SA:'fill="none" stroke="#999" stroke-width="0.02" stroke-dasharray="0.3 0.2"',NOTCH:'stroke="#d01a1a" stroke-width="0.03"',GRAIN:'fill="none" stroke="#000" stroke-width="0.03" stroke-linejoin="round"',TEXT:'fill="#000" text-anchor="middle" font-family="Hiragino Sans, Kozuka Gothic Pr6N, sans-serif"'};
   const nm={PATTERN:'出来上がり線（編集すると反映）',INTERNAL:'内部線（編集すると反映）',SA:'縫い代（参考・自動）',NOTCH:'合印（参考）',GRAIN:'地の目（参考）',TEXT:'パーツ名（参考）'};
   return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Pattern Studio 連携ファイル：「出来上がり線」と「内部線」レイヤーを編集して保存すると、アプリに反映されます -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${f(W*10)}mm" height="${f(H*10)}mm" viewBox="${f(x0)} ${f(y0)} ${f(W)} ${f(H)}">\n`+
     Object.keys(L).map(k=>`<g id="${k}" data-name="${nm[k]}" ${st2[k]}>\n${L[k].join('\n')}\n</g>`).join('\n')+'\n</svg>\n'}

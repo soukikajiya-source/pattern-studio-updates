@@ -43,7 +43,7 @@ G.grainSeg=(P,b)=>{const D=down(P),seg=(c,l)=>[add(c,D,-l/2),add(c,D,l/2)];if(P.
   for(const k of [sg,-sg]){const S=seg(add(mid,N,o*k),l);if([0,.25,.5,.75,1].every(t=>{const q=mix(S[0],S[1],t);return[-.27,0,.27].every(m=>{const w=add(q,N,o*m);return G.inside(F,w.x,w.y)})}))return S}
   return Math.abs(D.y)>.7?seg({x:b.cx+b.w*.08,y:b.cy+b.h*.05+l*.4},l*.8):seg({x:b.cx,y:b.cy+b.h*.12},l)};
 
-/* 布目線の形（文化式）：太い実線の両端に、開いた矢じり。なで毛は下だけ・逆毛は上だけ。
+/* 布目線の形（文化式）：細めの実線の両端に、開いた矢じり。なで毛は下だけ・逆毛は上だけ。
    線の列 [軸, 矢じり…] を返し、2D の表示・SVG・PDF・DXF・プロッターが同じ物を使う。min：矢じりの長さの下限（画面で小さくなりすぎない用） */
 const grainPts=(a,b,nap,min)=>{const l=G.dist(a,b);if(l<1e-6)return[];const v=unit(sub(b,a)),n=perp(v),h=Math.min(l*.3,Math.max(min||0,.8,Math.min(1.6,l*.06)));
   const head=(t,d)=>[add(add(t,d,-h),n,h*.36),t,add(add(t,d,-h),n,-h*.36)],R=[[a,b]];if(nap!=='gyaku')R.push(head(b,v));if(nap!=='nade')R.push(head(a,{x:-v.x,y:-v.y}));return R};
@@ -184,7 +184,7 @@ function up(){if(!D)return false;const app=A(),{P,tool,a,b}=D;D=null;const la=lo
   app.apply(()=>{const L=newLine(P,k,p[0],p[1]);app.select({type:'line',p:P.id,l:L.id});return true});
   app.hint(`${K.n}を入れました${k==='open'?'・右のパネルの「前を開く」で、この線で左右に切り分けて3Dでも開きます':k==='cf'||k==='cb'?'・3Dではこの線を体の中心に合わせます':''}`);return true}
 function key(e){if(e.key==='Escape'&&D){D=null;I().render();return true}return false}
-function overlay(c){const t=A().tool;let s='';if(D&&t==='grainT'){const k=grainK(),r=k==='gyaku';for(const L of grainPts(r?D.b:D.a,r?D.a:D.b,k,12*c.u))s+=`<polyline class="prev" points="${L.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke-width="${c.sw(1.8)}"/>`}
+function overlay(c){const t=A().tool;let s='';if(D&&t==='grainT'){const k=grainK(),r=k==='gyaku';for(const L of grainPts(r?D.b:D.a,r?D.a:D.b,k,9*c.u))s+=`<polyline class="prev" points="${L.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke-width="${c.sw(1)}"/>`}
   if(D&&t==='mkl'&&!LINES[lineK()].pt)s+=`<line class="prev" x1="${D.a.x}" y1="${D.a.y}" x2="${D.b.x}" y2="${D.b.y}" stroke-width="${c.sw(1.8)}"/>`;
   if(hov&&t==='mke'&&A().st.pieces.includes(hov.P)&&hov.i<hov.P.pts.length)s+=`<polyline class="dhl" points="${edgePts(hov.P,hov.i).map(p=>(p.x+hov.P.ox)+','+(p.y+hov.P.oy)).join(' ')}" fill="none" stroke-width="${c.sw(3)}"/>`;return s}
 /* 作図ツールの入口に足す（editor2d は PS.draft だけを呼ぶ） */
