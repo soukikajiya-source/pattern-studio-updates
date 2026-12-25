@@ -1,7 +1,7 @@
 {
- "version": "0.14.47",
+ "version": "0.14.48",
  "minShell": "0.5.0",
- "notes": "モデルのサイズを、出したり消したりできる小さいウィンドウに移しました",
+ "notes": "プロパティの表示項目を選べるようにし、ウィンドウメニューの ✓ を外すとパネルが消えるように直しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "57dca064d8ebec029f83c12898dfab725a23165f83ffae4f1748cfeb85c6ba7c"
+   "sha256": "73ca2531f3cbeaa73104e9f3c4c56efe68715974922651a827f8ff1cc943d9ac"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "cfebef9bc903254f9adacc10a8d896d4f04b77835fbffd3beff486dfb0007a10"
+   "sha256": "54f73f1294e738b123696f1eded8a465fc6bc5e801d32c39bdcade8d70c5a8d7"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "5e837f453540e730e8796e60f336c064b3e4d0e6ed17108118bd79f9d73457f2"
+   "sha256": "a7ec47c2a29da4a6c743db1d81406cb5904b07037aa6479978259b0cf4f77942"
   },
   {
    "path": "js/cloth.js",
@@ -105,7 +105,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "464037eb778569a2b1ca5dd28db27d5e6149d9f62b78a6fa07928cb058e8eb82"
+   "sha256": "cfca8136e7825e630056349babe34c7e4ecd5dd793b1322eb27d32071149da63"
   },
   {
    "path": "js/imgtrace.js",
@@ -117,7 +117,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "7a563355dab7e85eb69b7a9b743a516e3d01cad9f6539d91792eb17a041f45af"
+   "sha256": "413b656a40d070e64ba5077b321705693969343864965198ab6e5fb2805eb6b7"
   },
   {
    "path": "js/library.js",
@@ -133,7 +133,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "7e424a252ebe1d9d782f33801f3f44b2068f824e94ad0b305304b82f540190d7"
+   "sha256": "688625258264b86cbd8a1fe952a7008274760edb303f4676a542f061ca436132"
   },
   {
    "path": "js/mhage.js",
