@@ -622,7 +622,10 @@ html:is(.light,:not(.light)) #tools3{height:auto!important;max-height:calc(100% 
 html:is(.light,:not(.light)) #tools.pal{height:auto!important;max-height:calc(100% - 16px);align-self:flex-start;margin:8px 4px 0!important;border-radius:10px!important;border:1px solid rgba(0,0,0,.07)!important;box-shadow:0 4px 18px rgba(0,0,0,.08)!important;padding:4px 0!important;overflow:auto}
 /* 文字をくっきり・細く */
 html:is(.light,:not(.light)) body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"palt" 1}
-html:is(.light,:not(.light)) #undo,html:is(.light,:not(.light)) #redo{font-size:15px!important;min-width:30px!important;padding:0 6px!important}
+/* 元に戻す・やり直す：横向きの矢印アイコン */
+html:is(.light,:not(.light)) :is(#undo,#redo){display:inline-grid;place-items:center;width:30px!important;min-width:30px!important;padding:0!important}#redo{margin-left:-4px}
+:is(#undo,#redo) svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;pointer-events:none}
+html:is(.light,:not(.light)) .tip kbd{color:inherit;border-color:var(--line);border-radius:2px}
 /* 下の説明文は小さく控えめに */
 html:is(.light,:not(.light)) #help3{font-size:10px!important;opacity:.55;background:none!important;box-shadow:none!important;border:0!important}
 /* 3Dペンのバー（描き方の切り替え・戻す・閉じる・完了） */
@@ -723,7 +726,7 @@ html:not(.hc) body:not(#_) .hcard:not(:hover,:focus-visible){border-color:transp
   <a class="brand" href="#home" id="brand" title="ホームに戻る"><svg class="bmark" viewBox="0 0 200 200" aria-hidden="true"><rect x="6" y="6" width="188" height="188" rx="44" fill="#ff9ccf"/><rect x="40" y="40" width="26" height="120" fill="#1b2350"/><path d="M64,40 H66 A32,32 0 0 1 66,104 H64 Z" fill="#1b2350"/><path d="M162,108 A17,17 0 1 0 145,125 A17,17 0 1 1 128,142" fill="none" stroke="#1b2350" stroke-width="15"/></svg>Pattern <b>Studio</b></a>
   <nav class="tabs" aria-label="ページ"><a href="#work" id="nWork" class="on" title="型紙と3D">型紙</a><a href="#avatar" id="nAvatar" title="アバター編集">アバター</a><a href="#marker" id="nMarker" title="必要な布の長さを出す">用尺</a><a href="#spec" id="nSpec">仕様書</a><a href="#settings" id="nSet">設定</a></nav>
   <select id="preset" aria-label="テンプレート"></select>
-  <button class="btn" id="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す">↶</button><button class="btn" id="redo" title="やり直す (Ctrl+Shift+Z)" aria-label="やり直す">↷</button>
+  <button class="btn" id="undo" title="元に戻す" data-key="⌘Z" aria-label="元に戻す"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3.5 3 7.5l4 4"/><path d="M3 7.5h9.25a4.25 4.25 0 0 1 0 8.5H7.5"/></svg></button><button class="btn" id="redo" title="やり直す" data-key="⇧⌘Z" aria-label="やり直す"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 3.5 4 4-4 4"/><path d="M17 7.5H7.75a4.25 4.25 0 0 0 0 8.5h4.75"/></svg></button>
   <div class="sp"></div>
   <button class="btn primary" id="play">■ 停止</button><button class="btn" id="reset">着せ直す</button><button class="btn" id="libBtn" title="作った服の保存・整理・重ね着">ライブラリ</button><button class="btn" id="export" title="SVGを書き出す">SVG</button>
 </header>

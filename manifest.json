@@ -1,7 +1,7 @@
 {
- "version": "0.14.75",
+ "version": "0.14.77",
  "minShell": "0.5.0",
- "notes": "内部線のカットで、切るパーツを選べるようにしました",
+ "notes": "「元に戻す」「やり直す」のアイコンを新しくしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "6a625cf77daac609171db431bbfa66c72f0d3aa8522c73dff383035119366021"
+   "sha256": "8ae36d7a642a27276ffca54b058bdea1254f8f382bee8c7accde2bcc7b6a2ab6"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "f86c442b3bef1d20afa84ffdf74ca3deca05e3b9eb3c36987610a98a9a8b11c1"
+   "sha256": "d16986818995114dc4bd743089ed1db9e948d3648c39a472e1b9d3bde1c44a84"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "ce08f3ea1ea5591ca88a303fb0ab8b61ebf43b54c8db56e5292f6a8a0d6a8651"
+   "sha256": "aefc1182b28589e17d6e6539f66d11e828b7896c5d04bbbba4070041080932de"
   },
   {
    "path": "js/cloth.js",
