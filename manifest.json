@@ -1,7 +1,7 @@
 {
- "version": "0.14.48",
+ "version": "0.14.49",
  "minShell": "0.5.0",
- "notes": "プロパティの表示項目を選べるようにし、ウィンドウメニューの ✓ を外すとパネルが消えるように直しました",
+ "notes": "Delete キーで、レイヤーパネルや縫製タブでクリックした物も消せるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "54f73f1294e738b123696f1eded8a465fc6bc5e801d32c39bdcade8d70c5a8d7"
+   "sha256": "0e9aac3b9b5b23854aff5fbc100ad4d74728f43109ec32b96d3b0023634e028e"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a7ec47c2a29da4a6c743db1d81406cb5904b07037aa6479978259b0cf4f77942"
+   "sha256": "76dfdb64fdd7de7b425a268bb9fb4e18bcc082263040690dfda33d82925dbe50"
   },
   {
    "path": "js/cloth.js",
@@ -113,11 +113,11 @@
   },
   {
    "path": "js/keys.js",
-   "sha256": "ea91f8b97aa812f9e329e2334fc48bd07abac42a29cb321d6e48c2c23280c9a3"
+   "sha256": "5f6965af2ea92c73e79ff1d70ad1cb48e5058e0cd5b2f50ce33c8275bd553067"
   },
   {
    "path": "js/layers.js",
-   "sha256": "413b656a40d070e64ba5077b321705693969343864965198ab6e5fb2805eb6b7"
+   "sha256": "d323f3eb63a26feed9dbccc22a0ce030cc9fdd3819e1a3c9faa13baa9d37cdd1"
   },
   {
    "path": "js/library.js",

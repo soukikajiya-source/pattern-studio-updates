@@ -452,6 +452,7 @@ const FL={ids:[],t:0};const flashApply=()=>{const dt=performance.now()-FL.t;if(d
 const flashChanged=(a,b)=>{try{const m=new Map(a.pieces.map(P=>[P.id,JSON.stringify(P)]));FL.ids=b.pieces.filter(P=>m.get(P.id)!==JSON.stringify(P)).map(P=>P.id);FL.t=performance.now();flashApply()}catch(e){}};
 function doUndo(){if(E.drawUndo&&E.drawUndo())return;if(!undo.length){toast('これ以上戻せません');return}const a=app.st;redo.push(JSON.stringify(app.st));app.st=JSON.parse(undo.pop());app.sel={type:null};store.set('st',app.st);E.render();app.panel();scheduleRebuild();flashChanged(a,app.st)}
 function doRedo(){if(!redo.length){toast('これ以上やり直せません');return}const a=app.st;undo.push(JSON.stringify(app.st));app.st=JSON.parse(redo.pop());store.set('st',app.st);E.render();app.panel();scheduleRebuild();flashChanged(a,app.st)}
+/* Delete キー：最後にクリックしたのがレイヤーパネルの行なら、その行を消す。それ以外は選んでいる物を消す */const delKey=()=>{if(!(PS.layers&&PS.layers.delHi&&PS.layers.delHi()))delSel()};
 function delSel(){const s=app.sel;/* イラレと同じ：パーツ・内部線・ガイドが混ざった選択は全部いっしょに消す */if(E.mixGet&&((s.gx||[]).length||(s.tx||[]).length||(s.type==='piece'&&(s.xtra||[]).length)||(s.type==='guide'&&(s.xtra||[]).length))){const M=E.mixGet(s),pi=new Set(M.P),gi=new Set(M.D);app.apply(()=>{for(const k of M.K){const P=piece(k.p);if(!P||pi.has(P.id))continue;if(k.t==='line')P.lines=(P.lines||[]).filter(x=>x.id!==k.id);else P.shapes=(P.shapes||[]).filter(x=>x.id!==k.id)}app.st.pieces=app.st.pieces.filter(P=>!pi.has(P.id));app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>pi.has(q.p))));app.st.guides=(app.st.guides||[]).filter(g=>!gi.has(g.id));if((M.T||[]).length){const ti=new Set(M.T);app.st.texts=(app.st.texts||[]).filter(t=>!ti.has(t.id))}app.sel={type:null};return true});return}
   if(s.type==='text'){app.apply(()=>{app.st.texts=(app.st.texts||[]).filter(t=>t.id!==s.t);return true});app.select({type:null});return}
   if(s.type==='piece'&&(s.multi||[]).length){const ids=new Set([s.p,...s.multi]);app.apply(()=>{app.st.pieces=app.st.pieces.filter(P=>!ids.has(P.id));app.st.seams=app.st.seams.filter(m=>![m.a,m.b].some(x=>G.parts(x).some(q=>ids.has(q.p))));app.sel={type:null};return true});return}
@@ -1525,7 +1526,7 @@ addEventListener('keydown',e=>{
        ・チェックボックス・色などの欄、プルダウン（線の種類・線端など。文字は打たない欄）
        ・数字の欄も Enter で確定したあと（打ち直していない間）は欄の字ではなく選んだ物を消す（内部線の太さを変えたあとなど） */
     const tk=e.target.dataset&&e.target.dataset.k||e.target.id||'',done=delCmt&&delCmt===tk&&e.target.dataset.typed!=='1';
-    if((e.key==='Delete'||e.key==='Backspace')&&app.sel&&app.sel.type&&(e.target.matches('select')||(!typing&&e.target.matches('input'))||(done&&e.target.matches('input')))){e.preventDefault();e.target.blur();delCmt='';delSel();return}
+    if((e.key==='Delete'||e.key==='Backspace')&&app.sel&&app.sel.type&&(e.target.matches('select')||(!typing&&e.target.matches('input'))||(done&&e.target.matches('input')))){e.preventDefault();e.target.blur();delCmt='';delKey();return}
     if(e.key==='Enter'&&e.target.matches('input'))setTimeout(()=>{const a=document.activeElement;delCmt=a&&a.matches&&a.matches('input')?(a.dataset.k||a.id||''):''});else if(e.key!=='Shift'&&e.key!=='Meta'&&e.key!=='Control'&&e.key!=='Alt')delCmt='';return}
   if(E.slashKey&&!e.ctrlKey&&!e.metaKey&&E.slashKey(e)){e.preventDefault();e.stopImmediatePropagation();return}
   if(E.tools2Key&&E.tools2Key(e)){e.preventDefault();e.stopImmediatePropagation();return}
@@ -1632,7 +1633,7 @@ addEventListener('keydown',e=>{
   if(!mod&&!e.altKey&&!e.shiftKey&&/^(Digit|Numpad)[0-9]$/.test(e.code)&&page==='work'){e.preventDefault();setView(+e.code.slice(-1));return}
   if(e.code==='Space'){e.preventDefault();/* ボタンにフォーカスがあると Space で二重に押されるので外す */if(document.activeElement&&document.activeElement.matches('button,[role=button],summary'))document.activeElement.blur();if(over==='3d'||lay.mode==='3d'){if(!e.repeat)spacePlay()}else{if(!e.repeat){E.spaceT=performance.now();E.spaceUsed=false}E.setSpace(true)}return}
   if(e.key.startsWith('Arrow')){e.preventDefault();const ki=app.keyStep(),d=e.shiftKey?ki*10:ki;{const dx=e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,dy=e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0;nudge(dx,dy);if(app.sel.type)app.lastTf={k:'move',dx,dy,dup:false}}return}
-  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel();return}
+  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delKey();return}
   if(e.key==='Enter'&&app.tool==='curve'&&E.curveDone()){e.preventDefault();return}
   if(e.key==='Enter'&&E.chaining&&E.chaining()){e.preventDefault();E.cancel();app.hint('内部線を引き終わりました');return}
   if(app.tool3==='meas3'&&!mod&&(e.key==='c'||e.key==='C')&&M3.pts.length>2){M3.closed=true;m3Draw();return}

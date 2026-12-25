@@ -58,7 +58,9 @@ const eff=x=>{const k=K();return user(x)?norm(k[x.id]):x.def};
 /* 同じキーでぶつかるか（2Dツールと3Dツールは別の画面なので同じキーでもよい） */
 const clashes=(x,y)=>x!==y&&(x.scope===y.scope||x.scope==='c'||y.scope==='c');
 let MAP=null,BLOCK=null;
-const rebuild=()=>{MAP=new Map();BLOCK=new Set();for(const x of all()){const c=eff(x);if(c){if(!MAP.has(c))MAP.set(c,[]);MAP.get(c).push(x)}}
+/* ⌫／⌦ だけのキーは、いつでも「選んだ物を消す」（イラレと同じ）。ほかへ割り当てたり外したりできない。前に割り当ててあった分は元に戻す */const DEL=c=>c==='⌫'||c==='⌦',DELID='m:編集/消去';
+const freeDel=()=>{const k=K();if(k[DELID]==='')delete k[DELID];for(const id of Object.keys(k))if(DEL(norm(k[id])))delete k[id]};
+const rebuild=()=>{freeDel();MAP=new Map();BLOCK=new Set();for(const x of all()){const c=eff(x);if(c){if(!MAP.has(c))MAP.set(c,[]);MAP.get(c).push(x)}}
   for(const x of all())if(user(x)){for(const d of [x.def,x.def2])if(d&&!MAP.has(d))BLOCK.add(d)}};
 const typing=t=>t&&t.matches&&t.matches('textarea,select,[contenteditable],[contenteditable] *,input:not([type]),input[type=text],input[type=number],input[type=search],input[type=email],input[type=password],input[type=url],input[type=tel]');
 
@@ -75,11 +77,11 @@ addEventListener('keydown',e=>{
   if(REC){if(!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();
     if(isModKey(e)){REC.btn.textContent=(comboOf(e).replace(/[^⌃⌥⇧⌘]/g,'')||'')+'…';return}
     if(e.key==='Escape'&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){recStop();return}
-    const id=REC.id;REC=null;setKey(id,comboOf(e));return}
+    const id=REC.id,c0=comboOf(e);REC=null;/* 記録中の delete は「キーなし」にする（消去だけは初期のキーに戻す） */setKey(id,!DEL(c0)?c0:id===DELID?(all().find(y=>y.id===id)||{}).def||'':'');return}
   if(!e.isTrusted||e.isComposing||isModKey(e))return;
   if(typing(e.target))return;if(document.body.classList.contains('isHome'))return;
   const a=app();if(!a||!a.keyTools)return;if(!MAP)rebuild();
-  const c=comboOf(e),L=MAP.get(c);
+  const c=comboOf(e);if(DEL(c))return;const L=MAP.get(c);
   if(L){const U=L.filter(user);if(!U.length)return;/* 初期のキーのままなら、いつもどおり */
     const cmd=U.find(x=>x.scope==='c');
     if(!cmd){const ok=a.keyTool&&a.keyTool(U.filter(x=>x.scope==='2').map(x=>x.tool),U.filter(x=>x.scope==='3').map(x=>x.tool),e);if(ok){e.preventDefault();e.stopImmediatePropagation()}return}
@@ -102,7 +104,7 @@ function draw(){if(!box||!box.isConnected)return;if(!MAP)rebuild();const L=all()
   const n=Object.keys(K()).length;
   box.querySelector('.klist').innerHTML=G.length?G.map(([g,xs])=>`<details data-kg="${esc(g)}"${nq||open.has(g)?' open':''}><summary>${esc(g)} <small>${xs.length}</small></summary>${xs.map(row).join('')}</details>`).join(''):'<p class="note">見つかりません</p>';
   const r=box.querySelector('[data-kresetall]');if(r)r.disabled=!n;const cn=box.querySelector('.kcount');if(cn)cn.textContent=n?`変更したキー：${n}個`:''}
-const html=()=>`<div class="kset"><h3>キーボードショートカット</h3><p class="note">キーのボタンを押してから、割り当てたいキーを押します（⇧ ⌘ ⌥ ⌃ との組み合わせもOK）。Esc でやめる・× でキーなし・↺ で初期のキーに戻す。ほかで使っているキーを割り当てると、そちらからは外れます（2Dツールと3Dツールは別の画面なので同じキーを使えます）。⌘Q・⌘W などブラウザが使うキーは割り当てられないことがあります。</p><div class="ktop"><input type="search" class="kfind" placeholder="探す（例：ペン、縫製、⌘J）" spellcheck="false"><span class="kcount note"></span></div><div class="klist"></div><div class="btns"><button type="button" class="btn" data-kresetall>すべて初期設定に戻す</button></div></div>`;
+const html=()=>`<div class="kset"><h3>キーボードショートカット</h3><p class="note">キーのボタンを押してから、割り当てたいキーを押します（⇧ ⌘ ⌥ ⌃ との組み合わせもOK）。Esc でやめる・× か delete でキーなし・↺ で初期のキーに戻す。ほかで使っているキーを割り当てると、そちらからは外れます（2Dツールと3Dツールは別の画面なので同じキーを使えます）。⌘Q・⌘W などブラウザが使うキーは割り当てられないことがあります。</p><div class="ktop"><input type="search" class="kfind" placeholder="探す（例：ペン、縫製、⌘J）" spellcheck="false"><span class="kcount note"></span></div><div class="klist"></div><div class="btns"><button type="button" class="btn" data-kresetall>すべて初期設定に戻す</button></div></div>`;
 const mount=el=>{box=el;if(!box)return;ALL=null;rebuild();
   const f=box.querySelector('.kfind');f.value=q;f.addEventListener('input',()=>{q=f.value;draw()});
   box.addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details[data-kg]');if(d&&!q.trim())d.open?open.add(d.dataset.kg):open.delete(d.dataset.kg)},true);
