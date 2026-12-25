@@ -1574,7 +1574,7 @@ addEventListener('keydown',e=>{
   /* ---- イラレのオブジェクトメニューのキー ---- */
   if(mod&&(k==='j'||e.code==='KeyJ')&&e.altKey){e.preventDefault();app.averagePts();return}
   if(mod&&k==='j'){e.preventDefault();if(app.joinPaths())return;if((app.sel.type==='edge'||app.sel.type==='point')&&app.joinEdges(true))return;if(app.sel.type==='edge'||app.sel.type==='point')return;app.joinPieces();return}
-  if(e.metaKey&&e.ctrlKey&&['1','2','3'].includes(k)){e.preventDefault();if(k==='3'){lay.mode='both';applyLayout()}else app.layout(k==='1'?'3d':'2d');return}
+  if(e.metaKey&&e.ctrlKey&&['1','2','3'].includes(k)){e.preventDefault();if(k==='3'){lay.off3=false;lay.mode='both';applyLayout()}else app.layout(k==='1'?'3d':'2d');return}
   if(mod&&(k==='2'||e.code==='Digit2')){e.preventDefault();if(e.altKey)unmarkAll('locked','lockL','すべてロック解除');else markSel('locked','ロックしました（⌥⌘2 ですべて解除）');return}
   if(mod&&(k==='3'||e.code==='Digit3')){e.preventDefault();if(e.altKey)unmarkAll('hidden','hidL','すべて表示（2D・3D）');else markSel('hidden','隠しました（⌥⌘3 ですべて表示）');return}
   if(mod&&k==='u'&&!e.shiftKey&&!e.altKey){e.preventDefault();app.opt.smart=app.opt.smart===false;store.set('opt',app.opt);toast(app.opt.smart===false?'スマートガイド オフ（⌘U でオン）':'スマートガイド オン（整列・平行・垂直・角度の細い線を出します）');PS.editor&&PS.editor.render();return}
@@ -2305,7 +2305,10 @@ function loadDrape(){const k=drapeKey();if(!k)return Promise.resolve(0);const S0
 app.saveDrape=saveDrape;app.loadDrape=loadDrape;app._fresh=true;
 window.addEventListener('beforeunload',()=>{try{if(S)saveDrape()}catch(e){}});window.addEventListener('pagehide',()=>{try{if(S)saveDrape()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')try{if(S)saveDrape()}catch(e){}});
-function buildSim(keep){if(!F)buildBody();const old=S;
+/* 2Dだけの表示（3Dを映さない）の間は、布の作り直しも計算もしない。3Dを出した時・仕様書などで3Dが要る時に、まとめて1回だけ作り直す */
+let late3=null;const off3=()=>!!lay.off3||(lay.mode==='2d'&&app.opt.mini3===false);
+function flush3(){if(!late3)return;const k=late3.keep;late3=null;clearTimeout(rb);keepNext=true;buildSim(k,true)}
+function buildSim(keep,now){if(!F)buildBody();if(off3()&&!now){late3={keep:!!keep&&(!late3||late3.keep)};E.render();app.panel();return}late3=null;const old=S;
   C.TUNE=Object.assign({},({big:{bend:1.7,rmin:1.9},norm:{bend:1.25,rmin:1.35},fine:{bend:1,rmin:1}})[app.opt.wrinkle||'big'],window.__TUNEX||{});S=C.build(simState(),F,{h:Math.min(1.6,app.sim.h||1.6),prev:keep&&old&&old.F===F?old:null});S.F=F;S.self=app.sim.self;if(old&&old.pins&&old.pins.size)carryPins(old,S);if(!(keep&&old&&old.F===F)||app._capNext){app._capNext=false;capPlace()}
   clothGroup.children.slice().forEach(o=>{clothGroup.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose()})});
   for(const p of S.pieces){const n=p.end-p.start,g=new THREE.BufferGeometry();
@@ -2386,7 +2389,7 @@ function updateMeshes(){renderer.shadowMap.needsUpdate=true;aoDirty=true;if(!S)r
 function status(){if(!S){return}$('#status').textContent=!playing?'一時停止中':S.settled?`着せ付け完了・パーツ ${S.pieces.length}・布の点 ${S.n}`:S.t<1.4?'縫い合わせ中…':'ドレープ計算中…'}
 /* Space：止まっている時は縫い合わせ＋着せ付けまでまとめて実行（平面のパーツは体に戻す・着せ終わった後なら最初から着せ直す）。再生中なら停止 */
 function spacePlay(){/* マーベラス式：再生中なら停止。止まっている時は「今の位置・形のまま」続きから縫製・着せ付け（勝手に最初へ戻さない）。平面にして手で置いたパーツも、置いた位置から縫い始める */
-  const fl=app.st.pieces.filter(q=>q.flat3&&!q.hidden);if(playing&&!fl.length){togglePlay();return}const wasP=playing;
+  if(say3())return;const fl=app.st.pieces.filter(q=>q.flat3&&!q.hidden);if(playing&&!fl.length){togglePlay();return}const wasP=playing;
   const snap=new Map();if(S)for(const p of S.pieces){const a=[];for(let i=p.start;i<p.end;i++)a.push(S.x[i],S.y[i],S.z[i]);snap.set(p.pc.id,{a,n:p.end-p.start})}
   if(fl.length){app.setFlat(fl.map(q=>q.id),false);clearTimeout(rb);keepNext=true}
   buildSim(true);
@@ -2394,7 +2397,7 @@ function spacePlay(){/* マーベラス式：再生中なら停止。止まっ�
   /* 縫い目はいきなり引っ張らず、少しずつ締めていく（置いた位置から自然に寄っていく） */if(S){S.t=0;S.wake=0;S.settled=false;const fid=new Set(fl.map(q=>q.id));S.yCap=Float32Array.from(S.y,v=>v+.06);for(const p of S.pieces)if(fid.has(p.pc.id))for(let i=p.start;i<p.end;i++)S.yCap[i]=S.y[i]+.8}
   updateMeshes&&updateMeshes();toast(fl.length?'置いた位置から縫い合わせて着せ付けます（もう一度 Space で停止）':'今の状態から続けて縫い合わせ・着せ付けをします（もう一度 Space で停止）');
   if(!wasP)togglePlay();else{S.settled=false;S.wake=S.t}}
-app.spacePlay=spacePlay;app.buildBody=()=>buildBody();{const _bs=buildSim;buildSim=function(k){const r=_bs(k);if(app._fresh&&S){app._fresh=false;try{loadDrape().then(n=>{if(n)toast('前回着せた状態から再開しました')}).catch(e=>console.error(e))}catch(e){console.error(e)}}return r}}
+app.spacePlay=spacePlay;app.buildBody=()=>buildBody();{const _bs=buildSim;buildSim=function(k,now){const r=_bs(k,now);if(app._fresh&&S){app._fresh=false;try{loadDrape().then(n=>{if(n)toast('前回着せた状態から再開しました')}).catch(e=>console.error(e))}catch(e){console.error(e)}}return r}}
 let simAcc=0;
 /* 再生速度（0.1〜2倍）：1より遅いときは時間の進みを細かく、速いときは1コマに何回も計算する */
 app.simSpeed=v=>{v=Math.max(.1,Math.min(2,+v||1));const old=Math.min(1,+app.opt.simSpd||1),nw=Math.min(1,v);app.opt.simSpd=v;store.set('opt',app.opt);
@@ -2405,7 +2408,7 @@ app.simFreeze=()=>{if(!S)return;if(playing)togglePlay();const fr={n:S.n,ids:S.pi
 app.simFrameLoad=()=>{let fr=app._frame;if(!fr)try{fr=JSON.parse(localStorage.getItem('ps.frame.'+(app.docId||'cur'))||'null')}catch(e){}if(!fr||!S){toast('固定したコマがありません');return}
   const ids=S.pieces.map(p=>p.pc.id+':'+(p.end-p.start)).join(',');if(fr.n!==S.n||fr.ids!==ids){toast('型紙が変わっているので、固定したコマには戻せません');return}
   if(playing)togglePlay();for(let i=0;i<S.n;i++){S.x[i]=S.ox[i]=fr.x[i];S.y[i]=S.oy[i]=fr.y[i];S.z[i]=S.oz[i]=fr.z[i]}updateMeshes();app.wake3d&&app.wake3d();toast('固定したコマに戻しました')};
-app.simReset=()=>{const pl=app._pl;buildSim(false);if(pl){app._pl=pl;restorePlace()}if(!playing)togglePlay();toast('最後に置いた場所から着せ直します')};
+app.simReset=()=>{if(say3())return;const pl=app._pl;buildSim(false);if(pl){app._pl=pl;restorePlace()}if(!playing)togglePlay();toast('最後に置いた場所から着せ直します')};
 /* ---- 録画：MP4（使えないときは WebM）／GIF ---- */
 function recGrab(now){if(now-REC.last<REC.iv)return;const c=REC.c,g=REC.g;g.drawImage(canvas,0,0,c.width,c.height);REC.frames.push({d:g.getImageData(0,0,c.width,c.height).data,t:now});REC.last=now;if(REC.frames.length>=REC.max)app.recStop()}
 app.recStart=fmt=>{if(REC.on)return app.recStop();if(page!=='work'){toast('3Dの画面で録画してください');return}fmt=fmt||'mp4';REC.fmt=fmt;REC.on=true;REC.t0=performance.now();
@@ -2428,8 +2431,9 @@ function gifEncode(F,W,H){const pal=[];for(let r=0;r<6;r++)for(let g=0;g<7;g++)f
     put(w);put(eoi);if(bits>0)sub.push(buf&255);for(let i=0;i<sub.length;i+=255){const n=Math.min(255,sub.length-i);wb(n);for(let j=0;j<n;j++)out.push(sub[i+j])}wb(0)}
   wb(0x3B);return new Blob([new Uint8Array(out)],{type:'image/gif'})}
 app._gifEncode=gifEncode;
-function togglePlay(){playing=!playing;if(!playing)setTimeout(saveDrape,0);$('#play').textContent=playing?'■ 停止':'▶ シミュレーション';{const pb=document.querySelector('#vw3 [data-sim=play]');if(pb)pb.textContent=playing?'■':'▶'}if(playing&&S){S.settled=false;S.wake=S.t}status()}
-$('#play').onclick=e=>{if(!playing){const fr=app.st.pieces.filter(q=>q.fresh3&&q.flat3&&!q.hidden);if(fr.length){app.setFlat(fr.map(q=>q.id),false);clearTimeout(rb);buildSim(true)}}togglePlay();e.currentTarget.blur()};app.resim=()=>{/* 着せ直しは、最後に置いた場所（配置した直後・3Dで動かし終えた位置）から始める */const pl=app._pl;buildSim(false);let n=0;if(pl){app._pl=pl;n=restorePlace()}if(app.hangerOn&&HF&&HF.pants){hangPins();updateMeshes()}if(!playing)togglePlay();toast(n?'最後に置いた場所から着せ直しています（⇧R）':'着せ直しています（⇧R）')};{const rb0=$("#reset");if(rb0)rb0.remove()}
+const say3=()=>{if(!off3())return false;toast('いまは2Dだけの表示です。「3Dを出す」で3Dに戻せます');return true};
+function togglePlay(){if(say3())return;playing=!playing;if(!playing)setTimeout(saveDrape,0);$('#play').textContent=playing?'■ 停止':'▶ シミュレーション';{const pb=document.querySelector('#vw3 [data-sim=play]');if(pb)pb.textContent=playing?'■':'▶'}if(playing&&S){S.settled=false;S.wake=S.t}status()}
+$('#play').onclick=e=>{if(say3())return;if(!playing){const fr=app.st.pieces.filter(q=>q.fresh3&&q.flat3&&!q.hidden);if(fr.length){app.setFlat(fr.map(q=>q.id),false);clearTimeout(rb);buildSim(true)}}togglePlay();e.currentTarget.blur()};app.resim=()=>{if(say3())return;/* 着せ直しは、最後に置いた場所（配置した直後・3Dで動かし終えた位置）から始める */const pl=app._pl;buildSim(false);let n=0;if(pl){app._pl=pl;n=restorePlace()}if(app.hangerOn&&HF&&HF.pants){hangPins();updateMeshes()}if(!playing)togglePlay();toast(n?'最後に置いた場所から着せ直しています（⇧R）':'着せ直しています（⇧R）')};{const rb0=$("#reset");if(rb0)rb0.remove()}
 $('#tSeam').onclick=()=>{app.sim.seams=!app.sim.seams;store.set('sim',app.sim);$('#tSeam').classList.toggle('on',app.sim.seams);updateMeshes()};$('#tSeam').classList.toggle('on',app.sim.seams);
 $('#tPins').onclick=()=>{if(!S)return;for(const i of S.pins)S.w[i]=1;S.pins.clear();S.settled=false;S.wake=S.t;updateMeshes()};
 
@@ -2924,9 +2928,19 @@ if(window.desktop&&window.desktop.onUpdate){window.desktop.onUpdate(info=>{let b
 
 /* ---------- 画面の広さ：境目のドラッグ・3Dだけ／2Dだけ・プロパティ欄の幅 ---------- */
 const lay=Object.assign({l:50,mode:'both',dock:290},store.get('layout',{}));
-function applyLayout(){const w=$('#pg-work');w.style.setProperty('--l',lay.l+'%');w.classList.toggle('only3',lay.mode==='3d');w.classList.toggle('only2',lay.mode==='2d');w.classList.toggle('mini3',lay.mode==='2d'&&app.opt.mini3!==false);{const dk=$('#dock');w.style.setProperty('--dockw',(dk&&w.contains(dk)&&!dk.classList.contains('off')?dk.offsetWidth||lay.dock:0)+'px')}
-  {const EXP='<svg viewBox="0 0 24 24" class="mxi"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',SHR='<svg viewBox="0 0 24 24" class="mxi"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg>';for(const [id,m,l] of [['#max3','3d','3D'],['#max2','2d','2D']]){const on=lay.mode===m,b=$(id);b.innerHTML=on?SHR:EXP;b.title=on?'元の表示に戻す':l+'を大きく表示（⌃⌘'+(m==='3d'?1:2)+'）';b.setAttribute('aria-label',b.title);b.classList.add('mxb')}}$('#dock').style.width=$('#dock').classList.contains('off')?'':lay.dock+'px';store.set('layout',lay);requestAnimationFrame(()=>{resize();E.render()})}
-app.layout=m=>{lay.mode=lay.mode===m?'both':m;applyLayout()};app.relayout=()=>applyLayout();document.querySelector('.m3b').addEventListener('click',e=>{const b=e.target.closest('[data-m3]');if(!b)return;if(b.dataset.m3==='x'){app.opt.mini3=false;store.set('opt',app.opt)}else lay.mode='both';applyLayout()});
+function applyLayout(){const w=$('#pg-work');w.style.setProperty('--l',lay.l+'%');const no3=off3(),was=w.classList.contains('off3');w.classList.toggle('off3',no3);w.classList.toggle('only3',!no3&&lay.mode==='3d');w.classList.toggle('only2',no3||lay.mode==='2d');w.classList.toggle('mini3',!no3&&lay.mode==='2d');{const b=$('#off3B');if(b){b.textContent=no3?'3Dを出す':'3Dを消す';b.classList.toggle('on',no3);b.dataset.tip=no3?'3Dをまた表示する':'3Dを映さず、2Dだけにして動きを軽くする'}}
+  if(no3&&!was)setTimeout(free3,0);else if(!no3&&was)requestAnimationFrame(()=>{if(off3())return;flush3();lastAct=performance.now();renderer.shadowMap.needsUpdate=true});{const dk=$('#dock');w.style.setProperty('--dockw',(dk&&w.contains(dk)&&!dk.classList.contains('off')?dk.offsetWidth||lay.dock:0)+'px')}
+  {const EXP='<svg viewBox="0 0 24 24" class="mxi"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',SHR='<svg viewBox="0 0 24 24" class="mxi"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg>';for(const [id,m,l] of [['#max3','3d','3D'],['#max2','2d','2D']]){const on=m==='2d'?no3||lay.mode===m:!no3&&lay.mode===m,b=$(id);b.innerHTML=on?SHR:EXP;b.title=on?'元の表示に戻す':l+'を大きく表示（⌃⌘'+(m==='3d'?1:2)+'）';b.setAttribute('aria-label',b.title);b.classList.add('mxb')}}$('#dock').style.width=$('#dock').classList.contains('off')?'':lay.dock+'px';store.set('layout',lay);requestAnimationFrame(()=>{resize();E.render()})}
+app.layout=m=>{if(lay.off3){lay.off3=false;lay.mode=m==='2d'?'both':m}else lay.mode=lay.mode===m?'both':m;applyLayout()};
+/* 3Dを消す：3D画面を閉じて、描画も布の計算も止める（重い端末・iPad 用）。着せた形は残しておき、出した時に続きから。2Dの見えている範囲は保つ（全部見えていた時は広い画面に合わせ直す） */
+function free3(){try{if(walking)walking.stop=true;if(S)saveDrape();if(SHP.rt)SHP.rt.dispose();if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}}catch(e){console.error(e)}}
+app.off3=on=>{const cur=off3();on=on??!cur;if(on===cur)return;const sv=$('#svg'),v={...E.view},cw=sv.clientWidth,k=v.w/Math.max(1,cw),h=k*sv.clientHeight,P=app.st.pieces.filter(p=>!p.hidden&&p.pts&&p.pts.length),all=P.every(p=>{const b=G.bbox(G.flat(p.pts));return b.x0+p.ox>=v.x&&b.x1+p.ox<=v.x+v.w&&b.y0+p.oy>=v.y&&b.y1+p.oy<=v.y+h});
+  if(on)lay.off3=true;else{lay.off3=false;if(off3())lay.mode='both'}applyLayout();if(cw)requestAnimationFrame(()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;if(all)E.fit();else E.view={x:v.x+v.w/2-k*W/2,y:v.y+h/2-k*H/2,w:k*W,h:k*H};E.render()});
+  toast(on?'2Dだけにしました（3Dは止まっています）':'3Dを表示しました')};
+/* 3Dがないとできない操作を選んだ時は、先に3Dを出す */
+for(const n of ['renderDlg','lookbook','exportOBJ','uvDlg','cmpDress','walkAnim','runAnim','recStart','toggleHanger','quad3'])setTimeout(()=>{const f=app[n];if(typeof f==='function')app[n]=function(...a){if(off3()){app.off3(false);flush3()}return f.apply(this,a)}},0);
+setTimeout(()=>{const f=app.shot3D;app.shot3D=function(...a){flush3();return f.apply(this,a)}},0);
+{const b=$('#off3B');if(b)b.onclick=()=>{app.off3();b.blur()}}app.relayout=()=>applyLayout();document.querySelector('.m3b').addEventListener('click',e=>{const b=e.target.closest('[data-m3]');if(!b)return;if(b.dataset.m3==='x'){app.off3(true);return}lay.mode='both';applyLayout()});
 /* スナップの切り替え（イラレの表示メニューと同じ項目） */
 {const b=$('#snapB');if(b){const items=[['snap_pt','ポイントにスナップ（アンカー・中心・中点）'],['snap_path','パスにスナップ（外周・内部線の上）'],['smart','スマートガイド（整列・角度の細い線を表示／⌘U）'],['smartPar','　└ 平行・垂直のガイドも出す'],['snap','グリッドにスナップ（0.5cm）']],on=k=>k==='snap'?!!app.opt.snap:app.opt[k]!==false;
   const upd=()=>b.classList.toggle('off',!items.some(([k])=>on(k)));upd();
@@ -2980,7 +2994,7 @@ applyLayout();
 let page='work';
 function route(){const home=location.hash==='#home';document.body.classList.toggle('isHome',home);$('#pg-home').classList.toggle('on',home);if(home){page='home';['pg-work','pg-avatar','pg-settings','pg-spec','pg-marker'].forEach(i=>$('#'+i).classList.remove('on'));['nWork','nAvatar','nSet','nSpec','nMarker'].forEach(i=>$('#'+i)&&$('#'+i).classList.remove('on'));saveRecent();app.homePanel();return}
   const mkp=location.hash==='#marker';$('#pg-marker').classList.toggle('on',mkp);$('#nMarker').classList.toggle('on',mkp);if(mkp){page='marker';['pg-work','pg-avatar','pg-settings','pg-spec'].forEach(i=>$('#'+i).classList.remove('on'));['nWork','nAvatar','nSet','nSpec'].forEach(i=>$('#'+i).classList.remove('on'));PS.marker&&PS.marker.open();return}
-  const spc=location.hash==='#spec';document.getElementById('pg-spec')?.classList.toggle('on',spc);document.getElementById('nSpec')?.classList.toggle('on',spc);if(spc){page='spec';['pg-work','pg-avatar','pg-settings'].forEach(i=>$('#'+i).classList.remove('on'));['nWork','nAvatar','nSet'].forEach(i=>$('#'+i).classList.remove('on'));PS.spec&&PS.spec.open();return}
+  const spc=location.hash==='#spec';document.getElementById('pg-spec')?.classList.toggle('on',spc);document.getElementById('nSpec')?.classList.toggle('on',spc);if(spc){page='spec';flush3();['pg-work','pg-avatar','pg-settings'].forEach(i=>$('#'+i).classList.remove('on'));['nWork','nAvatar','nSet'].forEach(i=>$('#'+i).classList.remove('on'));PS.spec&&PS.spec.open();return}
   const set=location.hash==='#settings';if(set){page='settings';['pg-work','pg-avatar'].forEach(i=>$('#'+i).classList.remove('on'));$('#pg-settings').classList.add('on');$('#nWork').classList.remove('on');$('#nAvatar').classList.remove('on');$('#nSet').classList.add('on');app.setPanel();return}
   $('#pg-settings').classList.remove('on');$('#nSet').classList.remove('on');
   const av=location.hash==='#avatar';page=av?'avatar':'work';$('#pg-work').classList.toggle('on',!av);$('#pg-avatar').classList.toggle('on',av);
@@ -4033,7 +4047,7 @@ app.quad3=on=>{app.opt.quad3=on??!app.opt.quad3;store.set('opt',app.opt);qLab.st
 setTimeout(()=>{qLab.style.display=app.opt.quad3?'':'none';if(app.opt.camFov&&app.opt.camFov!==camera.fov){camera.fov=+app.opt.camFov;camera.updateProjectionMatrix()}},0);
 app.camFollow=on=>{app.opt.camFollow=on??!app.opt.camFollow;store.set('opt',app.opt);toast(app.opt.camFollow?'追従モード：選んだパーツ（なければ体）をカメラが追いかけます':'追従モードをやめました')};
 /* oEMA：1コマのうち布の計算以外（描画・表示の更新）にかかる時間。これを見て計算に使う時間を決める（描画が軽ければ1コマ約28ms以内に収め、描画が重いPCでは計算が止まりすぎないよう多めに回す） */
-let acc=0,lastAct=0,lastR=0,oEMA=8,simMs=0;(function loop(){requestAnimationFrame(loop);const now=performance.now(),fdt=Math.min(100,now-fLast);fLast=now;fEMA=fEMA*.92+fdt*.08;oEMA=oEMA*.9+Math.max(0,fdt-simMs)*.1;simMs=0;
+let acc=0,lastAct=0,lastR=0,oEMA=8,simMs=0;(function loop(){requestAnimationFrame(loop);if(page==='work'&&off3()){fLast=performance.now();return}const now=performance.now(),fdt=Math.min(100,now-fLast);fLast=now;fEMA=fEMA*.92+fdt*.08;oEMA=oEMA*.9+Math.max(0,fdt-simMs)*.1;simMs=0;
   if(ironing){iron();renderer.shadowMap.needsUpdate=true}if(S&&S.settled!==S._ws){S._ws=S.settled;if(S.settled)setTimeout(()=>{if(S&&S.settled)saveDrape()},0)}if(S&&now-drLast>4000&&S._dsv!==S.t){drLast=now;setTimeout(saveDrape,0)}if(page==='work'&&S&&playing&&!S.settled){const sp=+app.opt.simSpd||1;S.ts=Math.min(1,sp);simAcc+=Math.max(1,sp);let k=Math.floor(simAcc);simAcc-=k;/* カクつき防止：1コマで使う計算時間を決めて、超えそうなら残りは次のコマへ（画面はいつもなめらか）。
     1コマ分の計算を小さな計算（C.sub1）に分けて回すので、重い服（パンツ＋トップスなど）でも1回の計算で画面が止まらない */const t0=performance.now(),bud=Math.max(fEMA>20?9:13,28-oEMA,Math.min(50,oEMA*.6)),sf=simF();let todo=Math.max(1,Math.min(2*C.SUB,k*C.SUB));while(todo>0){C.sub1(S,sf);todo--;if(S.settled||performance.now()-t0>bud)break}simAcc=Math.min(2,simAcc+todo/C.SUB);simMs=performance.now()-t0;updateMeshes();if(fN%3===0||fEMA<20)status();if(fEMA<22||fN%2===0)renderer.shadowMap.needsUpdate=true}if(page==='work')foldUpdate();else if(page==='work'&&S&&acc++%30===0)status();
   if(++fN%45===0)renderer.shadowMap.needsUpdate=true;

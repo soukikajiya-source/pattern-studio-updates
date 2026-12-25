@@ -19,7 +19,7 @@ function dlg(){const a=A();if(!X().S){T('先に 3D で服を着せてくださ�
     if('m' in b.dataset){b.disabled=true;b.textContent='測っています…';motion=await motionFit(t=>{b.textContent=t});draw();return}
     if('r' in b.dataset)report(rows,pen,motion)});d.addEventListener('keydown',e=>{if(e.key==='Escape'){a.penetration(false);d.remove()}})}
 /* 動作フィット：腕を上げる・座る・歩く などに順にポーズを変えて、着せ付けが落ち着くのを待って測る */
-async function motionFit(prog){const a=A(),S0=()=>X().S,keep={...a.body},P=a.POSES,list=[['relax','自然に立つ'],['raise','両手を上げる'],['front','腕を前に'],['walk','歩く'],['sit','座る（いす）']].filter(([k])=>P[k]),out=[];const fitWas=a.sim.fit;a.fitMap(true);
+async function motionFit(prog){A().off3&&A().off3(false);const a=A(),S0=()=>X().S,keep={...a.body},P=a.POSES,list=[['relax','自然に立つ'],['raise','両手を上げる'],['front','腕を前に'],['walk','歩く'],['sit','座る（いす）']].filter(([k])=>P[k]),out=[];const fitWas=a.sim.fit;a.fitMap(true);
   const wait=ms=>new Promise(r=>setTimeout(r,ms));const play=()=>{if(!X().playing&&X().togglePlay)X().togglePlay()};
   for(const [k,n] of list){prog&&prog(`${n}…`);a.setPoseNow(k);play();const t0=performance.now();await wait(1200);while(performance.now()-t0<9000){const S=S0();if(S&&S.settled)break;await wait(300)}
     const tr=a.tightRatio();

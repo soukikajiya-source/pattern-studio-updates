@@ -1,7 +1,7 @@
 {
- "version": "0.14.57",
+ "version": "0.14.58",
  "minShell": "0.5.0",
- "notes": "パンツなどに「いせる」の印が勝手に付かないようにしました",
+ "notes": "「3Dを消す」ボタンで、2Dだけの軽い表示にできるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "1794a646e7474dbcd49245dbc903c07ce9122d3b48bdc58864cf8e68340be854"
+   "sha256": "d5807d5dfbaa17320c584f7b05a3473ca0e024002812449158e3c04d37eb794e"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "8abb590a243f0d47d2d3ac858dfa419e8fc7bdc96c5a9f3bad8ec870bc82c864"
+   "sha256": "63ea340fdb556ba697fe934f481384c6bfc5200c64d6d83f566b1eb0f1d868e1"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "7b94538df856b57c61d6f744de9280262c431e49e88183366fab0fc3e61cf00e"
+   "sha256": "28f2b9e22f9a4a643953069ffe63a12ab3b7377d87782520e02e44a78b55e29b"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/fit.js",
-   "sha256": "472c00f0573c87c04e5c9d20b175d157f80de0e09cf43ce288cb861bc5d25d41"
+   "sha256": "04ff2f2659f5fa6687e885c721c92c3e8a0b0c2686cc6309fb8b6a42a942ec21"
   },
   {
    "path": "js/gdrive.js",
@@ -133,7 +133,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "688625258264b86cbd8a1fe952a7008274760edb303f4676a542f061ca436132"
+   "sha256": "eb7da203b08538e5da6bf821446515a52a51843980bc752a12316c1e334070a4"
   },
   {
    "path": "js/mhage.js",
