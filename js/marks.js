@@ -34,12 +34,17 @@ const along=(pts,d)=>{let acc=0;for(let k=0;k<pts.length-1;k++){const l=G.dist(p
 
 /* 地の目の線。P.gl があれば地の目ツールで引いた場所と長さ（重心から地の目に沿って u・横に s） */
 const cen=P=>{let x=0,y=0;for(const p of P.pts){x+=p.x;y+=p.y}const n=P.pts.length||1;return{x:x/n,y:y/n}};
-/* 斜めの地の目の線は、自分で決めた時（地の目ツールで引いた・プロパティやコマンドで角度を入れた）だけ出す。
-   パーツを回しただけで斜めになった物には出さず、3Dの布もバイアスとして扱わない */
-G.grainOn=P=>!!(P.gl||P.gs)||Math.abs(P.grain%90||0)<.5||Math.abs(P.grain%90||0)>89.5;
-G.grainSeg=(P,b)=>{const D=down(P),seg=(c,l)=>[add(c,D,-l/2),add(c,D,l/2)];if(P.gl)return seg(add(add(cen(P),D,P.gl.u),perp(D),P.gl.s),P.gl.l);
+/* 地の目の線は、布になるパーツ全部に出す（線のオブジェクトには出さない） */
+G.grainOn=P=>!!P&&P.kind!=='line'&&!P.open&&!!P.pts&&P.pts.length>1;
+/* 地の目の角度（°）。0＝縦地・90＝横地・左回りが＋。斜めになるのは自分で決めた時（ツール・ドラッグ・右クリック・数字）だけ。
+   パーツを回しただけで斜めになった物は縦地として扱う。画面の線・3Dの布・柄・用尺・書き出しは、全部ここの角度を使う */
+G.grainDeg=P=>{const g=+P.grain||0,r=Math.abs(g%90);return P.gl||P.gs||r<.5||r>89.5?g:0};
+const gdown=P=>{const g=G.grainDeg(P)*RAD;return{x:Math.sin(g),y:Math.cos(g)}};
+G.grainSeg=(P,b)=>{const D=gdown(P),seg=(c,l)=>[add(c,D,-l/2),add(c,D,l/2)],F=G.flat(P.pts);
+  /* 切って形が変わり、決めた場所がパーツの外になった時は、真ん中に出し直す */
+  if(P.gl){const c=add(add(cen(P),D,P.gl.u),perp(D),P.gl.s);if(G.inside(F,c.x,c.y))return seg(c,P.gl.l)}
   /* 場所を決めていない時：パーツの真ん中。横の位置は、その高さでのパーツの幅の真ん中に合わせる */
-  const F=G.flat(P.pts);b=b||G.bbox(F);const N=perp(D),mid={x:b.cx,y:b.cy},w=Math.abs(N.x)*b.w+Math.abs(N.y)*b.h,L0=Math.min((Math.abs(D.x)*b.w+Math.abs(D.y)*b.h)*.45,30);
+  b=b||G.bbox(F);const N=perp(D),mid={x:b.cx,y:b.cy},w=Math.abs(N.x)*b.w+Math.abs(N.y)*b.h,L0=Math.min((Math.abs(D.x)*b.w+Math.abs(D.y)*b.h)*.45,30);
   const X=[];for(let i=0;i<F.length;i++){const p=sub(F[i],mid),q=sub(F[(i+1)%F.length],mid),a=dot(p,D),c=dot(q,D);if((a>0)!==(c>0))X.push(dot(p,N)+(dot(q,N)-dot(p,N))*a/(a-c))}X.sort((a,c)=>a-c);
   let o=0,bw=0;for(let i=0;i+1<X.length;i+=2)if(X[i+1]-X[i]>bw+1e-6){bw=X[i+1]-X[i];o=(X[i]+X[i+1])/2}
   /* 前中心・折り山など、同じ向きの線がちょうど真ん中にある時は、重なって見えなくならないよう少しだけ横へ */
@@ -169,8 +174,65 @@ function through(P,p,ax){const F=G.flat(P.pts),h=ax==='h',c=h?p.y:p.x,v=h?p.x:p.
 const snapQ=(q,e)=>{const s=I().snapPt?I().snapPt(q,e||{}):q;return{x:s.x,y:s.y}};
 const ortho=(a,b,e)=>{if(!e||!e.shiftKey)return b;const dx=b.x-a.x,dy=b.y-a.y,l=hyp(dx,dy),t=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);return{x:a.x+l*Math.cos(t),y:a.y+l*Math.sin(t)}};
 function newLine(P,k,a,b){const K=LINES[k],L={id:G.uid('l'),kind:'mark',mk:k,a:r3(a),b:r3(b)};if(K.no3d)L.no3d=true;if(k==='fold')L.fold=Math.max(0,Math.min(180,+(opt().mkFold??180)));if(k==='div')L.n=Math.max(2,Math.min(20,Math.round(opt().mkDiv||2)));(P.lines||(P.lines=[])).push(L);return L}
-function setGrain(P,a,b){const k=grainK(),v=k==='gyaku'?sub(a,b):sub(b,a);let g=Math.atan2(v.x,v.y)/RAD;if(k==='line'){if(g>90.001)g-=180;if(g<=-89.999)g+=180}/* だいたい縦・横・45° なら、ぴったりにそろえる */{const n=Math.round(g/45)*45;if(Math.abs(g-n)<3)g=n}P.grain=+g.toFixed(1);if(k==='line')delete P.nap;else P.nap=k;
-  const D0=down(P),m=sub(mix(a,b,.5),cen(P));P.gl={u:+dot(m,D0).toFixed(2),s:+dot(m,perp(D0)).toFixed(2),l:+G.dist(a,b).toFixed(2)}}
+function setGrain(P,a,b){const k=grainK(),v=k==='gyaku'?sub(a,b):sub(b,a);let g=Math.atan2(v.x,v.y)/RAD;if(k==='line'){if(g>90.001)g-=180;if(g<=-89.999)g+=180}/* だいたい縦・横・45° なら、ぴったりにそろえる */{const n=Math.round(g/45)*45;if(Math.abs(g-n)<3)g=n}if(k==='line')delete P.nap;else P.nap=k;G.grainPut(P,g,mix(a,b,.5),G.dist(a,b))}
+
+/* ---------- 地の目の編集（線のドラッグ・右クリック・右のパネル） ---------- */
+/* 矢じりが両側にある線は 180° 回しても同じなので、-90°〜90° にそろえる。毛並みがある時は上下の向きを残す */
+const gnorm=(P,g)=>{g=((g%360)+540)%360-180;if(!P.nap){if(g>90.001)g-=180;if(g<=-89.999)g+=180}return +g.toFixed(1)||0};
+/* 角度・線の真ん中（パーツの座標）・長さで決める */
+G.grainPut=(P,deg,m,l)=>{P.grain=gnorm(P,deg);P.gs=1;const D=gdown(P),v=sub(m,cen(P));P.gl={u:+dot(v,D).toFixed(3),s:+dot(v,perp(D)).toFixed(3),l:+Math.max(1,l).toFixed(2)}};
+/* 角度だけ変える。場所を決めてある線は、線の真ん中を動かさずに回す */
+G.grainTurn=(P,deg)=>{deg=+deg||0;if(!P.gl){P.grain=gnorm(P,deg);P.gs=1;return}const s=G.grainSeg(P);G.grainPut(P,deg,mix(s[0],s[1],.5),G.dist(s[0],s[1]))};
+/* 線の真ん中の位置（パーツの外枠の中心から。右・下が＋）と長さ */
+G.grainPos=P=>{const s=G.grainSeg(P),b=G.bbox(G.flat(P.pts)),m=mix(s[0],s[1],.5),r=v=>+v.toFixed(2)||0;return{x:r(m.x-b.cx),y:r(m.y-b.cy),l:r(G.dist(s[0],s[1]))}};
+/* 位置・長さを数字で決める。線の真ん中がパーツの外になる時は変えずに false */
+G.grainMove=(P,o)=>{const q={...G.grainPos(P),...o},b=G.bbox(G.flat(P.pts)),m={x:b.cx+ +q.x,y:b.cy+ +q.y};if(!(+q.l>0)||!G.inside(G.flat(P.pts),m.x,m.y))return false;G.grainPut(P,G.grainDeg(P),m,+q.l);return true};
+const GOUT='線の真ん中がパーツの外になるので、変えませんでした';
+/* gE：線を編集しているパーツの id（この時だけ線の真ん中をつかんで動かせる）、gD：ドラッグ中、gC：線のクリック待ち */
+let gE=null,gD=null,gC=null;
+const gPiece=()=>{const s=A().sel;if(!s||s.type!=='piece'||(s.multi||[]).length||!['select','direct','ptrans'].includes(A().tool))return null;const P=A().st.pieces.find(x=>x.id===s.p);return P&&!P.hidden&&!P.locked&&G.grainOn(P)?P:null};
+const gWorld=P=>G.grainSeg(P).map(p=>({x:p.x+P.ox,y:p.y+P.oy}));
+/* 線が画面で短すぎる時は、編集を選んだ時だけ端の丸を出す（パーツを動かすじゃまにならないように） */
+const gHandles=(P,s)=>A().opt.grShow!==false&&(gE===P.id||G.dist(s[0],s[1])>36*I().px());
+const segD=(s,q)=>G.proj(s[0],s[1],q.x,q.y).d;
+function gDown(e,q,h){if(e.button!==0||h.pt||h.hd||h.bbh||h.bbr||h.tx||h.il)return false;const P=gPiece();if(!P){gE=null;return false}
+  const u=I().px(),s=gWorld(P),t=e.pointerType==='touch'?16:8,d=s.map(p=>G.dist(p,q)),i=d[0]<d[1]?0:1,near=segD(s,q)<(t*.75)*u;let k=null;
+  if(gHandles(P,s)&&d[i]<t*u&&!e.shiftKey)k='turn';else if(gE===P.id&&near)k='move';
+  if(k){/* 続けてつかんだ時にダブルクリックと数えない */E._ld=null;gE=P.id;gD={P,k,i,q0:q,m:mix(s[0],s[1],.5),o:JSON.stringify([P.grain,P.gs,P.gl]),snap:JSON.stringify(A().st),moved:false};I().render();return true}
+  if(near&&!e.shiftKey&&!e.altKey&&A().opt.grShow!==false)gC={id:P.id,x:e.clientX,y:e.clientY};else gE=null;return false}
+function gMove(e,q){if(!gD)return false;const {P,k,i,q0,m}=gD,u=I().px();if(!gD.moved&&G.dist(q,q0)<3*u)return true;gD.moved=true;
+  if(k==='turn'){const v=i?sub(q,m):sub(m,q),l=hyp(v.x,v.y);if(l<.5)return true;let g=Math.atan2(v.x,v.y)/RAD;if(e.shiftKey)g=Math.round(g/15)*15;else if(!e.altKey){const n=Math.round(g/45)*45;if(Math.abs(g-n)<3)g=n}
+    G.grainPut(P,g,{x:m.x-P.ox,y:m.y-P.oy},l*2);
+    /* -90°〜90° にそろえて線の上下が入れ替わったら、つかんでいる端も入れ替える */const s=gWorld(P);gD.i=G.dist(s[0],q)<G.dist(s[1],q)?0:1}
+  else{let c=add(m,sub(q,q0),1);if(e.shiftKey){if(Math.abs(q.x-q0.x)>Math.abs(q.y-q0.y))c.y=m.y;else c.x=m.x}const F=G.flat(P.pts),b=G.bbox(F);c={x:c.x-P.ox,y:c.y-P.oy};
+    if(!e.altKey&&!e.shiftKey){if(Math.abs(c.x-b.cx)<6*u)c.x=b.cx;if(Math.abs(c.y-b.cy)<6*u)c.y=b.cy}
+    if(G.inside(F,c.x,c.y)){const s=G.grainSeg(P);G.grainPut(P,G.grainDeg(P),c,G.dist(s[0],s[1]))}}
+  I().render();return true}
+const gBack=()=>{const [a,b,c]=JSON.parse(gD.o),P=gD.P;for(const [k,v] of [['grain',a],['gs',b],['gl',c]])if(v==null)delete P[k];else P[k]=v;gD=null;I().render()};
+const gSay=P=>{const g=gnorm(P,G.grainDeg(P)),a=Math.abs(g);return`${g}°${a===0||a===180?'・縦地':a===90?'・横地':a===45||a===135?'・バイアス':''}`};
+function gUp(){if(!gD)return false;const d=gD,app=A();if(!d.moved){gD=null;I().render();return true}gD=null;app.commit(d.snap,true);app.refreshMats&&app.refreshMats();app.panel();const p=G.grainPos(d.P);app.hint(d.k==='turn'?`「${d.P.name}」の地の目：${gSay(d.P)}`:`「${d.P.name}」の地の目の位置：横 ${app.fmtL(p.x,1)}・縦 ${app.fmtL(p.y,1)}`);return true}
+/* 選んだパーツの線を動かさずにクリックしたら、線の編集にする */
+addEventListener('pointerup',e=>{const c=gC;gC=null;if(!c||Math.hypot(e.clientX-c.x,e.clientY-c.y)>4)return;setTimeout(()=>{const P=gPiece();if(P&&P.id===c.id)grainEdit(P)},0)});
+function grainEdit(P){const app=A();if(!['select','direct'].includes(app.tool))app.setTool('select');app.select({type:'piece',p:P.id});gE=P.id;I().render();app.hint('地の目の編集：端の丸をドラッグで向きと長さ（Shiftで15°きざみ）・線をドラッグで移動・Escで終わり')}
+/* 右クリックした所に地の目の線があれば、そのパーツ */
+const grainHit=q=>{if(A().opt.grShow===false)return null;const P=I().pieceAt(q);return P&&!P.locked&&G.grainOn(P)&&segD(gWorld(P),q)<7*I().px()?P:null};
+function gOverlay(c){if(gE&&A().sel.p!==gE)gE=null;const P=gPiece();if(!P||A().opt.grShow===false)return'';const s=gWorld(P),on=gE===P.id;if(!gHandles(P,s))return'';let h='';
+  if(on)h+=`<line class="glE" x1="${f3(s[0].x)}" y1="${f3(s[0].y)}" x2="${f3(s[1].x)}" y2="${f3(s[1].y)}" stroke-width="${c.sw(2)}"/>`;
+  for(const p of s)h+=`<circle class="glH${on?' on':''}" cx="${f3(p.x)}" cy="${f3(p.y)}" r="${c.sw(on?5:4)}" stroke-width="${c.sw(1.4)}"/>`;
+  if(gD&&gD.moved&&gD.k==='turn'){const p=s[gD.i];h+=`<text class="len" x="${f3(p.x+12*c.u)}" y="${f3(p.y-10*c.u)}" font-size="${c.fs(12)}">${gSay(P)}</text>`}
+  return h}
+/* 右クリックの項目。ei：右クリックした辺 */
+const grainMenu=(P,it,ei)=>{const g=gnorm(P,G.grainDeg(P)),on=(k,v,l)=>it(k,(Math.abs(g-v)<.05?'✓ ':'')+l);
+  return it('gnEdit','線をドラッグで編集')+it('gnDlg',`角度・位置を数字で決める…（今 ${g}°）`)+'<hr>'+on('gn0',0,'縦地（0°）')+on('gn90',90,'横地（90°）')+on('gn45',45,'バイアス（45°）')+on('gn-45',-45,'バイアス（-45°）')+(ei!=null?it('gnE','この辺と平行にする'):'')+'<hr>'+it('gnR','90° 回す')+it('gnC','線をパーツの真ん中に戻す')};
+function grainRun(c,P,L,ei){const app=A();if(c==='gnEdit'){grainEdit(P);return}
+  if(c==='gnDlg'){const p=G.grainPos(P),m=L.length>1;app.dialog(`地の目 — ${m?L.length+'枚':P.name}`,[['a','角度 (°)',gnorm(P,G.grainDeg(P))],...(m?[]:[['x','横（右が＋）(cm)',p.x],['y','縦（下が＋）(cm)',p.y],['l','線の長さ (cm)',p.l]])],v=>{app.apply(()=>{for(const Q of L)G.grainTurn(Q,v.a);if(!m&&['x','y','l'].some(k=>+v[k]!==p[k])&&!G.grainMove(P,{x:+v.x,y:+v.y,l:+v.l}))app.hint(GOUT);return true});app.refreshMats&&app.refreshMats()},{any:1});return}
+  app.apply(()=>{for(const Q of L){if(c==='gnC')delete Q.gl,Q.gs=1;else if(c==='gnR')G.grainTurn(Q,G.grainDeg(Q)+90);else if(c==='gnE'){const a=P.pts[ei],b=a&&P.pts[(ei+1)%P.pts.length];if(!b)return false;G.grainTurn(Q,Math.atan2(b.x-a.x,b.y-a.y)/RAD)}else G.grainTurn(Q,+c.slice(2))}return true});
+  app.refreshMats&&app.refreshMats();if(!window.__noToast)app.hint(`地の目：${gSay(P)}${L.length>1?`（${L.length}枚）`:''}`)}
+/* 右のパネル */
+function grainHTML(P,n){if(!G.grainOn(P))return'';const g=gnorm(P,G.grainDeg(P)),p=G.grainPos(P),nr=(k,l,v,st)=>`<div class="row"><label for="f-${k}">${l}</label><input type="number" id="f-${k}" data-k="${k}" step="${st}" value="${v}"></div>`;
+  return`<h3>地の目</h3><div class="btns" style="flex-wrap:wrap">${[[0,'縦地 0°'],[90,'横地 90°'],[45,'バイアス 45°'],[-45,'バイアス -45°']].map(([v,l])=>`<button class="btn sm${Math.abs(g-v)<.05?' on':''}" data-gna="${v}">${l}</button>`).join('')}</div>`
+    +nr('grain','角度 (°)',g,1)+(n>1?'':nr('gl.x','横の位置 (cm)',p.x,.5)+nr('gl.y','縦の位置 (cm)',p.y,.5)+nr('gl.l','線の長さ (cm)',p.l,1))+`<p class="note">位置はパーツの中心から（右・下が＋）。型紙の線の端の丸をドラッグしても回せます。</p>`}
+
 function down2(e,q,h,tool){if(!TOOLS.has(tool))return false;const app=A();
   if(tool==='mke'){const s=PS.draft.findSeg(q,{noLine:true});if(!s||s.P.open||s.P.kind==='line'){app.hint(HINT.mke);return true}const P=s.P,id=P.pts[s.i].id,k=edgeK();let on=true;
     app.apply(()=>{if(k==='wa'){P.foldE=P.foldE||{};if(P.foldE[id]){delete P.foldE[id];on=false}else P.foldE[id]=true;if(!Object.keys(P.foldE).length)delete P.foldE}
@@ -187,12 +249,12 @@ function up(){if(!D)return false;const app=A(),{P,tool,a,b}=D;D=null;const la=lo
   const k=lineK(),K=LINES[k];let p=[la,lb];if(K.pt)p=[{x:la.x-.5,y:la.y},{x:la.x+.5,y:la.y}];else if(!far){p=through(P,la,K.ax);if(!p){app.hint('パーツの内側をクリックかドラッグしてください');I().render();return true}}
   app.apply(()=>{const L=newLine(P,k,p[0],p[1]);app.select({type:'line',p:P.id,l:L.id});return true});
   app.hint(`${K.n}を入れました${k==='open'?'・右のパネルの「前を開く」で、3Dでも開きます':k==='cf'||k==='cb'?'・3Dではこの線を体の中心に合わせます':''}`);return true}
-function key(e){if(e.key==='Escape'&&D){D=null;I().render();return true}return false}
+function key(e){if(e.key==='Escape'&&gD){gBack();return true}if(e.key==='Escape'&&gE){gE=null;I().render();A().hint('地の目の編集を終わりました');return true}if(e.key==='Escape'&&D){D=null;I().render();return true}return false}
 function overlay(c){const t=A().tool;let s='';if(D&&t==='grainT'){const k=grainK(),r=k==='gyaku';for(const L of grainPts(r?D.b:D.a,r?D.a:D.b,k,9*c.u))s+=`<polyline class="prev" points="${L.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke-width="${c.sw(1)}"/>`}
   if(D&&t==='mkl'&&!LINES[lineK()].pt)s+=`<line class="prev" x1="${D.a.x}" y1="${D.a.y}" x2="${D.b.x}" y2="${D.b.y}" stroke-width="${c.sw(1.8)}"/>`;
   if(hov&&t==='mke'&&A().st.pieces.includes(hov.P)&&hov.i<hov.P.pts.length)s+=`<polyline class="dhl" points="${edgePts(hov.P,hov.i).map(p=>(p.x+hov.P.ox)+','+(p.y+hov.P.oy)).join(' ')}" fill="none" stroke-width="${c.sw(3)}"/>`;return s}
 /* 作図ツールの入口に足す（editor2d は PS.draft だけを呼ぶ） */
-{const d=PS.draft,o={...d};d.down=(e,q,h,t)=>down2(e,q,h,t)||o.down(e,q,h,t);d.move=(e,q)=>move(e,q)||o.move(e,q);d.up=(e,q)=>up()||o.up(e,q);d.key=e=>key(e)||o.key(e);d.svg=c=>o.svg(c)+overlay(c);Object.assign(d.HINT,HINT)}
+{const d=PS.draft,o={...d};d.down=(e,q,h,t)=>down2(e,q,h,t)||gDown(e,q,h)||o.down(e,q,h,t);d.move=(e,q)=>gMove(e,q)||move(e,q)||o.move(e,q);d.up=(e,q)=>gUp()||up()||o.up(e,q);d.key=e=>key(e)||o.key(e);d.svg=c=>o.svg(c)+overlay(c)+gOverlay(c);Object.assign(d.HINT,HINT)}
 
 /* ---------- 右のパネル ---------- */
 const btn=(at,v,cur,l)=>`<button class="btn sm${v===cur?' on':''}" data-${at}="${v}">${l}</button>`;
@@ -212,12 +274,12 @@ function selHTML(s){const st=A().st,P=s.p&&st.pieces.find(x=>x.id===s.p);
   if(s.type==='edge'&&P&&!(s.more||[]).length){const a=P.pts[s.i],z=a&&(P.ez||{})[a.id];let h='';if(z&&z.r)h+=`<div class="row"><label>${EDGES[z.k].n}量（%）</label><input type="number" min="1" max="30" data-mkez value="${z.r}"></div>`;if(a&&(P.foldE||{})[a.id])h+=`<div class="btns"><button class="btn primary" data-mkwa>全身に開く（3Dに着せる）</button></div>`;return h}
   return''}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const d=b.dataset,app=A();if(!app||!app.st)return;const save=()=>{window.__ps.store.set('opt',app.opt);app.panel();app.hint();I().render()};
-  if(d.mkl){app.opt.mkLine=d.mkl;save()}else if(d.mkg){app.opt.mkGrain=d.mkg;save()}else if(d.mke){app.opt.mkEdge=d.mke;app.opt.mkEz=EDGES[d.mke].r;save()}else if(d.mktd!=null){app.opt.tuckDir=+d.mktd;save()}
+  if(d.gna!=null){const L=[app.sel.p,...(app.sel.multi||[])].map(id=>app.st.pieces.find(x=>x.id===id)).filter(Q=>Q&&G.grainOn(Q));if(L.length){grainRun('gn'+d.gna,L[0],L);app.panel()}}else if(d.mkl){app.opt.mkLine=d.mkl;save()}else if(d.mkg){app.opt.mkGrain=d.mkg;save()}else if(d.mke){app.opt.mkEdge=d.mke;app.opt.mkEz=EDGES[d.mke].r;save()}else if(d.mktd!=null){app.opt.tuckDir=+d.mktd;save()}
   else if(d.mkfd!=null){const m=app.st.seams.find(x=>x.id===app.sel.s);if(m)app.apply(()=>{m.fd=+d.mkfd;if(m.kind==='pleat')m.rev=false;app.st.tacks=(app.st.tacks||[]).filter(t=>t.tuck!==m.id);return true});app.panel()}
   else if('mkopen' in d||'mkwa' in d){const P=app.st.pieces.find(x=>x.id===app.sel.p);if(!P)return;if('mkwa' in d)app.unfold(P,app.sel.i);else app.cutByLine(P,lineOf(P,app.sel.l),false)}});
 document.addEventListener('change',e=>{const t=e.target,app=A();if(!t.dataset||!app||!app.sel)return;const P=app.st&&app.st.pieces.find(x=>x.id===app.sel.p);if(!P)return;
   if('mklk' in t.dataset){const L=lineOf(P,app.sel.l),K=LINES[t.value];if(L&&K){app.apply(()=>{L.mk=t.value;if(K.no3d)L.no3d=true;else delete L.no3d;if(t.value==='fold')L.fold=L.fold||180;else delete L.fold;if(t.value==='div')L.n=L.n||2;return true});app.panel()}}
   if('mkez' in t.dataset){const a=P.pts[app.sel.i],z=a&&(P.ez||{})[a.id];if(z&&+t.value>0)app.apply(()=>{z.r=Math.max(1,Math.min(30,+t.value));return true})}});
 
-PS.marks={LINES,EDGES,prims,svg,exp,svgOut,dxfOut,toolHTML,selHTML,fdOf,DASH};
+PS.marks={grainHTML,grainMenu,grainRun,grainHit,GOUT,LINES,EDGES,prims,svg,exp,svgOut,dxfOut,toolHTML,selHTML,fdOf,DASH};
 })();

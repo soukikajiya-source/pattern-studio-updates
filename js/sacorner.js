@@ -27,7 +27,7 @@ const rank=S=>{const w=PS.seamfin&&PS.seamfin.where(S.m);return w==='armhole'||w
 const bulge=(P,i)=>{const [a,b]=G.segEnds(P,i),c=G.dist(a,b);return c?G.segLen(P,i)/c-1:0};
 /* 折り上げる辺（裾・袖口）：始末が折る物になっている辺か、縫っていない下向きの辺 */
 const isHem=(P,i,st)=>{const id=P.pts[i].id;if(G.dartOf(P,st.seams,id)&&!(st.seams||[]).some(s=>s.kind==='dart'&&s.a.p===P.id&&s.b.to===id))return false;/* ダーツの足 */if((P.foldE||{})[id]||seamOf(P,i,st)||!(wOf(P,i)>0))return false;const f=(P.finE||{})[id];if(f&&f!=='none')return HEM.has(f);
-  const [a,b]=G.segEnds(P,i),g=G.grainOn&&!G.grainOn(P)?0:(P.grain||0)*Math.PI/180,sg=Math.sign(G.area(G.flat(P.pts)))||1,t=unit({x:b.x-a.x,y:b.y-a.y}),nx=t.y*sg,ny=-t.x*sg;return nx*Math.sin(g)+ny*Math.cos(g)>.8};
+  const [a,b]=G.segEnds(P,i),g=G.grainDeg(P)*Math.PI/180,sg=Math.sign(G.area(G.flat(P.pts)))||1,t=unit({x:b.x-a.x,y:b.y-a.y}),nx=t.y*sg,ny=-t.x*sg;return nx*Math.sin(g)+ny*Math.cos(g)>.8};
 
 /* パーツ P の角を決める。{アンカーid:種類}（''＝平行のまま） */
 function plan(P,st,o){o=o||{};const R={},n=P.pts.length;if(P.open||G.isLine(P)||n<3)return R;const F=G.flat(P.pts),turn=TURN.test(P.name||''),dart=new Set();for(const s of st.seams||[])if(s.kind==='dart'&&s.a.p===P.id)for(const id of [s.a.from,s.a.to,s.b.to])dart.add(id);

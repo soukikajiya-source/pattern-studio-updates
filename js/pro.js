@@ -91,7 +91,7 @@ function yardageDlg(){const s=X.app.sel;PS.marker.openFor(s&&s.type==='piece'?[s
 function shot3D(){const {renderer,scene,camera}=X;try{renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png')}catch(e){return''}}
 function techPack(){const app=X.app,st=app.st,g=G(),ps=pieces();if(!ps.length){toast('パーツがありません');return}
   const img=shot3D(),svg=app.svgString()||'',date=new Date().toLocaleDateString('ja-JP'),FAB=C().FAB;
-  const rows=ps.map(P=>{const b=g.bbox(g.flat(P.pts));return`<tr><td>${esc(P.name)}</td><td>${esc((FAB[P.fabric]||{}).name||'')}</td><td>${b.w.toFixed(1)} × ${b.h.toFixed(1)}</td><td>${(Math.abs(g.area(g.flat(P.pts)))/100).toFixed(1)}</td><td>${P.sa??1}</td><td>${P.grain||0}°</td><td>${esc(P.note||'')}</td></tr>`}).join('');
+  const rows=ps.map(P=>{const b=g.bbox(g.flat(P.pts));return`<tr><td>${esc(P.name)}</td><td>${esc((FAB[P.fabric]||{}).name||'')}</td><td>${b.w.toFixed(1)} × ${b.h.toFixed(1)}</td><td>${(Math.abs(g.area(g.flat(P.pts)))/100).toFixed(1)}</td><td>${P.sa??1}</td><td>${g.grainDeg(P)}°</td><td>${esc(P.note||'')}</td></tr>`}).join('');
   const fabs={};for(const P of ps){const k=P.fabric||'cotton';fabs[k]=fabs[k]||{n:0,color:new Set()};fabs[k].n++;fabs[k].color.add(P.color)}
   const mk=marker(PS.marker.width(110),{gap:app.opt.fabGap??.5})||[],len=k=>{const m=mk.find(q=>q.fab===k);return m&&!m.err?(m.len/100).toFixed(2)+' m（布幅 '+(PS.marker.width(110))+' cm）':'—'};
   const btn={};for(const P of ps)for(const B of P.buttons||[]){const k=`${B.kind||'button'}|${B.d||1.5}|${B.mat||''}|${B.color||''}`;btn[k]=(btn[k]||0)+1}

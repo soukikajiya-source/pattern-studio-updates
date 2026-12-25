@@ -138,7 +138,7 @@ function patch(m){if(m.userData.fab)return m.userData.fab;const v=(...a)=>({valu
 function fabCompile(sh){Object.assign(sh.uniforms,this.userData.fab);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>'+GLSL_P).replace('#include <map_fragment>','#include <map_fragment>'+GLSL_C).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+GLSL_N).replace('#include <output_fragment>',GLSL_O+'#include <output_fragment>')}
 const defGloss=vs=>Math.round(clamp(((vs.sh??.35)-.15)/.85,0,1)*100);
 /* P＝パーツ、f＝生地、bb＝型紙の大きさ(cm)、back＝裏面用（凹凸は弱め） */
-function apply(m,P,f,bb,back){const s=spec(P.fabric),vs=f.vis||{},L=Object.assign(LOOKD(P.fabric,f),P.look||{}),U=patch(m),tl=tile(s.t,s),cm=s.cm*L.scale/100,g=(P.grain||0)*Math.PI/180,img=!!P.texImg;
+function apply(m,P,f,bb,back){const s=spec(P.fabric),vs=f.vis||{},L=Object.assign(LOOKD(P.fabric,f),P.look||{}),U=patch(m),tl=tile(s.t,s),cm=s.cm*L.scale/100,g=PS.G.grainDeg(P)*Math.PI/180,img=!!P.texImg;
   U.fT.value=tl.t;U.fZ.value=fuzzTex();U.fA.value.set(1/cm,1/2.2,Math.cos(g),Math.sin(g));U.fB.value.set(P.nrmImg&&!back?0:(s.bump??1)*L.bump/100*(back?.7:1),L.fuzz/100,L.wash/100,img||(P.print&&P.print!=='plain')?(s.ck||0)*.35:(s.ck||0));
   U.fD.value.set(bb.w,bb.h,img?.35:1,.6);U.fE.value.set(s.net||0,tl.cov,s.ae||1,s.fl&&!img?1:0);U.fC.value.set(s.c2||'#ffffff').convertSRGBToLinear();
   const op=P.op3!=null?P.op3/100:(vs.op??1),tr=op<1||!!s.net;if(tr!==m.transparent){m.transparent=tr;m.needsUpdate=true}m.opacity=op;m.depthWrite=!tr;m.userData.sheer=s.net===2?.4:op;

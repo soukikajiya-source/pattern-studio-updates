@@ -1,7 +1,7 @@
 {
- "version": "0.14.83",
+ "version": "0.14.84",
  "minShell": "0.5.0",
- "notes": "型紙・アバター・用尺・仕様書を設定の右に移し、枠でまとめました",
+ "notes": "地の目線を全部のパーツに出し、ドラッグ・右クリック・数字で向きを変えられるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "98ac744a9b8e151cec874afd6d27e30fa3e807a64d8d77b92493bb675ca3177e"
+   "sha256": "51e01cae09c0b0edfb56cdd38584d86689bcac536f08483d8b9b7354c15abc8f"
   },
   {
    "path": "js/ai.js",
@@ -29,11 +29,11 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "13dfd7e7759eb50094bac26a9b9044a7ce519befb000e97f7f0f77e8a5c263f1"
+   "sha256": "431ea174a31033da2329f9cfd347ac548e2d4d7981f0d07df70c6dbdd967b9ef"
   },
   {
    "path": "js/assist.js",
-   "sha256": "6e83ec5626916598f36e4a4b6a665d59b450f66c7ce5bd441fd8c03ae72458c1"
+   "sha256": "89b63fcd27a04bae14b982bb9a6a6bff38026817c625807b72643e81a1536b68"
   },
   {
    "path": "js/avatarpro.js",
@@ -61,11 +61,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "dceb5ea1badb66204e87c183db4fc4b8d63d5ee20fe14d90f7e5c84c78fe0d3e"
+   "sha256": "9da5a090467fd9c63e5fb663d7ed2200d78ee18f40e9ced557677ecabe47e7ba"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "206c3fcd90d70432d9a76901910ba3b775926b28ac614ec2af098a9f60bb0c89"
+   "sha256": "699b29a26ed73b0eef26e4c15eaa36839a3e48d0901c922ecd3b4ee3f534eb13"
   },
   {
    "path": "js/color.js",
@@ -73,7 +73,7 @@
   },
   {
    "path": "js/cursor.js",
-   "sha256": "878e2c67a4af87f13e4554b80dae257be33cbcf384c54b628b0f984ee52eb54a"
+   "sha256": "4ba939cc39dcf75c934faaf001237d1188a82bb8d1da964e35d1346df2a2433a"
   },
   {
    "path": "js/dlgui.js",
@@ -85,11 +85,11 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "078a89429ac905f0ed81bc8a59a42984ad8cc5a1fde13756a582622c3c6be7cb"
+   "sha256": "f067c4094d63cfbbb0a19a63020910eda897ac452ee9cf827ce11e6a1bb75a38"
   },
   {
    "path": "js/fabric.js",
-   "sha256": "0409db9d8d29b6a851ff3848411911c9dae39721e53f1bf932283fabe0736b73"
+   "sha256": "44422c4f976f72f6b3c520b704c8043afe0e6b78ca40913df54f5beb705fdccb"
   },
   {
    "path": "js/filecollab.js",
@@ -109,15 +109,15 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "11746b1c2a8f7075aa03725bcfaca7940dc45a44c61f47daf4f5477fd101c21e"
+   "sha256": "c58a2c69b4858998db8661c13616c1f8f67c106343737a4a221eac05d70d584f"
   },
   {
    "path": "js/help.js",
-   "sha256": "55db8be2aec352a1ba282ceb64fa770d4126aeaddd44e3ef788a21603d5d63be"
+   "sha256": "7d81f20daa97375c2dd5be42fae8e81366d2e4f1736de2a6ce9418271a374759"
   },
   {
    "path": "js/i18n.js",
-   "sha256": "9643822e49ef75c0739ecdc42e2402c2f126e54588384ebb6e1326710f68b87c"
+   "sha256": "510e24318bc51f6f3c0ea13b133823f33dade671eeb69cf20db90434425f3200"
   },
   {
    "path": "js/imgtrace.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/layers.js",
-   "sha256": "a21320863eb6395cae3f4bd0223eb6bd83f1d930af6ec7d898bb9d3ef4b69c1c"
+   "sha256": "e0e8780997e309e287859e5c1166b26f56c35405abe46b939a2c743a73daac12"
   },
   {
    "path": "js/library.js",
@@ -137,11 +137,11 @@
   },
   {
    "path": "js/marker.js",
-   "sha256": "e7997012aa3ad7a0d44656281fd36fd054d8512dccbc4fd6ced4f44869909452"
+   "sha256": "4e7dcccd11267194760411d79feab17e5d3a183ce3e101fc13fe8e82ff06289a"
   },
   {
    "path": "js/marks.js",
-   "sha256": "f128cb17ff5c2322ad8a70daa92138ff480d1290df8cf5dd76ed6a0bfe659dbb"
+   "sha256": "0493b1726cf3b6830699a99559d81507f052fca47d49551be23cf1c0ad57e428"
   },
   {
    "path": "js/menu.js",
@@ -185,7 +185,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "061e5ea38d4ece0c3e157cfd2ad8d6e4bd75b93bf57b0cf8d2b383ea6df7f1ec"
+   "sha256": "18c2e129017cda56fab48297cadaa4ce479ffab86331fd1c4333706a25ca2056"
   },
   {
    "path": "js/rbhead.js",
@@ -197,7 +197,7 @@
   },
   {
    "path": "js/sacorner.js",
-   "sha256": "492db661b56be92b7553fdf2aa740012d8482a1cef69b82d3b0fba313be3f7f9"
+   "sha256": "b415b1a81e8bb888ee68c92f4ea66b470436c550f6543eefdea0760c632fcda5"
   },
   {
    "path": "js/safety.js",
@@ -209,7 +209,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "3cae464fb2e47942f3e396d09ba3fd3f732cd6c25869052c7e6165dad349c595"
+   "sha256": "7ac928f83a6ad1f3b773f6d4c73858c988bd9c53bc5732394df69ce2aa1a9e83"
   },
   {
    "path": "js/text.js",

@@ -15,7 +15,7 @@ function checks(){const a=A(),st=a.st,g=G(),out=[],tol=a.opt.seamTol??.3;const L
     const f=g.flat(P.pts);if(f.length<3||Math.abs(g.area(f))<.5){out.push({lv:2,k:'形',p:P.id,t:`「${P.name}」の面積がほぼ 0 です`});continue}
     if(selfX(f))out.push({lv:2,k:'形',p:P.id,t:`「${P.name}」の外周がねじれています`});
     try{const s0=g.saPoly0?g.saPoly0(P):null;if(s0&&s0.length>3&&selfX(s0))out.push({lv:1,k:'縫い代',p:P.id,t:`「${P.name}」の縫い代が重なっています`})}catch(e){}
-    const gr=((P.grain||0)%180+180)%180,off=Math.min(...[0,45,90,135,180].map(v=>Math.abs(gr-v)));if(off>1)out.push({lv:1,k:'地の目',p:P.id,t:`「${P.name}」の地の目が ${(P.grain||0).toFixed(0)}° です（0°・45°・90° 以外）`});
+    const gr=(g.grainDeg(P)%180+180)%180,off=Math.min(...[0,45,90,135,180].map(v=>Math.abs(gr-v)));if(off>1)out.push({lv:1,k:'地の目',p:P.id,t:`「${P.name}」の地の目が ${g.grainDeg(P).toFixed(0)}° です（0°・45°・90° 以外）`});
     if(P.sa==null&&!P.saE)out.push({lv:0,k:'縫い代',p:P.id,t:`「${P.name}」に縫い代が付いていません`})}
   /* 2D で重なっているパーツ（裁断の並べ方として） */const B=L.filter(P=>!g.isLine(P)).map(P=>{const f=g.flat(P.pts).map(p=>({x:p.x+P.ox,y:p.y+P.oy})),b=g.bbox(f);return{P,f,b}});
   for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const p=B[i],q=B[j];if(p.b.x0>q.b.x0+q.b.w||q.b.x0>p.b.x0+p.b.w||p.b.y0>q.b.y0+q.b.h||q.b.y0>p.b.y0+p.b.h)continue;let hit=p.f.some(v=>inPoly(v,q.f))||q.f.some(v=>inPoly(v,p.f));if(!hit)for(let s=0;s<p.f.length&&!hit;s++)for(let t=0;t<q.f.length&&!hit;t++)hit=segX(p.f[s],p.f[(s+1)%p.f.length],q.f[t],q.f[(t+1)%q.f.length]);if(hit)out.push({lv:0,k:'重なり',p:p.P.id,q:q.P.id,t:`「${p.P.name}」と「${q.P.name}」が 2D で重なっています`})}

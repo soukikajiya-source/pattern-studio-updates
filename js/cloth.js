@@ -112,7 +112,7 @@ function build(st,F,opt){
     if(pc.simOff)continue;/* 隠したパーツも計算する（見えなくするだけ） */
     const poly=G.flat(pc.pts);if(pc.pts.length<2||poly.length<3||Math.abs(G.area(poly))<4)continue;
     const fab={...(FAB[pc.fabric]||FAB.cotton),...(pc.phys||{})};if(pc.fuse){fab.bend=Math.min(1,fab.bend*3+.05);fab.shear=Math.max(fab.shear,.9);fab.stretch=Math.max(fab.stretch,.95)}if(pc.strong){fab.bend=Math.max(fab.bend*8,.6);fab.shear=1;fab.stretch=1;fab.limit=true}const bb=G.bbox(poly),place=withT3(placer(pc,F),pc,bb),x0=bb.x0-h,y0=bb.y0-h,NX=Math.ceil((bb.w+2*h)/h)+1,NY=Math.ceil((bb.h+2*h)/h)+1;
-    const g=new Int32Array(NX*NY).fill(-1),start=X.length,gr=(pc.grain||0)*Math.PI/180,cg=Math.cos(gr),sg=Math.sin(gr),uv=[];
+    const g=new Int32Array(NX*NY).fill(-1),start=X.length,gr=(G.grainDeg?G.grainDeg(pc):pc.grain||0)*Math.PI/180,cg=Math.cos(gr),sg=Math.sin(gr),uv=[];
     const cuts=(pc.shapes||[]).filter(q=>q.cut).map(q=>{const cx=q.x+q.w/2,cy=q.y+q.h/2;if(q.k==='rect')return(x,y)=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h;if(q.k==='ell')return(x,y)=>((x-cx)/(q.w/2))**2+((y-cy)/(q.h/2))**2<1;
       const n=q.n||6,P=[];for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n;P.push({x:cx+q.w/2*Math.cos(a),y:cy+q.h/2*Math.sin(a)})}return(x,y)=>G.inside(P,x,y)});
     /* 格子の点を決める：内側はそのまま、外側で縁に近い点は縁の上へ。そのあと縁のとなりに残った内側の点も縁へ寄せ、型紙の角には点を置く。
@@ -150,7 +150,7 @@ function build(st,F,opt){
     /* 縦地（たて）と横地（よこ）で伸びにくさを分ける：地の目が横向きなら入れ替え */
     const ph=pc.phys||{},ps=pc.fuse?fab.stretch:ph.stretch;let kX=ph.stretchX??ps??fab.stretchX??fab.stretch,kY=ph.stretchY??ps??fab.stretchY??fab.stretch;if(Math.abs(sg)>.7)[kX,kY]=[kY,kX];const TB=(PS.cloth.TUNE||{}).bend||1;let bX=Math.min(1,(pc.fuse||pc.strong?fab.bend:(ph.bendX??ph.bend??fab.bend))*TB),bY=Math.min(1,(pc.fuse||pc.strong?fab.bend:(ph.bendY??ph.bend??fab.bend))*TB);if(Math.abs(sg)>.7)[bX,bY]=[bY,bX];
     /* バイアス：地の目が斜めの時は、網目のたて・よこが布のバイアス方向になる（よく伸びる）。斜めの糸が、たて糸・よこ糸の硬さになる */
-    const bw=G.grainOn&&!G.grainOn(pc)?0:Math.sin(2*gr)**2,kS=fab.shear+((kX+kY)/2-fab.shear)*bw,kD=Math.min(kX,kY,fab.shear*.6);if(bw>.02){kX+=(kD-kX)*bw;kY+=(kD-kY)*bw}
+    const bw=Math.sin(2*gr)**2,kS=fab.shear+((kX+kY)/2-fab.shear)*bw,kD=Math.min(kX,kY,fab.shear*.6);if(bw>.02){kX+=(kD-kX)*bw;kY+=(kD-kY)*bw}
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=Gi(i,j),b=Gi(i+1,j),c=Gi(i,j+1),d=Gi(i+1,j+1);
       if(a>=0){add(a,b,kX);add(a,c,kY);add(a,d,kS);add(a,Gi(i-1,j+1),kS);add(a,Gi(i+2,j),bX);add(a,Gi(i,j+2),bY);
         if(fab.limit&&bw>.5)for(const q of [3,7]){let o1=1,o2=1;for(let r=1;r<=q;r++){if(Gi(i+r,j+r)<0)o1=0;if(Gi(i-r,j+r)<0)o2=0}if(o1)add(a,Gi(i+q,j+q),-1);if(o2)add(a,Gi(i-q,j+q),-1)}

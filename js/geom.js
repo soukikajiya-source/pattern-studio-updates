@@ -317,7 +317,7 @@ G.linkSync=(src,dst)=>{const mir=!!src.mir!==!!dst.mir,map=dst.lmap||(dst.lmap={
   dst.lines=tmp.lines.map(l=>({...l,id:map[l.id]||(map[l.id]=G.uid('l'))}));
   const b1=G.bbox(G.flat(dst.pts)),dx=b0.cx-b1.cx,dy=b0.cy-b1.cy;if(isFinite(dx)){dst.pts.forEach(p=>{p.x+=dx;p.y+=dy});dst.lines.forEach(l=>{l.a.x+=dx;l.a.y+=dy;l.b.x+=dx;l.b.y+=dy})}
   dst.notches=(src.notches||[]).map(n=>{const q=G.atDist(src,n.a,n.d);if(!q)return null;const r=G.distOf(dst,(mir?-q.x:q.x)+(isFinite(dx)?dx:0),q.y+(isFinite(dy)?dy:0));return r&&{id:map[n.id]||(map[n.id]=G.uid('n')),a:r.a,d:r.d}}).filter(Boolean);
-  for(const k of ['fabric','color','print','sa'])dst[k]=src[k];dst.grain=mir?-(src.grain||0):src.grain||0};
+  for(const k of ['fabric','color','print','sa'])dst[k]=src[k];dst.grain=mir?-(src.grain||0):src.grain||0;/* 地の目の線の場所・長さも相方に合わせる */if(src.gs)dst.gs=1;else delete dst.gs;if(src.gl)dst.gl={...src.gl,s:mir?-src.gl.s:src.gl.s};else delete dst.gl};
 
 /* 辺ごとに幅が違う縫い代の外形（P.saE[アンカーid] = その辺の縫い代 cm） */
 /* 縫い代の線が自分と交差してできる小さな輪（短い辺・逆向きのハンドルで出る）を切り取る */

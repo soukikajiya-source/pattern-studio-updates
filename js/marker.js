@@ -43,7 +43,7 @@ const symmetric=(F,c)=>F.every(p=>{const q={x:2*c-p.x,y:p.y};return F.some((a,i)
 const halfOf=(F,c)=>{const o=[];F.forEach((a,i)=>{const b=F[(i+1)%F.length];if(a.x>=c)o.push(a);if((a.x>=c)!==(b.x>=c))o.push({x:c,y:a.y+(b.y-a.y)*(c-a.x)/(b.x-a.x)})});return o};
 /* 1枚分の形。fold：二つ折りの布で「わ」に当てるとき（半分の形のまま、折り線を左の端に） */
 function shape(P,o={}){
-  const G=g(),sew=G.flat(P.pts).map(p=>({x:p.x,y:p.y})),sa=G.saPoly(P),F=foldLine(P),gr=+P.grain||0;
+  const G=g(),sew=G.flat(P.pts).map(p=>({x:p.x,y:p.y})),sa=G.saPoly(P),F=foldLine(P),gr=G.grainDeg(P);
   let cut=(sa.length>2?sa:sew).map(p=>({x:p.x,y:p.y})),sw=sew,pin=false,opened=false;
   if(F){
     const [fa,fb]=rot(F,gr),upright=Math.abs(fa.x-fb.x)<=Math.max(.1,Math.abs(fa.y-fb.y)*.02);
