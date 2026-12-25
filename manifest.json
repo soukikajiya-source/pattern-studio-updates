@@ -1,5 +1,5 @@
 {
- "version": "0.14.41",
+ "version": "0.14.42",
  "minShell": "0.5.0",
  "notes": "3D の青い配置点が、拡大やマウスを乗せた時に巨大になるのを直しました",
  "files": [
@@ -25,11 +25,11 @@
   },
   {
    "path": "js/ai.js",
-   "sha256": "9d2381397179b4df86677e12171e327fd91ae556b6b718a1df026348663949b5"
+   "sha256": "aa5b57dd3a66d1b4e0eec34d9dd9a38f3aa605f5c0361edb0fe753394cce2f64"
   },
   {
    "path": "js/app.js",
-   "sha256": "b924745ad0b46a758ee20e42a93a694a5aa8dabcfa36216d006f00ff23d301ca"
+   "sha256": "090616feb135783fcbd88e906ffc385775699fb82fe119c329c0bea66353fb99"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "538935ff9577f4d519ab3a52d0147fe68dcd357bf9ebef4d541da5afbb1848dd"
+   "sha256": "32db0cd98ebee28f1d5cc892503226805b025f9e255d2d70b22284f935ea9a0b"
   },
   {
    "path": "js/cloth.js",
@@ -81,11 +81,11 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "0da7eb5736a7d1fc2bd7000afc331bbfba47b66a13a7fc9313c6c7c4b7df4afb"
+   "sha256": "bc48eb97d8d13709d2c614356d081f6deb434377a9ebf30c8722d916b573d598"
   },
   {
    "path": "js/filecollab.js",
-   "sha256": "4e6e6672196050448b66b3cc550499e67a54648fb789e6339257842d244ed801"
+   "sha256": "245fe0a31af88895f9caa7db2789ca157655458e700492c017211be5e443d4b3"
   },
   {
    "path": "js/fit.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/marks.js",
-   "sha256": "d0fade59de4524895009e1fa08c36cae72c52e46aaa3980f18b489a299476278"
+   "sha256": "26305f40036ebb2b4b95c3e85ce2171c34eab032ba5b2c8c660007c8c81127a0"
   },
   {
    "path": "js/menu.js",
@@ -169,7 +169,7 @@
   },
   {
    "path": "js/pro.js",
-   "sha256": "60e21e5d78f6f5e7c26d43cdc5ddb1eb579ead412647c4bc1aa3b2d9d519da2c"
+   "sha256": "1b658180233af2f2be3178ec0033317b5fac9832c69a76d1f100b4f85caa2f31"
   },
   {
    "path": "js/rbhead.js",

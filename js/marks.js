@@ -38,10 +38,18 @@ const cen=P=>{let x=0,y=0;for(const p of P.pts){x+=p.x;y+=p.y}const n=P.pts.leng
    パーツを回しただけで斜めになった物には出さず、3Dの布もバイアスとして扱わない */
 G.grainOn=P=>!!(P.gl||P.gs)||Math.abs(P.grain%90||0)<.5||Math.abs(P.grain%90||0)>89.5;
 G.grainSeg=(P,b)=>{const D=down(P),seg=(c,l)=>[add(c,D,-l/2),add(c,D,l/2)];if(P.gl)return seg(add(add(cen(P),D,P.gl.u),perp(D),P.gl.s),P.gl.l);
-  /* 場所を決めていない時：パーツ名に重ならないよう中心から横（横地なら下）へずらす。線が端に寄りすぎる形なら反対側、それもだめなら名前の下（前中心などの線と重ならないよう、真ん中から少し横） */
-  const F=G.flat(P.pts);b=b||G.bbox(F);const l=Math.min((Math.abs(D.x)*b.w+Math.abs(D.y)*b.h)*.5,30),N=perp(D),sg=N.x+N.y<0?-1:1,o=(Math.abs(N.x)*b.w+Math.abs(N.y)*b.h)*.3,mid={x:b.cx,y:b.cy};
-  for(const k of [sg,-sg]){const S=seg(add(mid,N,o*k),l);if([0,.25,.5,.75,1].every(t=>{const q=mix(S[0],S[1],t);return[-.27,0,.27].every(m=>{const w=add(q,N,o*m);return G.inside(F,w.x,w.y)})}))return S}
-  return Math.abs(D.y)>.7?seg({x:b.cx+b.w*.08,y:b.cy+b.h*.05+l*.4},l*.8):seg({x:b.cx,y:b.cy+b.h*.12},l)};
+  /* 場所を決めていない時：パーツの真ん中。横の位置は、その高さでのパーツの幅の真ん中に合わせる */
+  const F=G.flat(P.pts);b=b||G.bbox(F);const N=perp(D),mid={x:b.cx,y:b.cy},w=Math.abs(N.x)*b.w+Math.abs(N.y)*b.h,L0=Math.min((Math.abs(D.x)*b.w+Math.abs(D.y)*b.h)*.45,30);
+  const X=[];for(let i=0;i<F.length;i++){const p=sub(F[i],mid),q=sub(F[(i+1)%F.length],mid),a=dot(p,D),c=dot(q,D);if((a>0)!==(c>0))X.push(dot(p,N)+(dot(q,N)-dot(p,N))*a/(a-c))}X.sort((a,c)=>a-c);
+  let o=0,bw=0;for(let i=0;i+1<X.length;i+=2)if(X[i+1]-X[i]>bw+1e-6){bw=X[i+1]-X[i];o=(X[i]+X[i+1])/2}
+  /* 前中心・折り山など、同じ向きの線がちょうど真ん中にある時は、重なって見えなくならないよう少しだけ横へ */
+  const st=A()&&A().st,ref=st?st.pieces.filter(Q=>Q.kind==='line'&&Q.host===P.id&&Q.pts.length===2).map(Q=>{const T=p=>({x:p.x+Q.ox-P.ox,y:p.y+Q.oy-P.oy});return{a:T(Q.pts[0]),b:T(Q.pts[1])}}):[];
+  const near=[...(P.lines||[]),...ref].some(L=>{const v=unit(sub(L.b,L.a));return Math.abs(dot(v,D))>.98&&Math.abs(dot(sub(mix(L.a,L.b,.5),mid),N)-o)<w*.03});if(near)o+=(N.x+N.y<0?-1:1)*w*.06;
+  const c=add(mid,N,o);for(const k of [1,.8,.6]){const S=seg(c,L0*k);if([0,.25,.5,.75,1].every(t=>{const q=mix(S[0],S[1],t);return G.inside(F,q.x,q.y)}))return S}
+  return seg(c,L0*.5)};
+/* パーツ名の高さ（文字の下の線の y）。真ん中の地の目線と重ならないよう、線のすぐ下（入らなければ上）に置く。up：1行目の高さ・tot：全体の高さ */
+G.nameY=(P,up,tot,b)=>{b=b||G.bbox(G.flat(P.pts));const y0=b.cy-b.h*.08;if(!G.grainOn(P))return y0;const S=G.grainSeg(P,b),lo=Math.min(S[0].x,S[1].x),hi=Math.max(S[0].x,S[1].x),gap=up*.5,x=b.w*.18;
+  if(hi<b.cx-x||lo>b.cx+x)return y0;const t=Math.min(S[0].y,S[1].y),d=Math.max(S[0].y,S[1].y);return d+gap+tot<=b.y1||t-gap-tot<b.y0?d+gap+up:t-gap-tot+up};
 
 /* 布目線の形（文化式）：細めの実線の両端に、開いた矢じり。なで毛は下だけ・逆毛は上だけ。
    線の列 [軸, 矢じり…] を返し、2D の表示・SVG・PDF・DXF・プロッターが同じ物を使う。min：矢じりの長さの下限（画面で小さくなりすぎない用） */

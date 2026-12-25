@@ -2874,7 +2874,7 @@ function svgString(){const GR=app.st.grading,ps=GR?app.st.pieces.map(P=>G.graded
     for(const N of P.notches||[]){const q=G.atDist(P,N.a,N.d);if(q){const L=Math.max(.7,P.sa||0);s+=`<line x1="${f(q.x+tx)}" y1="${f(q.y+ty)}" x2="${f(q.x+q.nx*L+tx)}" y2="${f(q.y+q.ny*L+ty)}" stroke="#000" stroke-width="0.06"/>`}}
     if(GR&&app.opt.nest){const src=app.st.pieces.find(Q=>Q.id===P.id);GR.sizes.forEach(z=>{if(z===GR.active)return;const Q=G.graded(src,z);if(Q!==src||z===GR.base)s+=`<path d="${E.pathD(Q.pts.map(p=>({...p,x:p.x+tx,y:p.y+ty})),true)}" fill="none" stroke="#888" stroke-width="0.02"/>`})}
     for(const L of P.lines||[])if(!L.mk)s+=`<line x1="${f(L.a.x+tx)}\" y1="${f(L.a.y+ty)}" x2="${f(L.b.x+tx)}" y2="${f(L.b.y+ty)}" stroke="#000" stroke-width="0.03" stroke-dasharray="0.4 0.2"/>`;
-    s+=G.grainMark(P,{b}).map(L=>`<polyline points="${L.map(T).join(' ')}" fill="none" stroke="#000" stroke-width="0.03" stroke-linejoin="round"/>`).join('')+`<text x="${f(b.cx+tx)}" y="${f(b.cy+ty-b.h*.08)}" font-size="2" text-anchor="middle" font-family="sans-serif">${esc(P.name)}</text>`}
+    s+=G.grainMark(P,{b}).map(L=>`<polyline points="${L.map(T).join(' ')}" fill="none" stroke="#000" stroke-width="0.03" stroke-linejoin="round"/>`).join('')+`<text x="${f(b.cx+tx)}" y="${f(G.nameY(P,1.6,2,b)+ty)}" font-size="2" text-anchor="middle" font-family="sans-serif">${esc(P.name)}</text>`}
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}cm" height="${f(H)}cm" viewBox="0 0 ${f(W)} ${f(H)}">${s}</svg>`}
 app.svgString=svgString;
 /* 型紙を画像（PNG・JPG）で書き出す：実寸の SVG を 150dpi で描いて保存 */
