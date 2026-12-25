@@ -1,7 +1,7 @@
 {
- "version": "0.14.38",
+ "version": "0.14.39",
  "minShell": "0.5.0",
- "notes": "地の目線を細くしました",
+ "notes": "連結ツールをパターン修正ツールと同じ操作にそろえ、ドラッグでもくっつくように、長さの違う辺でも形がゆがまないようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "18bdffe062d8240945a453baaffb54297f9f2f1c28728defdf7506722b1f7a4c"
+   "sha256": "da57a735aa06b45fee5890d71f6063fcc87a34385fde435e58a29a2a761ddf30"
   },
   {
    "path": "js/assist.js",
@@ -61,7 +61,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "bb8f64476272b6c312d173d28d18af0c0dfcd95f9aadf320eb3cc21b7380f8a2"
+   "sha256": "06f989d8dd9ee730756e330485ca28caf9c1e0011b762a34edcdc65ee7b41cf7"
   },
   {
    "path": "js/cloth.js",
@@ -73,11 +73,11 @@
   },
   {
    "path": "js/cursor.js",
-   "sha256": "d06d84d6ee0a0e8043bbce16d91b3dfb4285e84622f2f08805a91e0a2caf5166"
+   "sha256": "878e2c67a4af87f13e4554b80dae257be33cbcf384c54b628b0f984ee52eb54a"
   },
   {
    "path": "js/drafting.js",
-   "sha256": "a77d4e1dc7eec3bdaa85530b4f68218dc4095fc401965824031992b3c348948c"
+   "sha256": "9ee5d0ab5bdedb6fe26d9c35d48d6b84de92ab2c46e1dedb1b5f2f97b29e7c90"
   },
   {
    "path": "js/editor2d.js",
