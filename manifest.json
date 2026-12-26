@@ -1,7 +1,7 @@
 {
- "version": "0.14.87",
+ "version": "0.14.88",
  "minShell": "0.5.0",
- "notes": "新しく置くボタンホールの長さに、はじめから 2mm のゆとりを足すようにしました",
+ "notes": "パーツを動かすと、別のパーツの辺・アンカーにぴったりくっついて止まるようにし、くっつく距離を変えられるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "6d75b915c0c8eefdeceeed81f1030670e2874bcaa12ae4bcfc0262b0c7ddbebf"
+   "sha256": "dafbc3999a04315326d79464fe46d0945e5d2ce57f9acf23b8370123a8729e67"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2a8b6debe9953746eceb7a7616f841aa803ce9b9a5f7f572cc19daa7ac19fc24"
+   "sha256": "7038a36c72f7899fc6b35c93fd455a3c138ca4c181e166e25a787c9526d675f4"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "675cf5c773028c45dafd4144bad431596d7c501c6827e50cb1b54ee645df36c2"
+   "sha256": "79e195a1447d3ec67c18f5450977b2381f689ff65d26376e867d4b35c50a4635"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "6f1cbb67991923646ff220e87ccd39b579cdf919480312988d3fd1ad093cd8b6"
+   "sha256": "45285440492a87f6173d553b16595beaa3e7232efc271166320c241c6831e44d"
   },
   {
    "path": "js/fabric.js",
@@ -121,11 +121,15 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "6ee39a2745b8b0fcf00eb8b4ef6eb5afe15663d7cb149f03e69c97ab36e21eda"
+   "sha256": "056f6201309857229de4f65f402c383e7140a6f2f9024fe3c22105836c326377"
   },
   {
    "path": "js/imgtrace.js",
    "sha256": "bc1a261311a3eec0674d38b9f75b4fd912673d463d51cd3d90f06d72752ef029"
+  },
+  {
+   "path": "js/join.js",
+   "sha256": "29b5a6a43059ef0fdbb69b877b48424cc4bd660aea486dd67250a288c51030af"
   },
   {
    "path": "js/keys.js",
