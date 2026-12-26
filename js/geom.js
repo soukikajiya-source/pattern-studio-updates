@@ -87,6 +87,26 @@ G.slash=(pc,P1,P2,amount,mode,side,hinge)=>{
     const out=[...F];if(H!==Eb){const r=rot(Eb);r.id=G.uid('p');out.push(r)}out.push(...M.map(rot));if(H!==Ea){const r=rot(Ea);r.id=G.uid('p');out.push(r)}return out};
   const A=build(1),B=build(-1);pc.pts=Math.abs(G.area(A))>=Math.abs(G.area(B))?A:B;
   return true};
+/* パーツ全体の展開：縦の線 x（パーツの座標）で切り、dir（'right'／'left'）の側を amt cm 平行にずらして、上から下まで同じ幅で開く。
+   カーブはハンドルのまま分ける。線が外周を何回横切っていても全部開く。開いたパス（内部線）にも使える。何も切れなければ false */
+G.spread=(pc,x,amt,dir)=>{const s=dir==='left'?-1:1,EPS=1e-3,op=!!pc.open,EK=['saE','foldE','finE','elastic','stopE','ez'];
+  const T=JSON.parse(JSON.stringify({pts:pc.pts})),from={};/* from[新しい点]＝もとの辺の始まりの点（辺ごとの設定を引き継ぐ） */
+  for(let e=(op?T.pts.length-1:T.pts.length)-1;e>=0;e--){const a=T.pts[e],b=T.pts[(e+1)%T.pts.length],c=G.curve(a,b),X=t=>(c?G.bez(c,t).x:a.x+(b.x-a.x)*t)-x,N=c?64:1,ts=[];
+    const on=t=>{const q=c?G.bez(c,t):{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};return[a,b].some(p=>Math.abs(p.x-x)<=EPS&&G.dist(q,p)<EPS*2)};
+    for(let i=0;i<N;i++){let u=i/N,v=(i+1)/N,fu=X(u);const fv=X(v);if((fu<0)===(fv<0))continue;for(let k=0;k<50;k++){const m=(u+v)/2;if((X(m)<0)===(fu<0))u=m;else v=m}const t=(u+v)/2;if(!on(t))ts.push(t)}
+    let hi=1;for(const t of ts.reverse()){const p=G.splitAt(T,e,t/hi),g={};p.x=x;hi=t;from[p.id]=a.id;for(const z of new Set([...Object.keys(a.g||{}),...Object.keys(b.g||{})])){const A=(a.g||{})[z]||{x:0,y:0},B=(b.g||{})[z]||{x:0,y:0};g[z]={x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t}}if(Object.keys(g).length)p.g=g}}
+  const P0=T.pts,n=P0.length,side=P0.map(p=>Math.abs(p.x-x)<=EPS?0:(p.x-x)*s>0?1:-1);if(!side.includes(1)||!side.includes(-1))return false;
+  const prev=i=>{for(let k=1;k<=n;k++){const j=i-k;if(op&&j<0)return 0;const v=side[(j+n)%n];if(v)return v}return 0},next=i=>{for(let k=1;k<=n;k++){const j=i+k;if(op&&j>=n)return 0;const v=side[j%n];if(v)return v}return 0};
+  const mv=p=>{p.x+=amt*s;return p},out=[];
+  P0.forEach((p,i)=>{if(side[i]){out.push(side[i]>0?mv(p):p);return}
+    const A=prev(i)||next(i),B=next(i)||A,last=side[(i+1)%n]!==0||(op&&i===n-1);if(A===B||!last){out.push(A>0?mv(p):p);return}
+    const q=G.P(p.x,p.y);if(p.ho)q.ho=p.ho;if(p.g)q.g=JSON.parse(JSON.stringify(p.g));delete p.ho;delete p.smooth;from[q.id]=from[p.id]||p.id;out.push(A>0?mv(p):p,B>0?mv(q):q)});
+  /* 合印は布の上の同じ場所に残す */const at=q=>(q.x-x)*s>EPS?{x:q.x+amt*s,y:q.y}:{x:q.x,y:q.y},NT=(pc.notches||[]).map(k=>{const q=G.atDist(pc,k.a,k.d);return[k,q&&at(q)]});
+  pc.pts=out;for(const f of EK)if(pc[f])for(const id in from){const v=pc[f][from[id]];if(v!=null)pc[f][id]=typeof v==='object'?{...v}:v}
+  for(const [k,q] of NT){if(!q)continue;const r=G.atDist(pc,k.a,k.d);if(r&&G.dist(r,q)<.02)continue;const w=G.distOf(pc,q.x,q.y);if(w){k.a=w.a;k.d=+w.d.toFixed(2)}}
+  for(const l of pc.lines||[]){l.a={...l.a,...at(l.a)};l.b={...l.b,...at(l.b)}}
+  for(const k of ['buttons','prints'])for(const o of pc[k]||[])o.x=at(o).x;for(const h of pc.shapes||[])h.x+=at({x:h.x+h.w/2,y:0}).x-(h.x+h.w/2);
+  return true};
 /* 複数スラッシュ展開：n 本の線で等分に切って、合計 total cm 広げる。dir：hem＝縦線・上が支点（裾を広げる）／top＝縦線・下が支点／par＝縦線・平行／hl・hr・hpar＝横線（左支点・右支点・平行） */
 G.multiSlash=(pc,n,total,dir)=>{G.flatten(pc);const F=G.flat(pc.pts),b=G.bbox(F),vert=!['hl','hr','hpar'].includes(dir),mode=/par$/.test(dir)?'parallel':'rotate',hinge=dir==='hem'||dir==='hl'?'a':'b',each=total/n;let ok=0;
   /* 真ん中は動かさず、外側へ向かって開く：中心より右（下）の線は右（下）側を、左（上）の線は左（上）側を動かす。

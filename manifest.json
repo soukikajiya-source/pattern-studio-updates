@@ -1,7 +1,7 @@
 {
- "version": "0.14.95",
+ "version": "0.14.96",
  "minShell": "0.5.0",
- "notes": "製図線ツールに、タック・ダーツ・ひし形ダーツ・切替線などを足し、2D の上のバーから選べるようにしました",
+ "notes": "展開ツールでパーツをクリックして、右か左へ何cm広げるかをダイアログで決められるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "71272171a392c6494bc2249ab7299c80fa1e9bd0fa082fe68c639085c5788044"
+   "sha256": "32fdb8f5152e068aafff0a9239ee1e1c9b8d7f1888c26f23eea7ba36068ee67a"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "daa3c7c8d3e376251cce6d112e62113c9f6d32536f5df290f975b3755019d2b1"
+   "sha256": "b933b32b22a689bebc67a0d6fcd2840a64b13bd566bf9173366751fa404ceaf6"
   },
   {
    "path": "js/cloth.js",
@@ -81,7 +81,7 @@
   },
   {
    "path": "js/dlgui.js",
-   "sha256": "b84b139d82c267b68e36858ef9631b4320fb379805a69a7261509d7ae07a9fdd"
+   "sha256": "cce9deabbf60720e61340a684807cecf0e1deb0d0e84b7116933835b525c8bde"
   },
   {
    "path": "js/drafting.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "ceb9981294f7fb30df7212dc6ce26ea5ee70d7186106fae6369c6a34fc6d09d4"
+   "sha256": "79a4933bb6dfe28fc1296e77129f5c376b74efaaa44868541a2c8295e3fcddce"
   },
   {
    "path": "js/fabric.js",
@@ -113,15 +113,15 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "e21797e107eb8c31672ccf1aeb648b3be85402c888f4777dad3d222e7c775c19"
+   "sha256": "08f073a0e401b49dad0bcb40566557308fbd0c8ef9d36ffa7ca540eef2ddcce6"
   },
   {
    "path": "js/help.js",
-   "sha256": "f0785f01b11a9591696f4f971baa35b3e37247905ed0edad4c9c32cdcbbfe649"
+   "sha256": "56bfaf80a54f8164c48fec6cfd391e189c753be7bc9c5ab124ec9094f659b37f"
   },
   {
    "path": "js/i18n.js",
-   "sha256": "e92b33e14a47da2523059229e33dfb4628ba212fd882d0bf408444bfadd1af72"
+   "sha256": "fc8d2ceb0f695ca5346bebfc6dbe83d57c3fa20fc864a15c85234dc2e4602a2e"
   },
   {
    "path": "js/imgtrace.js",

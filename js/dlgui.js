@@ -34,6 +34,7 @@ app.aiTf=(f,kind)=>{const E=f.elements;
   if(kind==='move'){if(!E.dx||!E.dy)return null;const D=f.querySelector('[data-mv=dist]'),A=f.querySelector('[data-mv=ang]');name(E.dx,'水平方向');name(E.dy,'垂直方向');if(D)name(D,'移動距離');group('位置',[E.dx,E.dy,D,A].filter(Boolean).map(row));return E.dx}
   if(kind==='rotate'){name(E.a,'角度');group('回転',[row(E.a)]);return E.a}
   if(kind==='reflect'){axis(f,'リフレクトの軸',{ico:1,h:90,v:0,toA:x=>{const a=90-x;return a>180?a-360:a},toX:a=>90-a});return f.querySelector('.air input:checked')}
+  if(kind==='spread'){const D=E.dir,grp='_ai'+(++seq),R=row(D),L=radio(grp,'左に展開'),Rt=radio(grp,'右に展開');group('広げる向き',[R]);R.hidden=true;R.before(L.r,Rt.r);(D.value==='left'?L:Rt).i.checked=true;L.i.addEventListener('input',()=>{D.value='left'});Rt.i.addEventListener('input',()=>{D.value='right'});return E.amt}
   if(kind==='shear'){name(E.a,'シアーの角度');axis(f,'方向',{h:0,v:90,toA:x=>x===90?90:-x,toX:a=>-a});return E.a}
   if(kind==='scale'){const X=E.sx,Y=E.sy,grp='_ai'+(++seq),U=radio(grp,'縦横比を固定'),N=radio(grp,'縦横比を変更'),F=field('縦横比を固定',app.numOf(X),'%'),r=row(F);r.classList.add('airr');r.querySelector('label').replaceWith(U.r);
     name(X,'水平方向');name(Y,'垂直方向');const g=group('拡大・縮小',[row(X),row(Y)]);g.querySelector('legend').after(r,N.r);const put=(i,v)=>{i.value=String(v);app.setSfx(i)},uni=()=>{const v=app.numOf(F);if(!isNaN(v)){put(X,v);put(Y,v)}};
