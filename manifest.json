@@ -1,7 +1,7 @@
 {
- "version": "0.14.96",
+ "version": "0.14.97",
  "minShell": "0.5.0",
- "notes": "展開ツールでパーツをクリックして、右か左へ何cm広げるかをダイアログで決められるようにしました",
+ "notes": "3Dモデルの首と体のつながりを、肩からあごの下まで段差のないなめらかな曲線に直しました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "32fdb8f5152e068aafff0a9239ee1e1c9b8d7f1888c26f23eea7ba36068ee67a"
+   "sha256": "047e9fde1dafe9b8c18c05659c0318bb5d29248275b64a9d298c1267b97f538a"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "b933b32b22a689bebc67a0d6fcd2840a64b13bd566bf9173366751fa404ceaf6"
+   "sha256": "cb2f15c2efe2118dadc1ceb4e47664167993f09d4626ca8487e3b7379f4738d1"
   },
   {
    "path": "js/cloth.js",
@@ -181,7 +181,7 @@
   },
   {
    "path": "js/neck.js",
-   "sha256": "1820b738ba03e05fdbfdeb978adf5bb48530ecf3feb5943ab351ad072781d641"
+   "sha256": "3baf3f51b8b58b9f66076c992d981eb6104530a8a0af26b2ea493d202f8cf834"
   },
   {
    "path": "js/plugins.js",

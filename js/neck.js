@@ -1,10 +1,12 @@
 /* 首のつなぎ：体の首の根もとと、スキャン顔のあごの下・うなじの間を、1枚のなめらかな皮ふでつなぐ。
    - 体とスキャンを、首の軸のまわりの角度ごとに縦に切って断面の線を求める
-   - 両方の断面の「位置」と「向き」をそろえた曲線で間を埋めるので、段差・すき間・折れ線ができない
+   - 肩〜首〜あごの下までの断面を1本の線にして、曲がり方がいちばんなだらかになる線（平滑化スプライン）を求めるので、段差・すき間・折れ線ができない
+   - 顔側の首のふち（スキャンの切り口の広がり）も同じ線にそろえて動かす
    - 体側は体の三角形の上の点、顔側は顔の上の点として覚えておき、歩く・ポーズの時は毎回そこから作り直す */
 (()=>{
 window.PS=window.PS||{};
-const NA=128,NT=18,TAU=Math.PI*2;
+/* NV＝つなぎの皮ふの縦の分割（切り口まで）、NH＝顔側へなじませる分、NP＝動かす時に向きをそろえる顔側の行 */
+const NA=128,NV=42,NH=16,NP=5,LAM=150,TAU=Math.PI*2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const angIx=(x,z)=>((Math.atan2(z,x)/TAU+1)%1)*NA;
 const at=(T,f)=>{const i=Math.floor(f),t=f-i;return T[(i%NA+NA)%NA]*(1-t)+T[((i+1)%NA+NA)%NA]*t};
@@ -53,63 +55,99 @@ function plan(P,I,H,HI,M,k,GA){k=clamp(k,.55,1.25);const n=P.length/3,hn=H.lengt
   /* 切り口の高さ（角度ごと）：スキャンのふちより少し上で、肩より上。なめらかな輪にする */
   const mg=.013*k,lo=ringMax(bd,3);let yT=ringMax(Float64Array.from(lo,b=>Math.max(b+mg,ysh+.022*k)),5);yT=smooth(yT,60);for(let a=0;a<NA;a++)yT[a]=Math.max(yT[a],bd[a]+.004*k);yT=smooth(yT,4);
   const yB=new Float64Array(NA);for(let a=0;a<NA;a++){const s=Math.sin(a/NA*TAU);yB[a]=Math.min(yT[a]-.016*k,Math.max(ysh+.004*k-.062*k*(s>0?s*s:s*s*s*s),yT[a]-.11*k))}
+  /* つなぎはじめ yL：体の首の根もと yB からさらに肩・背中・胸の方へ少し下り、なだらかに立ち上がるようにする */
+  const hy=new Float64Array(n);for(let v=0;v<n;v++)hy[v]=P[v*3+1];
+  let yL=new Float64Array(NA);const rL=new Float64Array(NA);
+  for(let a=0;a<NA;a++){const q0=onLevel(Sb[a],hy,yB[a]);let y=yB[a];if(q0)for(let d=.002*k;d<=.036*k;d+=.002*k){const q=onLevel(Sb[a],hy,yB[a]-d);if(!q||q.r>q0.r+.045*k||q.r>.12*k)break;y=yB[a]-d}yL[a]=y}
+  yL=smooth(ringMax(yL,3),30);for(let a=0;a<NA;a++){yL[a]=Math.min(yL[a],yB[a]-.004*k);const q=onLevel(Sb[a],hy,yL[a]);rL[a]=q?q.r:.08*k}
   /* スキャンの点ごとの「切り口からの高さ」。首から上へたどれる皮ふだけ（首の外にたれる髪は切らない） */
   const reach=new Uint8Array(hn),Q=loop.L.slice();Q.forEach(v=>reach[v]=1);for(let i=0;i<Q.length;i++){const v=Q[i];for(const b of adj.get(v)||[]){if(reach[b]||H[b*3+1]<H[v*3+1]-.004*k||H[b*3+1]>M[1]-.02*k)continue;reach[b]=1;Q.push(b)}}
   const hh=new Float32Array(hn);for(let v=0;v<hn;v++)hh[v]=reach[id[v]]?H[v*3+1]-at(yT,angIx(H[v*3]-ax,H[v*3+2]-az)):.2;
   /* 体の点ごとの「つなぎはじめからの高さ」。頭からつながっている所だけ消す（上げた腕は消さない） */
-  const hb=new Float32Array(n),cl=new Float32Array(n);for(let v=0;v<n;v++){const x=P[v*3]-ax,z=P[v*3+2]-az,y=P[v*3+1],r=Math.hypot(x,z);const h=y-at(yB,angIx(x,z));hb[v]=h;cl[v]=r<(y>M[1]-.1*k?.17:.11+.025*(z/(r||1))**2)*Math.max(1,k)?clamp(h,-.05,.05):-.05}
+  const hb=new Float32Array(n),cl=new Float32Array(n);for(let v=0;v<n;v++){const x=P[v*3]-ax,z=P[v*3+2]-az,y=P[v*3+1],r=Math.hypot(x,z);const f=angIx(x,z),h=y-at(yL,f);hb[v]=h;cl[v]=r<(y>M[1]-.1*k?.17:.11+.025*(z/(r||1))**2)*Math.max(1,k)||(y<=M[1]-.1*k&&r<at(rL,f)+.025*k)?clamp(h,-.05,.05):-.05}
   /* 近くの体の点の、色と影のつき方の平均（[色3, 影3]）：顔側とつなぎ側で同じ値を使うので境目で色が変わらない */
   const C=[];for(let v=0;v<n;v++)if(hb[v]>-.05&&hb[v]<.16&&Math.hypot(P[v*3]-ax,P[v*3+2]-az)<.14)C.push(v);
   const near2=(x,y,z,o)=>{o.fill(0);let W=0;for(const v of C){const dx=P[v*3]-x,dy=P[v*3+1]-y,dz=P[v*3+2]-z,w=1/Math.pow(dx*dx+dy*dy+dz*dz+5e-5,3);W+=w;for(let c=0;c<3;c++){o[c]+=(GA.color?GA.color.array[v*3+c]:1)*w;if(GA.aSk)o[3+c]+=GA.aSk.array[v*3+c]*w}}for(let c=0;c<6;c++)o[c]/=W||1;return o};
-  return{P,I,H,HI,M,k,ax,az,yT,yB,hh,hb,cl,Sb,near:near2}}
+  return{P,I,H,HI,M,k,ax,az,yT,yB,yL,hh,hb,cl,Sb,near:near2}}
 /* スキャンの髪の板は、面の向きが入っていない点や裏返しの三角が混ざっていて真っ黒に見える：頭の真ん中から外への向きにそろえ、三角の表裏も合わせる */
 function hairNormals(P,N,I,C){const n=P.length/3;for(let v=0;v<n;v++){const x=P[v*3]-C[0],y=(P[v*3+1]-C[1])*.5,z=P[v*3+2]-C[2],l=Math.hypot(x,y,z)||1;N[v*3]=x/l;N[v*3+1]=y/l;N[v*3+2]=z/l}
   for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],u=[0,1,2].map(d=>P[b*3+d]-P[a*3+d]),w=[0,1,2].map(d=>P[c*3+d]-P[a*3+d]);
     if((u[1]*w[2]-u[2]*w[1])*N[a*3]+(u[2]*w[0]-u[0]*w[2])*N[a*3+1]+(u[0]*w[1]-u[1]*w[0])*N[a*3+2]<0){I[t+1]=c;I[t+2]=b}}}
 
+/* 平滑化スプライン：Σw(x-y)²＋λΣ(2階差分)² を最小にする行列（行ごとの重み w から、元の点の足し合わせ方を求める） */
+function fairing(w,lam){const n=w.length,B=4,A=new Float64Array(n*n);for(let i=0;i<n;i++)A[i*n+i]=w[i];
+  for(let i=1;i<n-1;i++){const d=[1,-2,1];for(let p=0;p<3;p++)for(let q=0;q<3;q++)A[(i-1+p)*n+i-1+q]+=lam*d[p]*d[q]}
+  /* 帯行列のコレスキー分解 */const L=new Float64Array(n*n);for(let i=0;i<n;i++)for(let j=Math.max(0,i-B);j<=i;j++){let v=A[i*n+j];for(let m=Math.max(0,i-B);m<j;m++)v-=L[i*n+m]*L[j*n+m];L[i*n+j]=i===j?Math.sqrt(Math.max(v,1e-12)):v/L[j*n+j]}
+  const S=new Float64Array(n*n),y=new Float64Array(n);for(let c=0;c<n;c++){y.fill(0);y[c]=w[c];for(let i=0;i<n;i++){let v=y[i];for(let m=Math.max(0,i-B);m<i;m++)v-=L[i*n+m]*y[m];y[i]=v/L[i*n+i]}for(let i=n-1;i>=0;i--){let v=y[i];for(let m=i+1;m<=Math.min(n-1,i+B);m++)v-=L[m*n+i]*y[m];y[i]=v/L[i*n+i]}for(let i=0;i<n;i++)S[i*n+c]=y[i]}
+  return S}
+/* 断面の行 R（角度ごとに n 行・x,y,z）を、S でなだらかにしてから、横（角度の向き）にも中ほどだけならす */
+function relax(R,S,n,hw,it){const X=new Float64Array(NA*n*3);for(let a=0;a<NA;a++){const M=S[a];for(let i=0;i<n;i++)for(let m=0;m<n;m++){const g=M[i*n+m];if(g>-1e-9&&g<1e-9)continue;for(let c=0;c<3;c++)X[(a*n+i)*3+c]+=g*R[(a*n+m)*3+c]}}
+  let Y=X,Z=X.slice(),i0=0,i1=n;while(i0<n&&hw[i0]<1e-3)i0++;while(i1>i0&&hw[i1-1]<1e-3)i1--;for(let k=0;k<it;k++){for(let a=0;a<NA;a++){const p=((a+1)%NA)*n,q=((a+NA-1)%NA)*n;for(let i=i0;i<i1;i++){const w=hw[i];for(let c=0;c<3;c++){const o=(a*n+i)*3+c;Z[o]=Y[o]*(1-w)+(Y[(p+i)*3+c]+Y[(q+i)*3+c])/2*w}}}[Y,Z]=[Z,Y]}
+  return Y}
+/* 行の格子の面の向き。並び（角度は＋xから＋zへ、行は下から上へ）で必ず外向きになるので、前かがみで首が軸からずれても裏返らない */
+function gridN(X,n,a,i,o){const p=((a+1)%NA*n+i)*3,q=((a+NA-1)%NA*n+i)*3,u=(a*n+Math.min(n-1,i+1))*3,d=(a*n+Math.max(0,i-1))*3,e0=X[p]-X[q],e1=X[p+1]-X[q+1],e2=X[p+2]-X[q+2],f0=X[u]-X[d],f1=X[u+1]-X[d+1],f2=X[u+2]-X[d+2];
+  let x=f1*e2-f2*e1,y=f2*e0-f0*e2,z=f0*e1-f1*e0;const l=Math.hypot(x,y,z)||1;o[0]=x/l;o[1]=y/l;o[2]=z/l;return o}
+
 /* つなぎの皮ふ（体と同じ肌の材質） */
-function make(W,body,head,mat){const {P,H,HI,ax,az,yT,yB,hh,hb,Sb,k}=W,near=v=>hh[v]<.05&&hh[v]>-.05,Sh=slice(H,HI,ax,az,(a,b,c)=>near(a)&&near(b)&&near(c));
-  const B=L=>fill(Sb.map(s=>onLevel(s,hb,L))),T=L=>fill(Sh.map(s=>onLevel(s,hh,L))),e=.0035*k,g=.009*k;
-  const b0=B(0),b1=B(-e),b2=B(-g),t0=T(0),t1=T(e),t2=T(g);
-  /* 行：下の重なり・下のふち・間・上のふち・上の重なり */
-  const NR=NT+3,nv=NA*2*NR,at0=(n)=>new Float32Array(nv*n),col=at0(3).fill(1),uv=at0(2),sk=at0(3),rp=at0(3),cl=at0(1).fill(-1),pt=at0(1),idx=[];
-  const GA=body.geometry.attributes,row=(a,j)=>j===0?b1[a]:j===1?b0[a]:j<=NT?null:0;
+function make(W,body,head,mat){const {P,HI,ax,az,yT,yB,yL,hh,hb,Sb,k}=W,HG=head.children[0].geometry.attributes,H=HG.position.array,HN=HG.normal.array,GA=body.geometry.attributes;
+  const near=v=>hh[v]<.09&&hh[v]>-.05,Sh=slice(H,HI,ax,az,(a,b,c)=>near(a)&&near(b)&&near(c)),e=.0035*k,st=.002*k;
+  const T=L=>fill(Sh.map(s=>onLevel(s,hh,L))),b0=fill(Sb.map(s=>onLevel(s,hb,0))),b1=fill(Sb.map(s=>onLevel(s,hb,-e))),t0=T(0),t1=T(e);
+  const pt3=(p,A)=>[pick(p,A,0),pick(p,A,1),pick(p,A,2)],dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);
+  /* 角度ごとに、体の断面（yL〜yB）→ 切り口 → 顔の断面 を1本の線にし、同じ間隔の行に割り直す。行は「体の点・切り口の点・顔の点」の足し合わせで覚える */
+  const NR=NV+1+NH,rows=[],isB=new Float64Array(NA*NR),hl=new Float64Array(NA*NR),R0=new Float64Array(NA*NR*3);
+  for(let a=0;a<NA;a++){const K=[{b:b0[a],p:pt3(b0[a],P)}],m=Math.max(1,Math.round((yB[a]-yL[a])/st));
+    for(let i=1;i<=m;i++){const q=onLevel(Sb[a],hb,(yB[a]-yL[a])*i/m);if(!q)continue;const p=pt3(q,P);if(dist(p,K[K.length-1].p)>.03*k)break;K.push({b:q,p})}
+    const nb=K.length;K.push({t:t0[a],p:pt3(t0[a],H),h:0});const nt=K.length-1;
+    for(let L=st;L<=.075*k;L+=st){const q=onLevel(Sh[a],hh,L);if(!q)continue;const p=pt3(q,H);if(dist(p,K[K.length-1].p)>.03*k)break;K.push({t:q,p,h:L})}
+    const s=[0];for(let i=1;i<K.length;i++)s.push(s[i-1]+dist(K[i].p,K[i-1].p));const ds=s[nt]/NV;let g=0;
+    for(let j=0;j<NR;j++){const x=j===NV?s[nt]:j*ds;while(g<K.length-2&&s[g+1]<x)g++;if(j===NV)g=nt-1;const f=j===NV?1:(x-s[g])/((s[g+1]-s[g])||1),A=K[g],B=K[g+1]/* 顔の断面が短い時は、最後の向きのまま延ばす（f>1） */;
+      rows.push([A,B,f]);isB[a*NR+j]=j<=NV?clamp((s[nb-1]-x)/Math.max(1e-6,s[nb-1]),0,1):0;hl[a*NR+j]=j<=NV?0:(A.h||0)+((B.h||0)-(A.h||0))*f;for(let c=0;c<3;c++)R0[(a*NR+j)*3+c]=A.p[c]+(B.p[c]-A.p[c])*f}}
+  /* 重み：下の端は体にぴったり、上へ行くほどゆるめ、間はほぼ自由。顔側は切り口の近くだけゆるめて、スキャンの首のふちの広がりをならす */
+  const wt=(a,hard)=>{const w=new Float64Array(NR);for(let j=0;j<NR;j++){if(j<NV){const u=isB[a*NR+j];w[j]=j<2?1e5:u>0?.01+120*u**3.5:2e-4}else{const u=(j-NV)/NH;w[j]=hard?1e5:j>=NR-2?1e5:.02+60*u**4}}return w};
+  const hw=Float64Array.from({length:NR},(_,j)=>.5*ss(5,22,j)*(1-ss(NV+2,NR-2,j))),S0=[];for(let a=0;a<NA;a++)S0.push(fairing(wt(a,false),LAM));
+  const X0=relax(R0,S0,NR,hw,24);
+  /* 顔側：ならした線との差だけ、首のふちの近くの点を動かし、面の向きもそろえる */
+  {const o=[0,0,0],D=[0,0,0],G=[0,0,0],n=hh.length;const row=(a,h)=>{let j=NV;while(j<NR-2&&hl[a*NR+j+1]<h)j++;const d=hl[a*NR+j+1]-hl[a*NR+j];return[j,d>1e-6?clamp((h-hl[a*NR+j])/d,0,1):0]};
+    for(let v=0;v<n;v++){const h=hh[v];if(h>.07*k||h<-.04*k)continue;const fa=angIx(H[v*3]-ax,H[v*3+2]-az),a0=Math.floor(fa),ta=fa-a0;D.fill(0);G.fill(0);let far=0,end=0;
+      for(let q=0;q<2;q++){const a=(a0+q)%NA,wa=q?ta:1-ta,[j,f]=row(a,Math.max(0,h));let r=0;for(let c=0;c<3;c++){const i=(a*NR+j)*3+c,x=X0[i]+(X0[i+3]-X0[i])*f,y=R0[i]+(R0[i+3]-R0[i])*f;D[c]+=(x-y)*wa;if(c!==1){r+=(y-(c?az:ax))**2}}
+        for(let i=0;i<2;i++){gridN(X0,NR,a,j+i,o);for(let c=0;c<3;c++)G[c]+=o[c]*wa*(i?f:1-f)}far+=Math.abs(Math.hypot(H[v*3]-ax,H[v*3+2]-az)-Math.sqrt(r))*wa;end+=(j+f-NV)/NH*wa}
+      /* 面に直角な向きだけ動かし、外へはふくらませない（えり足の髪から皮ふが出ないように） */{const l=Math.hypot(...G)||1,d=Math.min(0,(D[0]*G[0]+D[1]*G[1]+D[2]*G[2])/l);for(let c=0;c<3;c++)D[c]=G[c]/l*d}
+      /* 首の表面から外へ離れた点（あごの先など）は動かさない */const w=h<=0?1:(1-ss(.006*k,.02*k,far))*(1-ss(.8,1,end)),wn=h<=0?1:w*(1-ss(.1,.8,end));for(let c=0;c<3;c++)H[v*3+c]+=D[c]*w;
+      const m=[0,1,2].map(c=>HN[v*3+c]*(1-wn)+G[c]*wn),l=Math.hypot(...m)||1;for(let c=0;c<3;c++)HN[v*3+c]=m[c]/l}}
+  const S=[];{const n=NV+1+NP;for(let a=0;a<NA;a++)S.push(Float64Array.from(fairing(wt(a,true).slice(0,n),LAM)))}
+  /* 頂点の並び：下の重なり・つなぎの行・上の重なり */
+  const NQ=NV+3,nv=NA*2*NQ,at0=n=>new Float32Array(nv*n),col=at0(3).fill(1),uv=at0(2),sk=at0(3),rp=at0(3),cl=at0(1).fill(-1),pt=at0(1),idx=[];
   /* 体の首の同じ高さの所から、色・影のつき方・肌の絵の位置をもらう */
-  const src=[];for(let a=0;a<NA;a++){let last=b0[a];for(let j=0;j<NR;j++){const u=clamp((j-1)/NT,0,1),D=yT[a]-yB[a];const p=j===0?b1[a]:j===1?b0[a]:onLevel(Sb[a],hb,u*D)||last;src.push(last=p)}}
+  const src=[],uu=new Float64Array(NA*NQ);for(let a=0;a<NA;a++){let last=b0[a];for(let j=0;j<NQ;j++){const i=clamp(j-1,0,NV),y=R0[(a*NR+i)*3+1];uu[a*NQ+j]=i===NV?1:clamp((y-yB[a])/(yT[a]-yB[a]),0,1);const p=j===0?b1[a]:j===1?b0[a]:onLevel(Sb[a],hb,y-yL[a])||last;src.push(last=p)}}
   const topA=t0.map(p=>W.near(pick(p,H,0),pick(p,H,1),pick(p,H,2),[0,0,0,0,0,0]));
   const U=GA.uv,get2=(p,A,c)=>A[p.i[0]*2+c]*p.w[0]+A[p.i[1]*2+c]*p.w[1]+A[p.i[2]*2+c]*p.w[2]+A[p.i[3]*2+c]*p.w[3];
-  for(let a=0;a<NA;a++)for(let q=0;q<2;q++)for(let j=0;j<NR;j++){const v=(a*2+q)*NR+j,p=src[((a+q)%NA)*NR+j];
+  for(let a=0;a<NA;a++)for(let q=0;q<2;q++)for(let j=0;j<NQ;j++){const v=(a*2+q)*NQ+j,aa=(a+q)%NA,p=src[aa*NQ+j],u=uu[aa*NQ+j];
       for(let c=0;c<3;c++){if(GA.color)col[v*3+c]=pick(p,GA.color.array,c);if(GA.aSk)sk[v*3+c]=pick(p,GA.aSk.array,c);if(GA.aRP)rp[v*3+c]=pick(p,GA.aRP.array,c)}
-      {const w=ss(.35,1,clamp((j-1)/NT,0,1)),T6=topA[(a+q)%NA];for(let c=0;c<3;c++){col[v*3+c]+=(T6[c]-col[v*3+c])*w;sk[v*3+c]+=(T6[3+c]-sk[v*3+c])*w}}
-      if(U){let x=get2(p,U.array,0),y=get2(p,U.array,1);if(q||j){const o=q?v-NR:v-1;if(Math.hypot(x-uv[o*2],y-uv[o*2+1])>.05){x=uv[o*2];y=uv[o*2+1]}}uv[v*2]=x;uv[v*2+1]=y}
-      pt[v]=ss(.1,1,clamp((j-1)/NT,0,1))}
-  for(let a=0;a<NA;a++)for(let j=0;j<NR-1;j++){const p=a*2*NR+j,q=p+NR;idx.push(p,p+1,q,q,p+1,q+1)}
+      {const w=ss(.1,1,u),T6=topA[aa];for(let c=0;c<3;c++){col[v*3+c]+=(T6[c]-col[v*3+c])*w;sk[v*3+c]+=(T6[3+c]-sk[v*3+c])*w}}
+      if(U){let x=get2(p,U.array,0),y=get2(p,U.array,1);if(q||j){const o=q?v-NQ:v-1;if(Math.hypot(x-uv[o*2],y-uv[o*2+1])>.05){x=uv[o*2];y=uv[o*2+1]}}uv[v*2]=x;uv[v*2+1]=y}
+      pt[v]=ss(.05,1,u)}
+  for(let a=0;a<NA;a++)for(let j=0;j<NQ-1;j++){const p=a*2*NQ+j,q=p+NQ;idx.push(p,p+1,q,q,p+1,q+1)}
   const geo=new THREE.BufferGeometry(),set=(n,A,s)=>geo.setAttribute(n,new THREE.BufferAttribute(A,s));
   set('position',at0(3),3);set('normal',at0(3),3);set('color',col,3);if(U)set('uv',uv,2);set('aSk',sk,3);set('aRP',rp,3);set('aCl',cl,1);set('aPt',pt,1);geo.setIndex(idx);
-  const o=new THREE.Mesh(geo,mat);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.userData.nk={b0,b1,b2,t0,t1,t2,H,ax,az};
+  const o=new THREE.Mesh(geo,mat);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.userData.nk={b0,b1,t0,t1,H,HN,rows,NR,S,hw};
   o.raycast=()=>{};update(o,GA.position.array,GA.normal.array,head);
   /* 肌のむら・毛穴の模様は、体と同じ「動かない座標」で続ける */
-  set('aRest',geo.attributes.position.array.slice(),3);const RA=GA.aRest&&GA.aRest.array;if(RA){const r=geo.attributes.aRest.array;for(let a=0;a<NA;a++){const d=[0,1,2].map(c=>pick(b0[a],RA,c)-pick(b0[a],GA.position.array,c));for(let q=0;q<2;q++)for(let j=0;j<NR;j++){const i=(((a-q+NA)%NA)*2+q)*NR+j,w=1-clamp((j-1)/NT,0,1);for(let c=0;c<3;c++)r[i*3+c]+=d[c]*w}}}
+  set('aRest',geo.attributes.position.array.slice(),3);const RA=GA.aRest&&GA.aRest.array;if(RA){const r=geo.attributes.aRest.array;for(let a=0;a<NA;a++){const d=[0,1,2].map(c=>pick(b0[a],RA,c)-pick(b0[a],GA.position.array,c));for(let q=0;q<2;q++)for(let j=0;j<NQ;j++){const i=(((a-q+NA)%NA)*2+q)*NQ+j,w=1-uu[a*NQ+j];for(let c=0;c<3;c++)r[i*3+c]+=d[c]*w}}}
   return o}
 
 /* 今の体の形 A と頭の位置から、つなぎの皮ふを作り直す */
 const _v=new THREE.Vector3();
-function update(o,A,N,head){const K=o.userData.nk,{b0,b1,b2,t0,t1,t2,H}=K,NR=NT+3,geo=o.geometry,p=geo.attributes.position.array,nr=geo.attributes.normal.array;if(head.matrixAutoUpdate)head.updateMatrix();const HN=head.children[0].geometry.attributes.normal.array;
+function update(o,A,N,head){const {b0,b1,t0,t1,H,HN,rows,NR,S,hw}=o.userData.nk,NQ=NV+3,n=NV+1+NP,geo=o.geometry,p=geo.attributes.position.array,nr=geo.attributes.normal.array;if(head.matrixAutoUpdate)head.updateMatrix();
   const bp=q=>[pick(q,A,0),pick(q,A,1),pick(q,A,2)],tp=q=>{_v.set(pick(q,H,0),pick(q,H,1),pick(q,H,2)).applyMatrix4(head.matrix);return[_v.x,_v.y,_v.z]};
-  const un=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},bn=q=>un([pick(q,N,0),pick(q,N,1),pick(q,N,2)]),tn=q=>{_v.set(pick(q,HN,0),pick(q,HN,1),pick(q,HN,2)).transformDirection(head.matrix);return[_v.x,_v.y,_v.z]};
-  const ring=f=>Array.from({length:NA},(_,a)=>f(a)),blur=(R,n)=>{for(let k=0;k<n;k++)R=R.map((v,a)=>v.map((x,c)=>(R[(a+NA-1)%NA][c]+2*x+R[(a+1)%NA][c])/4));return R};
-  const P0=ring(a=>bp(b0[a])),P1=ring(a=>tp(t0[a])),N0=ring(a=>bn(b0[a])),N1=ring(a=>tn(t0[a]));
-  /* ふちでの皮ふの向き（まわりとならして、低い解像度のカクカクを拾わない）。スキャンの首は下の端が外へ広がるので、上のふちは体へ向かうまっすぐな向きと半々にして、ふくらみを出さない */
-  const d0=blur(ring(a=>{const q=bp(b2[a]);return un(P0[a].map((x,c)=>x-q[c]))}),6),d1=blur(ring(a=>{const q=tp(t2[a]);const u=un(q.map((x,c)=>x-P1[a][c])),w=un(P1[a].map((x,c)=>x-P0[a][c]));return un(u.map((x,c)=>x*.5+w[c]*.5))}),6);
-  const X=[];for(let a=0;a<NA;a++){const L=Math.hypot(P1[a][0]-P0[a][0],P1[a][1]-P0[a][1],P1[a][2]-P0[a][2]),R=[],e=.0005;R.push(bp(b1[a]).map((x,c)=>x-bn(b1[a])[c]*e));
-    for(let j=0;j<=NT;j++){const t=j/NT,t2_=t*t,t3=t2_*t,h0=2*t3-3*t2_+1,h1=t3-2*t2_+t,h2=3*t2_-2*t3,h3=t3-t2_;R.push([0,1,2].map(c=>P0[a][c]*h0+d0[a][c]*L*h1+P1[a][c]*h2+d1[a][c]*L*h3))}
-    R.push(tp(t1[a]).map((x,c)=>x-tn(t1[a])[c]*e));X.push(R)}
-  /* 中ほどだけ横にもならす（ふちは動かさない） */
-  for(let it=0;it<6;it++){const Y=X.map(R=>R.map(v=>v.slice()));for(let a=0;a<NA;a++)for(let j=2;j<=NT;j++){const w=Math.sin(Math.PI*(j-1)/NT)*.5;for(let c=0;c<3;c++)X[a][j][c]=Y[a][j][c]*(1-w)+(Y[(a+1)%NA][j][c]+Y[(a+NA-1)%NA][j][c])/2*w}}
-  for(let a=0;a<NA;a++)for(let j=0;j<NR;j++){const jj=clamp(j,1,NT+1),u=(jj-1)/NT,A1=X[(a+1)%NA][jj],A0=X[(a+NA-1)%NA][jj],U1=X[a][Math.min(NT+1,jj+1)],U0=X[a][Math.max(1,jj-1)],q=[0,1,2].map(c=>A1[c]-A0[c]),w=[0,1,2].map(c=>U1[c]-U0[c]);
-    let m=un([w[1]*q[2]-w[2]*q[1],w[2]*q[0]-w[0]*q[2],w[0]*q[1]-w[1]*q[0]]);if(m[0]*(X[a][jj][0]-K.ax)+m[2]*(X[a][jj][2]-K.az)<0)m=m.map(x=>-x);
-    /* ふちでは体・顔の面の向きにぴったり合わせる（光の当たり方の線が出ない） */const k0=1-ss(0,.45,u),k1=ss(.55,1,u);m=un(m.map((x,c)=>x*(1-k0-k1)+N0[a][c]*k0+N1[a][c]*k1));
-    for(const i of [a*2*NR+j,(((a+NA-1)%NA)*2+1)*NR+j])for(let c=0;c<3;c++){p[i*3+c]=X[a][j][c];nr[i*3+c]=m[c]}}
+  const un=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]},bn=q=>un([pick(q,N,0),pick(q,N,1),pick(q,N,2)]),tn=q=>{_v.set(pick(q,HN,0),pick(q,HN,1),pick(q,HN,2)).transformDirection(head.matrix);return[_v.x,_v.y,_v.z]};
+  const R=new Float64Array(NA*n*3);for(let a=0;a<NA;a++){let kA=null,kP=null;const g=K=>{if(K===kA)return kP;kA=K;return kP=K.b?bp(K.b):tp(K.t)};for(let j=0;j<n;j++){const [E,F,f]=rows[a*NR+j],x=g(E),y=g(F);for(let c=0;c<3;c++)R[(a*n+j)*3+c]=x[c]+(y[c]-x[c])*f}}
+  /* 切り口とその上は顔にぴったり合わせたまま、間だけをならす */
+  const h2=hw.slice(0,n).map((w,j)=>w*(1-ss(NV-12,NV,j))),X=relax(R,S,n,h2,24),m=[0,0,0],e=.0005;
+  /* 面の向きもまわりとならす（肩の付け根に小さなくぼみのような影が出ないように） */let M=new Float64Array(NA*n*3),Z=new Float64Array(M.length);for(let a=0;a<NA;a++)for(let i=0;i<n;i++){gridN(X,n,a,i,m);for(let c=0;c<3;c++)M[(a*n+i)*3+c]=m[c]}
+  for(let it=0;it<6;it++){for(let a=0;a<NA;a++){const l=(a+1)%NA*n,r=(a+NA-1)%NA*n;for(let i=0;i<n;i++)for(let c=0;c<3;c++)Z[(a*n+i)*3+c]=M[(a*n+i)*3+c]*.4+(M[(l+i)*3+c]+M[(r+i)*3+c]+M[(a*n+Math.min(n-1,i+1))*3+c]+M[(a*n+Math.max(0,i-1))*3+c])*.15}[M,Z]=[Z,M]}
+  for(let a=0;a<NA;a++){const Nb=bn(b0[a]),Nt=tn(t0[a]),B1=bp(b1[a]),n1=bn(b1[a]),T1=tp(t1[a]),n2=tn(t1[a]);
+    for(let j=0;j<NQ;j++){const i=clamp(j-1,0,NV);const o3=(a*n+i)*3;m[0]=M[o3];m[1]=M[o3+1];m[2]=M[o3+2];const k0=1-ss(0,9,i),k1=ss(NV-9,NV,i);let q=un([0,1,2].map(c=>m[c]*(1-k0-k1)+Nb[c]*k0+Nt[c]*k1));
+      for(const v of [a*2*NQ+j,(((a+NA-1)%NA)*2+1)*NQ+j])for(let c=0;c<3;c++){p[v*3+c]=j===0?B1[c]-n1[c]*e:j===NQ-1?T1[c]-n2[c]*e:X[(a*n+i)*3+c];nr[v*3+c]=q[c]}}}
   geo.attributes.position.needsUpdate=geo.attributes.normal.needsUpdate=true}
 
 /* 体の影：消した体の頭と首が影だけ落とさないようにする */
