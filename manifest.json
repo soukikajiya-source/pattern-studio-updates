@@ -1,7 +1,7 @@
 {
- "version": "0.14.89",
+ "version": "0.14.90",
  "minShell": "0.5.0",
- "notes": "パーツの右クリックで、となりの辺とのわずかな角度のずれを直して、すき間をなくせるようにしました",
+ "notes": "動かしている物を近づいただけでは吸い寄せず、線やアンカーがぴったり重なった時だけ少し止まるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "dafbc3999a04315326d79464fe46d0945e5d2ce57f9acf23b8370123a8729e67"
+   "sha256": "90a03ec9aa2461931d4e145132c34c4483b8966553ab52853b67b698afb321fb"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "253f42e39acf8242a91bda600a2b45a7783c71051230bf67f8404cd8ec98b546"
+   "sha256": "be7af7f90f5cbd1b6bac80007c67c7787dfd375ee81654f4f663143db57bb956"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "0d8460955d0deac198cea1ccb9ce20a898f13a781480a08c6cea7589570d33ca"
+   "sha256": "6f0719394436ec09bd25d9782f8f7ac8957c4a251030559e2b36afd658322024"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "45285440492a87f6173d553b16595beaa3e7232efc271166320c241c6831e44d"
+   "sha256": "3fad80ae44e444fa3b5e2acb030a59f154a13ba63ccc28eb65d9b2d88ed22c56"
   },
   {
    "path": "js/fabric.js",
@@ -121,7 +121,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "056f6201309857229de4f65f402c383e7140a6f2f9024fe3c22105836c326377"
+   "sha256": "e9fa71e9717c345fb07855603210281bf739597455a6aa53c24c90bcf8e58240"
   },
   {
    "path": "js/imgtrace.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/join.js",
-   "sha256": "c3ea405a1c6b7a1a4a5aa072e034cd07ef75bf0a6800bc5f75ba92ebc24397c1"
+   "sha256": "c5c60ac711c239738dbdf9d229db6f591316ea4e3b21056d22cdcc622ec6f58d"
   },
   {
    "path": "js/keys.js",
