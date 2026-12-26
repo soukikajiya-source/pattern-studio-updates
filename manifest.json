@@ -1,7 +1,7 @@
 {
- "version": "0.14.93",
+ "version": "0.14.94",
  "minShell": "0.5.0",
- "notes": "辺の長さの数字の背景の白をなくし、線の真ん中に線の角度に合わせて出るようにしました",
+ "notes": "辺の長さを、アンカーごとか、角から角までの合計かで選んで表示できるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "a5ff9031e53c80e15cd71bbc3a091bad75eb74e21d93c00a059a14da3a51937c"
+   "sha256": "e7617336de8734a4699be5f19776791d439ee234e4262996794b2309b3677075"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "634b8e3a40bc1c6052d5ec2bf0322d0dec3ace0cc837ac03b4188b910c586325"
+   "sha256": "bcdc4e76f86a17db838ada2aa3c1deeea0a9581c46cbedad2d9ec98cb5304a7e"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "e8c58a155adfe2115811e002fecacab53ff8ca389defcef97dadecbeb59e5d12"
+   "sha256": "ceb9981294f7fb30df7212dc6ce26ea5ee70d7186106fae6369c6a34fc6d09d4"
   },
   {
    "path": "js/fabric.js",
@@ -121,7 +121,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "e9fa71e9717c345fb07855603210281bf739597455a6aa53c24c90bcf8e58240"
+   "sha256": "b66994eb6864dca17f510e61a52dabde67c54c4dc9f624f368126154bf7b760c"
   },
   {
    "path": "js/imgtrace.js",
@@ -153,7 +153,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "6d86f151830edcc5bc93779e11c25c1ddc27af701868f2b3f985a8536972f6aa"
+   "sha256": "4860f570d1432573cc1fb4615bdb9a1ddc92c8ee63e719e743c01c10525ad613"
   },
   {
    "path": "js/mhage.js",
