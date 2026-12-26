@@ -57,4 +57,16 @@ function down(q,h,tool,o){const A=app(),pc=id=>A.st.pieces.find(p=>p.id===id);
   if(h.bt){const P=pc(h.bt.dataset.p),B=P&&(P.buttons||[]).find(b=>b.id===h.bt.dataset.b);if(!B)return null;const snap=JSON.stringify(A.st);A.select({type:'btn',p:P.id,b:B.id});if(P.locked){A.hint('このパーツはロックされています');return null}return{k:'btn',P,B,q0:q,o:{x:B.x,y:B.y},snap,dup:false}}
   const P=o.pieceAt(q);if(!P){A.hint('パーツの中をクリック');return null}if(P.locked){A.hint('このパーツはロックされています');return null}
   const loc=p=>({x:p.x-P.ox,y:p.y-P.oy});if(isRow(tool)){A.select({type:'piece',p:P.id});dialog(P,isHole(tool),loc(q))}else put(P,isHole(tool),loc(o.snap()));return null}
-PS.buttons={TOOLS,isTool,isHole,isRow,down,rowOf,make,lenOf}})();
+/* ボタンホール → 同じ直径のボタン（位置はそのまま） */
+function toButton(B){const o=app().opt;B.d=G.holeOf(B).bd;for(const f of ['bd','th','ez','off','fl','rot','color'])delete B[f];B.kind='button';B.shape=o.btnShape||'round';B.holes=+(o.btnHoles||4);if(o.btnMat)B.mat=o.btnMat;return B}
+/* 左右反転・反転コピーで裏返したパーツにボタンホールがあったら、そのままかボタンに変えるかを聞く。
+   反転と変更は ⌘Z 1回でまとめて戻る */
+let askT=0;const askIds=new Set();
+function flipAsk(){const A=app();if(!G.flipped.size)return;const L=[...G.flipped];G.flipped.clear();if(window.__noToast||A.__pvLock)return;L.forEach(id=>askIds.add(id));clearTimeout(askT);askT=setTimeout(flipDlg,0)}
+function flipDlg(){const A=app(),L=A.st.pieces.filter(P=>askIds.has(P.id)&&(P.buttons||[]).some(b=>b.kind==='hole')),ids=L.map(P=>P.id);askIds.clear();if(!L.length)return;
+  const n=L.reduce((t,P)=>t+P.buttons.filter(b=>b.kind==='hole').length,0),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const d=document.createElement('div');d.className='dlg bhflip';d.innerHTML=`<form role="dialog" aria-label="ボタンホールの確認"><h3>反転したパーツのボタンホール</h3><p class="note">${L.length===1?`「${esc(L[0].name)}」`:`${L.length}枚のパーツ`}にボタンホールが ${n}個あります。どうしますか？</p><div class="btns" style="justify-content:flex-end"><button type="button" class="btn" data-keep>ボタンホールのまま</button><button class="btn primary">ボタンに変更する</button></div></form>`;
+  document.body.appendChild(d);const close=()=>d.remove(),f=d.querySelector('form');f.querySelector('.primary').focus();d.querySelector('[data-keep]').onclick=close;
+  d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
+  f.onsubmit=e=>{e.preventDefault();close();const U=window.__ps.undo,k=U.length,last=U[k-1];A.apply(()=>{let m=0;for(const P of A.st.pieces)if(ids.includes(P.id))for(const b of P.buttons||[])if(b.kind==='hole'){toButton(b);m++}return m>0});if(U.length>1&&U[U.length-2]===last)U.pop();window.__ps.toast(`${n}個をボタンに変更しました（⌘Zで反転ごと戻ります）`)}}
+PS.buttons={toButton,flipAsk,TOOLS,isTool,isHole,isRow,down,rowOf,make,lenOf}})();

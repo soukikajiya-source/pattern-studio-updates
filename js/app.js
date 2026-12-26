@@ -115,8 +115,8 @@ const GBASE={gpen:'pen',grect:'rect',gell:'ellipse'};{let _t=app.tool;Object.def
 /* パーツ名に昔自動で付けていた「（反転）」「（切った片方）」などを外す。1つのパーツにつき1回だけ（nmv が印）なので、あとから自分で入れたカッコは消えない */
 const AUTO_NM=/(?:（(?:切った片方|反転|反転コピー|コピー[^（）]*|くり抜き|トレース|対称|回転-?[\d.]+°|オフセット [+-]?[\d.]+|線)）| のコピー)+$/;
 function tidyNames(st){for(const P of(st&&st.pieces)||[]){if(P.nmv)continue;P.nmv=1;if(typeof P.name==='string')P.name=P.name.replace(AUTO_NM,'')||P.name}}
-app.commit=(snap,rebuild)=>{tidyNames(app.st);if(GBASE[app.toolRaw]&&app.sel&&app.sel.type==='piece'&&!app.__mkG){const P=piece(app.sel.p);if(P&&typeof snap==='string'&&!snap.includes('"'+P.id+'"')){setTimeout(()=>{if(app.sel.type!=='piece'||app.sel.p!==P.id)return;app.__mkG=1;const n=undo.length;try{makeGuide()}finally{app.__mkG=0}if(undo.length===n+1)undo.splice(n,1);{const gs=app.st.guides||[],g=gs[gs.length-1];if(g){app.sel={type:'guide',g:g.id};E.render();app.panel()}}},0)}}syncLinks(E.lkCommit?E.lkCommit(snap):null);folSync();folCap();setTimeout(()=>vis3&&vis3(),0);if(app.queueRecent)app.queueRecent();undo.push(snap);while(undo.length>(+app.opt.undoMax||80))undo.shift();redo.length=0;store.set('st',app.st);E.render();app.panel();if(rebuild!==false)scheduleRebuild()};
-app.apply=fn=>{const snap=JSON.stringify(app.st);const ok=fn();if(ok===false)return;app.commit(snap,true)};
+app.commit=(snap,rebuild)=>{tidyNames(app.st);if(GBASE[app.toolRaw]&&app.sel&&app.sel.type==='piece'&&!app.__mkG){const P=piece(app.sel.p);if(P&&typeof snap==='string'&&!snap.includes('"'+P.id+'"')){setTimeout(()=>{if(app.sel.type!=='piece'||app.sel.p!==P.id)return;app.__mkG=1;const n=undo.length;try{makeGuide()}finally{app.__mkG=0}if(undo.length===n+1)undo.splice(n,1);{const gs=app.st.guides||[],g=gs[gs.length-1];if(g){app.sel={type:'guide',g:g.id};E.render();app.panel()}}},0)}}syncLinks(E.lkCommit?E.lkCommit(snap):null);folSync();folCap();setTimeout(()=>vis3&&vis3(),0);if(app.queueRecent)app.queueRecent();undo.push(snap);while(undo.length>(+app.opt.undoMax||80))undo.shift();redo.length=0;store.set('st',app.st);E.render();app.panel();if(rebuild!==false)scheduleRebuild();PS.buttons.flipAsk()};
+let apN=0;app.apply=fn=>{const snap=JSON.stringify(app.st);if(!apN)G.flipped.clear();/* プレビューで裏返した分は忘れる */apN++;let ok;try{ok=fn()}finally{apN--}if(ok===false)return;app.commit(snap,true)};
 function selSeams(){const s=app.sel;if(s.type!=='seam')return[];const ids=new Set([s.s,...(s.more||[])]);return app.st.seams.filter(m=>ids.has(m.id))}
 app.addSeam=(a,b,kind)=>{if(a.p===b.p&&a.from===b.from&&a.to===b.to&&!a.line){app.hint('同じ辺どうしは縫えません');return}
   let dropped=0,mirN=0;app.apply(()=>{const s={id:G.uid('s'),a,b,rev:null};if(kind)s.kind=kind;app.st.seams.push(s);if(!kind)dropped=dropOverlaps(s);mirN=kind?0:addMirror(s);app.select({type:'seam',s:s.id});return true});app.hint((mirN?'左右対称のパーツも縫いました。':'')+(dropped?`縫い合わせました。重なっていた古い縫製 ${dropped} 本を置き換えました（⌘Zで戻す）`:'縫い合わせました（続けて選べます）'))};
@@ -359,8 +359,8 @@ app.knifeLoop=(W,A)=>{const F=G.rdp(W,.3);if(F.length<3)return 0;let n=0;const m
 /* 任意の軸（2点 A→B、ワールド座標）でパーツを反転。copy なら元を残して鏡像を作る */
 app.reflectAxis=(P0,A,B,copy)=>{const dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy);if(!P0||l<1e-6)return null;const u={x:dx/l,y:dy/l},R=v=>{const k=2*(v.x*u.x+v.y*u.y);return{x:k*u.x-v.x,y:k*u.y-v.y}};let out=null;
   app.apply(()=>{let P=P0;if(copy){P=app.clonePiece(P0,0,0);delete P.link;app.st.pieces.push(P)}const cen=Q=>{let x=0,y=0;for(const p of Q.pts){x+=p.x;y+=p.y}return{x:x/Q.pts.length+Q.ox,y:y/Q.pts.length+Q.oy}};
-    const g0=cen(P),g1=(()=>{const r=R({x:g0.x-A.x,y:g0.y-A.y});return{x:A.x+r.x,y:A.y+r.y}})(),b=G.bbox(G.flat(P.pts)),c={x:b.cx,y:b.cy};
-    G.transform(P,(x,y)=>R({x,y}),v=>R(v));for(const L of P.lines||[])for(const k of ['a','b'])if(L[k]){const r=R({x:L[k].x-c.x,y:L[k].y-c.y});L[k]={...L[k],x:+(c.x+r.x).toFixed(3),y:+(c.y+r.y).toFixed(3)}}
+    const g0=cen(P),g1=(()=>{const r=R({x:g0.x-A.x,y:g0.y-A.y});return{x:A.x+r.x,y:A.y+r.y}})();
+    G.transform(P,(x,y)=>R({x,y}),v=>R(v));
     P.pts.reverse();G.revKeys(P);P.pts.forEach(q=>{const t=q.hi;q.hi=q.ho;q.ho=t;if(!q.hi)delete q.hi;if(!q.ho)delete q.ho});if(!copy)for(const m of app.st.seams)for(const x of [m.a,m.b])for(const q of G.parts(x))if(q.p===P.id&&!q.line){const f=q.from;q.from=q.to;q.to=f}
     const g2=cen(P);P.ox=+(P.ox+g1.x-g2.x).toFixed(3);P.oy=+(P.oy+g1.y-g2.y).toFixed(3);P.rf=(P.rf||0)+1;out=P;return true});if(out&&copy)app.select({type:'piece',p:out.id});return out};
 /* 半身 → 全身：わ（折り山）の辺、または選んだ辺で鏡に映して1枚につなげる */
@@ -911,7 +911,7 @@ function onPanel(e,final){
   if(k==='zip.l'){const m=app.st.seams.find(x=>x.id===s.s);if(m)app.apply(()=>{if(+v>0)m.zl=+v;else delete m.zl;return true});return}
   if(k==='zip.open'){const m=app.st.seams.find(x=>x.id===s.s);if(m)app.apply(()=>{m.open=v;return true});return}
   if(k==='btn.wt'){const P2=piece(s.p),B=P2&&(P2.buttons||[]).find(b=>b.id===s.b);if(B)app.apply(()=>{if(+v>0)B.wt=+v;else delete B.wt;return true});return}
-  if(k.startsWith('btn.')){const P2=piece(s.p),B=P2&&(P2.buttons||[]).find(b=>b.id===s.b),kk=k.slice(4);if(B)app.apply(()=>{if(['bd','th','ez','off'].includes(kk)&&B.kind==='hole'){G.holeSet(B,{[kk]:+v||0});return true}if(kk==='fl'){if(v)B.fl=1;else delete B.fl;return true}if(kk==='kind'&&(v==='hole')!==(B.kind==='hole')){if(v==='hole'){const d=B.d||1.5;B.kind=v;B.holes=0;B.rot=B.rot??90;G.holeSet(B,{bd:d,th:app.opt.bhT??.3,ez:app.opt.bhEz??.2})}else{B.d=G.holeOf(B).bd;for(const f of ['bd','th','ez','off','fl','rot'])delete B[f];B.kind=v;if(v==='button')B.holes=4}return true}B[kk]=['kind','shape','mat','color'].includes(kk)?v:kk==='holes'?+v:Math.max(kk==='d'?.3:-999,v);return true});return}
+  if(k.startsWith('btn.')){const P2=piece(s.p),B=P2&&(P2.buttons||[]).find(b=>b.id===s.b),kk=k.slice(4);if(B)app.apply(()=>{if(['bd','th','ez','off'].includes(kk)&&B.kind==='hole'){G.holeSet(B,{[kk]:+v||0});return true}if(kk==='fl'){if(v)B.fl=1;else delete B.fl;return true}if(kk==='kind'&&(v==='hole')!==(B.kind==='hole')){if(v==='hole'){const d=B.d||1.5;B.kind=v;B.holes=0;B.rot=B.rot??90;G.holeSet(B,{bd:d,th:app.opt.bhT??.3,ez:app.opt.bhEz??.2})}else{PS.buttons.toButton(B);B.kind=v}return true}B[kk]=['kind','shape','mat','color'].includes(kk)?v:kk==='holes'?+v:Math.max(kk==='d'?.3:-999,v);return true});return}
   if(k==='st.fasten'){app.apply(()=>{app.st.fasten=v;return true});return}
   if(k==='nt.k'){const P2=piece(s.p),N=P2&&(P2.notches||[]).find(n=>n.id===s.n);if(N)app.apply(()=>{if(v)N.k=v;else delete N.k;app.opt.ntK=v||'';return true});return}
   if(k==='nt.dep'||k==='nt.wid'){const P2=piece(s.p),N=P2&&(P2.notches||[]).find(n=>n.id===s.n);if(N)app.apply(()=>{const f=k.slice(3);if(+v>0)N[f]=+v;else delete N[f];return true});return}
@@ -1063,7 +1063,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if((a==='flipH'||a==='flipV')&&P){try{run(a==='flipH'?'flip':'flipv')}catch(er){toast(String(er))}}
   if(a==='mirror'&&P)app.apply(()=>{G.mirror(P);for(const m of app.st.seams)for(const x of [m.a,m.b])for(const q of G.parts(x))if(q.p===P.id&&!q.line){const f=q.from;q.from=q.to;q.to=f}return true});
   if((a==='dup'||a==='dupm')&&P)app.apply(()=>{const Q=JSON.parse(JSON.stringify(P));Q.id=G.uid('pc');G.reId(Q);(Q.lines||[]).forEach(l=>l.id=G.uid('l'));
-    const b0=G.bbox(G.flat(P.pts));Q.ox=P.ox+b0.w+8;if(a==='dupm'){G.mirror(Q);const b1=G.bbox(G.flat(Q.pts));for(const p of [...Q.pts,...(Q.buttons||[])])p.x+=b0.x0-b1.x0
+    const b0=G.bbox(G.flat(P.pts));Q.ox=P.ox+b0.w+8;if(a==='dupm'){G.mirror(Q);const b1=G.bbox(G.flat(Q.pts));for(const p of [...Q.pts,...(Q.buttons||[]),...(Q.shapes||[]),...(Q.lines||[]).flatMap(l=>[l.a,l.b])])p.x+=b0.x0-b1.x0
       if(Q.slot==='armL')Q.slot='armR';else if(Q.slot==='armR')Q.slot='armL';else Q.shift=-(P.shift||0)}
     app.st.pieces.push(Q);app.select({type:'piece',p:Q.id});return true})});
 
@@ -1292,7 +1292,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(c==='hide'){ap(()=>{P.hidden=true});app.select({type:null});toast('パーツを隠しました（⌘⌥3 か 右クリック→すべて表示 で戻す）')}
     if(c==='flipN'){ap(()=>{P.inside=!P.inside;if(!P.inside)delete P.inside});toast(P.inside?'表裏を反転しました':'表裏を元に戻しました');return}
     if(c==='dup3'){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'d',code:'KeyD',metaKey:true,ctrlKey:true,bubbles:true}));return}
-    if(c==='link'){app.panelAct('link');return}
+    if(c==='link')return;/* 上の panelAct で済み（2回動いて2枚できていた） */
     if(c==='hide3'){ap(()=>{P.hide3=!P.hide3;if(!P.hide3)delete P.hide3});toast(P.hide3?'3Dだけ隠しました（2Dには残ります）':'3Dに表示しました')}
     if(c&&c[0]==='a'&&['aDel','aAdd','aSmooth','aCorner','aCut','aJoin','aSegS','aSegC','aReset'].includes(c)){const L=[{p:app.sel.p,i:app.sel.i},...(app.sel.more||[])].filter(x=>x.p===P.id).map(x=>P.pts[x.i]).filter(Boolean);
     if(c==='aDel'){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',code:'Delete',bubbles:true}));return}

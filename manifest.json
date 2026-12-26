@@ -1,7 +1,7 @@
 {
- "version": "0.14.90",
+ "version": "0.14.91",
  "minShell": "0.5.0",
- "notes": "動かしている物を近づいただけでは吸い寄せず、線やアンカーがぴったり重なった時だけ少し止まるようにしました",
+ "notes": "ボタンホールのあるパーツを左右反転・反転コピーした時に、ボタンホールのままかボタンに変えるかを聞くようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "be7af7f90f5cbd1b6bac80007c67c7787dfd375ee81654f4f663143db57bb956"
+   "sha256": "d6f0ed7866995cc614a09119484d9669d8c9f8a65dcd86081f656364f77fefda"
   },
   {
    "path": "js/assist.js",
@@ -61,11 +61,11 @@
   },
   {
    "path": "js/buttons.js",
-   "sha256": "d6ea6ec1328f0c8eb40b724574c48896c8d18c24764c6aafe8d9330fca34c99d"
+   "sha256": "bfc61c32ab11f3e6450600cab71d264778dc5c7a17379f7d698b8ddd54932cc0"
   },
   {
    "path": "js/changes.js",
-   "sha256": "6f0719394436ec09bd25d9782f8f7ac8957c4a251030559e2b36afd658322024"
+   "sha256": "388a93de8855896223fef77e7a31c9c7c622669edf283c12a10e5d3628bb0bb1"
   },
   {
    "path": "js/cloth.js",
@@ -113,7 +113,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "2011ca9918f96836e02bb5c97707fee1191d9c802fe836426936852eef65c0c1"
+   "sha256": "96865e609d627b5b68794882008fedcdb65cfa3be110632b12982175fbb87cf7"
   },
   {
    "path": "js/help.js",

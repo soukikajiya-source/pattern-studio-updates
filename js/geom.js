@@ -202,7 +202,8 @@ G.mirror=pc=>{pc.pts=pc.pts.map(p=>{const q={id:p.id,x:-p.x,y:p.y};if(p.ho)q.hi=
 G.revHole=b=>{if(b.kind!=='hole')return;const r=((-(+b.rot||0))%180+180)%180;if(!r){if(b.fl)delete b.fl;else b.fl=1}if(r)b.rot=r;else delete b.rot};
 /* 複製した時に点の id を付け直し、辺・角ごとの縫い代の設定もついて行かせる */
 G.reId=pc=>{const M={};for(const p of pc.pts){const k=p.id;M[k]=p.id=G.uid('p')}for(const f of ['saE','saC','foldE','finE'])if(pc[f]){const o={};for(const k in pc[f])o[M[k]||k]=pc[f][k];pc[f]=o}return M};
-G.revKeys=pc=>{const n=pc.pts.length;for(const f of ['saE','foldE','finE'])if(pc[f]){const E={};pc.pts.forEach((p,i)=>{if(pc[f][p.id]!=null)E[pc.pts[(i-1+n)%n].id]=pc[f][p.id]});pc[f]=E}
+G.flipped=new Set();
+G.revKeys=pc=>{const n=pc.pts.length;if(pc.id&&(pc.buttons||[]).some(b=>b.kind==='hole'))G.flipped.add(pc.id);/* 裏返したパーツ。確定した時に、ボタンホールをボタンに変えるか聞く（buttons.js の flipAsk） */for(const f of ['saE','foldE','finE'])if(pc[f]){const E={};pc.pts.forEach((p,i)=>{if(pc[f][p.id]!=null)E[pc.pts[(i-1+n)%n].id]=pc[f][p.id]});pc[f]=E}
   if(pc.saC)for(const k in pc.saC)pc.saC[k]=pc.saC[k].replace(/[12]$/,d=>d==='1'?'2':'1')};
 /* ---------- ベジェ曲線（イラストレーター式：アンカー＋ハンドル） ---------- */
 G.curve=(a,b)=>a.ho||b.hi?[a,{x:a.x+(a.ho?a.ho.x:0),y:a.y+(a.ho?a.ho.y:0)},{x:b.x+(b.hi?b.hi.x:0),y:b.y+(b.hi?b.hi.y:0)},b]:null;
@@ -299,6 +300,7 @@ G.cutSpans=(pc,L)=>{const H=G.pathHits(pc,L),fl=G.flat(pc.pts),out=[];for(let i=
 G.flatten=pc=>{if(!G.hasCurve(pc.pts))return;const f=[];const n=pc.pts.length;for(let e=0;e<n;e++){const sp=G.segPts(pc.pts,e);sp.forEach((q,i)=>f.push(i===0?{id:pc.pts[e].id,x:q.x,y:q.y}:G.P(q.x,q.y)))}pc.pts=f};
 G.transform=(pc,fn,lin)=>{const b=G.bbox(G.flat(pc.pts)),c={x:b.cx,y:b.cy};for(const p of pc.pts){const q=fn(p.x-c.x,p.y-c.y);p.x=q.x+c.x;p.y=q.y+c.y;if(p.hi)p.hi=lin(p.hi);if(p.ho)p.ho=lin(p.ho)}
   for(const l of pc.lines||[])for(const k of ['a','b']){const q=fn(l[k].x-c.x,l[k].y-c.y);l[k]={x:q.x+c.x,y:q.y+c.y}}
+  /* ボタンの位置と、ボタンホールの向き */for(const B of pc.buttons||[]){const q=fn(B.x-c.x,B.y-c.y);B.x=+(q.x+c.x).toFixed(3);B.y=+(q.y+c.y).toFixed(3);if(B.kind==='hole'){const a=(+B.rot||0)*Math.PI/180,v=lin({x:Math.cos(a),y:-Math.sin(a)}),r=(+(Math.atan2(-v.y,v.x)*180/Math.PI).toFixed(1)+360)%360;if(r)B.rot=r;else delete B.rot}}
   /* 内部の図形（長方形・楕円・多角形）：中心を動かす。傾きは持てないので、90°のときは幅と高さを入れ替える */if(pc.shapes&&pc.shapes.length){const u=lin({x:1,y:0}),v=lin({x:0,y:1}),sw=Math.abs(u.x)<.01,ku=Math.hypot(u.x,u.y),kv=Math.hypot(v.x,v.y);pc.shapes=pc.shapes.map(h=>{const q=fn(h.x+h.w/2-c.x,h.y+h.h/2-c.y),w=sw?h.h*kv:h.w*ku,H=sw?h.w*ku:h.h*kv;return{...h,x:q.x+c.x-w/2,y:q.y+c.y-H/2,w,h:H}})}};
 
 /* 外周上の位置：アンカー a から順方向に距離 d (cm) → {x,y,nx,ny}（n は外向き法線） */
