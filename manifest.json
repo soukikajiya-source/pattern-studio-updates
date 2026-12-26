@@ -1,7 +1,7 @@
 {
- "version": "0.14.86",
+ "version": "0.14.87",
  "minShell": "0.5.0",
- "notes": "ボタンホールを線と＋印の形に変えて長さを「直径＋厚み」で自動計算し、縫い代の角を右クリックで直角処理できるようにしました",
+ "notes": "新しく置くボタンホールの長さに、はじめから 2mm のゆとりを足すようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "5d57a07eaaa62e064ab991f522ffb502de65f77687ca1009f32c7bb3fb81bb1a"
+   "sha256": "2a8b6debe9953746eceb7a7616f841aa803ce9b9a5f7f572cc19daa7ac19fc24"
   },
   {
    "path": "js/assist.js",
@@ -61,11 +61,11 @@
   },
   {
    "path": "js/buttons.js",
-   "sha256": "f40a47e2128beb92e6fb102171f049f6e69592a6be17f170339c1d9afd7c0588"
+   "sha256": "d6ea6ec1328f0c8eb40b724574c48896c8d18c24764c6aafe8d9330fca34c99d"
   },
   {
    "path": "js/changes.js",
-   "sha256": "880448f18ba5394a181b4ee3e6078f6eadaff89c235085b169be67b552fbba32"
+   "sha256": "675cf5c773028c45dafd4144bad431596d7c501c6827e50cb1b54ee645df36c2"
   },
   {
    "path": "js/cloth.js",
@@ -117,7 +117,7 @@
   },
   {
    "path": "js/help.js",
-   "sha256": "ca06bd01e334596f68d361c3288b4667c0b4aba88a2e03f0d121c2a88381a782"
+   "sha256": "f0785f01b11a9591696f4f971baa35b3e37247905ed0edad4c9c32cdcbbfe649"
   },
   {
    "path": "js/i18n.js",

@@ -7,11 +7,11 @@ const TOOLS=['button','btnF','bhole','bholeF'],isHole=t=>t==='bhole'||t==='bhole
 const r2=v=>Math.round(v*100)/100,MAX=60;
 /* 今のツール設定で1つ作る */
 function make(hole,x,y,ov){const o=app().opt,B={id:G.uid('b'),x:r2(x),y:r2(y)};
-  if(hole){const {bd=o.bhB||o.btnD||1.5,th=o.bhT??.3,ez=o.bhE||0,...rest}=ov||{};B.kind='hole';B.holes=0;B.rot=+(o.bhRot??90);G.holeSet(Object.assign(B,rest),{bd,th,ez});if(!B.rot)delete B.rot;if(!B.fl)delete B.fl;return B}
+  if(hole){const {bd=o.bhB||o.btnD||1.5,th=o.bhT??.3,ez=o.bhEz??.2,...rest}=ov||{};B.kind='hole';B.holes=0;B.rot=+(o.bhRot??90);G.holeSet(Object.assign(B,rest),{bd,th,ez});if(!B.rot)delete B.rot;if(!B.fl)delete B.fl;return B}
   else{B.d=o.btnD||1.5;B.kind=!o.btnKind||o.btnKind==='hole'?'button':o.btnKind;B.shape=o.btnShape||'round';B.holes=+(o.btnHoles??4);if(o.btnMat)B.mat=o.btnMat}
   return Object.assign(B,ov)}
 /* 横向きの穴：ボタン位置の線は、近い方の端（前端）の側に付ける */
-const flAt=(P,x,y)=>{const w=span(G.flat(P.pts),'y',y);return w&&x-w[0]<w[1]-x?1:0},lenOf=o=>r2((o.bhB||o.btnD||1.5)+(o.bhT??.3)+(o.bhE||0));
+const flAt=(P,x,y)=>{const w=span(G.flat(P.pts),'y',y);return w&&x-w[0]<w[1]-x?1:0},lenOf=o=>r2((o.bhB||o.btnD||1.5)+(o.bhT??.3)+(o.bhEz??.2));
 function put(P,hole,l){const A=app();A.apply(()=>{const B=make(hole,l.x,l.y);if(hole&&!((+B.rot||0)%180)&&flAt(P,B.x,B.y))B.fl=1;(P.buttons||(P.buttons=[])).push(B);A.select({type:'btn',p:P.id,b:B.id});return true})}
 
 /* できあがり線を、縦（x=v）か横（y=v）の線で切った時の両端 */
@@ -35,10 +35,10 @@ function dialog(P0,hole,l){const A=app(),o=A.opt,id=P0.id,nm=hole?'ボタンホ�
   const rot=((+(o.bhRot??90)||0)%180+180)%180,ROT={'90':'縦','0':'横'};if(rot%90)ROT[String(rot)]=`${rot}°（今の設定）`;
   A.dialog(`${nm}を並べる（${P0.name}）`,[['dir','並べる向き',dir0,{v:'縦',h:'横'}],['side','そろえる端',near(dir0),{a:'左端',b:'右端'}],['off','端からの距離 (cm)',num('off',1.5)],
     ['mode','並べ方',['both','s','e'].includes(M.mode)?M.mode:'both',{both:'上と下の距離で均等に',s:'上から同じ間隔で',e:'下から同じ間隔で'}],['s','上から (cm)',num('s',1.5)],['e','下から (cm)',num('e',10)],['n','個数',num('n',6)],['gap','間隔 (cm)',num('gap',8)],
-    ['size',hole?'ボタン直径 (mm)':'直径 (mm)',+((hole?o.bhB||o.btnD||1.5:o.btnD||1.5)*10).toFixed(2)],...(hole?[['th','ボタン厚み (mm)',+((o.bhT??.3)*10).toFixed(2)],['ez','足すゆとり (mm)',+((o.bhE||0)*10).toFixed(2)],['rot','穴の向き',String(rot),ROT]]:[]),...(has?[['old',`今ある${nm}（${has}個）`,'keep',{keep:'残す',del:'消して置き直す'}]]:[])],
+    ['size',hole?'ボタン直径 (mm)':'直径 (mm)',+((hole?o.bhB||o.btnD||1.5:o.btnD||1.5)*10).toFixed(2)],...(hole?[['th','ボタン厚み (mm)',+((o.bhT??.3)*10).toFixed(2)],['ez','足すゆとり (mm)',+((o.bhEz??.2)*10).toFixed(2)],['rot','穴の向き',String(rot),ROT]]:[]),...(has?[['old',`今ある${nm}（${has}個）`,'keep',{keep:'残す',del:'消して置き直す'}]]:[])],
   v=>{const P=A.st.pieces.find(p=>p.id===id);if(!P)return;const R=rowOf(P,v);if(!(v.size>0))R.err='大きさを入力してください';if(R.err){if(!A.__pvLock)A.hint(`並べられませんでした：${R.err}`);return}
     const d=+(v.size/10).toFixed(3);
-    if(!A.__pvLock){store().set('btnRow',{dir:v.dir,mode:v.mode,off:v.off,s:v.s,e:v.e,n:Math.max(1,Math.min(MAX,Math.round(v.n)||1)),gap:v.gap});if(hole){o.bhB=d;o.bhT=r2(Math.max(0,v.th)/10);o.bhE=r2(v.ez/10);o.bhRot=+v.rot}else o.btnD=d;store().set('opt',o)}
+    if(!A.__pvLock){store().set('btnRow',{dir:v.dir,mode:v.mode,off:v.off,s:v.s,e:v.e,n:Math.max(1,Math.min(MAX,Math.round(v.n)||1)),gap:v.gap});if(hole){o.bhB=d;o.bhT=r2(Math.max(0,v.th)/10);o.bhEz=r2(v.ez/10);o.bhRot=+v.rot}else o.btnD=d;store().set('opt',o)}
     A.apply(()=>{if(v.old==='del')P.buttons=(P.buttons||[]).filter(b=>(b.kind==='hole')!==hole);const ov=hole?{bd:d,th:Math.max(0,v.th)/10,ez:v.ez/10,rot:+v.rot}:{d};const L=R.pts.map(p=>make(hole,p.x,p.y,hole&&!(ov.rot%180)?{...ov,fl:flAt(P,p.x,p.y)}:ov));(P.buttons||(P.buttons=[])).push(...L);A.select({type:'btn',p:P.id,b:L[0].id});return true});
     if(!A.__pvLock)A.hint(`${nm}を${R.pts.length}個並べました${R.pts.length>1?`（間隔 ${A.fmtL(R.gap,2)}）`:''}・ドラッグで1つずつ動かせます`)},{any:true});
   /* 並べ方と向きに合わせて、使う欄だけ見せる。下に間隔と残りの長さを出す */
