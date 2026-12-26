@@ -1,7 +1,7 @@
 {
- "version": "0.14.88",
+ "version": "0.14.89",
  "minShell": "0.5.0",
- "notes": "パーツを動かすと、別のパーツの辺・アンカーにぴったりくっついて止まるようにし、くっつく距離を変えられるようにしました",
+ "notes": "パーツの右クリックで、となりの辺とのわずかな角度のずれを直して、すき間をなくせるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "7038a36c72f7899fc6b35c93fd455a3c138ca4c181e166e25a787c9526d675f4"
+   "sha256": "253f42e39acf8242a91bda600a2b45a7783c71051230bf67f8404cd8ec98b546"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "79e195a1447d3ec67c18f5450977b2381f689ff65d26376e867d4b35c50a4635"
+   "sha256": "0d8460955d0deac198cea1ccb9ce20a898f13a781480a08c6cea7589570d33ca"
   },
   {
    "path": "js/cloth.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/join.js",
-   "sha256": "29b5a6a43059ef0fdbb69b877b48424cc4bd660aea486dd67250a288c51030af"
+   "sha256": "c3ea405a1c6b7a1a4a5aa072e034cd07ef75bf0a6800bc5f75ba92ebc24397c1"
   },
   {
    "path": "js/keys.js",

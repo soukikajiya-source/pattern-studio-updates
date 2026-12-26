@@ -46,5 +46,13 @@ const touch=(J,st,dx,dy)=>{const e=2e-3,P=[],L=[],T=st.filter(Q=>!Q.hidden&&!Q.h
     for(const q of s.A){if(P.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<e))continue;for(const g of m.S){const u=q.x-g.x-dx,v=q.y-g.y-dy,t=u*g.ux+v*g.uy;if(t>=0&&t<=g.l&&Math.abs(v*g.ux-u*g.uy)<e){P.push({x:q.x,y:q.y});break}}}
     for(const a of m.S)for(const b of s.S){const cv=a.c||b.c,p=pair(a,b,dx,dy,.02,cv);if(p&&Math[cv?'max':'min'](Math.abs(p.o0),Math.abs(p.o1))<e)L.push({x1:b.x+b.ux*p.t0,y1:b.y+b.uy*p.t0,x2:b.x+b.ux*p.t1,y2:b.y+b.uy*p.t1,gap:Math.max(Math.abs(p.o0),Math.abs(p.o1))})}}
   return{P,L}};
-PS.join={begin,find,touch,DEF:10,tol:o=>Math.max(1,Math.min(60,+o.joinTol||10))};
+/* すき間をなくす：角度がわずかに（2°まで）ちがって、動かすだけではぴったり付かない辺を探す。P を piv のまわりに deg 度回し、(x,y) だけ動かすと、相手の辺にぴったり重なる。
+   ei＝右クリックした辺（あればそれだけ）、max＝すき間の上限（cm） */
+const gap=(P,st,ei,max=.5)=>{const A=shape(P,P.ox,P.oy),find=S=>{let b=null;for(const Q of st){if(Q===P||Q.hidden||Q.host||!Q.pts.length)continue;const T=shape(Q,Q.ox,Q.oy);if(T.x0>A.x1+max||T.x1<A.x0-max||T.y0>A.y1+max||T.y1<A.y0-max)continue;
+    for(const m of S)for(const s of T.S){const p=pair(m,s,0,0,Math.max(.5,Math.min(m.l,s.l)*.2));if(!p)continue;const g=Math.max(Math.abs(p.o0),Math.abs(p.o1));if(g>max||g<1e-4)continue;if(!b||g<b.g)b={g,m,s,p,Q,T}}}return b};
+  const b=(ei!=null&&find(A.S.filter(s=>s.k===P.id+':'+ei)))||find(A.S);if(!b)return null;
+  const{m,s,p}=b,sg=m.ux*s.ux+m.uy*s.uy<0?-1:1,rad=Math.atan2(sg*(m.ux*s.uy-m.uy*s.ux),sg*(m.ux*s.ux+m.uy*s.uy)),piv={x:m.x,y:m.y},o=(m.x-s.x)*p.nx+(m.y-s.y)*p.ny;let x=-o*p.nx,y=-o*p.ny;
+  /* 端のアンカーも 1mm 以内なら、線にそって動かして重ねる */{const t0=(m.x-s.x)*s.ux+(m.y-s.y)*s.uy;let k=null;for(const t of[t0,t0+sg*m.l])for(const e of[0,s.l])if(Math.abs(e-t)<.1&&(k==null||Math.abs(e-t)<Math.abs(k)))k=e-t;if(k!=null){x+=k*s.ux;y+=k*s.uy}}
+  return{deg:rad*180/Math.PI,piv,x,y,g:b.g,Q:b.Q}};
+PS.join={begin,find,touch,gap,DEF:10,tol:o=>Math.max(1,Math.min(60,+o.joinTol||10))};
 })();
