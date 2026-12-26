@@ -1,7 +1,7 @@
 {
- "version": "0.14.92",
+ "version": "0.14.93",
  "minShell": "0.5.0",
- "notes": "ペンや図形など描くツールでも吸い寄せをなくし、アンカーや線に触れた時だけ止まるようにしました",
+ "notes": "辺の長さの数字の背景の白をなくし、線の真ん中に線の角度に合わせて出るようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "90a03ec9aa2461931d4e145132c34c4483b8966553ab52853b67b698afb321fb"
+   "sha256": "aa58d77e7c0b6eefaa6423fbd73aec92e51c37b733abb4638ef161d691a9d72d"
   },
   {
    "path": "js/ai.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "78b8e3d5e9dedcc126563b6ecbe01f7d5f2153c392787033820daae350954b63"
+   "sha256": "634b8e3a40bc1c6052d5ec2bf0322d0dec3ace0cc837ac03b4188b910c586325"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "d66bda5ffe4f653c076993f0e34418cc5ab879dfa11deb7810c05071af15568d"
+   "sha256": "e8c58a155adfe2115811e002fecacab53ff8ca389defcef97dadecbeb59e5d12"
   },
   {
    "path": "js/fabric.js",
