@@ -1,7 +1,7 @@
 {
- "version": "0.14.94",
+ "version": "0.14.95",
  "minShell": "0.5.0",
- "notes": "辺の長さを、アンカーごとか、角から角までの合計かで選んで表示できるようにしました",
+ "notes": "製図線ツールに、タック・ダーツ・ひし形ダーツ・切替線などを足し、2D の上のバーから選べるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "aa58d77e7c0b6eefaa6423fbd73aec92e51c37b733abb4638ef161d691a9d72d"
+   "sha256": "c5d8d7161dba65314193fee75af57cc9e024ff55c54455213fc0e93683143434"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "e7617336de8734a4699be5f19776791d439ee234e4262996794b2309b3677075"
+   "sha256": "71272171a392c6494bc2249ab7299c80fa1e9bd0fa082fe68c639085c5788044"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "bcdc4e76f86a17db838ada2aa3c1deeea0a9581c46cbedad2d9ec98cb5304a7e"
+   "sha256": "daa3c7c8d3e376251cce6d112e62113c9f6d32536f5df290f975b3755019d2b1"
   },
   {
    "path": "js/cloth.js",
@@ -113,7 +113,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "96865e609d627b5b68794882008fedcdb65cfa3be110632b12982175fbb87cf7"
+   "sha256": "e21797e107eb8c31672ccf1aeb648b3be85402c888f4777dad3d222e7c775c19"
   },
   {
    "path": "js/help.js",
@@ -121,7 +121,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "b66994eb6864dca17f510e61a52dabde67c54c4dc9f624f368126154bf7b760c"
+   "sha256": "e92b33e14a47da2523059229e33dfb4628ba212fd882d0bf408444bfadd1af72"
   },
   {
    "path": "js/imgtrace.js",
@@ -149,11 +149,11 @@
   },
   {
    "path": "js/marks.js",
-   "sha256": "fc10626807f96885ed87bbf15974d922fb8750a1e08481344003d588df5f0168"
+   "sha256": "6a452397a1e391c71ec9e36c139ecde290c85678b0e304ddd777afc051576a63"
   },
   {
    "path": "js/menu.js",
-   "sha256": "4860f570d1432573cc1fb4615bdb9a1ddc92c8ee63e719e743c01c10525ad613"
+   "sha256": "9330afe3e989d8752d06d16e7cb7e6ef02ba362d3c0e84ceb48fdda2b8640f06"
   },
   {
    "path": "js/mhage.js",
