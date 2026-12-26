@@ -1,7 +1,7 @@
 {
- "version": "0.14.85",
+ "version": "0.14.86",
  "minShell": "0.5.0",
- "notes": "ボタン・ボタンホールを、端からの距離・上から・下から・個数を決めて並べるツールと、クリックで置く自由配置ツールを追加しました",
+ "notes": "ボタンホールを線と＋印の形に変えて長さを「直径＋厚み」で自動計算し、縫い代の角を右クリックで直角処理できるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "a94f0900c078e1ab2280bcdf2c735d7fae7053981c8f0f38bbedc128cf2cabb9"
+   "sha256": "6d75b915c0c8eefdeceeed81f1030670e2874bcaa12ae4bcfc0262b0c7ddbebf"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "62247b1ef2d788413ea78ada20cfee6e70ccac230f61462d34b72347ef5fa04a"
+   "sha256": "5d57a07eaaa62e064ab991f522ffb502de65f77687ca1009f32c7bb3fb81bb1a"
   },
   {
    "path": "js/assist.js",
@@ -61,11 +61,11 @@
   },
   {
    "path": "js/buttons.js",
-   "sha256": "a788d9166717875eb2c330d081bc6871ea6955ea4fcbaeaa6fd548127449b757"
+   "sha256": "f40a47e2128beb92e6fb102171f049f6e69592a6be17f170339c1d9afd7c0588"
   },
   {
    "path": "js/changes.js",
-   "sha256": "984ace5bf64f0c70589594a9008c283f640d2f9e59d46e6765c787c50299bc86"
+   "sha256": "880448f18ba5394a181b4ee3e6078f6eadaff89c235085b169be67b552fbba32"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "8e056dacd48838882e8a600d90186f6a777a4b50eeba0ab41a3b8009ef1326d3"
+   "sha256": "6f1cbb67991923646ff220e87ccd39b579cdf919480312988d3fd1ad093cd8b6"
   },
   {
    "path": "js/fabric.js",
@@ -113,11 +113,11 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "962c46040b21073672d201b9b37ca56759de46bc6fea3c7170b5437b2e51cd9b"
+   "sha256": "2011ca9918f96836e02bb5c97707fee1191d9c802fe836426936852eef65c0c1"
   },
   {
    "path": "js/help.js",
-   "sha256": "b0d424f2f09100e3a9dbea4c95af815b97f7f3f72cad838d268eff348d7b4e35"
+   "sha256": "ca06bd01e334596f68d361c3288b4667c0b4aba88a2e03f0d121c2a88381a782"
   },
   {
    "path": "js/i18n.js",
@@ -145,7 +145,7 @@
   },
   {
    "path": "js/marks.js",
-   "sha256": "f66872aa692c1d70f33d5dd8407bebd11f6e04fa53a67de129b0bd77c31c4505"
+   "sha256": "fc10626807f96885ed87bbf15974d922fb8750a1e08481344003d588df5f0168"
   },
   {
    "path": "js/menu.js",
@@ -201,7 +201,7 @@
   },
   {
    "path": "js/sacorner.js",
-   "sha256": "b415b1a81e8bb888ee68c92f4ea66b470436c550f6543eefdea0760c632fcda5"
+   "sha256": "f54e70f5765e8f6daf04d02681b2e4143ad31e4b8aaf6015f00e6c547fd50827"
   },
   {
    "path": "js/safety.js",
@@ -213,7 +213,7 @@
   },
   {
    "path": "js/spec.js",
-   "sha256": "64e24ea9f575902496ce8f903fbb7a5f78182c9585026316805b6acc93810452"
+   "sha256": "23597bb529f3964bd83ba62a197f71d2d89d24690813ac2fba8b22743e8cc7a4"
   },
   {
    "path": "js/text.js",

@@ -335,7 +335,7 @@ function render0a(){
       s+=`<rect class="prh${on?' on':''}" data-p="${P.id}" data-r="${R.id}" x="${-R.w/2}" y="${-R.h/2}" width="${R.w}" height="${R.h}" transform="${tr}" stroke-width="${sw(1.2)}"/>`}
     for(const B of P.buttons||[]){const on=S.type==='btn'&&S.b===B.id,r=B.d/2;
       const k=B.kind||'button',sh=B.shape||'round',fc=B.color?` style="fill:${B.color}"`:'',cl=`class="bt${on?' on':''}"${fc} stroke-width="${sw(on?2:1.2)}"`;
-      if(k==='hole'){s+=`<ellipse class="bh${on?' on':''}"${fc} cx="${B.x}" cy="${B.y}" rx="${r}" ry="${G.holeW(B)}" transform="rotate(${-(+B.rot||0)} ${B.x} ${B.y})" stroke-width="${sw(on?2:1.2)}"/>`}
+      if(k==='hole'){const hc=B.color?` style="stroke:${B.color}"`:'';for(const m of G.holeMarks(B))s+=`<polyline class="bh${on?' on':''}"${on?'':hc} points="${m.pts.map(p=>p.x.toFixed(3)+','+p.y.toFixed(3)).join(' ')}" stroke-width="${sw(m.w==='b'?2.4:1.1)}"${m.d?` stroke-dasharray="${sw(4)} ${sw(3)}"`:''}/>`}
       else if(k==='snap')s+=`<circle ${cl} cx="${B.x}" cy="${B.y}" r="${r*.8}"/><circle class="bt2" cx="${B.x}" cy="${B.y}" r="${r*.35}" style="fill:none;stroke:#555" stroke-width="${sw(1)}"/>`;
       else if(k==='rivet')s+=`<circle ${cl} cx="${B.x}" cy="${B.y}" r="${r*.8}"/><circle class="bt2" cx="${B.x-r*.2}" cy="${B.y-r*.2}" r="${r*.2}" style="fill:#fff;opacity:.6"/>`;
       else if(k==='hook')s+=`<path ${cl} style="fill:none" d="M${B.x-r*.6} ${B.y+r*.4}V${B.y-r*.2}a${r*.5} ${r*.5} 0 0 1 ${r} 0V${B.y+r*.1}"/>`;
@@ -423,6 +423,7 @@ function render0a(){
     if(pre.k==='line'){const L=Math.hypot(pre.b.x-pre.a.x,pre.b.y-pre.a.y),ang=Math.atan2(-(pre.b.y-pre.a.y),pre.b.x-pre.a.x)*180/Math.PI;s+=`<line class="${pre.tool==='knife'?'cut':'prev'}" x1="${pre.a.x}" y1="${pre.a.y}" x2="${pre.b.x}" y2="${pre.b.y}" stroke-width="${sw(2)}"/><text class="len" x="${pre.b.x}" y="${pre.b.y-8*u}" font-size="${fs(12)}">${app.fmtL(L)}  ${ang.toFixed(0)}°</text>`}
     if(pre.k==='marq'&&pre.r){const r=pre.r;s+=`<rect class="marq" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" stroke-width="${sw(1)}" stroke-dasharray="${sw(4)} ${sw(3)}"/>`}
     if(pre.k==='zoom'){const r=pre.r;s+=`<rect class="prev" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" stroke-width="${sw(1)}"/>`}}
+  s+=PS.sacorner?PS.sacorner.guides(u):'';
   if(app.tool==='satool'){/* 縫い代編集：全部の辺に幅を出し、角に◇（クリックで角の処理） */for(const P of st.pieces){if(P.hidden||P.kind==='line'||!P.pts||P.pts.length<3)continue;const n=P.pts.length,sg=Math.sign(G.area(G.flat(P.pts)))||1;
       for(let i=0;i<n;i++){const a=P.pts[i],b=P.pts[(i+1)%n],w=(P.saE||{})[a.id]??(P.sa??1),nn=G.nrm(a,b,sg),L=Math.hypot(b.x-a.x,b.y-a.y);if(L<2*u*10)continue;const o=w+7*u,x=(a.x+b.x)/2+P.ox+nn.x*o,y=(a.y+b.y)/2+P.oy+nn.y*o;s+=`<text class="salb${(P.saE||{})[a.id]!=null?' own':''}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${fs(10)}" text-anchor="middle" dominant-baseline="middle">${+w.toFixed(2)}</text>`}
       for(let i=0;i<n;i++){const p=P.pts[i],x=p.x+P.ox,y=p.y+P.oy,r=4*u,on=!!(P.saC||{})[p.id];s+=`<path class="sac${on?' on':''}" data-p="${P.id}" data-i="${i}" d="M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}Z" stroke-width="${sw(1)}"/>`}}}
@@ -810,8 +811,8 @@ function down(e){
     if(!P){app.hint('プリーツを入れる辺をクリック');return}if(P.locked){app.hint('ロックされたパーツです');return}
     const t=edgeT(P,i,local(P,q));pre={k:'pleatp',P,i,t0:t,t1:t,stage:1,ap:null,typed:''};pleatHint();render();return}
   if(tool==='satool'){/* 縫い代編集：辺をドラッグで幅を変える（Shiftで0.5cmきざみ）、クリックで数字・範囲・角の処理、Shift＋クリックで辺を複数、角の◇で角の処理 */
-    if(h.sac){const P=pc(h.sac.dataset.p),i=+h.sac.dataset.i;if(P)E.saCornerDlg(P,i);return}
-    if(!h.eh){if(!pieceAt(q))drag={k:'marq',a:q,add:e.shiftKey};else app.hint('辺をドラッグで縫い代を変更（クリックで数字）・角の◇で角の処理');return}
+    if(h.sac){const P=pc(h.sac.dataset.p),i=+h.sac.dataset.i;if(P){if(PS.sacorner.isSq(P,i))PS.sacorner.sqDlg(P,i);else E.saCornerDlg(P,i)}return}
+    if(!h.eh){if(!pieceAt(q))drag={k:'marq',a:q,add:e.shiftKey};else app.hint('辺をドラッグで縫い代を変更（クリックで数字）・角の◇で角の処理・右クリックで直角処理');return}
     const P=pc(h.eh.dataset.p),i=+h.eh.dataset.e;if(!P||P.locked)return;
     if(e.shiftKey){const S0=app.sel,cur=S0.type==='edge'?[{p:S0.p,i:S0.i},...(S0.more||[])]:[],k=cur.findIndex(m=>m.p===P.id&&m.i===i);if(k>=0)cur.splice(k,1);else cur.push({p:P.id,i});app.select(cur.length?{type:'edge',p:cur[0].p,i:cur[0].i,more:cur.slice(1)}:{type:null});render();return}
     const n=P.pts.length,a=P.pts[i],b=P.pts[(i+1)%n],sg=Math.sign(G.area(G.flat(P.pts)))||1,nn=G.nrm(a,b,sg),id=a.id,w0=(P.saE||{})[id]??(P.sa??1);
@@ -1261,12 +1262,12 @@ function up(e){
     /* 縫い合わせ編集（と縫製ツール）：縫い線の上の右クリックは縫製のメニュー */if(h.sm&&['esew','sew','msew'].includes(app.tool)&&PS.seamMenu){app.select({type:'seam',s:h.sm.dataset.s});PS.seamMenu(h.sm.dataset.s,e.clientX,e.clientY);return}
     /* イラレと同じ：A（ダイレクト選択）でアンカーを右クリック → そのアンカーだけのメニュー（パーツ全体ではない） */if(h.hd){/* ハンドルの先を右クリック：片方だけ消すメニュー */const P=pc(h.hd.dataset.p),i=+h.hd.dataset.i,S=app.sel;if(P&&P.pts[i]){if(!(S.type==='point'&&S.p===P.id&&S.i===i))app.select({type:'point',p:P.id,i});render();E.onContext(e,P.id,null,null,{pt:i,hd:h.hd.dataset.h});return}}
     if(!h.il&&['direct','curve','aadd','adel','aconv','pen'].includes(app.tool)){const na=h.pt&&h.pt.dataset.p?{P:pc(h.pt.dataset.p),i:+h.pt.dataset.i}:nearAnchor(q,8);if(na&&na.P&&!na.P.hidden){const S=app.sel,inS=S.type==='point'&&((S.p===na.P.id&&S.i===na.i)||(S.more||[]).some(m=>m.p===na.P.id&&m.i===na.i));if(!inS)app.select({type:'point',p:na.P.id,i:na.i});render();E.onContext(e,na.P.id,null,null,{pt:na.i});return}}
-    /* 縫い代の線の上の右クリック：その辺の縫い代のメニュー */if(!h.il&&!h.gl&&!h.pt){const sh=saHit(q);if(sh){E.onContext(e,sh.P.id,null,sh.i,{sa:1,t:.5});return}}
+    /* 縫い代の線の上の右クリック：その辺の縫い代のメニュー */if(!h.il&&!h.gl&&!h.pt){const sh=saHit(q);if(sh){E.onContext(e,sh.P.id,null,sh.i,{sa:1,t:.5,q});return}}
     if(h.il){const P=pc(h.il.dataset.p),L=P&&(P.lines||[]).find(x=>x.id===h.il.dataset.l);if(L){const l=local(P,q),dx=L.b.x-L.a.x,dy=L.b.y-L.a.y,t=Math.max(.02,Math.min(.98,((l.x-L.a.x)*dx+(l.y-L.a.y)*dy)/((dx*dx+dy*dy)||1)));ex={il:L.id,t}}}
-    else if(h.eh){const P=pc(h.eh.dataset.p);if(P)ex={t:edgeT(P,+h.eh.dataset.e,local(P,q))}}
+    else if(h.eh){const P=pc(h.eh.dataset.p);if(P)ex={t:edgeT(P,+h.eh.dataset.e,local(P,q)),q}}
     let ei=h.eh&&!h.il?+h.eh.dataset.e:null,pid=el?el.dataset.p:null;
     /* 縫い合わせ済みの辺（縫い目の線が上にある）でも、近くの辺を探して辺のメニューを出す */
-    if(ei==null&&!h.il&&!h.gl){const u=px();let bd=8*u,bP=null,bi=-1;for(const Q of app.st.pieces){if(Q.hidden)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;bP=Q;bi=ne.e}}if(bP){pid=bP.id;ei=bi;ex={t:edgeT(bP,bi,local(bP,q))}}}
+    if(ei==null&&!h.il&&!h.gl){const u=px();let bd=8*u,bP=null,bi=-1;for(const Q of app.st.pieces){if(Q.hidden)continue;const l=local(Q,q),ne=G.nearestAnchorEdge(Q,l.x,l.y);if(ne&&ne.d<bd){bd=ne.d;bP=Q;bi=ne.e}}if(bP){pid=bP.id;ei=bi;ex={t:edgeT(bP,bi,local(bP,q)),q}}}
     E.onContext(e,pid,h.gl?h.gl.dataset.g:null,ei,ex);return}
   if(d.k==='org'){const g=pre;pre=null;const v=E.view,R=18*px();if(g&&(g.x>v.x+R||g.y>v.y+R))app.apply(()=>{(app.st.doc||(app.st.doc={})).org={x:+g.x.toFixed(2),y:+g.y.toFixed(2)};return true});render();return}
   if(d.k==='newguide'){const g=pre;pre=null;const q=toSvg(e),v=E.view,R=18*px();const inside=g.dir==='h'?q.y>v.y+R:q.x>v.x+R;if(inside)app.apply(()=>{const G2={id:G.uid('gd'),k:g.dir,pos:+g.pos.toFixed(1),lyr:PS.lyActive&&PS.lyActive()||undefined};(app.st.guides||(app.st.guides=[])).push(G2);app.select({type:'guide',g:G2.id});return true});render();return}
@@ -1336,7 +1337,7 @@ function rotPiece(P,orig,c,deg){if(E.folMark)E.folMark(P);const a=deg*Math.PI/18
   P.pts=orig.pts.map(p=>{const q={...p,...R(p)};if(p.hi)q.hi=V(p.hi);if(p.ho)q.ho=V(p.ho);return q});
   if(orig.lines)P.lines=orig.lines.map(l=>({...l,a:R(l.a),b:R(l.b)}));
   /* 内部の図形は中心がついて行く（傾きは持てないので、90°のときは幅と高さを入れ替える） */if(orig.shapes)P.shapes=orig.shapes.map(h=>{const q=R({x:h.x+h.w/2,y:h.y+h.h/2}),sw=Math.abs(co)<.01,w=sw?h.h:h.w,H=sw?h.w:h.h;return{...h,x:q.x-w/2,y:q.y-H/2,w,h:H}});
-  if(orig.buttons)P.buttons=orig.buttons.map(b=>({...b,...R(b)}));if(orig.prints)P.prints=orig.prints.map(r=>({...r,...R(r),rot:(r.rot||0)+deg}));
+  if(orig.buttons)P.buttons=orig.buttons.map(b=>({...b,...R(b),...(b.kind==='hole'?{rot:+((((+b.rot||0)-deg)%360+360)%360).toFixed(1)}:{})}));if(orig.prints)P.prints=orig.prints.map(r=>({...r,...R(r),rot:(r.rot||0)+deg}));
   P.grain=+(((orig.grain||0)-deg+540)%360-180).toFixed(1)}
 E.rotPiece=rotPiece;
 /* 拡大縮小：o（ローカル座標の基準点）を中心に横 sx・縦 sy 倍（負なら反転） */
@@ -1440,7 +1441,7 @@ E.saEdge=(P,i)=>{const P0=P,a=P.pts[i],n=P.pts.length,b=P.pts[(i+1)%n],cur=((P.s
   app.dialog('縫い代（辺）',[['v','縫い代の幅 (cm)',cur],['sc','どこに',many?'sel':'one',{one:'この辺だけ',...(many?{sel:`選んだ辺（${1+S0.more.length}本）`}:{}),piece:'このパーツの全部の辺',all:'全部のパーツの全部の辺'}],['c1','始点の角',(P.saC||{})[a.id]||'',CN1],['c2','終点の角',(P.saC||{})[b.id]||'',CN2]],v=>{const w=Math.max(0,+v.v||0);
     app.apply(()=>{const P=pc(P0.id);if(!P)return false;const set=(Q,id)=>{(Q.saE||(Q.saE={}))[id]=w};if(v.sc==='one')set(P,a.id);else if(v.sc==='sel'){for(const m of [{p:S0.p,i:S0.i},...(S0.more||[])]){const Q=pc(m.p);if(Q&&Q.pts[m.i])set(Q,Q.pts[m.i].id)}}else{for(const Q of v.sc==='all'?app.st.pieces.filter(Q=>Q.kind!=='line'&&!Q.locked):[P]){Q.sa=w;delete Q.saE}}
       const cc=(id,t)=>{P.saC=P.saC||{};if(t)P.saC[id]=t;else delete P.saC[id];if(!Object.keys(P.saC).length)delete P.saC};cc(a.id,v.c1);cc(b.id,v.c2);return true});app.hint(`縫い代を ${app.fmtL?app.fmtL(w,1):w+' cm'} にしました`)},{any:1})};
-E.saCornerDlg=(P,i)=>{const P0=P,p=P.pts[i];if(!p)return;app.dialog('縫い代の角',[['t','角の処理',(P.saC||{})[p.id]||'',{'':'三角（交点で尖らせる・ミター／標準）',round:'丸み',sq:'直角に切る（自動：広い縫い代に合わせる）',sq1:'直角（前の辺に直角）',sq2:'直角（次の辺に直角）',bevel:'斜めにカット（ミタ端）',mir:'折り返し（自動：広い縫い代で折る・裾など）',mir1:'折り返し（前の辺で折る）',mir2:'折り返し（次の辺で折る）',like1:'縫い合わせる相手と同じ形（前の辺）',like2:'縫い合わせる相手と同じ形（次の辺）'}]],v=>{app.apply(()=>{const P=pc(P0.id);if(!P)return false;P.saC=P.saC||{};if(v.t)P.saC[p.id]=v.t;else delete P.saC[p.id];if(!Object.keys(P.saC).length)delete P.saC;return true})},{any:1})};
+E.saCornerDlg=(P,i)=>{const P0=P,p=P.pts[i];if(!p)return;app.dialog('縫い代の角',[['t','角の処理',(P.saC||{})[p.id]||'',{'':'三角（交点で尖らせる・ミター／標準）',round:'丸み',sq:'直角に切る（自動：広い縫い代に合わせる）',sq1:'直角（前の辺に直角）',sq2:'直角（次の辺に直角）',bevel:'斜めにカット（ミタ端）',mir:'折り返し（自動：広い縫い代で折る・裾など）',mir1:'折り返し（前の辺で折る）',mir2:'折り返し（次の辺で折る）',like1:'縫い合わせる相手と同じ形（前の辺）',like2:'縫い合わせる相手と同じ形（次の辺）'}]],v=>{app.apply(()=>{const P=pc(P0.id);if(!P)return false;PS.sacorner.setC(P,G.idx(P,p.id),v.t);return true})},{any:1})};
 E.penPath=()=>pen&&pen.pts.length>=2?pen.pts.map(p=>({...p})):null;
 const isSelP=P=>{const S=app.sel;return !!P&&(S.p===P.id&&['piece','point','edge'].includes(S.type)||(S.type==='piece'&&(S.multi||[]).includes(P.id)))};
 function closePen(open){const pen0=pen,pts=pen.pts;pen=null;

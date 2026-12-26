@@ -198,7 +198,12 @@ G.rightAngle=(P,i,which)=>{const n=P.pts.length,p=P.pts[i],a=P.pts[(i-1+n)%n],b=
 /* パーツの縫い目の角（60〜120°の角）をまとめて直角処理 */
 G.rightAngleAll=(P,ends)=>{let k=0;const n=P.pts.length;P.pts.forEach((p,i)=>{if(ends&&!ends.has(p.id))return;const a=P.pts[(i-1+n)%n],b=P.pts[(i+1)%n],u={x:a.x-p.x,y:a.y-p.y},v={x:b.x-p.x,y:b.y-p.y},c=(u.x*v.x+u.y*v.y)/((Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))||1),ang=Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI;
   if(ang>60&&ang<120&&Math.abs(ang-90)>.3){G.rightAngle(P,i);k++}});return k};
-G.mirror=pc=>{pc.pts=pc.pts.map(p=>{const q={id:p.id,x:-p.x,y:p.y};if(p.ho)q.hi={x:-p.ho.x,y:p.ho.y};if(p.hi)q.ho={x:-p.hi.x,y:p.hi.y};if(p.smooth)q.smooth=true;return q}).reverse();(pc.lines||[]).forEach(l=>{l.a={x:-l.a.x,y:l.a.y};l.b={x:-l.b.x,y:l.b.y}});(pc.shapes||[]).forEach(h=>{h.x=-h.x-h.w});/* 裏返すと斜めの地の目も逆向きになる */if(pc.grain&&Math.abs(pc.grain%90)>.5)pc.grain=-pc.grain;if(pc.gl)pc.gl.s=-pc.gl.s};
+G.mirror=pc=>{pc.pts=pc.pts.map(p=>{const q={id:p.id,x:-p.x,y:p.y};if(p.ho)q.hi={x:-p.ho.x,y:p.ho.y};if(p.hi)q.ho={x:-p.hi.x,y:p.hi.y};if(p.smooth)q.smooth=true;return q}).reverse();(pc.lines||[]).forEach(l=>{l.a={x:-l.a.x,y:l.a.y};l.b={x:-l.b.x,y:l.b.y}});(pc.shapes||[]).forEach(h=>{h.x=-h.x-h.w});/* 裏返すと斜めの地の目も逆向きになる */if(pc.grain&&Math.abs(pc.grain%90)>.5)pc.grain=-pc.grain;if(pc.gl)pc.gl.s=-pc.gl.s;G.revKeys(pc);/* ボタンの位置と、ボタンホールの向き・2mm の線の側も左右逆に */for(const b of pc.buttons||[]){b.x=-b.x;G.revHole(b)}};
+G.revHole=b=>{if(b.kind!=='hole')return;const r=((-(+b.rot||0))%180+180)%180;if(!r){if(b.fl)delete b.fl;else b.fl=1}if(r)b.rot=r;else delete b.rot};
+/* 複製した時に点の id を付け直し、辺・角ごとの縫い代の設定もついて行かせる */
+G.reId=pc=>{const M={};for(const p of pc.pts){const k=p.id;M[k]=p.id=G.uid('p')}for(const f of ['saE','saC','foldE','finE'])if(pc[f]){const o={};for(const k in pc[f])o[M[k]||k]=pc[f][k];pc[f]=o}return M};
+G.revKeys=pc=>{const n=pc.pts.length;for(const f of ['saE','foldE','finE'])if(pc[f]){const E={};pc.pts.forEach((p,i)=>{if(pc[f][p.id]!=null)E[pc.pts[(i-1+n)%n].id]=pc[f][p.id]});pc[f]=E}
+  if(pc.saC)for(const k in pc.saC)pc.saC[k]=pc.saC[k].replace(/[12]$/,d=>d==='1'?'2':'1')};
 /* ---------- ベジェ曲線（イラストレーター式：アンカー＋ハンドル） ---------- */
 G.curve=(a,b)=>a.ho||b.hi?[a,{x:a.x+(a.ho?a.ho.x:0),y:a.y+(a.ho?a.ho.y:0)},{x:b.x+(b.hi?b.hi.x:0),y:b.y+(b.hi?b.hi.y:0)},b]:null;
 G.bez=(c,t)=>{const u=1-t;return{x:u*u*u*c[0].x+3*u*u*t*c[1].x+3*u*t*t*c[2].x+t*t*t*c[3].x,y:u*u*u*c[0].y+3*u*u*t*c[1].y+3*u*t*t*c[2].y+t*t*t*c[3].y}};
@@ -326,17 +331,20 @@ G.unloop=Q=>{let A=Q.slice();const X=(a,b,c,d)=>{const r={x:b.x-a.x,y:b.y-a.y},q
     outer:for(let i=0;i<A.length;i++){const a=A[i],b=A[(i+1)%A.length];for(let k=2;k<=K;k++){const j=(i+k)%A.length;if((j+1)%A.length===i)break;const P=X(a,b,A[j],A[(j+1)%A.length]);if(P){/* i+1..j を交点1つに置き換える */const L=A.length,rm=new Set();for(let t=1;t<=k;t++)rm.add((i+t)%L);const N=[];for(let t=0;t<L;t++){if(t===(i+1)%L)N.push(P);if(!rm.has(t))N.push(A[t])}A=N;ch=true;break outer}}}
     if(!ch)break}return A};
 G.saPoly=pc=>{const r=G.saPoly0(pc);return r.length>4?G.unloop(r):r};
-G.saPoly0=pc=>{const base=pc.sa||0,E=pc.saE||{},CC=pc.saC||{};const n=pc.pts.length;if(!Object.keys(E).length&&!Object.keys(CC).length&&!Object.keys(pc.dartCap||{}).length&&!(base>0))return [];/* 縫い代は全部の辺で指定どおりの幅（平行）にする。とがった角は伸ばしすぎずに角を落とす */
+G.saPoly0=(pc,info)=>{const base=pc.sa||0,E=pc.saE||{},CC=pc.saC||{};const n=pc.pts.length;if(!Object.keys(E).length&&!Object.keys(CC).length&&!Object.keys(pc.dartCap||{}).length&&!(base>0))return [];/* 縫い代は全部の辺で指定どおりの幅（平行）にする。とがった角は伸ばしすぎずに角を落とす */
   const DC=pc.dartCap||{},P=[],W=[],CT=[],CI=[];for(let e=0;e<n;e++){const w=E[pc.pts[e].id]??base;let f=1;for(const q0 of G.segPts(pc.pts,e)){let q=q0;if(f&&DC[pc.pts[e].id]){const X=G.dartCapPt(pc,pc.pts[e].id,DC[pc.pts[e].id]);if(X)q={...q0,x:X.x,y:X.y}}P.push(q);W.push(w);CT.push(f?CC[pc.pts[e].id]||'':'');CI.push(pc.pts[e].id);f=0}}
-  const m=P.length,sg=Math.sign(G.area(P))||1,out=[];if(W.every(w=>w<=0))return[];
+  const m=P.length,sg=Math.sign(G.area(P))||1,R=[],drop=new Set();if(W.every(w=>w<=0))return[];
   const line=i=>{const a=P[i],b=P[(i+1)%m],nn=G.nrm(a,b,sg);return{x:a.x+nn.x*W[i],y:a.y+nn.y*W[i],dx:b.x-a.x,dy:b.y-a.y}};
-  for(let i=0;i<m;i++){const L1=line((i-1+m)%m),L2=line(i),den=L1.dx*L2.dy-L1.dy*L2.dx;
+  /* 直角処理：先に縫う辺の延長線が、次に縫う辺の縫い代線（カーブは折れ線）のどの部分と交わるか。鈍い角では角から離れた所で交わるので、その間の点は使わない */
+  const reach=(i,one)=>{const p=P[i],A=one?line((i-1+m)%m):line(i),s=one?1:-1,e=one?i:(i-1+m)%m,id=CI[e];for(let k=0;k<m;k++){const j=(e+(one?k:-k)+m)%m;if(CI[j]!==id)break;const L=line(j),den=A.dx*L.dy-A.dy*L.dx;if(Math.abs(den)<1e-9)continue;const t=((L.x-p.x)*L.dy-(L.y-p.y)*L.dx)/den*s,v=((L.x-p.x)*A.dy-(L.y-p.y)*A.dx)/den;if(t>=0&&(one?v<=1:v>=0))return{L,k}}return null};
+  for(let i=0;i<m;i++){const out=R[i]=[];let L1=line((i-1+m)%m),L2=line(i);const den=L1.dx*L2.dy-L1.dy*L2.dx;
     if(Math.abs(den)<1e-9){out.push({x:L2.x,y:L2.y});continue}
-    if(CT[i]&&(W[i]>0||W[(i-1+m)%m]>0)){const w1=W[(i-1+m)%m],w2=W[i],ty=CT[i]==='sq'?(w1>=w2?'sq1':'sq2'):CT[i]==='mir'?(w1>=w2?'mir1':'mir2'):CT[i],c=G.saCorner(ty,P[i],L1,L2,ty.startsWith('like')&&G.saMate?G.saMate(pc,CI[i],ty):null);if(c){out.push(...c);continue}}
+    if(CT[i]&&(W[i]>0||W[(i-1+m)%m]>0)){const w1=W[(i-1+m)%m],w2=W[i],ty=CT[i]==='sq'?(w1>=w2?'sq1':'sq2'):CT[i]==='mir'?(w1>=w2?'mir1':'mir2'):CT[i],one=ty==='sq1',H=one||ty==='sq2'?reach(i,one):null;if(H){if(one)L2=H.L;else L1=H.L}
+      const c=G.saCorner(ty,P[i],L1,L2,ty.startsWith('like')&&G.saMate?G.saMate(pc,CI[i],ty):null,one?w2:w1);if(c){out.push(...c);if(H)for(let k=1;k<=H.k;k++)drop.add((i+(one?k:-k)+m)%m);if(info&&(one||ty==='sq2'))info.push({id:CI[i],one,P:P[i],C:one?c[1]:c[0],T:one?c[0]:c[1]});continue}}
     const t=((L2.x-L1.x)*L2.dy-(L2.y-L1.y)*L2.dx)/den,X=L1.x+L1.dx*t,Y=L1.y+L1.dy*t;
-    const lim=2*Math.max(W[i],W[(i-1+m)%m],.01);if(Math.hypot(X-P[i].x,Y-P[i].y)>lim){out.push({x:L1.x+L1.dx,y:L1.y+L1.dy});out.push({x:L2.x,y:L2.y})}else out.push({x:X,y:Y})}return out};
+    const lim=2*Math.max(W[i],W[(i-1+m)%m],.01);if(Math.hypot(X-P[i].x,Y-P[i].y)>lim){out.push({x:L1.x+L1.dx,y:L1.y+L1.dy});out.push({x:L2.x,y:L2.y})}else out.push({x:X,y:Y})}return R.flatMap((r,i)=>drop.has(i)?[]:r)};
 /* 縫い代の角の処理：L1＝前の辺の縫い代線（a+t·d）、L2＝次の辺の縫い代線。P＝角のアンカー */
-G.saCorner=(type,P,L1,L2,mate)=>{const X=(A,ad,B,bd)=>{const den=ad.x*bd.y-ad.y*bd.x;if(Math.abs(den)<1e-9)return null;const t=((B.x-A.x)*bd.y-(B.y-A.y)*bd.x)/den;return{x:A.x+ad.x*t,y:A.y+ad.y*t}};
+G.saCorner=(type,P,L1,L2,mate,wd)=>{const X=(A,ad,B,bd)=>{const den=ad.x*bd.y-ad.y*bd.x;if(Math.abs(den)<1e-9)return null;const t=((B.x-A.x)*bd.y-(B.y-A.y)*bd.x)/den;return{x:A.x+ad.x*t,y:A.y+ad.y*t}};
   const u=v=>{const l=Math.hypot(v.x,v.y)||1;return{x:v.x/l,y:v.y/l}},d1=u({x:L1.dx,y:L1.dy}),d2=u({x:L2.dx,y:L2.dy}),e1={x:L1.x+L1.dx,y:L1.y+L1.dy},s2={x:L2.x,y:L2.y};
   const refl=(q,O,d)=>{const vx=q.x-O.x,vy=q.y-O.y,k=vx*d.x+vy*d.y;return{x:O.x+2*k*d.x-vx,y:O.y+2*k*d.y-vy}};
   if(type==='round'){/* 丸み：角のアンカーを中心に縫い代の幅で弧を描く */const r1=Math.hypot(e1.x-P.x,e1.y-P.y),r2=Math.hypot(s2.x-P.x,s2.y-P.y),a1=Math.atan2(e1.y-P.y,e1.x-P.x),a2=Math.atan2(s2.y-P.y,s2.x-P.x),mv=u({x:e1.x+s2.x-2*P.x,y:e1.y+s2.y-2*P.y});let da=a2-a1;while(da>Math.PI)da-=2*Math.PI;while(da<=-Math.PI)da+=2*Math.PI;const am=a1+da/2;if(Math.cos(am)*mv.x+Math.sin(am)*mv.y<0)da-=Math.sign(da)*2*Math.PI;const N=Math.max(4,Math.ceil(Math.abs(da)/(Math.PI/16))),o=[];for(let k=0;k<=N;k++){const t=k/N,a=a1+da*t,r=r1+(r2-r1)*t;o.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r})}return o}
@@ -346,7 +354,7 @@ G.saCorner=(type,P,L1,L2,mate)=>{const X=(A,ad,B,bd)=>{const den=ad.x*bd.y-ad.y*
     const cur=Math.acos(Math.max(-1,Math.min(1,b.x*o.x+b.y*o.y))),nn=rt(u({x:q.x-P.x,y:q.y-P.y}),sg*(mate.th-cur)),od=rt(b,sg*mate.th),own=X(q,o,P,b),c=X({x:P.x+nn.x*mate.w,y:P.y+nn.y*mate.w},od,P,b);if(!own||!c)return null;
     const rp=refl({x:c.x+od.x,y:c.y+od.y},P,b),m=X(c,{x:rp.x-c.x,y:rp.y-c.y},one?e1:s2,one?d1:d2);if(!m)return null;const L=Math.hypot(own.x-c.x,own.y-c.y)<.02?[own]:[c,own];return one?[m,...L]:[...L.reverse(),m]}
   /* 本の引き方：でき上がり線の延長と、となりの辺の縫い代線の交点から、直角に引く（鋭い角で伸びすぎる時は下の式） */
-  if(type==='sq1'||type==='sq2'){const one=type==='sq1',C=one?X(P,d1,s2,d2):X(P,d2,e1,d1),s=C?(one?1:-1)*((C.x-P.x)*(one?d1:d2).x+(C.y-P.y)*(one?d1:d2).y):-1,q=one?s2:e1,w=Math.hypot(q.x-P.x,q.y-P.y);if(C&&s>=0&&s<=w*2.5){const e=one?e1:s2,t={x:C.x+e.x-P.x,y:C.y+e.y-P.y};return one?[t,C]:[C,t]}}
+  if(type==='sq1'||type==='sq2'){const one=type==='sq1',C=one?X(P,d1,s2,d2):X(P,d2,e1,d1),s=C?(one?1:-1)*((C.x-P.x)*(one?d1:d2).x+(C.y-P.y)*(one?d1:d2).y):-1,q=one?s2:e1,w=wd!=null?wd:Math.hypot(q.x-P.x,q.y-P.y);if(C&&s>=0&&s<=w*2.5){const e=one?e1:s2,t={x:C.x+e.x-P.x,y:C.y+e.y-P.y};return one?[t,C]:[C,t]}}
   if(type==='sq1'){/* 直角（前の辺）：前の辺の縫い代を、前の辺に直角に切る */const s=Math.max(0,(s2.x-P.x)*d1.x+(s2.y-P.y)*d1.y),C={x:P.x+d1.x*s,y:P.y+d1.y*s},q1={x:e1.x+d1.x*s,y:e1.y+d1.y*s},r=X(C,{x:-d1.y,y:d1.x},s2,d2);return r?[q1,r]:null}
   if(type==='sq2'){/* 直角（次の辺）：次の辺の縫い代を、次の辺に直角に切る */const s=Math.max(0,-((e1.x-P.x)*d2.x+(e1.y-P.y)*d2.y)),C={x:P.x-d2.x*s,y:P.y-d2.y*s},q2={x:s2.x-d2.x*s,y:s2.y-d2.y*s},r=X(C,{x:-d2.y,y:d2.x},e1,d1);return r?[r,q2]:null}
   if(type==='mir2'){/* 折り返し（次の辺で折る：裾の三つ折りなど）：前の辺の縫い代線を次の辺で鏡に映す */const m0=X(e1,d1,P,d2);if(!m0)return null;const rp=refl({x:m0.x-d1.x,y:m0.y-d1.y},P,d2),rd=u({x:m0.x-rp.x,y:m0.y-rp.y}),m1=X(m0,rd,s2,d2);return m1?[m0,m1]:null}
@@ -359,8 +367,14 @@ G.pleats=(pc,e,n,w,depth)=>{const out=[];for(let k=0;k<n;k++){const s=G.tuck(pc,
 G.stitchPts=(pc,st)=>{const sp=G.sidePts(pc,st.side);if(!sp||sp.length<2)return null;if(st.side.line||!st.off)return sp.map(p=>({x:p.x,y:p.y}));
   const F=G.flat(pc.pts),out=[];/* 内側の向きは、辺のまん中で1回だけ決める（角の点で調べると外に出ることがある） */let sg=1;{const k=Math.floor((sp.length-1)/2),a=sp[k],b=sp[k+1],L=G.dist(a,b)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,nx=-(b.y-a.y)/L,ny=(b.x-a.x)/L,e=Math.min(.3,Math.max(.05,st.off*.5));if(!G.inside(F,mx+nx*e,my+ny*e))sg=-1}
   for(let i=0;i<sp.length;i++){const a=sp[Math.max(0,i-1)],b=sp[Math.min(sp.length-1,i+1)],L=G.dist(a,b)||1;const nx=-(b.y-a.y)/L*sg,ny=(b.x-a.x)/L*sg;const m=sp[i];out.push({x:m.x+nx*st.off,y:m.y+ny*st.off})}return out};
-/* ボタンホールの穴の幅の半分（細長い楕円。長さは B.d） */
-G.holeW=B=>Math.max(.08,Math.min(.22,(B.d||1.5)*.09));
+/* ボタンホール：穴の長さ B.d ＝ ボタンの直径 bd ＋ ボタンの厚み th（＋足したいゆとり ez）。
+   穴の両端に＋印、端から off（2mm）の所にボタンの位置の長い線、穴の中心にボタンを点線で書く */
+G.holeOf=B=>{const d=B.d||1.5,th=B.th!=null?+B.th:Math.min(.3,d*.2),ez=+B.ez||0;return{bd:B.bd!=null?+B.bd:+Math.max(.1,d-th-ez).toFixed(3),th,ez,off:B.off!=null?+B.off:.2,d}};
+G.holeSet=(B,v)=>{const o=Object.assign(G.holeOf(B),v);B.bd=Math.max(.1,+o.bd||0);B.th=Math.max(0,+o.th||0);if(+o.ez)B.ez=+o.ez;else delete B.ez;B.off=Math.max(0,+o.off||0);B.d=+Math.max(.3,B.bd+B.th+(B.ez||0)).toFixed(3);return B};
+G.holeMarks=B=>{const o=G.holeOf(B),r=o.d/2,a=(+B.rot||0)*Math.PI/180,T={x:Math.cos(a),y:-Math.sin(a)},at=(u,v)=>({x:B.x+T.x*u-T.y*v,y:B.y+T.y*u+T.x*v}),e=Math.max(.2,Math.min(.35,r*.35)),s=B.fl?-1:1,out=[];
+  const ln=(u0,v0,u1,v1,w)=>out.push({pts:[at(u0,v0),at(u1,v1)],w:w||'t',btn:1});
+  ln(-r-e,0,r+e,0);ln(-r,0,r,0,'b');ln(-r,-e,-r,e);ln(r,-e,r,e);ln(0,-e*.7,0,e*.7);if(o.off>0&&o.off<o.d)ln(s*(r-o.off),-e*1.9,s*(r-o.off),e*1.9);
+  const c=[];for(let i=0;i<=40;i++){const t=Math.PI*i/20;c.push(at(Math.cos(t)*o.bd/2,Math.sin(t)*o.bd/2))}out.push({pts:c,w:'t',d:'thin',btn:1});return out};
 window.PS=window.PS||{};PS.G=G;
 /* ホイールの種類を見分ける：'pinch'＝トラックパッドのピンチ（ブラウザが Ctrl 付きで送る）、'pad'＝トラックパッドの2本指スクロール、'mouse'＝マウスのホイール。
    一連の動き（0.25 秒以内に続くもの）は最初に決めた種類のまま（途中でマウス扱いに変わってガクッとしないように） */

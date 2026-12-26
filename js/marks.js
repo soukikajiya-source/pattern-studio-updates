@@ -93,9 +93,8 @@ function tuckMark(out,P,s,st,k){const L1=lineOf(P,s.a.line),L2=lineOf(P,s.b.line
   const n=pl?2:1;for(let i=0;i<n;i++)out.push({pts:[at(hi,t0+gap*i),at(lo,t0+rise+gap*i)],w:'t'})}
 function dartMark(out,P,s){const l1=P.pts[G.idx(P,s.a.from)],ap=P.pts[G.idx(P,s.a.to)],l2=P.pts[G.idx(P,s.b.to)];if(!l1||!ap||!l2)return;const M=mix(l1,l2,.5);
   out.push({pts:[l1,ap],w:'b'},{pts:[ap,l2],w:'b'},{pts:[l1,l2],w:'t',d:'thin'},{pts:[M,ap],w:'t',d:'thin'},{c:{x:ap.x,y:ap.y},r:.2,w:'t'})}
-/* ボタン（○に＋）・ボタンホール（細長い楕円の穴と両端の止め、ボタンの中心の線） */
-function buttonMark(out,B){const r=(B.d||1.5)/2,p={x:B.x,y:B.y};if(B.kind==='hole'){const a=(+B.rot||0)*RAD,T={x:Math.cos(a),y:-Math.sin(a)},n=perp(T),e=Math.max(.22,r*.35),bar=q=>out.push({pts:[add(q,n,-e),add(q,n,e)],w:'t'});
-    {const w=G.holeW(B),q=[];for(let i=0;i<=32;i++){const t=Math.PI*i/16;q.push(add(add(p,T,r*Math.cos(t)),n,w*Math.sin(t)))}out.push({pts:q,w:'t'})}bar(add(p,T,-r));bar(add(p,T,r));bar(add(p,T,r-Math.min(.3,r*.4)));return}
+/* ボタン（○に＋）・ボタンホール（穴の線と両端の＋印・2mm の線・中心のボタン） */
+function buttonMark(out,B){const r=(B.d||1.5)/2,p={x:B.x,y:B.y};if(B.kind==='hole'){out.push(...G.holeMarks(B));return}
   const q=r*.4;if(B.kind==='snap'||B.kind==='hook'){const v=r*.8;out.push({pts:[{x:p.x-v,y:p.y-v},{x:p.x+v,y:p.y+v}],w:'t'},{pts:[{x:p.x-v,y:p.y+v},{x:p.x+v,y:p.y-v}],w:'t'});return}
   out.push({c:p,r,w:'t',btn:1},{pts:[{x:p.x-q,y:p.y},{x:p.x+q,y:p.y}],w:'t'},{pts:[{x:p.x,y:p.y-q},{x:p.x,y:p.y+q}],w:'t'})}
 /* 辺に沿う印：いせる（矢印が内向き）・伸ばす（外向き）・追い込む（二重の弧）・続けて裁つ（二重の半円） */
