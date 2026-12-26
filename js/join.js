@@ -27,9 +27,10 @@ const list=(J,st,dx,dy,R,pt,eg)=>{const C=[],T=st.filter(Q=>!Q.hidden&&!Q.host&&
   return C};
 /* 引っかかりの本体。D＝ドラッグ1回分の記憶 {H:今止まっている条件, prev:前のコマの条件, po:前のコマの位置, lag:カーソルとのずれ}、raw＝（ずれを引いた）カーソルの位置、cons＝条件の一覧、
    o＝{u:画面1pxの長さ, S:抜けるまでに引っぱる距離, fresh:新しく止まってよいか（速く動かしている間は止まらない）}。戻り値＝raw からのずらし量。
-   抜けた時はそのぶんを lag に入れるので、位置が飛ばず、線のすぐ先にもなめらかに置ける */
+   touch:{p,l}＝描く道具用。カーソルの先が点の印（p）・線（l）に触れたら止まる。抜けた時はカーソルの位置に戻る（ずれは残さない）
+   touch がない時（つかんで動かしている時）は、抜けた時のぶんを lag に入れるので、位置が飛ばず、線のすぐ先にもなめらかに置ける */
 const newD=()=>({H:[],prev:[],po:null,lag:{x:0,y:0}});
-const detent=(D,raw0,cons,o)=>{const u=o.u,S=o.S,EPS=.6*u,MISS=2.5*u;let raw={x:raw0.x,y:raw0.y};
+const detent=(D,raw0,cons,o)=>{const u=o.u,S=o.S,EPS=.6*u,MISS=2.5*u,TC=o.touch;let raw={x:raw0.x,y:raw0.y};
   /* 位置によらない形に直す：点は止まる位置 (X,Y)、線は n・位置＝c */
   for(const c of cons)if(c.p){c.X=raw.x+c.x;c.Y=raw.y+c.y}else{if(c.nx<-1e-9||(Math.abs(c.nx)<=1e-9&&c.ny<0)){c.nx=-c.nx;c.ny=-c.ny;c.g=-c.g}c.c=c.nx*raw.x+c.ny*raw.y+c.g}
   const rem=(h,q)=>h.c-h.nx*q.x-h.ny*q.y;
@@ -39,7 +40,7 @@ const detent=(D,raw0,cons,o)=>{const u=o.u,S=o.S,EPS=.6*u,MISS=2.5*u;let raw={x:
   /* 抜ける */
   for(let k=0;k<2;k++){const h=H.find(h=>(h.p?Math.hypot(h.X-raw.x,h.Y-raw.y):Math.abs(rem(h,raw)))>S*h.w);if(!h)break;
     if(h.p){/* 点から抜けても、その点を通る線にそって動いているなら、線には付いたまま */let b=null;for(const c of cons)if(!c.p&&Math.abs(rem(c,out))<.05*u&&Math.abs(rem(c,raw))<=S*c.w*.7&&(!b||c.rk<b.rk||(c.rk===b.rk&&Math.abs(rem(c,raw))<Math.abs(rem(b,raw)))))b=c;H=b?[b]:[]}else H=H.filter(x=>x!==h);
-    let vx=out.x-raw.x,vy=out.y-raw.y;if(H.length){const n=H[0],t=vx*n.nx+vy*n.ny;vx-=t*n.nx;vy-=t*n.ny}raw.x+=vx;raw.y+=vy;D.lag.x-=vx;D.lag.y-=vy;out=solve(H,raw)}
+    let vx=TC?0:out.x-raw.x,vy=TC?0:out.y-raw.y;if(H.length){const n=H[0],t=vx*n.nx+vy*n.ny;vx-=t*n.nx;vy-=t*n.ny}raw.x+=vx;raw.y+=vy;D.lag.x-=vx;D.lag.y-=vy;out=solve(H,raw)}
   /* 重なった瞬間に止める：前のコマでは離れていて、今のコマで重なったか通りすぎた物だけ */
   if(o.fresh&&D.po&&!(H[0]&&H[0].p)){const po=D.po,mx=out.x-po.x,my=out.y-po.y,m2=mx*mx+my*my;let P=null;const L=[];
     if(m2>1e-16)for(const c of cons){const w=D.prev.find(x=>same(x,c,out,c.p?1e-6+.02*u:c.cv?1.5*u:.5*u));if(!w)continue;
@@ -48,6 +49,10 @@ const detent=(D,raw0,cons,o)=>{const u=o.u,S=o.S,EPS=.6*u,MISS=2.5*u;let raw={x:
     if(P){H=[P.c];out=solve(H,raw)}
     else if(L.length){L.sort((a,b)=>a.c.rk-b.c.rk||a.t-b.t);for(const{c}of L){if(H.length>1)break;if(!H.length||Math.abs(H[0].nx*c.ny-H[0].ny*c.nx)>.3)H=[...H,c]}out=solve(H,raw);
       /* 線に止まった所がちょうどアンカーなら（1.5px 以内）、アンカーで止める */for(const c of cons)if(c.p&&Math.hypot(c.X-out.x,c.Y-out.y)<=1.5*u&&Math.hypot(c.X-po.x,c.Y-po.y)>EPS&&H.every(h=>Math.abs(h.c-h.nx*c.X-h.ny*c.Y)<.05*u)){H=[c];out=solve(H,raw);break}}}
+  if(TC&&o.fresh){const lim=(t,c)=>Math.min(t,S*c.w*.6);
+    /* 点：触れているいちばん近い点。もう点で止まっている時は、はっきり近い別の点だけ */const h=H[0]&&H[0].p?H[0]:null,hd=h?Math.hypot(h.X-raw.x,h.Y-raw.y)*.5:1/0;let b=null,bd=0;for(const c of cons)if(c.p){const d=Math.hypot(c.X-raw.x,c.Y-raw.y);if(d<=lim(TC.p,c)&&d<hd&&(!h||Math.hypot(c.X-h.X,c.Y-h.Y)>1e-6)&&(!b||d<bd-1e-9||(d<=bd+1e-9&&c.rk<b.rk))){b=c;bd=d}}
+    if(b){H=[b];out=solve(H,raw)}
+    else if(!h&&H.length<2){const L=cons.filter(c=>!c.p&&Math.abs(rem(c,raw))<=lim(TC.l,c)).sort((a,b)=>a.rk-b.rk||Math.abs(rem(a,raw))-Math.abs(rem(b,raw)));for(const c of L){if(H.length>1)break;if(!H.length||Math.abs(H[0].nx*c.ny-H[0].ny*c.nx)>.3)H=[...H,c]}out=solve(H,raw)}}
   D.H=H;D.prev=cons;D.po=out;return{x:out.x-raw0.x,y:out.y-raw0.y}};
 /* いまくっついている所（表示用）：重なったアンカーと、くっついた辺の区間 */
 const touch=(J,st,dx,dy)=>{const e=2e-3,P=[],L=[],T=st.filter(Q=>!Q.hidden&&!Q.host&&Q.pts.length).map(Q=>shape(Q,Q.ox,Q.oy));

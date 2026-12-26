@@ -30,7 +30,7 @@ const midOf=pts=>{let L=0;const c=[0];for(let k=1;k<pts.length;k++){L+=Math.hypo
 /* ===== 合印：辺の上の位置（{a,d}）。端・真ん中に吸い付く。Shift で 1cm 刻み ===== */
 function notchAt(q,e){const r=10*px();let best=null;
   for(const P of st().pieces){if(!vis(P)||P.locked||P.kind==='line')continue;const l={x:q.x-P.ox,y:q.y-P.oy},ne=G.nearestAnchorEdge(P,l.x,l.y);if(ne&&ne.d!=null&&ne.d<r&&(!best||ne.d<best.ne.d))best={P,ne,l}}
-  if(!best)return null;const {P,ne,l}=best,i=ne.e,L=G.segLen(P,i),r0=G.distOf(P,l.x,l.y);if(!r0)return null;let d=r0.d;const tol=8*px();let snap='';
+  if(!best)return null;const {P,ne,l}=best,i=ne.e,L=G.segLen(P,i),r0=G.distOf(P,l.x,l.y);if(!r0)return null;let d=r0.d;/* 端・真ん中：印に触れた時だけ（離れた所から引き寄せない） */const tol=(PS.editor.fing()?8:3)*px();let snap='';
   if(d<tol){d=0;snap='端'}else if(L-d<tol){d=L;snap='端'}else if(Math.abs(d-L/2)<tol){d=L/2;snap='真ん中'}else if(e&&e.shiftKey)d=Math.round(d);else d=Math.round(d*10)/10;
   return{P,i,a:P.pts[i].id,d,L,snap}}
 PS._pairNotch=(...a)=>pairNotch(...a);const NK={'':'I（まっすぐ）',T:'T（横棒つき）',V:'V（三角）',U:'U（切り込み）',sq:'四角（角形の切り込み）',slit2:'二本線',hole:'穴（ドリル）'};
@@ -82,8 +82,8 @@ function dimGeo(Dm,a0,b0){const a=a0||refPt(Dm.a),b=b0||refPt(Dm.b);if(!a||!b)re
   const nx=-uy,ny=ux,off=Dm.off||0;/* 計る向きに投影した長さ */const len=Math.abs((b.x-a.x)*ux+(b.y-a.y)*uy);
   const pa={x:a.x+nx*off,y:a.y+ny*off},pb0={x:b.x+nx*off,y:b.y+ny*off};/* h/v の時は寸法線をまっすぐにする */let A2=pa,B2=pb0;if(Dm.m==='h'){const y=(Dm.m==='h'?Math.min(a.y,b.y):0)+off;A2={x:a.x,y:Dm.base!=null?Dm.base+off:a.y+off};B2={x:b.x,y:A2.y}}if(Dm.m==='v'){A2={x:a.x+off,y:a.y};B2={x:A2.x,y:b.y}}
   return{a,b,A2,B2,len}}
-const snapW=(q,e)=>{const na=I().nearAnchor(q,9);if(na){const P=na.P,p=P.pts[na.i];return{x:p.x+P.ox,y:p.y+P.oy,ref:{p:P.id,id:p.id}}}
-  /* 内部線の端 */const r=9*px();for(const P of st().pieces){if(!vis(P))continue;for(const L of P.lines||[])for(const k of ['a','b']){const w=W(P,L[k]);if(Math.hypot(w.x-q.x,w.y-q.y)<r)return{x:w.x,y:w.y,ref:{p:P.id,l:L.id,e:k,x:w.x,y:w.y}}}}
+const snapW=(q,e)=>{const tr=PS.editor.fing()?9:3,na=I().nearAnchor(q,tr);if(na){const P=na.P,p=P.pts[na.i];return{x:p.x+P.ox,y:p.y+P.oy,ref:{p:P.id,id:p.id}}}
+  /* 内部線の端 */const r=tr*px();for(const P of st().pieces){if(!vis(P))continue;for(const L of P.lines||[])for(const k of ['a','b']){const w=W(P,L[k]);if(Math.hypot(w.x-q.x,w.y-q.y)<r)return{x:w.x,y:w.y,ref:{p:P.id,l:L.id,e:k,x:w.x,y:w.y}}}}
   const s=I().snapPt?I().snapPt(q,e||{}):q;return{x:s.x,y:s.y,ref:{x:+s.x.toFixed(3),y:+s.y.toFixed(3)}}};
 /* ===== ヒント ===== */
 const HINT={pjoin:'パターン修正：線をクリック → 相手の線をクリックでくっつく。複数は クリックで足す → Enter → 相手 → Enter。終わったら Enter で元の位置に戻す（あとからでも「↩ 元の位置に戻す」で戻せます）',lentool:'レングス：辺か線をクリックで長さを変更（Altで終点側を固定）',

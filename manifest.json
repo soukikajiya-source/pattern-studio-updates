@@ -1,7 +1,7 @@
 {
- "version": "0.14.91",
+ "version": "0.14.92",
  "minShell": "0.5.0",
- "notes": "ボタンホールのあるパーツを左右反転・反転コピーした時に、ボタンホールのままかボタンに変えるかを聞くようにしました",
+ "notes": "ペンや図形など描くツールでも吸い寄せをなくし、アンカーや線に触れた時だけ止まるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d6f0ed7866995cc614a09119484d9669d8c9f8a65dcd86081f656364f77fefda"
+   "sha256": "a5ff9031e53c80e15cd71bbc3a091bad75eb74e21d93c00a059a14da3a51937c"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "388a93de8855896223fef77e7a31c9c7c622669edf283c12a10e5d3628bb0bb1"
+   "sha256": "78b8e3d5e9dedcc126563b6ecbe01f7d5f2153c392787033820daae350954b63"
   },
   {
    "path": "js/cloth.js",
@@ -85,11 +85,11 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "6a4ef492ae43d2bd9008af87220dee5168dc461d3dd3224055ffb8820f3721c4"
+   "sha256": "8a3ce3cbdb03212a7c172361196731e2db8d3acf07f494b3d2b2a54e85577513"
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "3fad80ae44e444fa3b5e2acb030a59f154a13ba63ccc28eb65d9b2d88ed22c56"
+   "sha256": "d66bda5ffe4f653c076993f0e34418cc5ab879dfa11deb7810c05071af15568d"
   },
   {
    "path": "js/fabric.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/join.js",
-   "sha256": "c5c60ac711c239738dbdf9d229db6f591316ea4e3b21056d22cdcc622ec6f58d"
+   "sha256": "a4fe409c6b197efbac41e77e0d8a224ddac9fb4c770c5db4924e40b9ce465d45"
   },
   {
    "path": "js/keys.js",
