@@ -1,7 +1,7 @@
 {
- "version": "0.15.0",
+ "version": "0.15.1",
  "minShell": "0.5.0",
- "notes": "ペンツールで線の端をつなぐとパーツに戻るようにし、右クリックに「パーツにする」を付けました",
+ "notes": "パーツのアンカーを消しても、輪郭の線が消えないようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "d2414575ef2b0e2378e821aaf580724d7361935cadcd4724188f8820169afad2"
+   "sha256": "2771d80d938f586d262850fdd578ee38dbfa4299f644e3e717f8717c06ab03fa"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d234b5182660b9e38c0d11f8a00480413ab462d43f555550ba1fe21560d99dd7"
+   "sha256": "3aeb41b2fa402fe781ec9a2827e7a1f861846def3332a72bc1c98a74aa67d766"
   },
   {
    "path": "js/cloth.js",
