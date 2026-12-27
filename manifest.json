@@ -1,7 +1,7 @@
 {
- "version": "0.14.97",
+ "version": "0.14.98",
  "minShell": "0.5.0",
- "notes": "3Dモデルの首と体のつながりを、肩からあごの下まで段差のないなめらかな曲線に直しました",
+ "notes": "展開ツールの起点が動かないようにし、展開量の数値入力と展開線の表示を付けました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "c5d8d7161dba65314193fee75af57cc9e024ff55c54455213fc0e93683143434"
+   "sha256": "9e5a84d9b29ce19b10afdb43c57e8b1b7a30516d703709328a549eda0e0d59df"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "047e9fde1dafe9b8c18c05659c0318bb5d29248275b64a9d298c1267b97f538a"
+   "sha256": "7e838c4e7da75f084c7f7916b46b01de3c5c9de0b0ba2d173c925da8d4e650ea"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "cb2f15c2efe2118dadc1ceb4e47664167993f09d4626ca8487e3b7379f4738d1"
+   "sha256": "4426034a1f8ee719b0bced99829a9d647612078164f44bd133744eebdc64cd00"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "79a4933bb6dfe28fc1296e77129f5c376b74efaaa44868541a2c8295e3fcddce"
+   "sha256": "079a14a19b9319366273216c32907e65459c1a20ca1fe7e69fe53455c3205b6f"
   },
   {
    "path": "js/fabric.js",
@@ -113,11 +113,11 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "08f073a0e401b49dad0bcb40566557308fbd0c8ef9d36ffa7ca540eef2ddcce6"
+   "sha256": "bb90607fb4b2be458f2aae21992af9e7a0df757f1c1e7fc1981830c3cee88b60"
   },
   {
    "path": "js/help.js",
-   "sha256": "56bfaf80a54f8164c48fec6cfd391e189c753be7bc9c5ab124ec9094f659b37f"
+   "sha256": "41f4d177e7cd1e13bd15c543781dd0f3afb28f1bdd41574fe8f23e377f0e5ccf"
   },
   {
    "path": "js/i18n.js",

@@ -52,6 +52,10 @@ G.tuck=(pc,e,t,w,depth,dir)=>{t=Math.max(.05,Math.min(.95,t));const f=G.frameAt(
   const mk=s=>({id:G.uid('l'),kind:'tuck',a:{x:f.M.x+f.T.x*s+f.N.x*.15,y:f.M.y+f.T.y*s+f.N.y*.15},b:{x:f.M.x+f.T.x*s+f.N.x*depth,y:f.M.y+f.T.y*s+f.N.y*depth}});
   const L1=mk(-w/2),L2=mk(w/2);(pc.lines=pc.lines||[]).push(L1,L2);
   return{id:G.uid('s'),a:{p:pc.id,line:L1.id},b:{p:pc.id,line:L2.id},rev:false,kind:'tuck'}};
+/* 展開線（どこを展開したか）：pc.exps＝[{a:[動かない側の点, 動いた側の点], b:[…]}]。点の id で覚えるので、動かす・回す・反転しても付いて行く */
+G.exAdd=(pc,[a,b])=>{(pc.exps||(pc.exps=[])).push({a,b})};
+/* 描くための4点（もとの線 a0→b0 と、開いた先の線 a1→b1）。点が消えていれば出さない */
+G.exLines=pc=>{if(!pc.exps||!pc.exps.length)return[];const M=new Map(pc.pts.map(p=>[p.id,p]));return pc.exps.map(x=>({a0:M.get(x.a[0]),a1:M.get(x.a[1]),b0:M.get(x.b[0]),b1:M.get(x.b[1])})).filter(q=>q.a0&&q.a1&&q.b0&&q.b1)};
 /* 切り開き展開（スラッシュ＆スプレッド）：P1→P2 の線で切り、P2 側をヒンジに回転（または平行に移動）して開く */
 /* 展開の軸で外周を2つに分ける：C1＝E1→E2（両端含む）、C2＝残り */
 G.slashSplit=(pts,P1,P2)=>{const n=pts.length,dx=P2.x-P1.x,dy=P2.y-P1.y,hits=[];
@@ -78,14 +82,14 @@ G.slash=(pc,P1,P2,amount,mode,side,hinge)=>{
     const s2=cen?G.sideOf(P1,P2,cen):-G.sideOf(P1,P2,C1[Math.floor(C1.length/2)]);
     if(G.sideOf(P1,P2,side)!==s2){F=[E2,...C2,E1];M=C1.slice(1,-1);Ea=E2;Eb=E1}}
   const H=hinge==='a'?E1:E2;
-  const build=sg=>{
+  let PR;/* 展開線：もとの線の両端の点 [動かない側, 動いた側] */const build=sg=>{
     if(mode==='parallel'){let nx=-dy,ny=dx;const l=Math.hypot(nx,ny);nx/=l;ny/=l;
       const c=M.length?M[Math.floor(M.length/2)]:side||{x:0,y:0};if((c.x-E1.x)*nx+(c.y-E1.y)*ny<0){nx=-nx;ny=-ny}
       const v={x:nx*amount,y:ny*amount},mv=p=>({...p,id:p.id,x:p.x+v.x,y:p.y+v.y});
-      return[...F,G.P(Eb.x+v.x,Eb.y+v.y),...M.map(mv),G.P(Ea.x+v.x,Ea.y+v.y)]}
-    const R=G.dist(E1,E2),th=sg*amount/R,c=Math.cos(th),s=Math.sin(th),rot=p=>({id:p.id,x:H.x+(p.x-H.x)*c-(p.y-H.y)*s,y:H.y+(p.x-H.x)*s+(p.y-H.y)*c});
-    const out=[...F];if(H!==Eb){const r=rot(Eb);r.id=G.uid('p');out.push(r)}out.push(...M.map(rot));if(H!==Ea){const r=rot(Ea);r.id=G.uid('p');out.push(r)}return out};
-  const A=build(1),B=build(-1);pc.pts=Math.abs(G.area(A))>=Math.abs(G.area(B))?A:B;
+      const b2=G.P(Eb.x+v.x,Eb.y+v.y),a2=G.P(Ea.x+v.x,Ea.y+v.y);PR=[[Ea.id,a2.id],[Eb.id,b2.id]];return[...F,b2,...M.map(mv),a2]}
+    /* 量は、開いた口の端から端までのまっすぐな長さ */const R=G.dist(E1,E2),th=sg*2*Math.asin(Math.min(1,amount/(2*R))),c=Math.cos(th),s=Math.sin(th),rot=p=>({id:p.id,x:H.x+(p.x-H.x)*c-(p.y-H.y)*s,y:H.y+(p.x-H.x)*s+(p.y-H.y)*c});
+    const out=[...F];PR=[[Ea.id,Ea.id],[Eb.id,Eb.id]];if(H!==Eb){const r=rot(Eb);r.id=PR[1][1]=G.uid('p');out.push(r)}out.push(...M.map(rot));if(H!==Ea){const r=rot(Ea);r.id=PR[0][1]=G.uid('p');out.push(r)}return out};
+  const A=build(1),pA=PR,B=build(-1),up=Math.abs(G.area(A))>=Math.abs(G.area(B));pc.pts=up?A:B;G.exAdd(pc,up?pA:PR);
   return true};
 /* パーツ全体の展開：縦の線 x（パーツの座標）で切り、dir（'right'／'left'）の側を amt cm 平行にずらして、上から下まで同じ幅で開く。
    カーブはハンドルのまま分ける。線が外周を何回横切っていても全部開く。開いたパス（内部線）にも使える。何も切れなければ false */
@@ -97,12 +101,12 @@ G.spread=(pc,x,amt,dir)=>{const s=dir==='left'?-1:1,EPS=1e-3,op=!!pc.open,EK=['s
     let hi=1;for(const t of ts.reverse()){const p=G.splitAt(T,e,t/hi),g={};p.x=x;hi=t;from[p.id]=a.id;for(const z of new Set([...Object.keys(a.g||{}),...Object.keys(b.g||{})])){const A=(a.g||{})[z]||{x:0,y:0},B=(b.g||{})[z]||{x:0,y:0};g[z]={x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t}}if(Object.keys(g).length)p.g=g}}
   const P0=T.pts,n=P0.length,side=P0.map(p=>Math.abs(p.x-x)<=EPS?0:(p.x-x)*s>0?1:-1);if(!side.includes(1)||!side.includes(-1))return false;
   const prev=i=>{for(let k=1;k<=n;k++){const j=i-k;if(op&&j<0)return 0;const v=side[(j+n)%n];if(v)return v}return 0},next=i=>{for(let k=1;k<=n;k++){const j=i+k;if(op&&j>=n)return 0;const v=side[j%n];if(v)return v}return 0};
-  const mv=p=>{p.x+=amt*s;return p},out=[];
+  const mv=p=>{p.x+=amt*s;return p},out=[],cut=[];
   P0.forEach((p,i)=>{if(side[i]){out.push(side[i]>0?mv(p):p);return}
     const A=prev(i)||next(i),B=next(i)||A,last=side[(i+1)%n]!==0||(op&&i===n-1);if(A===B||!last){out.push(A>0?mv(p):p);return}
-    const q=G.P(p.x,p.y);if(p.ho)q.ho=p.ho;if(p.g)q.g=JSON.parse(JSON.stringify(p.g));delete p.ho;delete p.smooth;from[q.id]=from[p.id]||p.id;out.push(A>0?mv(p):p,B>0?mv(q):q)});
+    const q=G.P(p.x,p.y);if(p.ho)q.ho=p.ho;if(p.g)q.g=JSON.parse(JSON.stringify(p.g));delete p.ho;delete p.smooth;from[q.id]=from[p.id]||p.id;cut.push({y:p.y,k:A>0?[q.id,p.id]:[p.id,q.id]});out.push(A>0?mv(p):p,B>0?mv(q):q)});
   /* 合印は布の上の同じ場所に残す */const at=q=>(q.x-x)*s>EPS?{x:q.x+amt*s,y:q.y}:{x:q.x,y:q.y},NT=(pc.notches||[]).map(k=>{const q=G.atDist(pc,k.a,k.d);return[k,q&&at(q)]});
-  pc.pts=out;for(const f of EK)if(pc[f])for(const id in from){const v=pc[f][from[id]];if(v!=null)pc[f][id]=typeof v==='object'?{...v}:v}
+  pc.pts=out;if(!op){cut.sort((a,b)=>a.y-b.y);for(let i=0;i+1<cut.length;i+=2)G.exAdd(pc,[cut[i].k,cut[i+1].k])}for(const f of EK)if(pc[f])for(const id in from){const v=pc[f][from[id]];if(v!=null)pc[f][id]=typeof v==='object'?{...v}:v}
   for(const [k,q] of NT){if(!q)continue;const r=G.atDist(pc,k.a,k.d);if(r&&G.dist(r,q)<.02)continue;const w=G.distOf(pc,q.x,q.y);if(w){k.a=w.a;k.d=+w.d.toFixed(2)}}
   for(const l of pc.lines||[]){l.a={...l.a,...at(l.a)};l.b={...l.b,...at(l.b)}}
   for(const k of ['buttons','prints'])for(const o of pc[k]||[])o.x=at(o).x;for(const h of pc.shapes||[])h.x+=at({x:h.x+h.w/2,y:0}).x-(h.x+h.w/2);
@@ -344,6 +348,7 @@ G.linkSync=(src,dst)=>{const mir=!!src.mir!==!!dst.mir,map=dst.lmap||(dst.lmap={
   dst.lines=tmp.lines.map(l=>({...l,id:map[l.id]||(map[l.id]=G.uid('l'))}));
   const b1=G.bbox(G.flat(dst.pts)),dx=b0.cx-b1.cx,dy=b0.cy-b1.cy;if(isFinite(dx)){dst.pts.forEach(p=>{p.x+=dx;p.y+=dy});dst.lines.forEach(l=>{l.a.x+=dx;l.a.y+=dy;l.b.x+=dx;l.b.y+=dy})}
   dst.notches=(src.notches||[]).map(n=>{const q=G.atDist(src,n.a,n.d);if(!q)return null;const r=G.distOf(dst,(mir?-q.x:q.x)+(isFinite(dx)?dx:0),q.y+(isFinite(dy)?dy:0));return r&&{id:map[n.id]||(map[n.id]=G.uid('n')),a:r.a,d:r.d}}).filter(Boolean);
+  if(src.exps){const m=L=>L.map(i=>map[i]);dst.exps=src.exps.map(x=>({a:m(x.a),b:m(x.b)}))}else delete dst.exps;
   for(const k of ['fabric','color','print','sa'])dst[k]=src[k];dst.grain=mir?-(src.grain||0):src.grain||0;/* 地の目の線の場所・長さも相方に合わせる */if(src.gs)dst.gs=1;else delete dst.gs;if(src.gl)dst.gl={...src.gl,s:mir?-src.gl.s:src.gl.s};else delete dst.gl};
 
 /* 辺ごとに幅が違う縫い代の外形（P.saE[アンカーid] = その辺の縫い代 cm） */
