@@ -289,7 +289,7 @@ const _selMemo=new Map();E.readable=c=>{const bg=_bgList(),a=_hex(c);if(!a||!bg.
 const selCol=P=>E.readable(app.opt.selMode==='custom'?(app.opt.selColor||'#ffb84d'):((((app.st&&app.st.layers)||[]).find(L=>L.id===(P&&P.lyr))||{}).color||'#4f8bff'));E.selCol=selCol;
 const gZ=g=>g.z??(1e5+(app.st.guides||[]).indexOf(g));E.gZ=gZ;
 /* ドラッグ中は1フレームに1回だけ描き直す（マウスの細かいイベントごとに描くとカクつく） */let inMove=false,rq=0;function render(){if(inMove){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render0()});return}if(rq){cancelAnimationFrame(rq);rq=0}render0()}
-function render0(){/* 描く間だけ曲線を画面の細かさ（1/4ピクセル以下のズレ）で折れ線にする：縫い代・内部線・ステッチもどれだけ拡大してもなめらか */G.fineTol=Math.max(1e-5,px()*.25/Math.max(1,window.devicePixelRatio||1));try{render0a();if(E.postRender)try{E.postRender()}catch(e){}}finally{G.fineTol=0}}
+function render0(){/* 描く間だけ曲線を画面の細かさ（1/4ピクセル以下のズレ）で折れ線にする：縫い代・内部線・ステッチもどれだけ拡大してもなめらか */G.fineTol=Math.max(1e-5,px()*.25/Math.max(1,window.devicePixelRatio||1));try{render0a();if(E.memoSync)E.memoSync();if(E.postRender)try{E.postRender()}catch(e){}}finally{G.fineTol=0}}
 function render0a(){
   lkPost();
   if(E.preRender)E.preRender();
@@ -510,28 +510,33 @@ E.makeShape=(kind,x,y,w,h,name)=>{const k=.5523;let P;
     t.hi={x:-w/2*k,y:0};t.ho={x:w/2*k,y:0};r.hi={x:0,y:-h/2*k};r.ho={x:0,y:h/2*k};b.hi={x:w/2*k,y:0};b.ho={x:-w/2*k,y:0};l.hi={x:0,y:h/2*k};l.ho={x:0,y:-h/2*k};P.pts.forEach(p=>p.smooth=true)}
   app.apply(()=>{app.st.pieces.push(P);app.select({type:'piece',p:P.id});return true});return P};
 /* ---------- 文字（メモ）：その場で入力 ---------- */
-function memoEdit(T,isNew){const old=document.getElementById('memoEd');if(old&&old._fin)old._fin(true);else if(old)old.remove();const r=svg.getBoundingClientRect(),v=E.view,sc=r.width/v.w,TX=PS.text,B=TX.base(T),fsz=(T.s||.42)*sc;
+function memoEdit(T,isNew){const old=document.getElementById('memoEd');if(old&&old._fin)old._fin(true);else if(old)old.remove();const TX=PS.text,B=TX.base(T);let fsz=12;
   const ta=document.createElement('textarea');ta.id='memoEd';ta.className='memoEd';ta.value=T.t||'';ta.spellcheck=false;ta.rows=Math.max(1,(T.t||'').split('\n').length);
   /* 入力中も文字の見た目（フォント・大きさ・色・行送り・揃え）のまま。イラレと同じ */
   const lum=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return .5;const n=parseInt(m[1],16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255},light=document.documentElement.classList.contains('light'),col=B.c==='none'?'':B.c,L0=lum(col);
-  const _a=txAbs(T),al=T.al||'start',ta0=/middle|jc/.test(al)?'center':/end|jr/.test(al)?'right':/^j/.test(al)?'justify':'left';
-  Object.assign(ta.style,{left:(r.left+(_a.x-v.x)*sc-3)+'px',top:(r.top+(_a.y-v.y)*sc-fsz*1.05)+'px',fontSize:Math.max(6,fsz)+'px',font:TX.cssFont(B,Math.max(6,fsz)),lineHeight:((T.ld||(T.s||.42)*1.25)*sc)+'px',letterSpacing:((T.tr||0)/1000*fsz)+'px',textAlign:ta0,color:(!col||(!light&&L0<.3)||(light&&L0>.85))?'':col});
-  if(T.v){ta.style.writingMode='vertical-rl';ta.style.top=(r.top+(_a.y-v.y)*sc)+'px';ta.style.left=(r.left+(_a.x-v.x)*sc-fsz*.6)+'px'}
-  if(T.w){ta.style.width=(T.w*sc+8)+'px';ta.style.whiteSpace='pre-wrap'}if(al==='middle'&&!T.w)ta.style.transform='translateX(-50%)';if(al==='end'&&!T.w)ta.style.transform='translateX(-100%)';
-  document.body.appendChild(ta);E.editTx=T.id;render();ta.focus();if(isNew)ta.select();else ta.setSelectionRange(ta.value.length,ta.value.length);
+  const al=T.al||'start',ta0=/middle|jc/.test(al)?'center':/end|jr/.test(al)?'right':/^j/.test(al)?'justify':'left';
+  Object.assign(ta.style,{textAlign:ta0,color:(!col||(!light&&L0<.3)||(light&&L0>.85))?'':col});
+  if(T.v)ta.style.writingMode='vertical-rl';if(T.w){ta.classList.add('area');ta.style.setProperty('--mc',selCol(T));ta.style.whiteSpace='pre-wrap'}if(al==='middle'&&!T.w)ta.style.transform='translateX(-50%)';if(al==='end'&&!T.w)ta.style.transform='translateX(-100%)';
+  /* 枠は出さず、決めた後の文字とぴったり同じ場所・大きさに置く（ベースラインを合わせる）。拡大・移動した時も付いて行く */
+  const cur=document.createElement('i');cur.className='memoCur';const mc=document.createElement('canvas').getContext('2d');
+  const place=()=>{const r=svg.getBoundingClientRect(),v=E.view,sc=r.width/v.w,_a=txAbs(T),lh=(T.ld||(T.s||.42)*1.25)*sc,X=r.left+(_a.x-v.x)*sc,Y=r.top+(_a.y-v.y)*sc;fsz=(T.s||.42)*sc;
+    mc.font=TX.cssFont(B,100);/* 1行目の上からベースラインまでを、同じ文字の設定の見えない行で測る */const pb=document.createElement('div');pb.style.cssText='position:fixed;left:0;top:0;visibility:hidden;white-space:pre';pb.style.font=TX.cssFont(B,fsz);pb.style.lineHeight=lh+'px';pb.innerHTML='A<i style="display:inline-block;width:0;height:0"></i>';document.body.appendChild(pb);const bl=pb.lastChild.getBoundingClientRect().bottom-pb.getBoundingClientRect().top;pb.remove();
+    ta.style.font=TX.cssFont(B,fsz);ta.style.lineHeight=lh+'px';ta.style.letterSpacing=((T.tr||0)/1000*fsz)+'px';ta.style.left=(T.v?X-lh/2:X)+'px';ta.style.top=(T.v?Y:Y-bl)+'px';if(T.w&&!T.v)ta.style.width=T.w*sc+'px';
+    /* 小さく表示している時は、どこに打っているか分かる大きさのカーソルを出す */const ch=Math.max(14,fsz*1.1),bf=ta.value.slice(0,ta.selectionStart).split('\n');cur.hidden=fsz>=12||!!T.v||ta.selectionStart!==ta.selectionEnd||(!!ta.value&&(!!T.w||ta0!=='left'));let cx=X+(T.w?(ta0==='center'?T.w*sc/2:ta0==='right'?T.w*sc:0):0);if(ta.value)cx+=mc.measureText(bf[bf.length-1]).width/100*fsz+(T.tr||0)/1000*fsz*bf[bf.length-1].length;cur.style.cssText=`left:${cx}px;top:${Y+(bf.length-1)*lh-ch*.85}px;height:${ch}px`;ta.style.caretColor=cur.hidden?'':'transparent'};
+  document.body.append(ta,cur);E.editTx=T.id;render();place();ta.focus();if(isNew)ta.select();else ta.setSelectionRange(ta.value.length,ta.value.length);
   setTimeout(()=>{if(document.activeElement!==ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}},0);addEventListener('pointerup',()=>setTimeout(()=>{if(document.body.contains(ta)&&document.activeElement!==ta&&!done)ta.focus()}),{once:true});
-  const fit=()=>{ta.rows=Math.max(1,ta.value.split('\n').length);if(!T.w&&!T.v){ta.style.width='0px';ta.style.width=Math.max(40,ta.scrollWidth+fsz*.6)+'px'}};fit();
+  const fit=()=>{ta.rows=Math.max(1,ta.value.split('\n').length);if(!T.w&&!T.v){ta.style.width='0px';ta.style.width=Math.max(4,ta.scrollWidth+fsz*.3+2)+'px'}else if(T.w&&!T.v){ta.style.height='0px';ta.style.height=ta.scrollHeight+'px'}};const sync=()=>{place();fit()};sync();E.memoSync=sync;
   /* 選んだ文字の範囲（あとでプロパティで一部だけ色・大きさを変えるため） */const keepSel=()=>{if(ta.selectionEnd>ta.selectionStart)app.txSel={t:T.id,a:ta.selectionStart,b:ta.selectionEnd,v:ta.value};else if(app.txSel&&app.txSel.t===T.id&&!done)app.txSel=null};
-  let done=false;const fin=ok=>{if(done)return;done=true;keepSel();const val=ta.value.replace(/\s+$/,'');ta.remove();E.editTx=null;if(!ok||(!val&&isNew)){render();return}
+  let done=false;const fin=ok=>{if(done)return;done=true;keepSel();const val=ta.value.replace(/\s+$/,'');ta.remove();cur.remove();E.editTx=null;E.memoSync=null;if(!ok||(!val&&isNew)){render();return}
     app.apply(()=>{const L=app.st.texts||(app.st.texts=[]);if(!val){app.st.texts=L.filter(x=>x.id!==T.id);return true}if(isNew)L.push(T);TX.fixRuns(T,T.t||'',val);T.t=val;return true});
     if(app.txSel&&app.txSel.t===T.id&&app.txSel.v!==val)app.txSel=null;TX.remember(T);app._txKeep=true;try{app.select(val?{type:'text',t:T.id}:{type:null})}finally{app._txKeep=false}};ta._fin=fin;
   ta.addEventListener('keydown',e=>{e.stopPropagation();const k=e.key,M=e.metaKey||e.ctrlKey;
     /* イラレと同じ：Enter は改行。Esc で入力を終わって選択ツールで文字を選んだ状態に。⌘Enter でも終わる */
     if(k==='Escape'||(k==='Enter'&&M)){e.preventDefault();fin(true);if(k==='Escape'&&app.setTool&&app.tool==='text')app.setTool('select');return}
-    if(k==='Tab'&&!M){e.preventDefault();const a=ta.selectionStart;ta.setRangeText('\t',a,ta.selectionEnd,'end');fit();return}
-    /* ⌥←→ トラッキング・⌥↑↓ 行送り（入力中も） */if(e.altKey&&!M&&/^Arrow/.test(k)){e.preventDefault();app.txNudge&&app.txNudge(T,k,e.shiftKey);ta.style.letterSpacing=((T.tr||0)/1000*fsz)+'px';ta.style.lineHeight=((T.ld||(T.s||.42)*1.25)*sc)+'px';return}
+    if(k==='Tab'&&!M){e.preventDefault();const a=ta.selectionStart;ta.setRangeText('\t',a,ta.selectionEnd,'end');sync();return}
+    /* ⌥←→ トラッキング・⌥↑↓ 行送り（入力中も） */if(e.altKey&&!M&&/^Arrow/.test(k)){e.preventDefault();app.txNudge&&app.txNudge(T,k,e.shiftKey);sync();return}
     if(M&&e.shiftKey&&/^[lcrLCR]$/.test(k)){e.preventDefault();app.txAlign&&app.txAlign(T,k.toLowerCase());return}});
-  ta.addEventListener('input',fit);for(const ev of ['select','keyup','mouseup'])ta.addEventListener(ev,keepSel);
+  ta.addEventListener('input',sync);for(const ev of ['select','keyup','mouseup'])ta.addEventListener(ev,()=>{keepSel();if(!done)place()});
   const t0e=performance.now();/* ダブルクリックの2回目のマウス操作で入力欄のフォーカスが外れても閉じない */ta.addEventListener('blur',()=>{if(performance.now()-t0e<600){setTimeout(()=>{if(document.body.contains(ta)&&!done){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}});return}fin(true)})}
 E.memoEdit=memoEdit;
 /* ---------- パーツのラベル（名前＋追加情報）の編集 ---------- */

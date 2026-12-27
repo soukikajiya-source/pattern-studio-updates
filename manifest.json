@@ -1,7 +1,7 @@
 {
- "version": "0.14.98",
+ "version": "0.14.99",
  "minShell": "0.5.0",
- "notes": "展開ツールの起点が動かないようにし、展開量の数値入力と展開線の表示を付けました",
+ "notes": "文字ツールの黒い枠をなくし、イラレのようにカーソルだけでその場に打てるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "9e5a84d9b29ce19b10afdb43c57e8b1b7a30516d703709328a549eda0e0d59df"
+   "sha256": "fae4c1f42a15b15025f71e7aab9cd51ea66d36bf6110ee1b67dbc3eabb81f3c4"
   },
   {
    "path": "js/ai.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "4426034a1f8ee719b0bced99829a9d647612078164f44bd133744eebdc64cd00"
+   "sha256": "a74764dcd162ac7e0a8752d66577c571d42baa641e7b4b92d2abbf74946486c8"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "079a14a19b9319366273216c32907e65459c1a20ca1fe7e69fe53455c3205b6f"
+   "sha256": "9d05b932c9de7e60c8beef96c7b326043fa3f8adbbb43c726dc7e95b27d8ad48"
   },
   {
    "path": "js/fabric.js",
