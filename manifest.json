@@ -1,7 +1,7 @@
 {
- "version": "0.14.99",
+ "version": "0.15.0",
  "minShell": "0.5.0",
- "notes": "文字ツールの黒い枠をなくし、イラレのようにカーソルだけでその場に打てるようにしました",
+ "notes": "ペンツールで線の端をつなぐとパーツに戻るようにし、右クリックに「パーツにする」を付けました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "7e838c4e7da75f084c7f7916b46b01de3c5c9de0b0ba2d173c925da8d4e650ea"
+   "sha256": "d2414575ef2b0e2378e821aaf580724d7361935cadcd4724188f8820169afad2"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a74764dcd162ac7e0a8752d66577c571d42baa641e7b4b92d2abbf74946486c8"
+   "sha256": "d234b5182660b9e38c0d11f8a00480413ab462d43f555550ba1fe21560d99dd7"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "9d05b932c9de7e60c8beef96c7b326043fa3f8adbbb43c726dc7e95b27d8ad48"
+   "sha256": "22c1fabedfe10771366326fef0701e12a6e5ee1d22f17162ed957f8275cc6fd6"
   },
   {
    "path": "js/fabric.js",
