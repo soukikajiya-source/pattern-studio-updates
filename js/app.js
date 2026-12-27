@@ -495,15 +495,19 @@ function delSel(){const s=app.sel;/* イラレと同じ：パーツ・内部線�
   /* ガイドのパスの点を A で選んでいる時：その点とつながる辺だけ消す（残りはガイドのまま選ばれる） */
   if(s.type==='guide'&&s.gp&&s.gp.g===s.g&&!(s.more||[]).length&&app.tool==='direct'){const g=(app.st.guides||[]).find(x=>x.id===s.g);if(g&&g.k==='path'&&!g.locked&&g.pts[s.gp.i]){const i=s.gp.i,R=(g.closed?[[...g.pts.slice(i+1),...g.pts.slice(0,i)]]:[g.pts.slice(0,i),g.pts.slice(i+1)]).filter(c=>c.length>1);app.apply(()=>{const N=R.map((pts,k)=>{const c=JSON.parse(JSON.stringify({...g,pts}));if(k)c.id=G.uid('gd');c.closed=false;delete c.pts[0].hi;delete c.pts[c.pts.length-1].ho;return c}),k=app.st.guides.indexOf(g);app.st.guides.splice(k,1,...N);app.sel=N.length?{type:'guide',g:N[0].id,more:N.slice(1).map(x=>x.id)}:{type:null};return true});return}}
   if(s.type==='guide'){app.apply(()=>{const gi=new Set([s.g,...(s.more||[])]);app.st.guides=(app.st.guides||[]).filter(g=>!gi.has(g.id));app.sel={type:null};return true});return}
-  /* A で選んだ点・辺・内部線の端・内部図形を消す。パーツの点は、輪郭を閉じたまま点だけ消す（穴を空けない）。線の点と、選んだ辺は、イラレと同じくつながる線も消えて開いたパスになる */
+  /* A で選んだ点・辺・内部線の端・内部図形を消す。パーツは点を消しても辺を消しても、輪郭を閉じたまま残す（穴を空けない）。線は、イラレと同じくつながる線も消えて開いたパスになる */
   if(s.type==='edge'||((s.xtra||[]).length&&['point','line','ishape'].includes(s.type))||(s.type==='point'&&app.tool!=='adel'&&app.tool!=='curve'&&(app.opt.aiDelPt!==false||[{p:s.p},...(s.more||[])].every(m=>{const Q=piece(m.p);return Q&&Q.kind==='line'})))){const by={},add=(p,i)=>(by[p]||(by[p]=new Set())).add(i);
-    if(s.type==='edge')for(const m of [{p:s.p,i:s.i},...(s.more||[])])add(m.p,m.i);
-    const keep={};if(s.type==='point')for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const P=piece(m.p);if(P&&!P.locked&&!P.open&&!G.isLine(P))(keep[P.id]||(keep[P.id]=new Set())).add(m.i)}
+    const keep={},flatE=[];if(s.type==='edge'){const eg={};for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const P=piece(m.p);if(P&&!P.locked&&!P.open&&!G.isLine(P))(eg[P.id]||(eg[P.id]=new Set())).add(m.i);else add(m.p,m.i)}
+      /* パーツの辺：続いた辺の間の点を消して、両端をまっすぐ結ぶ。全部の辺を選んでいる時は、パーツごと消す */
+      for(const [pid,D] of Object.entries(eg)){const P=piece(pid),n=P.pts.length;if(D.size>=n){for(const i of D)add(pid,i);continue}keep[pid]=new Set();for(const i of D){if(D.has((i-1+n)%n))keep[pid].add(i);else{let j=(i+1)%n;while(D.has(j))j=(j+1)%n;flatE.push({p:pid,a:P.pts[i].id,b:P.pts[j].id})}}}
+      if(!Object.keys(by).length&&!(s.xtra||[]).length&&Object.values(keep).every(k=>!k.size)&&flatE.every(x=>{const P=piece(x.p),a=P.pts[G.idx(P,x.a)],b=P.pts[G.idx(P,x.b)];return !a.ho&&!b.hi})){toast('まっすぐな辺は、穴が空かないようにそのまま残します（開きたい時は 右クリック → パス →「パスを開く」か、はさみ）');return}}
+    if(s.type==='point')for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const P=piece(m.p);if(P&&!P.locked&&!P.open&&!G.isLine(P))(keep[P.id]||(keep[P.id]=new Set())).add(m.i)}
     /* 全部の点を選んでいる時は、パーツごと消す */for(const k in keep)if(keep[k].size>=piece(k).pts.length)delete keep[k];
     for(const k in keep)if(piece(k).pts.length-keep[k].size<3){toast('点が3つ未満になるので消せません（パーツごと消す時は V で選んで Delete）');return}
     if(s.type==='point')for(const m of [{p:s.p,i:s.i},...(s.more||[])]){const P=piece(m.p);if(!P||keep[P.id])continue;const n=P.pts.length;if(P.open){if(m.i>0)add(m.p,m.i-1);if(m.i<n-1)add(m.p,m.i)}else{add(m.p,(m.i-1+n)%n);add(m.p,m.i)}}
     let made=0,lost=0,gone=0;const left=[];
     app.apply(()=>{for(const [pid,I] of Object.entries(keep)){const P=piece(pid);for(const i of [...I].sort((a,b)=>b-a))if(E.delAnchor(P,i,true)!==false)gone++;left.push(pid)}
+      for(const x of flatE){const P=piece(x.p),a=P.pts[G.idx(P,x.a)],b=P.pts[G.idx(P,x.b)];if(!a||!b)continue;delete a.ho;delete b.hi;for(const q of [a,b]){delete q.auto;q.smooth=false}gone++}
       for(const m of s.xtra||[]){const P=piece(m.p);if(!P)continue;if(m.l){const L=(P.lines||[]).find(x=>x.id===m.l);if(L){P.lines.splice(P.lines.indexOf(L),1);gone++}}else if(m.s){const k=(P.shapes||[]).findIndex(x=>x.id===m.s);if(k>=0){P.shapes.splice(k,1);gone++}}}
       if(s.type==='line'&&!(s.xtra||[]).some(m=>m.l===s.l)){const P=piece(s.p);if(P&&P.lines){const k=P.lines.findIndex(x=>x.id===s.l);if(k>=0){P.lines.splice(k,1);gone++}}}
       for(const [pid,D] of Object.entries(by)){const P=piece(pid);if(!P||P.locked)continue;const n=P.pts.length,ne=P.open?n-1:n,chains=[];let cur=null;
@@ -513,10 +517,10 @@ function delSel(){const s=app.sel;/* イラレと同じ：パーツ・内部線�
         const mk=ch=>{const ids=[...ch,(ch[ch.length-1]+1)%n];return ids.map((k,j)=>{const p=JSON.parse(JSON.stringify(P.pts[k]));if(j===0)delete p.hi;if(j===ids.length-1)delete p.ho;return p})};
         if(!chains.length){app.st.pieces=app.st.pieces.filter(q=>q!==P);gone++;continue}
         const base=JSON.parse(JSON.stringify(P)),toLine=Q=>{Q.open=true;if(Q.kind!=='line'){/* つなぎ直した時に戻せるように、元の生地と色を覚えておく */Q.was={fabric:Q.fabric,color:Q.color};Q.kind='line';Q.fabric=null;Q.color='none'}};
-        P.pts=mk(chains[0]);toLine(P);made++;left.push(P.id);
-        for(const ch of chains.slice(1)){const Q=app.clonePiece?app.clonePiece(base,0,0):null;if(!Q)continue;Q.pts=mk(ch).map(p=>({...p,id:G.uid('p')}));toLine(Q);Q.name=P.name;delete Q.lines;app.st.pieces.splice(app.st.pieces.indexOf(P)+1,0,Q);made++;left.push(Q.id)}}
+        /* P.pts を書き換える前に、全部の区間を切り出しておく */const cut=chains.map(mk);P.pts=cut[0];toLine(P);made++;left.push(P.id);
+        for(const pts of cut.slice(1)){const Q=app.clonePiece?app.clonePiece(base,0,0):null;if(!Q)continue;Q.pts=pts.map(p=>({...p,id:G.uid('p')}));toLine(Q);Q.name=P.name;delete Q.lines;app.st.pieces.splice(app.st.pieces.indexOf(P)+1,0,Q);made++;left.push(Q.id)}}
       /* イラレと同じ：残ったパスが選ばれた状態になり、もう一度 Delete で全部消える */app.sel=left.length?{type:'piece',p:left[0],multi:left.slice(1)}:{type:null};return made+gone>0});
-    toast(Object.keys(keep).length&&!made&&!lost?'アンカーを消しました（輪郭はつながったままです）。⌘Zで戻す':`消しました${made?`（残りは ${made} 本の開いたパス）`:''}${lost?`。この型紙の縫い合わせ ${lost} 本も外れました`:''}。⌘Zで戻す`);return}
+    toast(Object.keys(keep).length&&!made&&!lost?(flatE.length?'辺を消して、両端をまっすぐつなぎました。⌘Zで戻す':'アンカーを消しました（輪郭はつながったままです）。⌘Zで戻す'):`消しました${made?`（残りは ${made} 本の開いたパス）`:''}${lost?`。この型紙の縫い合わせ ${lost} 本も外れました`:''}。⌘Zで戻す`);return}
   if(s.type==='point'&&(s.more||[]).length){/* 型紙の点を複数：形は閉じたまま点だけ消す */let bad=0;app.apply(()=>{const by={};for(const m of [{p:s.p,i:s.i},...s.more])(by[m.p]||(by[m.p]=[])).push(m.i);for(const [pid,I] of Object.entries(by)){const P=piece(pid);if(!P)continue;if(P.pts.length-I.length<3){bad++;continue}/* 縫い合わせは外さない：縫い目の端をとなりの点へ移す */for(const i of I.slice().sort((a,b)=>b-a))E.delAnchor(P,i,true)}app.sel={type:'piece',p:s.p};return true});if(bad)toast('点が3つ未満になるので、消せないパーツがありました');return}
   if(s.type==='point')app.apply(()=>{const P=piece(s.p);if(P.pts.length<=((P.open||G.isLine(P))?2:3)){toast('点は3つ以上必要です');return false}/* 縫い合わせは外さない（縫い目の端をとなりの点へ） */if(E.delAnchor(P,s.i,true)===false)return false;app.sel={type:'piece',p:P.id};return true});
   else if(s.type==='seam')app.apply(()=>{const ids=new Set([s.s,...(s.more||[])]);app.st.seams=app.st.seams.filter(m=>!ids.has(m.id));app.sel={type:null};return true});

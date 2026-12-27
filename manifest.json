@@ -1,7 +1,7 @@
 {
- "version": "0.15.1",
+ "version": "0.15.2",
  "minShell": "0.5.0",
- "notes": "パーツのアンカーを消しても、輪郭の線が消えないようにしました",
+ "notes": "パーツの辺を消しても、穴が空かないようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "2771d80d938f586d262850fdd578ee38dbfa4299f644e3e717f8717c06ab03fa"
+   "sha256": "b44e545280c49d480b3f77bbd2f7cb64908c041ecf09542c577e2ec651dd46ed"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "3aeb41b2fa402fe781ec9a2827e7a1f861846def3332a72bc1c98a74aa67d766"
+   "sha256": "29c75fa86bff4ac50d6b6f6859cb6c37cf9c165a8b746a221d018c5926b1e62e"
   },
   {
    "path": "js/cloth.js",
