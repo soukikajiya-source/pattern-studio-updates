@@ -1,7 +1,7 @@
 {
- "version": "0.15.9",
+ "version": "0.15.10",
  "minShell": "0.5.0",
- "notes": "辺を何本でも選んで Enter を押すと、ベルトや衿を作るダイアログが出るようにしました",
+ "notes": "辺の長さを、小数点以下2桁（0.01mm）まで表示するようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "9d437bbbce9fd041d425b4146997bef59c192784ea0653b74f096e0ae4bf3ac9"
+   "sha256": "f2d805b6a597e031dd66cf07effadd76b66084066b1241fd2cef8df42ab87e35"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a2f9c4de31d88518aac99b5d1a050b1dc749525cc2c5b01b9ef427fe94ccf8ac"
+   "sha256": "4c932f9e347974e57d76ac3d2bb65b12f4e383297d1bbb0beacaa20de8db0cef"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "b239192aca1b51c11c34e6c05efb87d9dfd2460a2e04424ff954398dd8b77767"
+   "sha256": "21b5e1bb4208eb677a67bfe3202fd96d95c520f6e8d8018afedaa73d15d670d7"
   },
   {
    "path": "js/fabric.js",
@@ -117,7 +117,7 @@
   },
   {
    "path": "js/geom.js",
-   "sha256": "bb90607fb4b2be458f2aae21992af9e7a0df757f1c1e7fc1981830c3cee88b60"
+   "sha256": "41eb4ca463164c07b43021fb6296ad51860af9586a1637b0189c39b00868c824"
   },
   {
    "path": "js/help.js",
@@ -149,7 +149,7 @@
   },
   {
    "path": "js/lmenu.js",
-   "sha256": "f41b388821ac0a07fb84b532048e11398d6f0d759f99b85824702e7b4c21f679"
+   "sha256": "632e0c9fdfd8f53640fe0a8b3669655f925b5412c35bc78381d714f9b7e0463b"
   },
   {
    "path": "js/marker.js",

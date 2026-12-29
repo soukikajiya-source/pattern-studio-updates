@@ -131,7 +131,10 @@ G.blendPts=(A,B,t)=>{const L=(a,b2)=>a+(b2-a)*t;
   return R};
 /* ---------- セグメント（辺）編集 ---------- */
 G.segEnds=(P,i)=>{const n=P.pts.length;return[P.pts[i],P.pts[(i+1)%n]]};
-G.segLen=(P,i)=>{const [a,c]=G.segEnds(P,i);return G.polyLen([...G.segPts(P.pts,i),c])};
+/* 2点の間の長さ。カーブは折れ線の近似ではなく曲線そのものの長さ（16分割×5点のガウス求積）なので、0.01mm まで出しても表示の拡大率で変わらない */
+G.arcLen=(a,b)=>{const c=G.curve(a,b);if(!c)return G.dist(a,b);const X=[0,.5384693101056831,-.5384693101056831,.906179845938664,-.906179845938664],W=[.5688888888888889,.47862867049936647,.47862867049936647,.23692688505618908,.23692688505618908],N=16;let s=0;
+  for(let k=0;k<N;k++)for(let j=0;j<5;j++){const d=G.bezD(c,(k+.5+X[j]/2)/N);s+=W[j]*Math.hypot(d.x,d.y)}return s/(2*N)};
+G.segLen=(P,i)=>{const [a,c]=G.segEnds(P,i);return G.arcLen(a,c)};
 G.segPivot=(P,i,pv)=>{const [a,c]=G.segEnds(P,i);return pv==='a'?{x:a.x,y:a.y}:pv==='b'?{x:c.x,y:c.y}:{x:(a.x+c.x)/2,y:(a.y+c.y)/2}};
 G.segAng=(P,i)=>{const [a,c]=G.segEnds(P,i);return Math.atan2(-(c.y-a.y),c.x-a.x)*180/Math.PI};
 const xf=(p,f)=>{const q=f(p.x,p.y);p.x=q.x;p.y=q.y};
