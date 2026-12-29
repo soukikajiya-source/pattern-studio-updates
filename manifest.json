@@ -1,7 +1,7 @@
 {
- "version": "0.15.4",
+ "version": "0.15.5",
  "minShell": "0.5.0",
- "notes": "文字の入力中に背景をクリックすると、入力が終わるようにしました",
+ "notes": "辺の長さの文字の大きさを変えられるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "36dd1ee48a12a69eb6b6df43a3c885d4df34d389b2426f0133f4fbe77c7096ba"
+   "sha256": "3e3547bdd2f70fbcc999d17e0aa771998f5a711625f3679db4eaff322d9e97ab"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "b44e545280c49d480b3f77bbd2f7cb64908c041ecf09542c577e2ec651dd46ed"
+   "sha256": "37611c49383b4916e5c33242af4993347a46e197f18a16406cdfeffb04ba01c4"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "9997111780158afb063f40bcccfe196a4ec833e5f732cd56bbeceb3f366ed2a7"
+   "sha256": "5c2fc3ac42fd514688980de604ed42b641d4408764f25a29496ab3ef3d29a6df"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "abe43b34edc4e3e0371109621f7ad6ce998c996a75c3391c778f90af7083ef57"
+   "sha256": "95bf1082eb5cd0118150b2bc7f33f42e0af37cdc3d4978ca6ca536421f87ef85"
   },
   {
    "path": "js/fabric.js",
@@ -121,7 +121,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "fc8d2ceb0f695ca5346bebfc6dbe83d57c3fa20fc864a15c85234dc2e4602a2e"
+   "sha256": "212d85fe32ec0cf92449cbf989bf6a51a3494cf55a65e2d4cbcb683a34b6aa66"
   },
   {
    "path": "js/imgtrace.js",
@@ -153,7 +153,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "9330afe3e989d8752d06d16e7cb7e6ef02ba362d3c0e84ceb48fdda2b8640f06"
+   "sha256": "0e9c9b7dc7278fc819e798a66478b2cc010bb0e42ae9dc4345103682633c46bc"
   },
   {
    "path": "js/mhage.js",
