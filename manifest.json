@@ -1,7 +1,7 @@
 {
- "version": "0.15.11",
+ "version": "0.15.12",
  "minShell": "0.5.0",
- "notes": "ヘルプに「パターン相談所」を追加しました。型紙の疑問を文章で聞けます",
+ "notes": "寸法の数字や線、アンカーの色を、設定の「表示色」で変えられるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "28192bee26f2f5648bf247ec25b49758817fba7619df4f3d5b2b34874bf38cc3"
+   "sha256": "79f09a9ac45c009c143a7e63f4a07f58d8491088a68f6749a449a608889fab68"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "f2d805b6a597e031dd66cf07effadd76b66084066b1241fd2cef8df42ab87e35"
+   "sha256": "4a726d45b1f9186c5014c6a5059380098dd425d7e2be026a333716e30d789895"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "d9557ed5c89e64c2193ca641721da32c1c6875d1f91e7b0d116cd95102772536"
+   "sha256": "ceac5a7b4bf6f98ac1e8cd26d189ccce0ce162c4f57aaaefeb5100879ccace35"
   },
   {
    "path": "js/cloth.js",
@@ -93,7 +93,7 @@
   },
   {
    "path": "js/drafting.js",
-   "sha256": "8a3ce3cbdb03212a7c172361196731e2db8d3acf07f494b3d2b2a54e85577513"
+   "sha256": "2729c43be07175801874e2c874f037eb358a3012e308261f90037cda75df2ff9"
   },
   {
    "path": "js/edgegen.js",
@@ -101,7 +101,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "21b5e1bb4208eb677a67bfe3202fd96d95c520f6e8d8018afedaa73d15d670d7"
+   "sha256": "02673cb3c01e66176c3ee982c0a24bbed26b91a5b5d6c723c560721652343ce4"
   },
   {
    "path": "js/fabric.js",
@@ -133,7 +133,7 @@
   },
   {
    "path": "js/i18n.js",
-   "sha256": "a372471dfe8a05972538d32b38d758a70927f6b8d7ca999d9743111295802038"
+   "sha256": "cc81a2ba01bc384081283ee67e252ab650f6c4a8da39fe9fe8a25a90210a68c5"
   },
   {
    "path": "js/imgtrace.js",
