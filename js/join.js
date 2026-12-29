@@ -9,15 +9,16 @@ const shape=(P,ox,oy)=>{const n=P.pts.length,op=P.open||G.isLine(P),A=P.pts.map(
     for(let j=0;j+1<L.length;j++){const x=L[j].x+ox,y=L[j].y+oy,dx=L[j+1].x-L[j].x,dy=L[j+1].y-L[j].y,l=Math.hypot(dx,dy);if(l>1e-6)S.push({x,y,ux:dx/l,uy:dy/l,l,c,k:P.id+':'+i})}}
   let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;for(const p of [...A,...S]){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
   return{A,S,x0,y0,x1,y1}};
+/* 定規のガイド（縦・横・斜め）：端のない1本の線。(x,y) を通って (dx,dy) の向き */
+const FAR=1e5,ray=(x,y,dx,dy)=>{const X=x-dx*FAR,Y=y-dy*FAR,Z=x+dx*FAR,W=y+dy*FAR;return{A:[],S:[{x:X,y:Y,ux:dx,uy:dy,l:2*FAR,c:false,inf:1,k:''}],x0:Math.min(X,Z),y0:Math.min(Y,W),x1:Math.max(X,Z),y1:Math.max(Y,W)}};
 /* 平行な2本の辺：重なっている区間 [t0,t1]（相手 s にそった長さ）と、その両端のすき間（相手の法線の向き）。重なりがなければ null */
-const pair=(m,s,dx,dy,min,cv)=>{if((!cv&&(m.c||s.c))||Math.abs(m.ux*s.uy-m.uy*s.ux)>PAR)return null;
+const pair=(m,s,dx,dy,min,cv)=>{if((!cv&&(m.c||s.c))||Math.abs(m.ux*s.uy-m.uy*s.ux)>(m.inf||s.inf?1e-5:PAR))return null;
   const nx=-s.uy,ny=s.ux,ax=m.x+dx-s.x,ay=m.y+dy-s.y,ta=ax*s.ux+ay*s.uy,oa=ax*nx+ay*ny,ct=m.ux*s.ux+m.uy*s.uy,sn=m.ux*nx+m.uy*ny,tb=ta+m.l*ct,t0=Math.max(0,Math.min(ta,tb)),t1=Math.min(s.l,Math.max(ta,tb));
   if(t1-t0<min)return null;const at=t=>oa+(t-ta)/ct*sn;return{t0,t1,o0:at(t0),o1:at(t1),nx,ny}};
-/* 動かし始めの位置の一覧 mv:[{Q,x,y}] */
-const begin=mv=>({M:mv.map(m=>shape(m.Q,m.x,m.y)),held:''});
-/* パーツの辺・アンカーが、別のパーツの辺・アンカーに重なる条件の一覧（(dx,dy) だけ動かした今の位置から見て、R 以内の物）。
+/* J.M＝動かしている物の形（動かし始めの位置）、T＝止まる相手の形。どちらも shape か ray で作った一覧で、パーツ・内部線・内部の図形・ガイドを区別しない */
+/* 動かしている物の辺・アンカーが、相手の辺・アンカーに重なる条件の一覧（(dx,dy) だけ動かした今の位置から見て、R 以内の物）。
    点：{p:1,x,y}＝あと (x,y) 動くと重なる。線：{nx,ny,g}＝法線 n の向きにあと g 動くと重なる。rk＝優先順（小さいほど先）、w＝止まる強さの割合 */
-const list=(J,st,dx,dy,R,pt,eg)=>{const C=[],T=st.filter(Q=>!Q.hidden&&!Q.host&&Q.pts.length).map(Q=>shape(Q,Q.ox,Q.oy));
+const list=(J,T,dx,dy,R,pt,eg)=>{const C=[];
   for(const m of J.M)for(const s of T){if(m.x0+dx>s.x1+R||m.x1+dx<s.x0-R||m.y0+dy>s.y1+R||m.y1+dy<s.y0-R)continue;
     if(pt)for(const a of m.A)for(const q of s.A){const x=q.x-a.x-dx,y=q.y-a.y-dy;if(Math.abs(x)<R&&Math.abs(y)<R)C.push({p:1,x,y,rk:0,w:1,jn:'pt'})}
     if(!eg)continue;
@@ -55,7 +56,7 @@ const detent=(D,raw0,cons,o)=>{const u=o.u,S=o.S,EPS=.6*u,MISS=2.5*u,TC=o.touch;
     else if(!h&&H.length<2){const L=cons.filter(c=>!c.p&&Math.abs(rem(c,raw))<=lim(TC.l,c)).sort((a,b)=>a.rk-b.rk||Math.abs(rem(a,raw))-Math.abs(rem(b,raw)));for(const c of L){if(H.length>1)break;if(!H.length||Math.abs(H[0].nx*c.ny-H[0].ny*c.nx)>.3)H=[...H,c]}out=solve(H,raw)}}
   D.H=H;D.prev=cons;D.po=out;return{x:out.x-raw0.x,y:out.y-raw0.y}};
 /* いまくっついている所（表示用）：重なったアンカーと、くっついた辺の区間 */
-const touch=(J,st,dx,dy)=>{const e=2e-3,P=[],L=[],T=st.filter(Q=>!Q.hidden&&!Q.host&&Q.pts.length).map(Q=>shape(Q,Q.ox,Q.oy));
+const touch=(J,T,dx,dy)=>{const e=2e-3,P=[],L=[];
   for(const m of J.M)for(const s of T){if(m.x0+dx>s.x1+e||m.x1+dx<s.x0-e||m.y0+dy>s.y1+e||m.y1+dy<s.y0-e)continue;
     for(const a of m.A){const x=a.x+dx,y=a.y+dy;let h=0;for(const q of s.A)if(Math.hypot(q.x-x,q.y-y)<e){P.push({x,y,a:1});h=1;break}
       if(!h)for(const g of s.S){const u=x-g.x,v=y-g.y,t=u*g.ux+v*g.uy;if(t>=0&&t<=g.l&&Math.abs(v*g.ux-u*g.uy)<e){P.push({x,y});break}}}
@@ -70,5 +71,5 @@ const gap=(P,st,ei,max=.5)=>{const A=shape(P,P.ox,P.oy),find=S=>{let b=null;for(
   const{m,s,p}=b,sg=m.ux*s.ux+m.uy*s.uy<0?-1:1,rad=Math.atan2(sg*(m.ux*s.uy-m.uy*s.ux),sg*(m.ux*s.ux+m.uy*s.uy)),piv={x:m.x,y:m.y},o=(m.x-s.x)*p.nx+(m.y-s.y)*p.ny;let x=-o*p.nx,y=-o*p.ny;
   /* 端のアンカーも 1mm 以内なら、線にそって動かして重ねる */{const t0=(m.x-s.x)*s.ux+(m.y-s.y)*s.uy;let k=null;for(const t of[t0,t0+sg*m.l])for(const e of[0,s.l])if(Math.abs(e-t)<.1&&(k==null||Math.abs(e-t)<Math.abs(k)))k=e-t;if(k!=null){x+=k*s.ux;y+=k*s.uy}}
   return{deg:rad*180/Math.PI,piv,x,y,g:b.g,Q:b.Q}};
-PS.join={begin,list,detent,newD,touch,gap,hold:o=>Math.max(1,Math.min(40,+o.holdPx||6))};
+PS.join={shape,ray,list,detent,newD,touch,gap,hold:o=>Math.max(1,Math.min(40,+o.holdPx||6))};
 })();
