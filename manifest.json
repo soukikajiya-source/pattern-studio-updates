@@ -1,7 +1,7 @@
 {
- "version": "0.15.6",
+ "version": "0.15.7",
  "minShell": "0.5.0",
- "notes": "ガイド・内部線・パーツが、どの組み合わせでも重なった所で止まるようにしました",
+ "notes": "ガイドと内部線の右クリックをパーツと同じにし、中心を持ってアンカーにぴったり合わせられるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "3e3547bdd2f70fbcc999d17e0aa771998f5a711625f3679db4eaff322d9e97ab"
+   "sha256": "e6318c296e3300aaf77948d47754e1a511b40ab5b5e7224effd12757a9f36fc6"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "399e60f09a83cb1fe4db071e3f2d7969e6972b5e6da07cd9e322898fc46d530a"
+   "sha256": "c545a52853b605a6c679d75920b9b61ece8fcc8c651abda6c4a007150a4c50b1"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "20b129d4a3d28e6d4debba4e94e9a79be584113ec2b192b1ba7f7838e62bff84"
+   "sha256": "a2d082ef74720d13de75e6ab780b86566607b241a7ba89c9ebf48aef0b928fe5"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "151b1cc3ef0894358e06f65d6354ab49c6358a6cc2e988053437bffd1b6e5899"
+   "sha256": "b239192aca1b51c11c34e6c05efb87d9dfd2460a2e04424ff954398dd8b77767"
   },
   {
    "path": "js/fabric.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/join.js",
-   "sha256": "489da07f1a9de02a42c80197c54f813568aa06c140747fdb7b378911260affc8"
+   "sha256": "a2bb16a617c0b089df6ed65e9175f12759a40262980af058ebc73e520bf7b0e5"
   },
   {
    "path": "js/keys.js",
@@ -142,6 +142,10 @@
   {
    "path": "js/library.js",
    "sha256": "847c9ea94d9aa738ce5062523b5eb30d94d85f5789dd517e22e0e549583e3637"
+  },
+  {
+   "path": "js/lmenu.js",
+   "sha256": "f41b388821ac0a07fb84b532048e11398d6f0d759f99b85824702e7b4c21f679"
   },
   {
    "path": "js/marker.js",

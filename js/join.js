@@ -8,9 +8,11 @@ const shape=(P,ox,oy)=>{const n=P.pts.length,op=P.open||G.isLine(P),A=P.pts.map(
   for(let i=0;i<(op?n-1:n);i++){const a=P.pts[i],b=P.pts[(i+1)%n],c=!!G.curve(a,b),L=[...G.segPts(P.pts,i),b];
     for(let j=0;j+1<L.length;j++){const x=L[j].x+ox,y=L[j].y+oy,dx=L[j+1].x-L[j].x,dy=L[j+1].y-L[j].y,l=Math.hypot(dx,dy);if(l>1e-6)S.push({x,y,ux:dx/l,uy:dy/l,l,c,k:P.id+':'+i})}}
   let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;for(const p of [...A,...S]){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
-  return{A,S,x0,y0,x1,y1}};
+  return{A,S,/* 中心（囲みの形だけ） */C:!op&&n>2?[{x:(x0+x1)/2,y:(y0+y1)/2}]:[],x0,y0,x1,y1}};
+/* 動かしている物全体の中心（画面の中心の印と同じ所） */
+const mid=M=>{const L=M.filter(m=>m.S.length&&!m.S[0].inf);if(!L.length)return null;const x=(Math.min(...L.map(m=>m.x0))+Math.max(...L.map(m=>m.x1)))/2,y=(Math.min(...L.map(m=>m.y0))+Math.max(...L.map(m=>m.y1)))/2;return L.some(m=>m.C.some(c=>Math.hypot(c.x-x,c.y-y)<1e-6))?null:{A:[],S:[],C:[{x,y}],x0:x,y0:y,x1:x,y1:y}};
 /* 定規のガイド（縦・横・斜め）：端のない1本の線。(x,y) を通って (dx,dy) の向き */
-const FAR=1e5,ray=(x,y,dx,dy)=>{const X=x-dx*FAR,Y=y-dy*FAR,Z=x+dx*FAR,W=y+dy*FAR;return{A:[],S:[{x:X,y:Y,ux:dx,uy:dy,l:2*FAR,c:false,inf:1,k:''}],x0:Math.min(X,Z),y0:Math.min(Y,W),x1:Math.max(X,Z),y1:Math.max(Y,W)}};
+const FAR=1e5,ray=(x,y,dx,dy)=>{const X=x-dx*FAR,Y=y-dy*FAR,Z=x+dx*FAR,W=y+dy*FAR;return{A:[],C:[],S:[{x:X,y:Y,ux:dx,uy:dy,l:2*FAR,c:false,inf:1,k:''}],x0:Math.min(X,Z),y0:Math.min(Y,W),x1:Math.max(X,Z),y1:Math.max(Y,W)}};
 /* 平行な2本の辺：重なっている区間 [t0,t1]（相手 s にそった長さ）と、その両端のすき間（相手の法線の向き）。重なりがなければ null */
 const pair=(m,s,dx,dy,min,cv)=>{if((!cv&&(m.c||s.c))||Math.abs(m.ux*s.uy-m.uy*s.ux)>(m.inf||s.inf?1e-5:PAR))return null;
   const nx=-s.uy,ny=s.ux,ax=m.x+dx-s.x,ay=m.y+dy-s.y,ta=ax*s.ux+ay*s.uy,oa=ax*nx+ay*ny,ct=m.ux*s.ux+m.uy*s.uy,sn=m.ux*nx+m.uy*ny,tb=ta+m.l*ct,t0=Math.max(0,Math.min(ta,tb)),t1=Math.min(s.l,Math.max(ta,tb));
@@ -21,6 +23,7 @@ const pair=(m,s,dx,dy,min,cv)=>{if((!cv&&(m.c||s.c))||Math.abs(m.ux*s.uy-m.uy*s.
 const list=(J,T,dx,dy,R,pt,eg)=>{const C=[];
   for(const m of J.M)for(const s of T){if(m.x0+dx>s.x1+R||m.x1+dx<s.x0-R||m.y0+dy>s.y1+R||m.y1+dy<s.y0-R)continue;
     if(pt)for(const a of m.A)for(const q of s.A){const x=q.x-a.x-dx,y=q.y-a.y-dy;if(Math.abs(x)<R&&Math.abs(y)<R)C.push({p:1,x,y,rk:0,w:1,jn:'pt'})}
+    /* 中心とアンカー・中心と中心 */if(pt){const cp=(a,q)=>{const x=q.x-a.x-dx,y=q.y-a.y-dy;if(Math.abs(x)<R&&Math.abs(y)<R)C.push({p:1,x,y,rk:.5,w:1,jn:'pt'})};for(const a of m.C)for(const q of [...s.A,...s.C])cp(a,q);for(const a of m.A)for(const q of s.C)cp(a,q)}
     if(!eg)continue;
     for(const a of m.S)for(const b of s.S){const p=pair(a,b,dx,dy,R*.1);if(!p)continue;const o=Math.abs(p.o0)<=Math.abs(p.o1)?p.o0:p.o1;if(Math.abs(o)<R)C.push({nx:p.nx,ny:p.ny,g:-o,rk:1,w:1,jn:'eg'})}
     const on=(x,y,g,sg)=>{const t=x*g.ux+y*g.uy;if(t<-1e-4||t>g.l+1e-4)return;const o=-x*g.uy+y*g.ux;if(Math.abs(o)<R)C.push({nx:-g.uy,ny:g.ux,g:-sg*o,rk:2,w:1,jn:'eg'})};
@@ -60,6 +63,7 @@ const touch=(J,T,dx,dy)=>{const e=2e-3,P=[],L=[];
   for(const m of J.M)for(const s of T){if(m.x0+dx>s.x1+e||m.x1+dx<s.x0-e||m.y0+dy>s.y1+e||m.y1+dy<s.y0-e)continue;
     for(const a of m.A){const x=a.x+dx,y=a.y+dy;let h=0;for(const q of s.A)if(Math.hypot(q.x-x,q.y-y)<e){P.push({x,y,a:1});h=1;break}
       if(!h)for(const g of s.S){const u=x-g.x,v=y-g.y,t=u*g.ux+v*g.uy;if(t>=0&&t<=g.l&&Math.abs(v*g.ux-u*g.uy)<e){P.push({x,y});break}}}
+    {const cp=(a,q)=>{const x=a.x+dx,y=a.y+dy;if(Math.hypot(q.x-x,q.y-y)<e&&!P.some(p=>Math.hypot(p.x-x,p.y-y)<e))P.push({x,y,a:1})};for(const a of m.C)for(const q of [...s.A,...s.C])cp(a,q);for(const a of m.A)for(const q of s.C)cp(a,q)}
     for(const q of s.A){if(P.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<e))continue;for(const g of m.S){const u=q.x-g.x-dx,v=q.y-g.y-dy,t=u*g.ux+v*g.uy;if(t>=0&&t<=g.l&&Math.abs(v*g.ux-u*g.uy)<e){P.push({x:q.x,y:q.y});break}}}
     for(const a of m.S)for(const b of s.S){const cv=a.c||b.c,p=pair(a,b,dx,dy,.02,cv);if(p&&Math[cv?'max':'min'](Math.abs(p.o0),Math.abs(p.o1))<e)L.push({x1:b.x+b.ux*p.t0,y1:b.y+b.uy*p.t0,x2:b.x+b.ux*p.t1,y2:b.y+b.uy*p.t1,gap:Math.max(Math.abs(p.o0),Math.abs(p.o1))})}}
   return{P,L}};
@@ -71,5 +75,5 @@ const gap=(P,st,ei,max=.5)=>{const A=shape(P,P.ox,P.oy),find=S=>{let b=null;for(
   const{m,s,p}=b,sg=m.ux*s.ux+m.uy*s.uy<0?-1:1,rad=Math.atan2(sg*(m.ux*s.uy-m.uy*s.ux),sg*(m.ux*s.ux+m.uy*s.uy)),piv={x:m.x,y:m.y},o=(m.x-s.x)*p.nx+(m.y-s.y)*p.ny;let x=-o*p.nx,y=-o*p.ny;
   /* 端のアンカーも 1mm 以内なら、線にそって動かして重ねる */{const t0=(m.x-s.x)*s.ux+(m.y-s.y)*s.uy;let k=null;for(const t of[t0,t0+sg*m.l])for(const e of[0,s.l])if(Math.abs(e-t)<.1&&(k==null||Math.abs(e-t)<Math.abs(k)))k=e-t;if(k!=null){x+=k*s.ux;y+=k*s.uy}}
   return{deg:rad*180/Math.PI,piv,x,y,g:b.g,Q:b.Q}};
-PS.join={shape,ray,list,detent,newD,touch,gap,hold:o=>Math.max(1,Math.min(40,+o.holdPx||6))};
+PS.join={shape,mid,ray,list,detent,newD,touch,gap,hold:o=>Math.max(1,Math.min(40,+o.holdPx||6))};
 })();

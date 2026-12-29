@@ -59,7 +59,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .vbtns{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;gap:6px}.vbtns .btn{height:28px;font-size:12px;background:rgba(35,39,47,.9)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg .btn{border:0;border-radius:0;margin:0}.seg .btn.on{background:var(--sel);color:#111;font-weight:600}.gsw .btn{min-width:56px}
 #avpanel .gsw{display:flex;margin:4px 0}#avpanel .gsw .btn{flex:1;height:38px;font-size:15px}
-.gdl{stroke:var(--guidec,#3fd0ff);fill:none;opacity:var(--guideop,.85);vector-effect:non-scaling-stroke}.gdl.on{stroke:#9ff0ff;opacity:1}.glh{stroke:transparent;fill:none;cursor:move}
+.gdl{stroke:var(--guidec,#3fd0ff);fill:none;opacity:var(--guideop,.85);vector-effect:non-scaling-stroke}.gdl.on{stroke:#9ff0ff;opacity:1}.gdl.gse{pointer-events:none;stroke-dasharray:none!important}.glh{stroke:transparent;fill:none;cursor:move}
 .rul{fill:#1b1e25;cursor:copy}.rulc{fill:#14161b}.rt{stroke:#6b7385}.rtx{fill:#9a9a9a;font-family:ui-monospace,Menlo,monospace;pointer-events:none}
 .pivot circle,.pivot path{stroke:#4d9bff;fill:none}
 .pivot circle.mxch{fill:transparent;stroke:none;pointer-events:all}#svg [data-mxc]{cursor:move}
@@ -787,6 +787,7 @@ html:not(.hc) body:not(#_) .hcard:not(:hover,:focus-visible){border-color:transp
 <script src="js/cursor.js"></script>
 <script src="js/drafting.js"></script>
 <script src="js/marks.js"></script>
+<script src="js/lmenu.js"></script>
 <script src="js/buttons.js"></script>
 <script src="js/block.js"></script>
 <script src="js/seamfin.js"></script>
