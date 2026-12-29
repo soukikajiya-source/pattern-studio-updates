@@ -1387,7 +1387,7 @@ function ctxMenu(x,y,pid,gid,eidx,in3,ex){ex=ex||{};if(!ex._probe)document.query
     if(c==='mv3'){setTool3('move3');app.select({type:'piece',p:P.id})}if(c==='arr3'){setTool3('arr');app.select({type:'piece',p:P.id});$('#help3').textContent=`「${P.name}」を置きたい体の場所をクリック`}
     if(c==='offset')app.askNum('オフセットの距離（外側が＋、内側が−）',1,'cm').then(v=>{if(v)app.offsetPiece(P,v)});
     if(c.startsWith('role:')){PS.roles.run(c.slice(5),[app.sel.p,...(app.sel.multi||[])].filter(Boolean));return}
-    if(c==='mkCollar'){PS.edgegen.open('shirt');return}if(c.startsWith('mk:')){PS.edgegen.open(c.slice(3));return}
+    if(c==='mkCollar'){PS.edgegen.start('shirt');return}if(c.startsWith('mk:')){PS.edgegen.start(c.slice(3));return}
     if(c==='renum'){const n=PS.draft.renumber();toast(`${n} 枚のパーツに番号を振りました`);return}
     if(c==='fillet')app.askNum('角を丸める半径',2,'cm').then(v=>{if(v>0)app.filletPiece(P,v)});
     if(c==='ydSel'){PS.pro&&PS.pro.yardageDlg();return}if(c==='flat3'){ap(()=>{P.rf=(P.rf||0)+1});toast(`「${P.name}」を平らな状態から着せ直します`)}
@@ -1714,6 +1714,7 @@ addEventListener('keydown',e=>{
   if(app.tool3==='meas3'&&!mod&&(e.key==='c'||e.key==='C')&&M3.pts.length>2){M3.closed=true;m3Draw();return}
   if(e.key==='Escape'&&app.tool3==='meas3'&&M3.pts.length){app.meas3Clear();return}
   if(e.key==='Escape'){if(app.connecting){app.connecting=null;app.hint('接続をやめました');return}app.multi=null;E.cancel();app.select({type:null});return}
+  /* 辺を選んで Enter：その辺からベルト・衿などを作る */if(e.key==='Enter'&&['select','direct'].includes(app.tool)&&app.sel.type==='edge'&&!app.multi&&PS.edgegen.enter()){e.preventDefault();return}
   if(e.key==='Enter'&&app.tool==='select'&&app.sel.type==='piece'&&!app.multi){e.preventDefault();app.tfDlg('move');return}
   if(app.multi&&e.key==='Enter'){if(app.multiNext())return}if(e.key==='Enter'){if(app.multiNext())return;E.finishPen();return}
   if(e.key==='/'){e.preventDefault();$('#cmd').focus();return}

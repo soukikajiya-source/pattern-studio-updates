@@ -1,7 +1,7 @@
 {
- "version": "0.15.8",
+ "version": "0.15.9",
  "minShell": "0.5.0",
- "notes": "ウエストや衿ぐりの辺を右クリックして、その長さのベルト・衿・カフス・見返しを作れるようにしました",
+ "notes": "辺を何本でも選んで Enter を押すと、ベルトや衿を作るダイアログが出るようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "00b0a4aff11925f494205c439fa56c6da0bd7b7de284ce1501eb143fc8acf64e"
+   "sha256": "d4c6ca8777151311cd9b623657e04f02536493a100cae15c1eba364ca869c983"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "533bb8004ba87a09669f1a91042ce36b00ac84d9c24d33d589e49a4ede16b150"
+   "sha256": "9d437bbbce9fd041d425b4146997bef59c192784ea0653b74f096e0ae4bf3ac9"
   },
   {
    "path": "js/assist.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "7a45f97a3cf5e5b20c0f86065bb55ffbf1f3123083685282c02ff39c8fffab0e"
+   "sha256": "a2f9c4de31d88518aac99b5d1a050b1dc749525cc2c5b01b9ef427fe94ccf8ac"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/edgegen.js",
-   "sha256": "460c22cde29cb2659990fde1e3e8bfdb7a96d76c9941ff31f8a1b71a28fae823"
+   "sha256": "bf118c2dcace4d0fe4949144f4291ecfb9c7298c0c24076878a2af67a26cc3f3"
   },
   {
    "path": "js/editor2d.js",
@@ -121,7 +121,7 @@
   },
   {
    "path": "js/help.js",
-   "sha256": "9fcce33368c4fd9ceb9e876d67a7a0b25bed208835a01ee9afe04bb48ee53183"
+   "sha256": "61ec57bbb3be3fa86b993d3b7750b3db7340ea9b61b4702b733d85736fa8f427"
   },
   {
    "path": "js/i18n.js",

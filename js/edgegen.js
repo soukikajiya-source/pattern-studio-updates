@@ -1,4 +1,6 @@
-/* ===== 辺からパーツを作る（辺を右クリック →「この辺からパーツを作る」） =====
+/* ===== 辺からパーツを作る =====
+   入り口は2つ：・A で辺を選んで（Shift で何本でも）Enter → ダイアログで種類を選ぶ
+               ・辺を右クリック →「この辺からパーツを作る」→ 種類 → 使う辺を順にクリック → Enter
    ウエスト・衿ぐり・袖口などの辺をもとに、ベルト・衿・カフス・見返しを、その辺の長さで作る。
    1. findRun：クリックした辺から、ダーツや脇の縫い目をまたいで、つながる辺をたどる（一周していれば ring）
    2. ダイアログで幅などを入れる（入れながらプレビュー）
@@ -161,10 +163,12 @@ function generate(kind,v,tg){const st=A().st,rg=ranges(tg);if(!rg)return null;le
 
 /* ---------- ダイアログ ---------- */
 const DEF={belt:{w:3.5,ext:3,holes:1,fold:'1'},cuff:{w:6,ext:2,holes:1,fold:'1'},stand:{hb:3.5},shirt:{w:7,hb:3,tip:'point'},convert:{w:6,hb:3,tip:'point'},flat:{w:7},facing:{w:4}};
-function open(kind){const a=A(),tg=target(),rg=tg.length&&ranges(tg);if(!rg){T('先に、もとになる辺（ウエスト・衿ぐり・袖口など）を右クリックするか、A で選んでください');return}
-  const M={...DEF[kind],...(store().get('edgeGen',{})[kind]||{})},L=x=>a.fmtL(x,1),f=(k,l)=>[k,l,+M[k]],multi=tg.length>1&&!rg.all,O=rg.run.ring&&kind!=='facing'?opens(rg.run):[];if(isCollar(kind))for(const o of O)o.l=o.l.replace('脇','肩');
-  const RL={run:`${rg.run.ring?'ぐるっと一周':'つながった辺を全部'}（${rg.run.n>1?rg.run.n+'枚・':''}${L(total(rg.run.L))}）`,...(rg.all?{}:{sel:`${tg.length>1?'選んだ辺':'この辺'}だけ（${L(total(rg.sel.L))}）`})},cur=()=>E.range.value==='run'?rg.run:rg.sel,r0=multi?'sel':'run',R0=r0==='run'?rg.run:rg.sel;
-  const F=[['range','もとにする長さ',r0,RL]];if(kind!=='facing')F.push(['mul','型紙の半身・全身',R0.half?'2':'1',{1:'全身（そのままの長さ）',2:'半身（わ・片側だけなので2倍にする）'}],['len',isCollar(kind)?'付ける長さ (cm)':'でき上がりの長さ (cm)',+(total(R0.L)*(R0.half?2:1)).toFixed(1)]);
+/* 種類の見当：袖口・パンツの裾はカフス、ボトムスの上の辺と服の下の辺はベルト、身頃の上の辺は衿 */
+function guess(R){const P=R.L[0].P;if(/^arm/.test(P.slot)||(P.leg&&!R.up))return'cuff';if(!R.up||P.leg||(P.top??1.6)<1.25)return'belt';return'shirt'}
+function open(kind,range){const a=A(),tg=target(),rg=tg.length&&ranges(tg);if(!rg){T('先に、もとになる辺（ウエスト・衿ぐり・袖口など）を右クリックするか、A で選んでください');return}
+  if(!kind)kind=guess(rg.sel);  const M={...DEF[kind],...(store().get('edgeGen',{})[kind]||{})},L=x=>a.fmtL(x,1),f=(k,l)=>[k,l,+M[k]],multi=tg.length>1&&!rg.all,O=rg.run.ring&&kind!=='facing'?opens(rg.run):[];if(isCollar(kind))for(const o of O)o.l=o.l.replace('脇','肩');
+  const RL={run:`${rg.run.ring?'ぐるっと一周':'つながった辺を全部'}（${rg.run.n>1?rg.run.n+'枚・':''}${L(total(rg.run.L))}）`,...(rg.all?{}:{sel:`${tg.length>1?'選んだ辺':'この辺'}だけ（${L(total(rg.sel.L))}）`})},cur=()=>E.range.value==='run'?rg.run:rg.sel,r0=rg.all?'run':range||(multi?'sel':'run'),R0=r0==='run'?rg.run:rg.sel;
+  const F=[['kind','作るもの',kind,KINDS],['range','もとにする長さ',r0,RL]];if(kind!=='facing')F.push(['mul','型紙の半身・全身',R0.half?'2':'1',{1:'全身（そのままの長さ）',2:'半身（わ・片側だけなので2倍にする）'}],['len',isCollar(kind)?'付ける長さ (cm)':'でき上がりの長さ (cm)',+(total(R0.L)*(R0.half?2:1)).toFixed(1)]);
   if(isBand(kind))F.push(f('w',KINDS[kind]+'の幅 (cm)'),['fold','作り方',String(M.fold),{1:'1枚（でき上がりの幅）',2:'二つ折り（幅の2倍で裁つ）'}],f('ext','持ち出し（重なり） (cm)'),f('holes','ボタンホールの数'));
   else if(kind==='facing')F.push(f('w','見返しの幅 (cm)'));
   else{if(kind!=='stand')F.push(f('w','衿の幅 (cm)'));if(kind!=='flat')F.push(f('hb',kind==='shirt'?'台衿の高さ (cm)':kind==='stand'?'スタンドの高さ (cm)':'衿腰（立ち上がり）の高さ (cm)'));if(M.tip)F.push(['tip','衿先',M.tip,{point:'とがった衿先',round:'まっすぐ'}])}
@@ -178,7 +182,7 @@ function open(kind){const a=A(),tg=target(),rg=tg.length&&ranges(tg);if(!rg){T('
     if(!pv)T(made?`${made.map(q=>q.name).join('・')}を作りました${v.sew?'（もとの辺と縫い合わせ済み）':''}`:'この辺からは作れませんでした')},{any:true});
   const d=[...document.querySelectorAll('.dlg')].pop(),fm=d.querySelector('form');E=fm.elements;const row=k=>E[k].closest('.row'),val=k=>E[k].dataset.u?a.parseL(E[k].value):a.numOf(E[k]);
   const info=document.createElement('p');info.className='note btninf';info.setAttribute('role','status');(fm.querySelector('.pvrow')||fm.querySelector('.btns')).before(info);let sewT=0;
-  const sync=e=>{const t=e&&e.target,R=cur();if(t===E.sew)sewT=1;if(t===E.range){if(E.mul)E.mul.value=R.half?'2':'1';if(!sewT)E.sew.value=was(R)?'':'1'}
+  const sync=e=>{const t=e&&e.target;/* 種類を変えたら、その種類の欄で開き直す */if(t&&t===E.kind){e.stopImmediatePropagation();if(!d.isConnected||t.value===kind)return;const k=t.value,rr=E.range.value;d.querySelector('[data-x]').click();open(k,rr);return}const R=cur();if(t===E.sew)sewT=1;if(t===E.range){if(E.mul)E.mul.value=R.half?'2':'1';if(!sewT)E.sew.value=was(R)?'':'1'}
     if(E.mul){row('mul').hidden=R.ring;if(t===E.range||t===E.mul)a.setCm(E.len,+(R.tot*+E.mul.value).toFixed(1))}if(E.open)row('open').hidden=!R.ring;
     const v={};for(const k of ['len','w','hb','ext','holes'])if(E[k])v[k]=val(k)||0;v.range=E.range.value;const er=check(v),m=R.tot*(E.mul?+E.mul.value:1),o=[];
     if(R.raw-R.tot>.1)o.push(`もとの辺 ${L(R.raw)} から、タック・ギャザーで縮む分を引いた長さです`);if(E.len&&Math.abs(v.len-m)>=.06)o.push(`もとの辺より ${L(Math.abs(v.len-m))} ${v.len<m?'短い（辺をいせ・ギャザーで寄せて縫います）':'長い'}`);
@@ -186,6 +190,27 @@ function open(kind){const a=A(),tg=target(),rg=tg.length&&ranges(tg);if(!rg){T('
     info.classList.toggle('bad',!!er);info.textContent=er||o.join('・');info.hidden=!info.textContent};
   fm.addEventListener('input',sync,true);fm.addEventListener('change',sync,true);sync()}
 
+/* ---------- 使う辺をえらぶ：クリックで足す・もう一度で外す → Enter でダイアログ ---------- */
+let PK=null;
+const edgesSel=()=>{const s=A().sel;return s.type==='edge'?[{p:s.p,i:s.i},...(s.more||[])]:[]},setSel=L=>A().select(L.length?{type:'edge',p:L[0].p,i:L[0].i,more:L.slice(1)}:{type:null});
+/* 1回のクリックで選ぶ分：同じパーツの角から角まで（途中の点やダーツで切れていても1本と数える） */
+function group(P,i){const o=[{P,i,d:1}];for(const s0 of [{P,i,d:1},{P,i,d:-1}])for(let k=0,e=s0;k<200;k++){const s=step(e);if(!s.e||s.e.P!==P||o.some(q=>same(q,s.e)))break;/* 袖下などで自分と縫い合わさった所は越えない */const v=endI(e),w=startI(s.e);if(v!==w&&!G.dartOf(P,A().st.seams,P.pts[v].id)&&!G.dartOf(P,A().st.seams,P.pts[w].id))break;o.push(e=s.e)}return o.map(e=>({p:P.id,i:e.i}))}
+const has=(L,m)=>L.some(q=>q.p===m.p&&q.i===m.i);
+function bar(){let b=document.getElementById('egbar');if(!PK){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='egbar';b.className='egbar';b.setAttribute('role','status');b.innerHTML='<span></span><button type="button" class="btn" data-eg="run">つながった辺を全部</button><button type="button" class="btn primary" data-eg="ok">決定（Enter）</button><button type="button" class="btn" data-eg="x">やめる</button>';
+    b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{const k=e.target.dataset.eg;if(k==='ok')done();if(k==='x')stop(true);if(k==='run'){const L=edgesSel(),P=L.length&&pcOf(L[0].p);if(P){setSel(findRun(P,L[0].i).L.map(q=>({p:q.P.id,i:q.i})));bar()}}});document.getElementById('cv').appendChild(b)}
+  const L=edgesSel(),t=L.reduce((s,m)=>{const P=pcOf(m.p);return P?s+fin({P,i:m.i,d:1}):s},0);b.querySelector('span').textContent=L.length?`${KINDS[PK.kind].replace(/（.*/,'')}にする辺：合計 ${A().fmtL(t,1)}（クリックで足す・もう一度で外す）`:`${KINDS[PK.kind].replace(/（.*/,'')}にする辺をクリック（何本でも）`;for(const k of ['ok','run'])b.querySelector(`[data-eg=${k}]`).disabled=!L.length}
+function stop(clear){if(!PK)return;clearInterval(PK.t);PK=null;bar();if(clear)A().select({type:null})}
+function done(){if(!edgesSel().length){T('辺をクリックで選んでください');return}const k=PK.kind;stop();A()._ctxEdge=null;open(k,'sel')}
+function start(kind){stop();const a=A(),L=[];for(const t of target()){const P=pcOf(t.p);for(const m of group(P,G.idx(P,t.id)))if(!has(L,m))L.push(m)}a._ctxEdge=null;setSel(L);PK={kind,tool:a.tool,t:setInterval(()=>{/* ツールを持ち替えた・別の物を選んだら終わる */if(!PK)return;if(a.tool!==PK.tool||(a.sel.type&&a.sel.type!=='edge')||!document.getElementById('svg').getClientRects().length)stop();else bar()},300)};bar()}
+/* A で辺を選んで Enter。開いたら true */
+function enter(){if(PK||!edgesSel().length)return false;A()._ctxEdge=null;open(null,'sel');return true}
+{const svg=document.getElementById('svg');let sp=false;
+  addEventListener('keydown',e=>{if(e.code==='Space')sp=true;if(!PK||e.isComposing||document.querySelector('.dlg')||(e.target.matches&&e.target.matches('input,textarea,select')))return;if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();e.key==='Enter'?done():stop(true)}},true);
+  addEventListener('keyup',e=>{if(e.code==='Space')sp=false},true);addEventListener('blur',()=>{sp=false});
+  svg.addEventListener('pointerdown',e=>{if(!PK||e.button!==0||sp)return;e.stopImmediatePropagation();e.preventDefault();const E=PS.editor,q=E.toSvg(e),px=E.view.w/Math.max(1,svg.clientWidth);let b=null,bd=(e.pointerType==='touch'?22:12)*px;
+    for(const P of A().st.pieces){if(P.hidden||G.isLine(P)||P.pts.length<3)continue;const n=G.nearestAnchorEdge(P,q.x-P.ox,q.y-P.oy);if(n&&n.d<bd){bd=n.d;b={P,i:n.e}}}
+    if(!b)return;const g=group(b.P,b.i),L=edgesSel();setSel(g.every(m=>has(L,m))?L.filter(m=>!has(g,m)):[...L,...g.filter(m=>!has(L,m))]);bar()},true)}
+
 const menuHTML=(it,grp)=>grp('この辺からパーツを作る',Object.entries(KINDS).map(([k,n])=>it('mk:'+k,n+'…')).join(''));
-PS.edgegen={KINDS,menuHTML,open,findRun,ranges,opens,generate};
+PS.edgegen={KINDS,menuHTML,open,start,enter,findRun,ranges,opens,generate};
 })();
