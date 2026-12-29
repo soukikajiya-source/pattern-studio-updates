@@ -104,26 +104,60 @@ function wear(Q,R,len,at,yAtt,ext){const P=R.L[0].P,sl=new Set(R.L.map(e=>e.P.sl
   if(c&&Math.abs(c.x-len/2)<len*.3){Q.ax=r3(c.x);if(c.b)Q.aroundBack=true}}
 
 /* ベルト・カフス：まっすぐな帯。x はたどった順（下に付く時は逆）、合印はパーツの境目に入れる */
-function makeBand(kind,v,R,made,seams){const P=R.L[0].P,cu=kind==='cuff',k2=v.mul==='2'?2:1,H=v.fold==='2'?v.w*2:v.w,len=v.len,tot=total(R.L)*k2,ext=Math.max(0,v.ext);
+/* カーブベルト：縫い付ける辺の長さはそのままで、反対の端を arc cm 短く（服の下に付く時は長く）した扇形。カーブの帯は折れないので1枚（表と裏で同じ形を2枚裁つ） */
+const curved=v=>v.shape==='curve'||(v.shape==='auto'&&v.w>5);
+/* 反対の端との差のおまかせ：ヒップとウエストの差（高さ約19cm）から、帯の幅ぶんの差の6割 */
+const autoArc=(w,len)=>{const b=A().body||{},W=+b.W||66,H=+b.H||91;return+Math.max(.5,Math.min(len*.15,w*Math.max(8,H-W)/19*.6*len/W)).toFixed(1)};
+function makeBand(kind,v,R,made,seams){const cv=kind==='belt'&&curved(v)&&v.arc>0;if(cv)v={...v,fold:'1'};const P=R.L[0].P,cu=kind==='cuff',k2=v.mul==='2'?2:1,H=v.fold==='2'?v.w*2:v.w,len=v.len,tot=total(R.L)*k2,ext=Math.max(0,v.ext);
   /* 半身の型紙：わの側が帯の真ん中に来る */const s0=k2===2&&R.z0==='fold'?tot/2:0,sc=len/tot,X=s=>r3(R.up?(s0+s)*sc:len-(s0+s)*sc);
   const gr=[];let s=0;for(const e of R.L){const g=gr[gr.length-1],l=fin(e);if(g&&g.P===e.P)g.L.push(e),g.s1=s+l;else gr.push({P:e.P,L:[e],s0:s,s1:s+l});s+=l}
   const xs=[0,len];for(const g of gr)for(const x of [X(g.s0),X(g.s1)]){xs.push(x);if(k2===2)xs.push(r3(len-x))}const U=[...new Set(xs)].sort((a,b)=>a-b).filter((x,i,a)=>!i||x-a[i-1]>.05);U[U.length-1]=r3(len);
-  const tp=U.map(x=>G.P(x,0)),bt=U.map(x=>G.P(x,r3(H))).reverse(),ex=ext?[G.P(r3(len+ext),0),G.P(r3(len+ext),r3(H))]:[],at=(L,x)=>L.reduce((a,p)=>Math.abs(p.x-x)<Math.abs(a.x-x)?p:a);
-  const Q=base(P,KINDS[kind],{fuse:true,role:cu?'cuff':'waist',layer:1});Q.pts=[...tp,...ex,...bt];A().st.pieces.push(Q);made.push(Q);
-  const AT=R.up?bt:tp;for(const p of AT)if(p.x>.05&&(p.x<len-.05||ext))Q.notches.push({id:G.uid('n'),a:p.id,d:0});
+  /* 帯の上の場所（x＝長さ方向・y＝幅方向）→ 型紙の点。カーブの時は扇形に曲げる */
+  const yA=R.up?H:0,sg=R.up?-1:1,kv=cv?(R.up?1:-1)*v.arc/(H*len):0,at2=(x,y)=>{if(!kv)return V(r3(x),r3(y));const f=(x-len/2)*kv,r=1/kv-Math.abs(y-yA);return V(r3(len/2+r*Math.sin(f)),r3(yA+sg*(1/kv-r*Math.cos(f))))};
+  const UX=new Map(),row=(xs,y,d)=>{if(!kv){const o=xs.map(x=>G.P(x,y));o.forEach((p,i)=>UX.set(p,xs[i]));return d<0?o.reverse():o}const Z=[];xs.forEach((x,i)=>{if(i){const p=xs[i-1],n=Math.max(1,Math.ceil((x-p)*Math.abs(kv)/.6));for(let j=1;j<n;j++)Z.push(p+(x-p)*j/n)}Z.push(x)});if(d<0)Z.reverse();
+    const o=PS.roles.nodes(Z.map(x=>{const f=(x-len/2)*kv,q=at2(x,y);return{...q,t:V(d*Math.cos(f),d*sg*Math.sin(f))}}));o.forEach((p,i)=>UX.set(p,Z[i]));return o};
+  const E1=r3(len+ext),XE=ext?[...U,E1]:U,tp0=row(XE,0,1),bt0=row(XE,r3(H),-1),ux=p=>UX.get(p),tp=tp0.filter(p=>ux(p)<=len+2e-3),bt=bt0.filter(p=>ux(p)<=len+2e-3),ex=ext?[tp0[tp0.length-1],bt0[0]]:[],at=(L,x)=>L.reduce((a,p)=>Math.abs(ux(p)-x)<Math.abs(ux(a)-x)?p:a);
+  const Q=base(P,KINDS[kind],{fuse:true,role:cu?'cuff':'waist',layer:1});Q.pts=[...tp0,...bt0];A().st.pieces.push(Q);made.push(Q);
+  const AT=R.up?bt:tp;for(const p of AT)if(U.includes(ux(p))&&ux(p)>.05&&(ux(p)<len-.05||ext))Q.notches.push({id:G.uid('n'),a:p.id,d:0});
   if(v.fold==='2')Q.lines.push({id:G.uid('l'),a:V(0,r3(v.w)),b:V(r3(len+ext),r3(v.w)),kind:'internal',fold:180,role:Q.role});
   if(v.holes>0){/* 端（出来上がり）から 1.5cm にボタンホール、数を増やすとサイズ調節用に 2.5cm おき。ボタンは持ち出し側 */const bd=Math.max(.8,Math.min(1.5,v.w-1)),n=Math.min(20,Math.round(v.holes)),y=R.up&&v.fold==='2'?v.w*1.5:v.w/2,o=Math.min(1.5,ext>0?Math.max(.5,ext/2):1.5);Q.buttons=[];
-    for(let i=0;i<n;i++){const x=o+2.5*i;if(x+bd>len)break;Q.buttons.push(PS.buttons.make(true,x,y,{bd,th:.3,ez:.2,rot:0,fl:1}))}Q.buttons.push(PS.buttons.make(false,ext>0?len+o:len-o,y,{d:bd,kind:'button'}))}
-  if(v.sew)for(const g of gr){const a=at(AT,X(g.s0)),b=at(AT,X(g.s1)),m=seam(pack(g.L.map(sideOf)),{p:Q.id,from:b.id,to:a.id}),df=raw(g.L)-Math.abs(a.x-b.x);if(Math.abs(df)>.25)m.ease=+df.toFixed(2);seams.push(m)}
-  if(R.ring){const l={p:Q.id,from:bt[bt.length-1].id,to:tp[0].id};if(ext){const N={id:G.uid('l'),a:V(r3(len),0),b:V(r3(len),r3(H)),kind:'internal'};Q.lines.push(N);seams.push(seam(l,{p:Q.id,line:N.id}))}else seams.push(seam(l,{p:Q.id,from:tp[tp.length-1].id,to:bt[0].id}))}
+    for(let i=0;i<n;i++){const x=o+2.5*i;if(x+bd>len)break;const q=at2(x,y);Q.buttons.push(PS.buttons.make(true,q.x,q.y,{bd,th:.3,ez:.2,rot:r3((x-len/2)*kv*sg*180/Math.PI),fl:1}))}const qb=at2(ext>0?len+o:len-o,y);Q.buttons.push(PS.buttons.make(false,qb.x,qb.y,{d:bd,kind:'button'}))}
+  if(v.sew)for(const g of gr){const a=at(AT,X(g.s0)),b=at(AT,X(g.s1)),m=seam(pack(g.L.map(sideOf)),{p:Q.id,from:b.id,to:a.id}),df=raw(g.L)-Math.abs(ux(a)-ux(b));if(Math.abs(df)>.25)m.ease=+df.toFixed(2);seams.push(m)}
+  if(R.ring){const l={p:Q.id,from:bt[bt.length-1].id,to:tp[0].id};if(ext){const N={id:G.uid('l'),a:at2(len,0),b:at2(len,H),kind:'internal'};Q.lines.push(N);seams.push(seam(l,{p:Q.id,line:N.id}))}else seams.push(seam(l,{p:Q.id,from:tp[tp.length-1].id,to:bt[0].id}))}
   /* 二つ折り：折った後に重なる長い辺どうしをとじる */if(v.fold==='2'){const z=ex.length?ex:[tp[tp.length-1],bt[0]];seams.push(seam({p:Q.id,from:tp[0].id,to:z[0].id},{p:Q.id,from:z[1].id,to:bt[bt.length-1].id}))}
-  wear(Q,R,len,f=>X(f*total(R.L)),R.up?H:0,ext);place(made,gr.map(g=>g.P),R.up)}
+  if(kv)Q.bend={m:r3(len/2),y:r3(yA),k:+(R.up?-kv:kv).toFixed(7),z:0};wear(Q,R,len,f=>X(f*total(R.L)),R.up?H:0,ext);place(made,gr.map(g=>g.P),R.up)}
 
-function makeCollar(kind,v,R,made,seams){const P=R.L[0].P,k2=v.mul==='2',st=A().st,n0=st.seams.length;
-  const res=PS.roles.makeCollar({type:kind,w:v.w,hb:v.hb,tip:v.tip,L:v.len,half:k2?(R.z0==='fold'?'b':'a'):'',rev:false},v.sew?R.L.map(sideOf):[],P);if(!res)return;seams.push(...st.seams.splice(n0));
+/* ---------- 衿ぐりを1枚につないだ形 ---------- */
+/* たどった辺を、肩（ダーツ）を突き合わせてつなぐ。身頃がいつも下側（＋y）に来る向きに直す。
+   lap＝肩先で前後を重ねる量（重ねるほど衿の外回りが短くなり、衿腰が少し立つ） */
+function chain(R,lap){const o=[];let T=null,pe=null,turn=0,la=null;
+  for(const e of R.L){const s=(G.area(G.flat(e.P.pts))<0?-1:1)*e.d,lo=q=>V(q.x,q.y*s),F=pts(e).map(lo),vec=g=>{const q=pts(g).map(lo),a=q[0],b=q[q.length-1];return V(b.x-a.x,b.y-a.y)},ang=q=>Math.atan2(q.y,q.x);let a=0;
+    if(pe){const p=o[o.length-1];if(pe.e.P===e.P&&endI(pe.e)===startI(e)&&pe.s===s)a=T.a;
+      else{const m=across(pe.e),J=(m&&same(m,e))||(pe.e.P===e.P&&(endI(pe.e)+2*e.d+nOf(e.P))%nOf(e.P)===startI(e)&&pe.s===s);if(J){const u=pe.vec(nextE(pe.e)),v=vec(nextE(back(e))),l=Math.hypot(v.x,v.y)||1;a=T.a+ang(u)-ang(v)+(pe.e.P!==e.P?Math.min(.25,lap/l):0)}
+        else{const q=o[o.length-2];a=ang(V(p.x-q.x,p.y-q.y))-ang(V(F[1].x-F[0].x,F[1].y-F[0].y))}}
+      const c=Math.cos(a),n=Math.sin(a);T={a,x:p.x-(F[0].x*c-F[0].y*n),y:p.y-(F[0].x*n+F[0].y*c)}}else T={a:0,x:0,y:0};
+    const c=Math.cos(T.a),n=Math.sin(T.a);F.forEach((q,i)=>{const z=V(T.x+q.x*c-q.y*n,T.y+q.x*n+q.y*c),p=o[o.length-1];if(p){if(dist(p,z)<1e-4)return;const an=ang(V(z.x-p.x,z.y-p.y));if(la!=null){let d=an-la;d-=2*Math.PI*Math.round(d/2/Math.PI);turn-=d}la=an}o.push(z)});pe={e,s,vec}}
+  return{F:o,turn}}
+/* フラットカラー用：衿は身頃と反対側（−y）に描くので上下を返し、真ん中が水平になるように置く。半身はわで折り返して全体にする */
+function neckPath(F,half){F=F.map(q=>V(q.x,-q.y));const rot=(F,a,o)=>F.map(q=>{const x=q.x-o.x,y=q.y-o.y;return V(x*Math.cos(a)+y*Math.sin(a),-x*Math.sin(a)+y*Math.cos(a))}),mir=F=>F.map(q=>V(-q.x,q.y)).reverse();
+  if(half==='b'){const a=Math.atan2(F[1].y-F[0].y,F[1].x-F[0].x);F=rot(F,a,F[0]);return[...mir(F).slice(0,-1),...F]}if(half==='a'){const n=F.length,a=Math.atan2(F[n-1].y-F[n-2].y,F[n-1].x-F[n-2].x);F=rot(F,a,F[n-1]);return[...F,...mir(F).slice(1)]}
+  const S=G.sample(F,60);return rot(F,Math.atan2(S[31].y-S[29].y,S[31].x-S[29].x),S[30])}
+/* 前端に持ち出し（前立て）が付いている身頃：端から前中心までの長さ。上衿は前中心までにする */
+function overlap(R,end){const L=R.L,e=end?back(L[L.length-1]):L[0],P=e.P;if(R.ring||(end?R.z1:R.z0)==='fold'||P.slot!=='front')return 0;const l=(P.lines||[]).find(l=>l.mk==='cf'&&Math.abs(l.a.x-l.b.x)<.01);if(!l)return 0;const F=pts(e),c=l.a.x;let a=0;if(Math.abs(F[0].x-c)<.3)return 0;for(let i=0;i<F.length-1;i++){const p=F[i],q=F[i+1],d=dist(p,q);if((p.x-c)*(q.x-c)<=0&&p.x!==q.x){a+=d*(c-p.x)/(q.x-p.x);return a<6?r3(a):0}a+=d}return 0}
+/* 後ろの天巾（半分）と後ろ下がり */
+function backNeck(R){const L=R.L.filter(e=>e.P.slot==='back');if(!L.length)return null;const c=cx0(L[0].P);let b=null,s=null;for(const e of L)for(const q of pts(e)){const d=Math.abs(q.x-c);if(!b||d<b.d)b={d,y:q.y};if(!s||d>s.d)s={d,y:q.y}}return b.d<.5&&s.d>2?{w:s.d,h:b.y-s.y}:null}
+/* 衿の真ん中が後ろに来るか（前開き）。後ろ開きの時は、全体を同じ丸みにする */
+const midBack=R=>{if(R.half)return(R.z0==='fold'?R.L[0]:R.L[R.L.length-1]).P.slot==='back';const t=total(R.L);let s=0;for(const e of R.L){s+=fin(e);if(s>=t/2-.01)return e.P.slot==='back'}return false};
+let LAST=null;
+function makeCollar(kind,v,R,made,seams){const P=R.L[0].P,k2=v.mul==='2',st=A().st,n0=st.seams.length,half=k2?(R.z0==='fold'?'b':'a'):'',C=chain(R,0),turn=Math.max(0,Math.min(6.2,C.turn*(k2?2:1)));
+  /* 肩先の重ねは 1.5cm。1周して前どうしがぶつかる時は、もう少し重ねる */let path=null;if(kind==='flat'){let c,lap=1.5;for(;;lap+=.5){c=chain(R,lap);if(c.turn*(k2?2:1)<5.9||lap>=4)break}path=neckPath(c.F,half)}
+  let i0=overlap(R,0),i1=overlap(R,1);if(half==='b')i0=i1;if(half==='a')i1=i0;
+  const tt=total(R.L),mk=[];{let s=0;R.L.forEach((e,i)=>{if(i&&R.L[i-1].P!==e.P)mk.push(s/tt);s+=fin(e)})}const marks=k2?mk.flatMap(f=>half==='b'?[.5+f/2,.5-f/2]:[f/2,1-f/2]):mk;
+  const res=PS.roles.makeCollar({marks,type:kind,w:v.w,hb:v.hb,lift:v.lift,look:v.look,tip:v.tip,tipL:v.tipL,ext:v.ext,in0:i0,in1:i1,L:v.len,turn,path,even:!midBack(R),half,rev:false},v.sew?R.L.map(sideOf):[],P);if(!res)return;LAST=res.info;seams.push(...st.seams.splice(n0));
+  /* フラットカラーは、付け線から身頃の上へ折り返して寝かせる */if(kind==='flat'&&v.sew&&seams.length)Object.assign(seams[seams.length-1],{fang:360,fstr:80});
   const df=raw(R.L)-v.len/(k2?2:1);if(v.sew&&Math.abs(df)>.25)seams[seams.length-1].ease=+df.toFixed(2);
   for(const Q of res.made){made.push(Q);if(P.lyr)Q.lyr=P.lyr;for(const f of ['flat3','fresh3'])if(P[f])Q[f]=P[f];
-    if(kind!=='flat'){const t=total(R.L);wear(Q,R,v.len,f=>k2?(R.z0==='fold'?.5+f/2:f/2)*v.len:f*v.len,0);if(Q.role==='collar'&&kind==='shirt')Q.top=r3(Q.top+v.hb/100)}else{const b=G.bbox(G.flat(Q.pts));Q.ax=r3(b.cx);Q.aroundBack=true;Q.top=r3(height(R.L))}}
+    if(kind!=='flat'){const g=res.geo.get(Q);{const b={...g.N.bend};if(Q.role==='collar')Object.assign(b,{L:r3(g.len),f:r3(g.f),d:g.d||0});if(b.f||Math.abs(g.N.th)>.01)Q.bend=b}wear(Q,R,g.len,f=>(k2?(R.z0==='fold'?.5+f/2:f/2):f)*g.len,0);if(Q.role==='collar'&&kind==='shirt')Q.top=r3(Q.top+v.hb/100)}else{Q.ax=0;Q.aroundBack=midBack(R);Q.yref=0;Q.top=r3(height(R.L));if(turn>1)Q.bend={m:0,y:0,k:+(turn/v.len).toFixed(7),z:0,L:r3(v.len),f:.3,d:0}}}
   place(made,[...new Set(R.L.map(e=>e.P))],R.up)}
 
 /* 見返し：もとの辺の形のまま、内側へ幅だけ入った形。ダーツはたたんで1枚につなぐ */
@@ -162,33 +196,36 @@ function generate(kind,v,tg){const st=A().st,rg=ranges(tg);if(!rg)return null;le
   st.seams.push(...seams);return made.length?made:null}
 
 /* ---------- ダイアログ ---------- */
-const DEF={belt:{w:3.5,ext:3,holes:1,fold:'1'},cuff:{w:6,ext:2,holes:1,fold:'1'},stand:{hb:3.5},shirt:{w:7,hb:3,tip:'point'},convert:{w:6,hb:3,tip:'point'},flat:{w:7},facing:{w:4}};
+const DEF={belt:{w:3.5,shape:'auto',ext:3,holes:1,fold:'1'},cuff:{w:6,ext:2,holes:1,fold:'1'},stand:{hb:3.5,ext:0},shirt:{w:4.5,hb:3,ext:1.5,look:'std',tip:'point',tipL:6.5},convert:{w:4,hb:3,look:'std',tip:'point',tipL:6.5},flat:{w:7},facing:{w:4}};
 /* 種類の見当：袖口・パンツの裾はカフス、ボトムスの上の辺と服の下の辺はベルト、身頃の上の辺は衿 */
 function guess(R){const P=R.L[0].P;if(/^arm/.test(P.slot)||(P.leg&&!R.up))return'cuff';if(!R.up||P.leg||(P.top??1.6)<1.25)return'belt';return'shirt'}
 function open(kind,range){const a=A(),tg=target(),rg=tg.length&&ranges(tg);if(!rg){T('先に、もとになる辺（ウエスト・衿ぐり・袖口など）を右クリックするか、A で選んでください');return}
-  if(!kind)kind=guess(rg.sel);  const M={...DEF[kind],...(store().get('edgeGen',{})[kind]||{})},L=x=>a.fmtL(x,1),f=(k,l)=>[k,l,+M[k]],multi=tg.length>1&&!rg.all,O=rg.run.ring&&kind!=='facing'?opens(rg.run):[];if(isCollar(kind))for(const o of O)o.l=o.l.replace('脇','肩');
+  if(!kind)kind=guess(rg.sel);  const sv=store().get('edgeGen',{})[kind]||{},M={...DEF[kind],...(/* 衿の幅の意味が変わる前（v0.15.9 まで）に覚えた値は使わない */'tipL' in DEF[kind]&&!('tipL' in sv)?{}:sv)},L=x=>a.fmtL(x,1),f=(k,l)=>[k,l,+M[k]],multi=tg.length>1&&!rg.all,O=rg.run.ring&&kind!=='facing'?opens(rg.run):[];if(isCollar(kind))for(const o of O)o.l=o.l.replace('脇','肩');
   const RL={run:`${rg.run.ring?'ぐるっと一周':'つながった辺を全部'}（${rg.run.n>1?rg.run.n+'枚・':''}${L(total(rg.run.L))}）`,...(rg.all?{}:{sel:`${tg.length>1?'選んだ辺':'この辺'}だけ（${L(total(rg.sel.L))}）`})},cur=()=>E.range.value==='run'?rg.run:rg.sel,r0=rg.all?'run':range||(multi?'sel':'run'),R0=r0==='run'?rg.run:rg.sel;
   const F=[['kind','作るもの',kind,KINDS],['range','もとにする長さ',r0,RL]];if(kind!=='facing')F.push(['mul','型紙の半身・全身',R0.half?'2':'1',{1:'全身（そのままの長さ）',2:'半身（わ・片側だけなので2倍にする）'}],['len',isCollar(kind)?'付ける長さ (cm)':'でき上がりの長さ (cm)',+(total(R0.L)*(R0.half?2:1)).toFixed(1)]);
-  if(isBand(kind))F.push(f('w',KINDS[kind]+'の幅 (cm)'),['fold','作り方',String(M.fold),{1:'1枚（でき上がりの幅）',2:'二つ折り（幅の2倍で裁つ）'}],f('ext','持ち出し（重なり） (cm)'),f('holes','ボタンホールの数'));
+  const len0=total(R0.L)*(R0.half?2:1),lift0=(l,h)=>PS.roles.autoLift(l,h,(a.body||{}).neck),lap0=isCollar(kind)&&overlap(R0,R0.z0==='fold'?1:0)>0;
+  if(isBand(kind))F.push(f('w',KINDS[kind]+'の幅 (cm)'),...(kind==='belt'?[['shape','ベルトの形',M.shape,{auto:'おまかせ（幅5cmを超えたらカーブ）',straight:'まっすぐ',curve:'カーブ（腰に沿う）'}],['arc',R0.up?'上の端を短くする量 (cm)':'下の端を長くする量 (cm)',autoArc(+M.w,len0)]]:[]),['fold','作り方',String(M.fold),{1:'1枚（でき上がりの幅）',2:'二つ折り（幅の2倍で裁つ）'}],f('ext','持ち出し（重なり） (cm)'),f('holes','ボタンホールの数'));
   else if(kind==='facing')F.push(f('w','見返しの幅 (cm)'));
-  else{if(kind!=='stand')F.push(f('w','衿の幅 (cm)'));if(kind!=='flat')F.push(f('hb',kind==='shirt'?'台衿の高さ (cm)':kind==='stand'?'スタンドの高さ (cm)':'衿腰（立ち上がり）の高さ (cm)'));if(M.tip)F.push(['tip','衿先',M.tip,{point:'とがった衿先',round:'まっすぐ'}])}
+  else{if(kind!=='stand')F.push(f('w',kind==='flat'?'衿の幅 (cm)':kind==='shirt'?'上衿の幅（後ろ中心） (cm)':'折り返した衿の幅（後ろ中心） (cm)'));if(kind!=='flat')F.push(f('hb',kind==='shirt'?'台衿の高さ (cm)':kind==='stand'?'スタンドの高さ (cm)':'衿腰（立ち上がり）の高さ (cm)'));if(kind==='stand'||kind==='shirt')F.push(['lift','前端の上げ寸法（首への傾斜） (cm)',lift0(len0,+M.hb)],['ext','前中心から先の持ち出し (cm)',/* 身頃に前立てが付いていれば足さない */lap0?0:+M.ext]);if(M.look)F.push(['look','衿の表情',M.look,PS.roles.LOOK]);if(M.tip)F.push(['tip','衿先',M.tip,{point:'とがった衿先',round:'まっすぐ'}],f('tipL','衿先の長さ (cm)'))}
   if(O.length>1)F.push(['open','開きの場所',String(pickOpen(O,kind)),Object.fromEntries(O.map((o,i)=>[i,o.l]))]);
-  /* プレビュー中は型紙が変わっているので、長さと縫い目は開いた時の物を覚えておく */for(const R of [rg.run,rg.sel]){R.tot=total(R.L);R.raw=raw(R.L);R.was=used(R.L).length>0}const was=R=>R.was;F.push(['sew','もとの辺と縫い合わせる',was(R0)?'':'1',{1:'縫い合わせる','':'縫い合わせない（パーツだけ作る）'}]);
-  const check=v=>{const R=v.range==='run'?rg.run:rg.sel;if(kind!=='facing'&&!(v.len>=3))return'長さは 3 cm 以上にしてください';if('w' in v&&!(v.w>=.5))return'幅は 0.5 cm 以上にしてください';if('hb' in v&&!(v.hb>=.5))return'高さは 0.5 cm 以上にしてください';if(v.ext<0||v.holes<0)return'0 以上で入力してください';return''};
+  /* プレビュー中は型紙が変わっているので、長さと縫い目は開いた時の物を覚えておく */for(const R of [rg.run,rg.sel]){R.tot=total(R.L);R.raw=raw(R.L);R.was=used(R.L).length>0;R.bn=backNeck(R)}const was=R=>R.was;F.push(['sew','もとの辺と縫い合わせる',was(R0)?'':'1',{1:'縫い合わせる','':'縫い合わせない（パーツだけ作る）'}]);
+  const check=v=>{const R=v.range==='run'?rg.run:rg.sel;if(kind!=='facing'&&!(v.len>=3))return'長さは 3 cm 以上にしてください';if('w' in v&&!(v.w>=.5))return'幅は 0.5 cm 以上にしてください';if('hb' in v&&!(v.hb>=.5))return'高さは 0.5 cm 以上にしてください';if(v.ext<0||v.holes<0||v.lift<0||v.arc<0)return'0 以上で入力してください';if(v.lift>v.len*.12)return`前端の上げ寸法は ${L(v.len*.12)} までにしてください`;if(kind==='belt'&&curved(v)&&v.arc>v.len*.25)return`端の長さの差は ${L(v.len*.25)} までにしてください`;if((kind==='convert'||kind==='shirt')&&v.w<v.hb)return'衿の幅は、立ち上がりの高さより広くしてください（付け線が隠れません）';return''};
   let E;a.dialog(`${KINDS[kind].replace(/（.*/,'')}を作る`,F,v=>{if(check(v)){if(!a.__pvLock)T(check(v));return}const pv=a.__pvLock;
     /* 欄は 0.1cm きざみなので、変えていなければ正確な長さを使う */if(kind!=='facing'){const now=ranges(tg);if(!now)return;const t=total((v.range==='run'?now.run:now.sel).L)*+v.mul;if(Math.abs(t-v.len)<.06)v.len=t}
-    if(!pv){const S=store().get('edgeGen',{}),k={};for(const x of Object.keys(DEF[kind]))k[x]=v[x];store().set('edgeGen',{...S,[kind]:k})}
-    let made=null;a.apply(()=>{made=generate(kind,{...v,sew:!!v.sew},tg);if(made)a.select({type:'piece',p:made[0].id,multi:made.slice(1).map(q=>q.id)});return!!made});
+    if(!pv){const S=store().get('edgeGen',{}),k={};for(const x of Object.keys(DEF[kind]))k[x]=x==='ext'&&lap0?M.ext:v[x];store().set('edgeGen',{...S,[kind]:k})}
+    let made=null;a.apply(()=>{LAST=null;made=generate(kind,{...v,sew:!!v.sew},tg);calc();if(made)a.select({type:'piece',p:made[0].id,multi:made.slice(1).map(q=>q.id)});return!!made});
     if(!pv)T(made?`${made.map(q=>q.name).join('・')}を作りました${v.sew?'（もとの辺と縫い合わせ済み）':''}`:'この辺からは作れませんでした')},{any:true});
   const d=[...document.querySelectorAll('.dlg')].pop(),fm=d.querySelector('form');E=fm.elements;const row=k=>E[k].closest('.row'),val=k=>E[k].dataset.u?a.parseL(E[k].value):a.numOf(E[k]);
-  const info=document.createElement('p');info.className='note btninf';info.setAttribute('role','status');(fm.querySelector('.pvrow')||fm.querySelector('.btns')).before(info);let sewT=0;
+  const info=document.createElement('p');info.className='note btninf';info.setAttribute('role','status');(fm.querySelector('.pvrow')||fm.querySelector('.btns')).before(info);let sewT=0,liftT=0,arcT=0;
+  /* 計算した衿の寸法（台衿との傾斜の差）と、後ろの天巾・下がりの見当 */const inf2=document.createElement('p');inf2.className='note btninf';inf2.hidden=true;info.after(inf2);
+  const calc=()=>{const o=[];if(LAST&&LAST.drop!=null)o.push(kind==='shirt'?`上衿の付け線のくり ${L(LAST.drop)}・台衿との傾斜の差 ${L(LAST.star)}（大きいほど外回りが長く、甘い衿）`:`付け線のくり ${L(LAST.drop)}（大きいほど外回りが長く、寝る）`);const b=isCollar(kind)&&cur().bn;if(b){const t=b.w/3;o.push(`後ろ：天巾 ${L(b.w*2)}・下がり ${L(b.h)}`+(b.h>b.w*.45?`。天巾に対して下がりが深めです。衿が後ろ中心を引っ張り上げやすいので、${L(t)} くらいが目安です`:b.h<b.w*.2?`。天巾に対して下がりが浅めです。${L(t)} くらいが目安です`:''))}inf2.textContent=o.join('／');inf2.hidden=!o.length};
   const sync=e=>{const t=e&&e.target;/* 種類を変えたら、その種類の欄で開き直す */if(t&&t===E.kind){e.stopImmediatePropagation();if(!d.isConnected||t.value===kind)return;const k=t.value,rr=E.range.value;d.querySelector('[data-x]').click();open(k,rr);return}const R=cur();if(t===E.sew)sewT=1;if(t===E.range){if(E.mul)E.mul.value=R.half?'2':'1';if(!sewT)E.sew.value=was(R)?'':'1'}
-    if(E.mul){row('mul').hidden=R.ring;if(t===E.range||t===E.mul)a.setCm(E.len,+(R.tot*+E.mul.value).toFixed(1))}if(E.open)row('open').hidden=!R.ring;
-    const v={};for(const k of ['len','w','hb','ext','holes'])if(E[k])v[k]=val(k)||0;v.range=E.range.value;const er=check(v),m=R.tot*(E.mul?+E.mul.value:1),o=[];
+    if(E.mul){row('mul').hidden=R.ring;if(t===E.range||t===E.mul)a.setCm(E.len,+(R.tot*+E.mul.value).toFixed(1))}if(E.open)row('open').hidden=!R.ring;if(t===E.lift)liftT=1;if(t===E.arc)arcT=1;if(E.lift&&!liftT&&t&&[E.len,E.hb,E.range,E.mul].includes(t))a.setCm(E.lift,lift0(val('len')||0,val('hb')||1));if(E.tipL)row('tipL').hidden=E.tip.value!=='point';
+    const v={};for(const k of ['len','w','hb','ext','holes','lift','arc'])if(E[k])v[k]=val(k)||0;if(E.shape){v.shape=E.shape.value;const c=curved(v);row('arc').hidden=!c;row('fold').hidden=c;if(!arcT&&t&&[E.len,E.w,E.range,E.mul].includes(t)){v.arc=autoArc(v.w,v.len);a.setCm(E.arc,v.arc)}}v.range=E.range.value;const er=check(v),m=R.tot*(E.mul?+E.mul.value:1),o=[];
     if(R.raw-R.tot>.1)o.push(`もとの辺 ${L(R.raw)} から、タック・ギャザーで縮む分を引いた長さです`);if(E.len&&Math.abs(v.len-m)>=.06)o.push(`もとの辺より ${L(Math.abs(v.len-m))} ${v.len<m?'短い（辺をいせ・ギャザーで寄せて縫います）':'長い'}`);
-    if(isBand(kind))o.push(`裁つ大きさ ${L(v.len+v.ext)} × ${L(v.w*(E.fold.value==='2'?2:1))}（縫い代は別）`);if(was(R))o.push(E.sew.value?'今ある縫い目は外して、この辺に縫い直します':'この辺はもう縫ってあるので、パーツだけ作ります');
+    if(isBand(kind))o.push(kind==='belt'&&curved(v)?`カーブベルト：縫い付ける端 ${L(v.len)}・反対の端 ${L(v.len+(R.up?-1:1)*v.arc)}（持ち出しは別）。折れないので、同じ形を表と裏の2枚裁ちます`:`裁つ大きさ ${L(v.len+v.ext)} × ${L(v.w*(E.fold.value==='2'?2:1))}（縫い代は別）`);if(was(R))o.push(E.sew.value?'今ある縫い目は外して、この辺に縫い直します':'この辺はもう縫ってあるので、パーツだけ作ります');
     info.classList.toggle('bad',!!er);info.textContent=er||o.join('・');info.hidden=!info.textContent};
-  fm.addEventListener('input',sync,true);fm.addEventListener('change',sync,true);sync()}
+  fm.addEventListener('input',sync,true);fm.addEventListener('change',sync,true);sync();calc()}
 
 /* ---------- 使う辺をえらぶ：クリックで足す・もう一度で外す → Enter でダイアログ ---------- */
 let PK=null;
@@ -212,5 +249,5 @@ function enter(){if(PK||!edgesSel().length)return false;A()._ctxEdge=null;open(n
     if(!b)return;const g=group(b.P,b.i),L=edgesSel();setSel(g.every(m=>has(L,m))?L.filter(m=>!has(g,m)):[...L,...g.filter(m=>!has(L,m))]);bar()},true)}
 
 const menuHTML=(it,grp)=>grp('この辺からパーツを作る',Object.entries(KINDS).map(([k,n])=>it('mk:'+k,n+'…')).join(''));
-PS.edgegen={KINDS,menuHTML,open,start,enter,findRun,ranges,opens,generate};
+PS.edgegen={KINDS,chain,backNeck,menuHTML,open,start,enter,findRun,ranges,opens,generate};
 })();

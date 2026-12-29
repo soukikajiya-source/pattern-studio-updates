@@ -8,6 +8,10 @@ const CAP=8,sleevePts=(b,f)=>{const h=CAP/10;return[[-(b-1),22],[-b,CAP],[-b*2/3
 const runLen=(P,i,j)=>{let L=0;for(;i<j;i++)L+=G.segLen(P,i);return L};
 function sleeveFor(back,front){let b=17,f=17;const draw=()=>sm({pts:sleevePts(b,f).map(([x,y])=>G.P(x,y))},[2,3,4,5,6]);
   for(let k=0;k<40;k++){const S=draw();b+=back-runLen(S,1,4);f+=front-runLen(S,4,7)}return sleevePts(b,f)}
+/* 身幅の振り分け：前後を同じ幅にすると、着た時に後ろへ引っ張られる。後ろを広く・前を狭くして、脇の縫い目を少し前に回す（1周の寸法は同じ） */
+const wide=(a,d)=>a.map(([x,y])=>[Math.abs(x)>=20&&y>=22?x+Math.sign(x)*d:x,y]);
+/* 裾：広がった脇線に直角に出る、ゆるいカーブにする（まっすぐのままだと、縫った時に脇で角が出る）。i＝裾の辺の番号 */
+function hem(P,i){const n=P.pts.length,a=P.pts[i],b=P.pts[(i+1)%n],y=a.y;for(let k=0;k<4;k++){const S=[...G.segPts(P.pts,(i-1+n)%n),a],q=S[S.length-2],dx=Math.abs(a.x-q.x),dy=a.y-q.y,l=Math.hypot(dx,dy)||1,h=Math.abs(a.x-b.x)/3,g=Math.sign(b.x-a.x);a.ho={x:+(g*h*dy/l).toFixed(3),y:+(h*dx/l).toFixed(3)};b.hi={x:-a.ho.x,y:a.ho.y};a.y=b.y=+(y-.75*a.ho.y).toFixed(3)}return P}
 const dressify=a=>[[-34,100],[-24.5,52],[-22,40],...a.slice(1,-1),[22,40],[24.5,52],[34,100]];
 const SK=[[-19,0],[19,0],[23.5,14],[31,58],[-31,58],[-23.5,14]];
 const COL={tshirt:'#2f4a7a',skirt:'#7a2f3c',dress:'#3f6b5a'};
@@ -17,10 +21,10 @@ function sm(P,idx){const n=P.pts.length;for(const i of idx){const p=P.pts[(i+n)%
 const TOP_SM=[2,3,6,7,8,11,12];
 function seam(pa,a0,a1,pb,b0,b1){return{id:G.uid('s'),a:{p:pa.id,from:pa.pts[a0].id,to:pa.pts[a1].id},b:{p:pb.id,from:pb.pts[b0].id,to:pb.pts[b1].id},rev:null}}
 function top(kind){
-  const d=kind==='dress',f=d?dressify(TOP_FRONT):TOP_FRONT,b=d?dressify(TOP_BACK):TOP_BACK,o=d?2:0,c=COL[kind];
+  const d=kind==='dress',f=wide(d?dressify(TOP_FRONT):TOP_FRONT,d?-.5:-1),b=wide(d?dressify(TOP_BACK):TOP_BACK,d?.5:1),o=d?2:0,c=COL[kind];
   const F=piece('前身頃',f,{ox:-42,oy:0,slot:'front',color:c}),B=piece('後ろ身頃',b,{ox:42,oy:0,slot:'back',color:c});
   const n=f.length-1,iU=1+o,iSh=4+o,iN=5+o,iN2=9+o,iSh2=10+o,iU2=13+o;
-  {const ix=TOP_SM.map(i=>i+o).concat(d?[1,2,n-2,n-1]:[]);sm(F,ix);sm(B,ix)}
+  {const ix=TOP_SM.map(i=>i+o).concat(d?[1,2,n-2,n-1]:[]);sm(F,ix);sm(B,ix);if(d){hem(F,n);hem(B,n);/* 脇の長さを前にそろえる */const e=runLen(F,0,iU)-runLen(B,0,iU);B.pts[0].y+=e;B.pts[n].y+=e}}
   const SV=sleeveFor(runLen(B,iU,iSh),runLen(F,iU,iSh));
   const SL=piece('左袖',SV,{ox:-28,oy:d?112:80,slot:'armL',color:c}),SR=piece('右袖',SV,{ox:28,oy:d?112:80,slot:'armR',color:c});
   sm(SL,[2,3,4,5,6]);sm(SR,[2,3,4,5,6]);
@@ -30,7 +34,7 @@ function top(kind){
   return{pieces:[F,B,SL,SR],seams:s};
 }
 function skirt(){
-  const c=COL.skirt,F=piece('前スカート',SK,{ox:-38,oy:0,slot:'front',top:1.045,color:c}),B=piece('後ろスカート',SK,{ox:38,oy:0,slot:'back',top:1.045,color:c});sm(F,[2,5]);sm(B,[2,5]);
+  const c=COL.skirt,F=piece('前スカート',SK,{ox:-38,oy:0,slot:'front',top:1.045,color:c}),B=piece('後ろスカート',SK,{ox:38,oy:0,slot:'back',top:1.045,color:c});sm(F,[2,5]);sm(B,[2,5]);hem(F,3);hem(B,3);
   const seams=[seam(F,1,3,B,4,0),seam(F,4,0,B,1,3)];
   /* ウエストダーツ：前後に2本ずつ（ウエストの辺は 0→1） */
   for(const P of [F,B]){const depth=P===F?8:11;for(const xd of [9,-9]){const n=P.pts.length,e=P.pts.findIndex((p,i)=>{const q=P.pts[(i+1)%n];return p.y===0&&q.y===0&&p.x<xd&&q.x>xd});if(e<0)continue;const a=P.pts[e],b=P.pts[(e+1)%n];const d=G.dart(P,e,(xd-a.x)/(b.x-a.x),2,depth);if(d)seams.push(d)}}

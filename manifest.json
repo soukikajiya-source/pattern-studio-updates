@@ -1,7 +1,7 @@
 {
- "version": "0.15.12",
+ "version": "0.15.13",
  "minShell": "0.5.0",
- "notes": "寸法の数字や線、アンカーの色を、設定の「表示色」で変えられるようにしました",
+ "notes": "衿とベルトの形を、パターンの考え方に合わせて作り直しました（カーブベルト・衿の表情・台衿の傾斜）",
  "files": [
   {
    "path": "app.webmanifest",
@@ -65,11 +65,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "ceac5a7b4bf6f98ac1e8cd26d189ccce0ce162c4f57aaaefeb5100879ccace35"
+   "sha256": "2e3bf19eb81c579d9d428d429bcac9610dbcef93435eccec292596b32ec2e6bf"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "0521c6f504178f6cb78bf05cd02947395b3ebab0f80507257d0cae291f4bf6f7"
+   "sha256": "45ed2bc56db53d46f7be0dbdd7e596ff489a48cd45ad8242ef6c37a0d37082d2"
   },
   {
    "path": "js/color.js",
@@ -97,7 +97,7 @@
   },
   {
    "path": "js/edgegen.js",
-   "sha256": "bf118c2dcace4d0fe4949144f4291ecfb9c7298c0c24076878a2af67a26cc3f3"
+   "sha256": "8621007f39587f9f224e414cd34536597dc4a454e3c62c0b07ddb250a42d4705"
   },
   {
    "path": "js/editor2d.js",
@@ -129,7 +129,7 @@
   },
   {
    "path": "js/help.js",
-   "sha256": "0a5059cfb7f6c20f15717173151939eebf682ebab9d43302307572023d62d1b3"
+   "sha256": "c0b6af82440191221d187d9f1d303b4e20e4fd07fe1c3549a2da23e9d2dd26ea"
   },
   {
    "path": "js/i18n.js",
@@ -205,7 +205,7 @@
   },
   {
    "path": "js/presets.js",
-   "sha256": "eacdf3ed2f149b8b978570e5db66ea21cbb5cc205b58154ab72bd5e6cb51fe35"
+   "sha256": "697ef38ee7f88615077f25a4b7479d4a205078a0f57e8b92497fad7068467ac0"
   },
   {
    "path": "js/pro.js",
@@ -217,7 +217,7 @@
   },
   {
    "path": "js/roles.js",
-   "sha256": "a5d6d2b9f687df4607868efaf4d2b8b9aa9e3e46ab9b67a3d651b5af43551025"
+   "sha256": "3471f5ac0191f894808ef9cd172551adee80e636564f42e88ad281139083d45c"
   },
   {
    "path": "js/sacorner.js",

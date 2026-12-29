@@ -86,7 +86,11 @@ function placer(pc,F){
   const yS=F.M.map(1.40)+(F.M.dy||0);
   /* 体のまわり（前後がつながったパーツ）：中心から左右へ、前→横→後ろと一周巻く */
   const kk=pc.slot==='around'?Math.max(1,bb.w/100/(4*Q)*1.04):1,ar=pc.slot==='around'?(xm=>{const s=Math.abs(xm),sg=xm<0?-1:1,sq=s/kk;let w;if(sq<=Q)w=wrap(sg*sq,1);else{w=wrap(sg*Math.max(0,2*Q-sq),1);w[1]=-w[1]}w[0]*=kk;w[1]*=kk;if(pc.aroundBack){w[0]=-w[0];w[1]=-w[1]}return w}):null;
-  return(x,y)=>{const u=(x-cx0)/100+sh,w=ar?ar(u):wrap(side*u,side),Y=top-(y-y0r)/100,a=Y-yS,R=Math.max(.06,Math.abs(w[1]));
+  /* カーブベルト・衿（bend）：まっすぐな帯に戻した場所で体に巻く。曲がったまま巻くと、端だけ高い所から始まって縫い目がからまる */
+  const B=pc.slot==='around'&&pc.bend,ub=B&&Math.abs(B.k)>1e-6?(x,y)=>{const g=x<B.m?-1:1,a=Math.abs(x-B.m)-B.z;if(a<=0)return[x,y];const q=B.k<0?-1:1,dy=y-B.y-1/B.k,f=Math.atan2(q*a,-q*dy);return[B.m+g*(B.z+f/B.k),B.y-(q*Math.hypot(a,dy)-1/B.k)]}:null;
+  /* 折り返る衿（bend.f＝返り線の高さ・bend.d＝前へ行くほど低くなる割合）：返り線から先は、はじめから外側へ折った形で置く */
+  if(B&&B.f>0){const raw=(x,y)=>{const u=(x-cx0)/100+sh,w=ar(u);return[w[0],top-(y-y0r)/100,w[1]]};return(x,y)=>{if(ub)[x,y]=ub(x,y);const h=B.y-y,v=Math.max(0,Math.min(1,(Math.abs(x-B.m)-B.z)/((B.L/2-B.z)||1))),f=B.f*(1-(B.d||0)*v*v);if(h<=f)return raw(x,y);const p=raw(x,B.y-(2*f-h)),r=Math.hypot(p[0],p[2])||1,o=1+Math.min(.022,.012+(h-f)*.002)/r;return[p[0]*o,p[1],p[2]*o]}}
+  return(x,y)=>{if(ub)[x,y]=ub(x,y);const u=(x-cx0)/100+sh,w=ar?ar(u):wrap(side*u,side),Y=top-(y-y0r)/100,a=Y-yS,R=Math.max(.06,Math.abs(w[1]));
     if(a<=0)return[w[0],Y,w[1]];const ph=Math.min(a/R,Math.PI/2),rest=a-ph*R;return[w[0],yS+R*Math.sin(ph)+rest,w[1]*Math.cos(ph)]};
 }
 /* 3Dの配置（移動・回転）：配置した形の中心まわりに回して、そのあと平行移動。t3 = {x,y,z (cm), rx,ry,rz (°)} */
@@ -131,7 +135,7 @@ function build(st,F,opt){
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k0=j*NX+i;if(!ON[k0])continue;const x=GX[k0],y=GY[k0];
       g[j*NX+i]=X.length;PX.push(x);PY.push(y);const w=place(x,y),lay=(LV.get(pc)||0)*.012;if(lay){const r=Math.hypot(w[0],w[2])||1;w[0]*=(r+lay)/r;w[2]*=(r+lay)/r}X.push(w[0]);LAY.push(LV.get(pc)||0);Y.push(w[1]);Z.push(w[2]);DAMP.push(fab.damp);GM.push(Math.max(.5,Math.min(1.6,Math.sqrt((fab.weight||150)/150))));FR.push(fab.friction??1);TH.push((fab.cthick??fab.thick??.5)/1000);PID.push(pieces.length);uv.push((x-bb.x0)/(bb.w||1),1-(y-bb.y0)/(bb.h||1))}
     /* 2D編集後も3Dの状態を引き継ぐ：同じパーツ・同じ配置なら、型紙上でいちばん近い旧粒子の位置をコピー */
-    const sig=[pc.slot,pc.top,pc.shift,centerLine(pc)??pc.ax,pc.yref,pc.aroundBack,JSON.stringify(pc.t3||0),JSON.stringify(pc.flat3&&pc.t3f||0),pc.rf||0,pc.flat3?1:0,LV.get(pc)||0,pc.leg||'',JSON.stringify((pc.shapes||[]).filter(q=>q.cut))].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
+    const sig=[pc.slot,pc.top,pc.shift,centerLine(pc)??pc.ax,pc.yref,pc.aroundBack,pc.bend?JSON.stringify(pc.bend):0,JSON.stringify(pc.t3||0),JSON.stringify(pc.flat3&&pc.t3f||0),pc.rf||0,pc.flat3?1:0,LV.get(pc)||0,pc.leg||'',JSON.stringify((pc.shapes||[]).filter(q=>q.cut))].join('|'),op=prev&&prev.pieces.find(q=>q.pc.id===pc.id&&q.sig===sig);
     if(op){reused=true;for(let k=start;k<X.length;k++){let bi=-1,bd=1e9;for(let q=op.start;q<op.end;q++){const d=(prev.PX[q]-PX[k])**2+(prev.PY[q]-PY[k])**2;if(d<bd){bd=d;bi=q}}
       if(bi>=0){const bd1=Math.sqrt(bd);X[k]=prev.x[bi];Y[k]=prev.y[bi];Z[k]=prev.z[bi];
         if(bd1>h*.6){/* 新しく増えた部分：旧メッシュの局所的な向き（ヤコビアン）で外挿する */
