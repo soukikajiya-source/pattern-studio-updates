@@ -1,7 +1,7 @@
 {
- "version": "0.15.10",
+ "version": "0.15.11",
  "minShell": "0.5.0",
- "notes": "辺の長さを、小数点以下2桁（0.01mm）まで表示するようにしました",
+ "notes": "ヘルプに「パターン相談所」を追加しました。型紙の疑問を文章で聞けます",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "d4c6ca8777151311cd9b623657e04f02536493a100cae15c1eba364ca869c983"
+   "sha256": "28192bee26f2f5648bf247ec25b49758817fba7619df4f3d5b2b34874bf38cc3"
   },
   {
    "path": "js/ai.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "4c932f9e347974e57d76ac3d2bb65b12f4e383297d1bbb0beacaa20de8db0cef"
+   "sha256": "d9557ed5c89e64c2193ca641721da32c1c6875d1f91e7b0d116cd95102772536"
   },
   {
    "path": "js/cloth.js",
@@ -74,6 +74,14 @@
   {
    "path": "js/color.js",
    "sha256": "001338d6c11cb3b0cc8be620897d48e07c8b170ad0fe061309a50697cf02118a"
+  },
+  {
+   "path": "js/consult.js",
+   "sha256": "5594c8499249138787f9cc4d445a9d54e0b279583e8533cb8dc3538fb802b1df"
+  },
+  {
+   "path": "js/consultkb.js",
+   "sha256": "812757434c2690f159333df6476113c112f59fb2f1954bd707bc451117631e81"
   },
   {
    "path": "js/cursor.js",
@@ -121,7 +129,7 @@
   },
   {
    "path": "js/help.js",
-   "sha256": "61ec57bbb3be3fa86b993d3b7750b3db7340ea9b61b4702b733d85736fa8f427"
+   "sha256": "0a5059cfb7f6c20f15717173151939eebf682ebab9d43302307572023d62d1b3"
   },
   {
    "path": "js/i18n.js",
@@ -161,7 +169,7 @@
   },
   {
    "path": "js/menu.js",
-   "sha256": "0e9c9b7dc7278fc819e798a66478b2cc010bb0e42ae9dc4345103682633c46bc"
+   "sha256": "543fec82142c0cd950db996ffd64d955a4ff4def01ce40f870332e4a76070e1a"
   },
   {
    "path": "js/mhage.js",
