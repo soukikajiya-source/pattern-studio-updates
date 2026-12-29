@@ -1,7 +1,7 @@
 {
- "version": "0.15.2",
+ "version": "0.15.3",
  "minShell": "0.5.0",
- "notes": "パーツの辺を消しても、穴が空かないようにしました",
+ "notes": "展開した所の色を、パーツの色より少し濃い色にしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "fae4c1f42a15b15025f71e7aab9cd51ea66d36bf6110ee1b67dbc3eabb81f3c4"
+   "sha256": "36dd1ee48a12a69eb6b6df43a3c885d4df34d389b2426f0133f4fbe77c7096ba"
   },
   {
    "path": "js/ai.js",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "29c75fa86bff4ac50d6b6f6859cb6c37cf9c165a8b746a221d018c5926b1e62e"
+   "sha256": "3e5db0d5f8356cb0615094823c1dc37df6127ba875879fa0a27e1bf34cd74781"
   },
   {
    "path": "js/cloth.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "22c1fabedfe10771366326fef0701e12a6e5ee1d22f17162ed957f8275cc6fd6"
+   "sha256": "45c2a4064664e3fc7e2e15ad5c1d35329ea7e6c3f895d4c77d9e7fdeec16ecf6"
   },
   {
    "path": "js/fabric.js",
