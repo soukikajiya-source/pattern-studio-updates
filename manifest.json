@@ -1,7 +1,7 @@
 {
- "version": "0.15.7",
+ "version": "0.15.8",
  "minShell": "0.5.0",
- "notes": "ガイドと内部線の右クリックをパーツと同じにし、中心を持ってアンカーにぴったり合わせられるようにしました",
+ "notes": "ウエストや衿ぐりの辺を右クリックして、その長さのベルト・衿・カフス・見返しを作れるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -21,7 +21,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "e6318c296e3300aaf77948d47754e1a511b40ab5b5e7224effd12757a9f36fc6"
+   "sha256": "00b0a4aff11925f494205c439fa56c6da0bd7b7de284ce1501eb143fc8acf64e"
   },
   {
    "path": "js/ai.js",
@@ -29,7 +29,7 @@
   },
   {
    "path": "js/app.js",
-   "sha256": "c545a52853b605a6c679d75920b9b61ece8fcc8c651abda6c4a007150a4c50b1"
+   "sha256": "533bb8004ba87a09669f1a91042ce36b00ac84d9c24d33d589e49a4ede16b150"
   },
   {
    "path": "js/assist.js",
@@ -65,11 +65,11 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "a2d082ef74720d13de75e6ab780b86566607b241a7ba89c9ebf48aef0b928fe5"
+   "sha256": "7a45f97a3cf5e5b20c0f86065bb55ffbf1f3123083685282c02ff39c8fffab0e"
   },
   {
    "path": "js/cloth.js",
-   "sha256": "699b29a26ed73b0eef26e4c15eaa36839a3e48d0901c922ecd3b4ee3f534eb13"
+   "sha256": "0521c6f504178f6cb78bf05cd02947395b3ebab0f80507257d0cae291f4bf6f7"
   },
   {
    "path": "js/color.js",
@@ -86,6 +86,10 @@
   {
    "path": "js/drafting.js",
    "sha256": "8a3ce3cbdb03212a7c172361196731e2db8d3acf07f494b3d2b2a54e85577513"
+  },
+  {
+   "path": "js/edgegen.js",
+   "sha256": "460c22cde29cb2659990fde1e3e8bfdb7a96d76c9941ff31f8a1b71a28fae823"
   },
   {
    "path": "js/editor2d.js",
@@ -117,7 +121,7 @@
   },
   {
    "path": "js/help.js",
-   "sha256": "41f4d177e7cd1e13bd15c543781dd0f3afb28f1bdd41574fe8f23e377f0e5ccf"
+   "sha256": "9fcce33368c4fd9ceb9e876d67a7a0b25bed208835a01ee9afe04bb48ee53183"
   },
   {
    "path": "js/i18n.js",
@@ -205,7 +209,7 @@
   },
   {
    "path": "js/roles.js",
-   "sha256": "cf4fbf6a4c8e03453eed765221511a84f5d804e4b609ae75a2bc3d727be6a150"
+   "sha256": "a5d6d2b9f687df4607868efaf4d2b8b9aa9e3e46ab9b67a3d651b5af43551025"
   },
   {
    "path": "js/sacorner.js",

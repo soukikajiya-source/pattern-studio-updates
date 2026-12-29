@@ -1,0 +1,191 @@
+/* ===== 辺からパーツを作る（辺を右クリック →「この辺からパーツを作る」） =====
+   ウエスト・衿ぐり・袖口などの辺をもとに、ベルト・衿・カフス・見返しを、その辺の長さで作る。
+   1. findRun：クリックした辺から、ダーツや脇の縫い目をまたいで、つながる辺をたどる（一周していれば ring）
+   2. ダイアログで幅などを入れる（入れながらプレビュー）
+   3. もとの辺の近くの空いた所に置き、もとの辺と縫い合わせる
+   たどった辺は {P, i（辺の番号）, d（1＝点の並び順・-1＝逆）}。衿は roles.js の makeCollar で作る */
+(()=>{
+const G=PS.G,A=()=>window.__ps.app,store=()=>window.__ps.store,T=m=>window.__ps.toast(m);
+const pcOf=id=>A().st.pieces.find(P=>P.id===id),r3=v=>+v.toFixed(3),V=(x,y)=>({x,y}),dist=G.dist;
+const KINDS={belt:'ベルト',stand:'スタンドカラー',shirt:'シャツカラー（台衿付き）',convert:'一枚衿（オープン・ステンカラー）',flat:'フラットカラー',cuff:'カフス',facing:'見返し'};
+const isCollar=k=>['stand','shirt','convert','flat'].includes(k),isBand=k=>k==='belt'||k==='cuff';
+
+/* ---------- 辺をたどる ---------- */
+const poly=(P,i)=>[...G.segPts(P.pts,i),P.pts[(i+1)%P.pts.length]].map(p=>V(p.x,p.y));
+const pts=e=>e.d>0?poly(e.P,e.i):poly(e.P,e.i).reverse();
+const nOf=P=>P.pts.length,startI=e=>e.d>0?e.i:(e.i+1)%nOf(e.P),endI=e=>e.d>0?(e.i+1)%nOf(e.P):e.i;
+const nextE=e=>({P:e.P,i:(e.i+e.d+nOf(e.P))%nOf(e.P),d:e.d}),same=(a,b)=>a.P===b.P&&a.i===b.i;
+const isFold=e=>!!(e.P.foldE||{})[e.P.pts[e.i].id];
+const cx0=P=>{const l=(P.lines||[]).find(l=>['cf','cb'].includes(l.mk)&&Math.abs(l.a.x-l.b.x)<.01);return l?l.a.x:P.ax??G.bbox(G.flat(P.pts)).cx};
+/* 縫い目の片側に入っている辺の番号 */
+const edgesOf=q=>{const P=!q.line&&pcOf(q.p);if(!P)return null;const a=G.idx(P,q.from),b=G.idx(P,q.to),n=nOf(P);if(a<0||b<0||a===b)return null;const I=[];for(let i=a;i!==b;i=(i+1)%n)I.push(i);return{P,I,flip:!!q.flip}};
+const sideE=s=>{const o=[];for(const q of G.parts(s)){const E=edgesOf(q);if(!E)return null;const L=E.I.map(i=>({P:E.P,i,d:E.flip?-1:1}));o.push(...(E.flip?L.reverse():L))}return o};
+const lenE=e=>G.segLen(e.P,e.i);
+/* 辺 e の終わりの角で縫い合わさっている相手をさがし、縫い目の向こう側で続く辺を返す */
+function across(e){const j=nextE(e),v=endI(e);
+  for(const s of A().st.seams){if(s.kind&&s.kind!=='dart'&&s.kind!=='zipper')continue;
+    for(const [x,y] of [[s.a,s.b],[s.b,s.a]]){const X=sideE(x);if(!X||!X.some(q=>same(q,j))||X.some(q=>same(q,e)))continue;const Y=sideE(y);if(!Y)continue;
+      const LX=X.reduce((t,q)=>t+lenE(q),0),LY=Y.reduce((t,q)=>t+lenE(q),0);let acc=0,f=null;for(const q of X){if(q.P===e.P&&startI(q)===v){f=acc/LX;break}acc+=lenE(q);if(q.P===e.P&&endI(q)===v){f=acc/LX;break}}if(f==null)continue;
+      /* パーツはどれも同じ回りに点が並ぶので、縫い合わせる2辺は逆向きになる（向きを決めてある縫い目はその通り） */
+      const rev=s.rev!=null?s.rev:(Math.sign(G.area(G.flat(X[0].P.pts)))*X[0].d===Math.sign(G.area(G.flat(Y[0].P.pts)))*Y[0].d),want=(rev?1-f:f)*LY;
+      let best=null,bd=Math.max(.6,LY*.02);acc=0;for(const q of Y){for(const [w,at] of [[startI(q),acc],[endI(q),acc+lenE(q)]])if(Math.abs(at-want)<bd){bd=Math.abs(at-want)+1e-9;best={P:q.P,w}}acc+=lenE(q)}if(!best)continue;
+      const n=nOf(best.P),out={P:best.P,i:best.w,d:1},inn={P:best.P,i:(best.w-1+n)%n,d:-1},cv=q=>Y.some(z=>same(z,q));if(cv(out)===cv(inn))continue;return cv(out)?inn:out}}
+  return null}
+const turn=(e,f)=>{const a=pts(e),b=pts(f),p=a[a.length-2],q=a[a.length-1],r=b[1],u=V(q.x-p.x,q.y-p.y),w=V(r.x-q.x,r.y-q.y);return Math.abs(Math.atan2(u.x*w.y-u.y*w.x,u.x*w.x+u.y*w.y))*180/Math.PI};
+function step(e){const j=nextE(e);if(isFold(j))return{end:'fold'};/* まっすぐ続く辺が先（ベルトを縫い付けた後に、ベルトの方へ回り込まないように） */if(turn(e,j)<30&&!G.dartOf(j.P,A().st.seams,j.P.pts[j.i].id))return{e:j};const m=across(e);if(m&&!isFold(m))return{e:m};if(turn(e,j)<45)return{e:j};
+  /* V ネックの先（パーツの中心の角）は続ける */if(!m&&Math.abs(e.P.pts[endI(e)].x-cx0(e.P))<.3&&!A().st.seams.some(s=>[s.a,s.b].some(x=>(sideE(x)||[]).some(q=>same(q,j))))&&Math.abs(e.P.pts[startI(e)].x-cx0(e.P))>.3&&Math.abs(e.P.pts[endI(j)].x-cx0(e.P))>.3&&(e.P.pts[startI(e)].x-cx0(e.P))*(e.P.pts[endI(j)].x-cx0(e.P))<0)return{e:j};
+  return{end:'cut'}}
+const back=e=>({...e,d:-e.d});
+function findRun(P,i){const e0={P,i,d:G.area(G.flat(P.pts))<0?-1:1},L=[e0];let ring=false,z1=null,z0=null;
+  for(let k=0,e=e0;k<300;k++){const s=step(e);if(!s.e){z1=s.end;break}if(same(s.e,e0)){ring=true;break}if(L.some(q=>same(q,s.e))){z1='cut';break}L.push(e=s.e)}
+  if(!ring)for(let k=0,e=back(e0);k<300;k++){const s=step(e);if(!s.e){z0=s.end;break}if(L.some(q=>same(q,s.e))){z0='cut';break}e=s.e;L.unshift(back(e))}
+  return{L,ring,z0,z1}}
+
+/* ---------- 長さ ---------- */
+/* タック・プリーツでたたむ分は引く。大きく縮めてあるゴム（ギャザー）は縮んだ長さで数える */
+function tuckOn(e){let w=0;const F=poly(e.P,e.i),near=q=>{let b=9;for(let k=0;k<F.length-1;k++)b=Math.min(b,G.proj(F[k],F[k+1],q.x,q.y).d);return b<.4};
+  for(const s of A().st.seams){if(!['tuck','pleat'].includes(s.kind)||s.a.p!==e.P.id||!s.a.line||!s.b.line)continue;const g=id=>{const l=(e.P.lines||[]).find(l=>l.id===id);return l&&(near(l.a)?l.a:near(l.b)?l.b:null)},a=g(s.a.line),b=g(s.b.line);if(a&&b)w+=dist(a,b)}return w}
+const fin=e=>{const el=(e.P.elastic||{})[e.P.pts[e.i].id],l=lenE(e);return Math.max(.1,l-tuckOn(e))*(el>0&&el<=85?el/100:1)};
+const total=L=>L.reduce((t,e)=>t+fin(e),0),raw=L=>L.reduce((t,e)=>t+lenE(e),0);
+
+/* ---------- 一周の時の、開き（端）の場所 ---------- */
+const FB=P=>P.slot==='front'||P.slot==='back'?P.slot:null;
+function opens(R){const o=[],L=R.L,n=L.length;let s=0;
+  for(let k=0;k<n;k++){const e=L[k],p=L[(k-1+n)%n];
+    if(p.P!==e.P||(n>0&&endI(p)!==startI(e)&&!G.dartOf(e.P,A().st.seams,e.P.pts[endI(p)].id)&&!G.dartOf(e.P,A().st.seams,e.P.pts[startI(e)].id))||n===1){const a=FB(p.P),b=FB(e.P);let l;
+      if(p.P===e.P)l=/^arm/.test(e.P.slot)?'袖下':'縫い目';else if(a&&a===b)l=a==='front'?'前中心':'後ろ中心';
+      else if(a&&b&&!(e.P.leg&&R.up===false)){const f=a==='front'?p:e,q=f.P.pts[a==='front'?endI(p):startI(e)],c=f.P.leg?(f.P.leg==='L'?-1e9:1e9):cx0(f.P);l=q.x>c?'左脇':'右脇'}else l=`${p.P.name}と${e.P.name}の間`;
+      o.push({k,s,l})}
+    /* 1枚で続いている前・後ろは、パーツの中心でも開けられる */
+    if(FB(e.P)&&!e.P.leg){const c=cx0(e.P),F=pts(e);let acc=0;for(let i=0;i<F.length-1;i++){const a=F[i],b=F[i+1],l=dist(a,b);if((a.x<c-1e-6)!==(b.x<c-1e-6)){const t=(c-a.x)/((b.x-a.x)||1),d=acc+l*t,W=lenE(e),nm=e.P.slot==='front'?'前中心':'後ろ中心';
+        if(d<.3||d>W-.3){const kk=d<.3?k:(k+1)%n;if(!o.some(x=>x.k===kk&&!x.cut))o.push({k:kk,s:d<.3?s:s+fin(e),l:nm})}else o.push({k,s:s+fin(e)*d/W,l:nm,cut:d});break}acc+=l}}
+    s+=fin(e)}
+  const S={};for(const x of o){S[x.l]=(S[x.l]||0)+1;if(S[x.l]>1)x.l+=S[x.l]}return o}
+const pickOpen=(O,k)=>{const f=(l,c)=>O.findIndex(x=>x.l===l&&(c||!x.cut));for(const i of isCollar(k)?[f('前中心',1),f('後ろ中心',1)]:[f('袖下'),f('前中心'),f('後ろ中心'),f('左脇')])if(i>=0)return i;return 0};
+/* 辺の途中（始まりから d cm）に点を足す。辺ごとの設定は両方に引き継ぐ */
+function splitE(e,d){const P=e.P,W=lenE(e),D=e.d>0?d:W-d,F=[...G.segPts(P.pts,e.i),{...P.pts[(e.i+1)%nOf(P)],t:1}];let acc=0,t=.5;for(let k=0;k<F.length-1;k++){const l=dist(F[k],F[k+1]);if(acc+l>=D){t=F[k].t+((F[k+1].t||1)-F[k].t)*(D-acc)/(l||1);if(F.length===2)t=D/W;break}acc+=l}
+  const a=P.pts[e.i],q=G.splitAt(P,e.i,t);for(const f of ['saE','finE','elastic','stopE','ez'])if(P[f]&&P[f][a.id]!=null)P[f][q.id]=typeof P[f][a.id]==='object'?{...P[f][a.id]}:P[f][a.id]}
+
+/* ---------- 範囲：右クリックした辺（＋A で選んだ辺）から ---------- */
+function target(){const a=A(),s=a.sel,c=a._ctxEdge;let L=[];if(s.type==='edge')L=[{p:s.p,i:s.i},...(s.more||[])];if(c&&!L.some(e=>e.p===c.p&&e.i===c.i))L=[{p:c.p,i:c.i}];
+  return L.map(e=>{const P=pcOf(e.p);return P&&!G.isLine(P)&&P.pts[e.i]?{p:P.id,id:P.pts[e.i].id}:null}).filter(Boolean)}
+/* プレビューで型紙が元に戻るので、毎回たどり直す */
+function ranges(tg){const E=tg.map(t=>{const P=pcOf(t.p);return P&&{P,i:G.idx(P,t.id),d:1}}).filter(e=>e&&e.i>=0);if(!E.length)return null;const run=findRun(E[0].P,E[0].i);
+  /* 選んだ辺は、たどった順に並べる。つながっていない辺は選んだ順 */
+  const idx=e=>run.L.findIndex(q=>same(q,e)),inn=E.filter(e=>idx(e)>=0).sort((a,b)=>idx(a)-idx(b)).map(e=>run.L[idx(e)]),out=E.filter(e=>idx(e)<0).map(e=>({...e,d:G.area(G.flat(e.P.pts))<0?-1:1})),L=[...inn,...out];
+  /* 一周の中で切れ目をまたいで選んでいたら、つながる順に回す */if(run.ring&&inn.length>1&&!out.length)for(let k=1;k<L.length;k++)if(idx(L[k])-idx(L[k-1])>1&&idx(L[0])===0&&idx(L[L.length-1])===run.L.length-1){L.unshift(...L.splice(k));break}
+  const all=!out.length&&inn.length===run.L.length,sel=all?run:{L,ring:false,z0:same(L[0],run.L[0])?run.z0:'cut',z1:same(L[L.length-1],run.L[run.L.length-1])?run.z1:'cut'};
+  for(const R of [run,sel]){let ny=0;for(const e of R.L){const F=pts(e);ny+=(F[F.length-1].x-F[0].x)}R.up=ny>=0;R.half=!R.ring&&(R.z0==='fold'||R.z1==='fold');R.n=new Set(R.L.map(e=>e.P)).size}
+  return{run,sel,all}}
+
+/* ---------- 置く場所：もとの辺のすぐ外側で、ほかのパーツに重ならない所 ---------- */
+const absB=P=>{const b=G.bbox(G.flat(P.pts));return{x0:b.x0+P.ox,x1:b.x1+P.ox,y0:b.y0+P.oy,y1:b.y1+P.oy}},uni=L=>L.reduce((a,b)=>({x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1),y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1)}));
+function place(made,src,up){const b=uni(made.map(absB)),s=uni(src.map(absB)),mv=(x,y)=>{for(const Q of made){Q.ox=r3(Q.ox+x);Q.oy=r3(Q.oy+y)}b.x0+=x;b.x1+=x;b.y0+=y;b.y1+=y},gap=4;
+  mv((s.x0+s.x1-b.x0-b.x1)/2,up?s.y0-gap-b.y1:s.y1+gap-b.y0);const ot=A().st.pieces.filter(P=>!made.includes(P)&&!P.hidden&&!G.isLine(P)&&P.pts.length>2).map(absB);
+  for(let k=0;k<200;k++){const h=ot.find(o=>o.x0<b.x1+2&&o.x1>b.x0-2&&o.y0<b.y1+2&&o.y1>b.y0-2);if(!h)break;mv(0,up?h.y0-gap-b.y1:h.y1+gap-b.y0)}}
+
+/* ---------- 作る ---------- */
+const base=(P,name,o)=>{const Q=PS.newPiece(name,[],{fabric:P.fabric,color:P.color,slot:P.slot,top:P.top,sa:P.sa??1,...o});Q.notches=[];if(P.lyr)Q.lyr=P.lyr;for(const f of ['flat3','fresh3'])if(P[f])Q[f]=P[f];else delete Q[f];return Q};
+const seam=(a,b)=>({id:G.uid('s'),a,b,rev:true}),pack=L=>L.length===1?L[0]:{list:L};
+const sideOf=e=>({...G.edgeSide(e.P,e.i),...(e.d<0?{flip:true}:{})});
+/* 辺の 3D での高さ（m）。yref が無いパーツは上端が top の高さに来る */
+const y0r=P=>P.yref??G.bbox(G.flat(P.pts)).y0,midY=L=>{let y=0,w=0;for(const e of L){const F=pts(e),l=lenE(e);y+=(F[0].y+F[F.length-1].y)/2*l;w+=l}return y/(w||1)};
+const height=L=>L.reduce((t,e)=>t+((e.P.top??1.6)-(midY([e])-y0r(e.P))/100)*lenE(e),0)/raw(L);
+/* 体のまわりに置く時の向き：真ん中に来る中心線（前か後ろ）を合わせる。at(s)＝たどった長さ → 作ったパーツの x */
+function wear(Q,R,len,at,yAtt,ext){const P=R.L[0].P,sl=new Set(R.L.map(e=>e.P.slot));
+  if(/^arm/.test(P.slot)){Q.slot=P.slot;if(P.mirArm)Q.mirArm=true;Q.top=P.top;Q.yref=r3(yAtt-(midY(R.L)-y0r(P)));Q.shift=r3((P.shift||0)+(ext||0)/2);return}
+  Q.yref=r3(yAtt);Q.top=r3(height(R.L));
+  if(P.leg&&R.L.every(e=>e.P.leg===P.leg)&&!R.up){Q.leg=P.leg;Q.slot=sl.has('front')?'front':P.slot;if(R.L.length>1&&sl.size>1){Q.legRing=1;let s=0,m=0,w=0;for(const e of R.L){const l=fin(e);if(e.P.slot==='front'){m+=(s+l/2)*l;w+=l}s+=l}if(w)Q.shift=r3(G.bbox(G.flat(Q.pts)).cx-at(m/w/s))}return}
+  if(!(sl.has('front')&&sl.has('back'))&&!R.half){Q.slot=P.slot;return}
+  const tot=total(R.L),O=opens({...R,L:R.L}).filter(o=>/^(前|後ろ)中心/.test(o.l)),c=O.map(o=>({b:o.l[0]==='後',x:at(o.s/tot)})).sort((a,b)=>Math.abs(a.x-len/2)-Math.abs(b.x-len/2))[0];Q.slot='around';
+  if(R.half){/* 半身：わの側が真ん中 */Q.aroundBack=(R.z0==='fold'?R.L[0]:R.L[R.L.length-1]).P.slot==='back';Q.ax=r3(len/2);return}
+  if(c&&Math.abs(c.x-len/2)<len*.3){Q.ax=r3(c.x);if(c.b)Q.aroundBack=true}}
+
+/* ベルト・カフス：まっすぐな帯。x はたどった順（下に付く時は逆）、合印はパーツの境目に入れる */
+function makeBand(kind,v,R,made,seams){const P=R.L[0].P,cu=kind==='cuff',k2=v.mul==='2'?2:1,H=v.fold==='2'?v.w*2:v.w,len=v.len,tot=total(R.L)*k2,ext=Math.max(0,v.ext);
+  /* 半身の型紙：わの側が帯の真ん中に来る */const s0=k2===2&&R.z0==='fold'?tot/2:0,sc=len/tot,X=s=>r3(R.up?(s0+s)*sc:len-(s0+s)*sc);
+  const gr=[];let s=0;for(const e of R.L){const g=gr[gr.length-1],l=fin(e);if(g&&g.P===e.P)g.L.push(e),g.s1=s+l;else gr.push({P:e.P,L:[e],s0:s,s1:s+l});s+=l}
+  const xs=[0,len];for(const g of gr)for(const x of [X(g.s0),X(g.s1)]){xs.push(x);if(k2===2)xs.push(r3(len-x))}const U=[...new Set(xs)].sort((a,b)=>a-b).filter((x,i,a)=>!i||x-a[i-1]>.05);U[U.length-1]=r3(len);
+  const tp=U.map(x=>G.P(x,0)),bt=U.map(x=>G.P(x,r3(H))).reverse(),ex=ext?[G.P(r3(len+ext),0),G.P(r3(len+ext),r3(H))]:[],at=(L,x)=>L.reduce((a,p)=>Math.abs(p.x-x)<Math.abs(a.x-x)?p:a);
+  const Q=base(P,KINDS[kind],{fuse:true,role:cu?'cuff':'waist',layer:1});Q.pts=[...tp,...ex,...bt];A().st.pieces.push(Q);made.push(Q);
+  const AT=R.up?bt:tp;for(const p of AT)if(p.x>.05&&(p.x<len-.05||ext))Q.notches.push({id:G.uid('n'),a:p.id,d:0});
+  if(v.fold==='2')Q.lines.push({id:G.uid('l'),a:V(0,r3(v.w)),b:V(r3(len+ext),r3(v.w)),kind:'internal',fold:180,role:Q.role});
+  if(v.holes>0){/* 端（出来上がり）から 1.5cm にボタンホール、数を増やすとサイズ調節用に 2.5cm おき。ボタンは持ち出し側 */const bd=Math.max(.8,Math.min(1.5,v.w-1)),n=Math.min(20,Math.round(v.holes)),y=R.up&&v.fold==='2'?v.w*1.5:v.w/2,o=Math.min(1.5,ext>0?Math.max(.5,ext/2):1.5);Q.buttons=[];
+    for(let i=0;i<n;i++){const x=o+2.5*i;if(x+bd>len)break;Q.buttons.push(PS.buttons.make(true,x,y,{bd,th:.3,ez:.2,rot:0,fl:1}))}Q.buttons.push(PS.buttons.make(false,ext>0?len+o:len-o,y,{d:bd,kind:'button'}))}
+  if(v.sew)for(const g of gr){const a=at(AT,X(g.s0)),b=at(AT,X(g.s1)),m=seam(pack(g.L.map(sideOf)),{p:Q.id,from:b.id,to:a.id}),df=raw(g.L)-Math.abs(a.x-b.x);if(Math.abs(df)>.25)m.ease=+df.toFixed(2);seams.push(m)}
+  if(R.ring){const l={p:Q.id,from:bt[bt.length-1].id,to:tp[0].id};if(ext){const N={id:G.uid('l'),a:V(r3(len),0),b:V(r3(len),r3(H)),kind:'internal'};Q.lines.push(N);seams.push(seam(l,{p:Q.id,line:N.id}))}else seams.push(seam(l,{p:Q.id,from:tp[tp.length-1].id,to:bt[0].id}))}
+  /* 二つ折り：折った後に重なる長い辺どうしをとじる */if(v.fold==='2'){const z=ex.length?ex:[tp[tp.length-1],bt[0]];seams.push(seam({p:Q.id,from:tp[0].id,to:z[0].id},{p:Q.id,from:z[1].id,to:bt[bt.length-1].id}))}
+  wear(Q,R,len,f=>X(f*total(R.L)),R.up?H:0,ext);place(made,gr.map(g=>g.P),R.up)}
+
+function makeCollar(kind,v,R,made,seams){const P=R.L[0].P,k2=v.mul==='2',st=A().st,n0=st.seams.length;
+  const res=PS.roles.makeCollar({type:kind,w:v.w,hb:v.hb,tip:v.tip,L:v.len,half:k2?(R.z0==='fold'?'b':'a'):'',rev:false},v.sew?R.L.map(sideOf):[],P);if(!res)return;seams.push(...st.seams.splice(n0));
+  const df=raw(R.L)-v.len/(k2?2:1);if(v.sew&&Math.abs(df)>.25)seams[seams.length-1].ease=+df.toFixed(2);
+  for(const Q of res.made){made.push(Q);if(P.lyr)Q.lyr=P.lyr;for(const f of ['flat3','fresh3'])if(P[f])Q[f]=P[f];
+    if(kind!=='flat'){const t=total(R.L);wear(Q,R,v.len,f=>k2?(R.z0==='fold'?.5+f/2:f/2)*v.len:f*v.len,0);if(Q.role==='collar'&&kind==='shirt')Q.top=r3(Q.top+v.hb/100)}else{const b=G.bbox(G.flat(Q.pts));Q.ax=r3(b.cx);Q.aroundBack=true;Q.top=r3(height(R.L))}}
+  place(made,[...new Set(R.L.map(e=>e.P))],R.up)}
+
+/* 見返し：もとの辺の形のまま、内側へ幅だけ入った形。ダーツはたたんで1枚につなぐ */
+function makeFacing(v,R,made,seams){let L=R.L.slice();if(R.ring){const k=L.findIndex((e,i)=>L[(i-1+L.length)%L.length].P!==e.P);if(k>0)L=[...L.slice(k),...L.slice(0,k)]}
+  const gr=[];for(const e of L){const g=gr[gr.length-1],p=g&&g.L[g.L.length-1];if(g&&g.P===e.P&&(endI(p)===startI(e)||(endI(p)+2*e.d+nOf(e.P))%nOf(e.P)===startI(e)))g.L.push(e);else gr.push({P:e.P,L:[e]})}
+  const res=gr.map((g,gi)=>{const P=g.P,E=g.L[0].d>0?g.L:g.L.map(back).reverse(),F0=G.flat(P.pts),ar=Math.sign(G.area(F0))||1,w=v.w;
+    const Ts=[q=>q],rt=[0];for(let k=1;k<E.length;k++){const a=endI(E[k-1]),b=startI(E[k]);if(a===b){Ts.push(Ts[k-1]);rt.push(rt[k-1]);continue}const ap=P.pts[(a+1)%nOf(P)],p=P.pts[a],q=P.pts[b],an=Math.atan2(p.y-ap.y,p.x-ap.x)-Math.atan2(q.y-ap.y,q.x-ap.x),c=Math.cos(an),s=Math.sin(an),T0=Ts[k-1];Ts.push(z=>T0(V(ap.x+(z.x-ap.x)*c-(z.y-ap.y)*s,ap.y+(z.x-ap.x)*s+(z.y-ap.y)*c)));rt.push(rt[k-1]+an)}
+    /* 真ん中の辺をもとの向きのままにする（ダーツをたたんでも左右どちらかに傾かない） */{const m=E.length>>1,a=rt[m],o=Ts[m](V(0,0)),c=Math.cos(a),s=Math.sin(a);if(a)for(let k=0;k<E.length;k++){const T0=Ts[k];Ts[k]=z=>{const q=T0(z),x=q.x-o.x,y=q.y-o.y;return V(x*c+y*s,-x*s+y*c)};rt[k]-=a}}
+    const hd=(h,a)=>h&&V(r3(h.x*Math.cos(a)-h.y*Math.sin(a)),r3(h.x*Math.sin(a)+h.y*Math.cos(a))),out=[];
+    E.forEach((e,k)=>{const a=P.pts[startI(e)],b=P.pts[endI(e)],A1=Ts[k](a),B1=Ts[k](b);if(!k)out.push(G.P(r3(A1.x),r3(A1.y)));const la=out[out.length-1];if(a.ho)la.ho=hd(a.ho,rt[k]);const q=G.P(r3(B1.x),r3(B1.y));if(b.hi)q.hi=hd(b.hi,rt[k]);if(b.smooth)q.smooth=true;out.push(q)});
+    const O=[],I=[];E.forEach((e,k)=>{const f=poly(P,e.i);for(const p of f)O.push(Ts[k](p));const S=G.sample(f,Math.max(3,Math.ceil(lenE(e)/.4)));for(let i=0;i<S.length;i++){const p=S[Math.max(0,i-1)],q=S[Math.min(S.length-1,i+1)],l=dist(p,q)||1,z=V(S[i].x-ar*(q.y-p.y)/l*w,S[i].y+ar*(q.x-p.x)/l*w);if(G.inside(F0,z.x,z.y))I.push(Ts[k](z))}});
+    const dO=q=>{let b=1e9;for(let i=0;i<O.length-1;i++)b=Math.min(b,G.proj(O[i],O[i+1],q.x,q.y).d);return b};
+    /* 端：となりの辺（肩・脇・中心）の上で、もとの辺から幅だけ離れた所 */const cut=(e,TT)=>{const S=G.sample(pts(e),120);for(const q of S){const z=TT(q);if(dO(z)>=w-.01)return z}return TT(S[S.length-1])};
+    const c1=cut(nextE(E[E.length-1]),Ts[E.length-1]),c0=cut(nextE(back(E[0])),Ts[0]);
+    let M=I.filter(q=>dO(q)>=w-.03);/* となりの辺の外へ出た分は使わない */M=M.filter(q=>dist(q,c0)>.5&&dist(q,c1)>.5);const Z=[c1,...M.reverse(),c0].filter((p,i,a)=>!i||dist(p,a[i-1])>.02),n=Z.length;
+    /* 内側の線：角で分けて、まっすぐな所は点を足さず、カーブは 4cm おきのなめらかな点にする */
+    const an=i=>{const a=Z[Math.max(0,i-2)],b=Z[i],c=Z[Math.min(n-1,i+2)],x=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x),y=(b.x-a.x)*(c.x-b.x)+(b.y-a.y)*(c.y-b.y);return Math.abs(Math.atan2(x,y))*57.3},K=[0];for(let i=2;i<n-2;i++)if(an(i)>40&&an(i)>=an(i-1)&&an(i)>an(i+1))K.push(i);K.push(n-1);
+    const inn=[G.P(r3(c1.x),r3(c1.y))];for(let k=0;k<K.length-1;k++){const S=Z.slice(K[k],K[k+1]+1),dv=Math.max(...S.map(q=>G.proj(S[0],S[S.length-1],q.x,q.y).d)),m=dv<.05?1:Math.max(2,Math.round(G.polyLen(S)/4)),W=G.sample(S,m+1);
+      for(let i=0;i<=m;i++){const q=i?G.P(r3(W[i].x),r3(W[i].y)):inn[inn.length-1];if(m>1){const a=W[i-1]||W[i],b=W[i+1]||W[i];let tx=b.x-a.x,ty=b.y-a.y;/* 端は、となりの点の向きから外向きに合わせる */if(!i||i===m){const o=i?W[m-2]:W[2],x=i?W[m-1]:W[1],e=W[i],sg=i?1:-1;tx=sg*(e.x-x.x)*2-(x.x-o.x)*sg;ty=sg*(e.y-x.y)*2-(x.y-o.y)*sg}const l=Math.hypot(tx,ty)||1;if(i)q.hi=V(r3(-tx/l*dist(W[i],W[i-1])/3),r3(-ty/l*dist(W[i],W[i-1])/3));if(i<m)q.ho=V(r3(tx/l*dist(W[i],W[i+1])/3),r3(ty/l*dist(W[i],W[i+1])/3));if(i&&i<m)q.smooth=true}if(i)inn.push(q)}}
+    const Q=base(P,`${P.name} 見返し`,{role:'facing',layer:-1});Q.pts=[...out,...inn];for(const f of ['leg','mirArm'])if(P[f])Q[f]=P[f];Q.yref=r3(y0r(P));const bp=G.bbox(F0),bq=G.bbox(G.flat(Q.pts));
+    if(FB(P)&&!P.leg){Q.ax=r3(cx0(P));Q.shift=P.shift||0}else Q.shift=r3((P.shift||0)+bq.cx-bp.cx);
+    if(P.saE)E.forEach((e,k)=>{const s=P.saE[P.pts[e.i].id];if(s!=null)(Q.saE||(Q.saE={}))[out[k].id]=s});
+    const e1=out[out.length-1],i1=inn[0],i0=inn[inn.length-1],fold=(e,id)=>{if(isFold(e)){(Q.foldE||(Q.foldE={}))[id]=true;(Q.saE||(Q.saE={}))[id]=0}};fold(nextE(E[E.length-1]),e1.id);fold(nextE(back(E[0])),i0.id);
+    A().st.pieces.push(Q);place([Q],[P],R.up);made.push(Q);if(v.sew)seams.push({id:G.uid('s'),a:pack(E.map(sideOf)),b:{p:Q.id,from:out[0].id,to:e1.id},rev:false,/* 3D では内側へ折り返す */fang:0,fstr:80});
+    const a={p:Q.id,from:e1.id,to:i1.id},b={p:Q.id,from:i0.id,to:out[0].id};return g.L[0].d>0?{z:a,a:b}:{z:b,a}});
+  /* 見返しどうしも、肩や脇でつなぐ */for(let k=0;k<res.length-(R.ring?0:1);k++)if(!(res.length===2&&k===1&&!R.ring))seams.push(seam(res[k].z,res[(k+1)%res.length].a))}
+
+/* 縫い付ける辺を、ほかの縫い目がもう使っているか */
+const used=L=>A().st.seams.filter(s=>!s.kind&&[s.a,s.b].some(x=>G.parts(x).some(q=>{const E=edgesOf(q);return E&&E.I.some(i=>L.some(e=>e.P===E.P&&e.i===i))})));
+function generate(kind,v,tg){const st=A().st,rg=ranges(tg);if(!rg)return null;let R=v.range==='run'?rg.run:rg.sel;
+  if(R.ring&&kind!=='facing'){const O=opens(R),o=O[+v.open]||O[pickOpen(O,kind)];if(o){const n=R.L.length;if(o.cut){const e=R.L[o.k],id=e.P.pts[startI(e)].id,ke=R.L.map(q=>({P:q.P,id:q.P.pts[q.i].id,d:q.d}));const had=new Set(e.P.pts.map(p=>p.id));splitE(e,o.cut);const q=e.P.pts.find(p=>!had.has(p.id)),a={P:e.P,id:e.d>0?q.id:e.P.pts[(G.idx(e.P,q.id)-1+nOf(e.P))%nOf(e.P)].id,d:e.d},b={P:e.P,id:e.d>0?id:q.id,d:e.d};
+        const L=[...ke.slice(o.k+1),...ke.slice(0,o.k)];R={...R,L:[a,...L,b].map(q=>({P:q.P,i:G.idx(q.P,q.id),d:q.d}))}}
+      else R={...R,L:[...R.L.slice(o.k),...R.L.slice(0,o.k)]}}}
+  const made=[],seams=[];if(v.sew){const u=new Set(used(R.L));if(u.size)st.seams=st.seams.filter(s=>!u.has(s))}
+  if(kind==='facing')makeFacing(v,R,made,seams);else if(isBand(kind))makeBand(kind,v,R,made,seams);else makeCollar(kind,v,R,made,seams);
+  st.seams.push(...seams);return made.length?made:null}
+
+/* ---------- ダイアログ ---------- */
+const DEF={belt:{w:3.5,ext:3,holes:1,fold:'1'},cuff:{w:6,ext:2,holes:1,fold:'1'},stand:{hb:3.5},shirt:{w:7,hb:3,tip:'point'},convert:{w:6,hb:3,tip:'point'},flat:{w:7},facing:{w:4}};
+function open(kind){const a=A(),tg=target(),rg=tg.length&&ranges(tg);if(!rg){T('先に、もとになる辺（ウエスト・衿ぐり・袖口など）を右クリックするか、A で選んでください');return}
+  const M={...DEF[kind],...(store().get('edgeGen',{})[kind]||{})},L=x=>a.fmtL(x,1),f=(k,l)=>[k,l,+M[k]],multi=tg.length>1&&!rg.all,O=rg.run.ring&&kind!=='facing'?opens(rg.run):[];if(isCollar(kind))for(const o of O)o.l=o.l.replace('脇','肩');
+  const RL={run:`${rg.run.ring?'ぐるっと一周':'つながった辺を全部'}（${rg.run.n>1?rg.run.n+'枚・':''}${L(total(rg.run.L))}）`,...(rg.all?{}:{sel:`${tg.length>1?'選んだ辺':'この辺'}だけ（${L(total(rg.sel.L))}）`})},cur=()=>E.range.value==='run'?rg.run:rg.sel,r0=multi?'sel':'run',R0=r0==='run'?rg.run:rg.sel;
+  const F=[['range','もとにする長さ',r0,RL]];if(kind!=='facing')F.push(['mul','型紙の半身・全身',R0.half?'2':'1',{1:'全身（そのままの長さ）',2:'半身（わ・片側だけなので2倍にする）'}],['len',isCollar(kind)?'付ける長さ (cm)':'でき上がりの長さ (cm)',+(total(R0.L)*(R0.half?2:1)).toFixed(1)]);
+  if(isBand(kind))F.push(f('w',KINDS[kind]+'の幅 (cm)'),['fold','作り方',String(M.fold),{1:'1枚（でき上がりの幅）',2:'二つ折り（幅の2倍で裁つ）'}],f('ext','持ち出し（重なり） (cm)'),f('holes','ボタンホールの数'));
+  else if(kind==='facing')F.push(f('w','見返しの幅 (cm)'));
+  else{if(kind!=='stand')F.push(f('w','衿の幅 (cm)'));if(kind!=='flat')F.push(f('hb',kind==='shirt'?'台衿の高さ (cm)':kind==='stand'?'スタンドの高さ (cm)':'衿腰（立ち上がり）の高さ (cm)'));if(M.tip)F.push(['tip','衿先',M.tip,{point:'とがった衿先',round:'まっすぐ'}])}
+  if(O.length>1)F.push(['open','開きの場所',String(pickOpen(O,kind)),Object.fromEntries(O.map((o,i)=>[i,o.l]))]);
+  /* プレビュー中は型紙が変わっているので、長さと縫い目は開いた時の物を覚えておく */for(const R of [rg.run,rg.sel]){R.tot=total(R.L);R.raw=raw(R.L);R.was=used(R.L).length>0}const was=R=>R.was;F.push(['sew','もとの辺と縫い合わせる',was(R0)?'':'1',{1:'縫い合わせる','':'縫い合わせない（パーツだけ作る）'}]);
+  const check=v=>{const R=v.range==='run'?rg.run:rg.sel;if(kind!=='facing'&&!(v.len>=3))return'長さは 3 cm 以上にしてください';if('w' in v&&!(v.w>=.5))return'幅は 0.5 cm 以上にしてください';if('hb' in v&&!(v.hb>=.5))return'高さは 0.5 cm 以上にしてください';if(v.ext<0||v.holes<0)return'0 以上で入力してください';return''};
+  let E;a.dialog(`${KINDS[kind].replace(/（.*/,'')}を作る`,F,v=>{if(check(v)){if(!a.__pvLock)T(check(v));return}const pv=a.__pvLock;
+    /* 欄は 0.1cm きざみなので、変えていなければ正確な長さを使う */if(kind!=='facing'){const now=ranges(tg);if(!now)return;const t=total((v.range==='run'?now.run:now.sel).L)*+v.mul;if(Math.abs(t-v.len)<.06)v.len=t}
+    if(!pv){const S=store().get('edgeGen',{}),k={};for(const x of Object.keys(DEF[kind]))k[x]=v[x];store().set('edgeGen',{...S,[kind]:k})}
+    let made=null;a.apply(()=>{made=generate(kind,{...v,sew:!!v.sew},tg);if(made)a.select({type:'piece',p:made[0].id,multi:made.slice(1).map(q=>q.id)});return!!made});
+    if(!pv)T(made?`${made.map(q=>q.name).join('・')}を作りました${v.sew?'（もとの辺と縫い合わせ済み）':''}`:'この辺からは作れませんでした')},{any:true});
+  const d=[...document.querySelectorAll('.dlg')].pop(),fm=d.querySelector('form');E=fm.elements;const row=k=>E[k].closest('.row'),val=k=>E[k].dataset.u?a.parseL(E[k].value):a.numOf(E[k]);
+  const info=document.createElement('p');info.className='note btninf';info.setAttribute('role','status');(fm.querySelector('.pvrow')||fm.querySelector('.btns')).before(info);let sewT=0;
+  const sync=e=>{const t=e&&e.target,R=cur();if(t===E.sew)sewT=1;if(t===E.range){if(E.mul)E.mul.value=R.half?'2':'1';if(!sewT)E.sew.value=was(R)?'':'1'}
+    if(E.mul){row('mul').hidden=R.ring;if(t===E.range||t===E.mul)a.setCm(E.len,+(R.tot*+E.mul.value).toFixed(1))}if(E.open)row('open').hidden=!R.ring;
+    const v={};for(const k of ['len','w','hb','ext','holes'])if(E[k])v[k]=val(k)||0;v.range=E.range.value;const er=check(v),m=R.tot*(E.mul?+E.mul.value:1),o=[];
+    if(R.raw-R.tot>.1)o.push(`もとの辺 ${L(R.raw)} から、タック・ギャザーで縮む分を引いた長さです`);if(E.len&&Math.abs(v.len-m)>=.06)o.push(`もとの辺より ${L(Math.abs(v.len-m))} ${v.len<m?'短い（辺をいせ・ギャザーで寄せて縫います）':'長い'}`);
+    if(isBand(kind))o.push(`裁つ大きさ ${L(v.len+v.ext)} × ${L(v.w*(E.fold.value==='2'?2:1))}（縫い代は別）`);if(was(R))o.push(E.sew.value?'今ある縫い目は外して、この辺に縫い直します':'この辺はもう縫ってあるので、パーツだけ作ります');
+    info.classList.toggle('bad',!!er);info.textContent=er||o.join('・');info.hidden=!info.textContent};
+  fm.addEventListener('input',sync,true);fm.addEventListener('change',sync,true);sync()}
+
+const menuHTML=(it,grp)=>grp('この辺からパーツを作る',Object.entries(KINDS).map(([k,n])=>it('mk:'+k,n+'…')).join(''));
+PS.edgegen={KINDS,menuHTML,open,findRun,ranges,opens,generate};
+})();

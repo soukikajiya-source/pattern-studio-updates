@@ -80,7 +80,7 @@ function placer(pc,F){
   const side=pc.slot==='back'?-1:1;
   /* パンツ（脚の配置）：前・後ろのパーツを、その脚のまわりの円柱に半周ずつ巻く（マーベラスの脚の配置と同じ）。
      脇線は脚の外側、股下は脚の内側にはじめから来るので、縫い目が短く、変な所で縫われない */
-  if(pc.leg==='L'||pc.leg==='R'){const LG=legAxis(F,pc.leg);if(LG){const R=Math.max(LG.r+.03,bb.w/100/Math.PI*1.04),uc=bb.cx;
+  if(pc.leg==='L'||pc.leg==='R'){const LG=legAxis(F,pc.leg);if(LG){const R=Math.max(LG.r+.03,bb.w/100/(pc.legRing?2*Math.PI:Math.PI)*1.04),uc=bb.cx;
     return(x,y)=>{const ph=side*((x-uc)/100+sh)/R,Y=top-(y-y0r)/100,c=LG.at(Y);return[c[0]+R*Math.sin(ph),Y,c[1]+side*R*Math.cos(ph)]}}}
   /* 肩より上にはみ出す部分は肩越しに前後から折り返して置く（肩線をはじめから体の真上に近づける） */
   const yS=F.M.map(1.40)+(F.M.dy||0);
