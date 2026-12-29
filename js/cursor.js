@@ -52,7 +52,7 @@ const pick=(t)=>{const app=window.__ps&&window.__ps.app,E=PS.editor;if(!app||!E)
     if(hk==='hd')return C.arrowWhd;if(hk==='pt'||c('.ctr,.ctr2'))return alt?C.arrowWhd:C.arrowWpt;if(hk==='eh')return alt?C.arrowWdup:C.arrowWpath;if(c('.pc'))return alt?C.arrowWdup:C.arrowWobj;return C.arrowW}
   if(tool==='pen')return E.isPen&&E.isPen()?C.penDraw:C.pen;
   if(E.cutting&&E.cutting())return C.penDraw;
-  if(tool==='text'){if(c('.memo'))return C.text;const ep=lastQ&&E.txEdgeAt?E.txEdgeAt(lastQ):null;if(ep)return ep.P.kind==='line'&&ep.P.open?C.textPath:C.textArea;return C.textNew}
+  if(tool==='text'){/* 入力中は、クリックしても新しい文字にならないので点線の枠を出さない */if(E.editTx||c('.memo'))return C.text;const ep=lastQ&&E.txEdgeAt?E.txEdgeAt(lastQ):null;if(ep)return ep.P.kind==='line'&&ep.P.open?C.textPath:C.textArea;return C.textNew}
   /* イラレと同じ：回転・拡大縮小・リフレクトはふだん細い十字、ドラッグ中だけ形が変わる */if(['rotate','scale','reflect','slant'].includes(tool))return C.cross;
   if(tool==='zoom')return alt?C.zoomOut:C.zoomIn;if(tool==='hand')return down?C.handDown:C.hand;
   /* 置いたボタン・ボタンホールの上では、つかんで動かせる矢印 */if(PS.buttons.isTool(tool)&&c('.bth'))return alt?C.arrowBdup:C.arrowBobj;

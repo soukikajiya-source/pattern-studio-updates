@@ -542,6 +542,7 @@ function memoEdit(T,isNew){const old=document.getElementById('memoEd');if(old&&o
   ta.addEventListener('input',sync);for(const ev of ['select','keyup','mouseup'])ta.addEventListener(ev,()=>{keepSel();if(!done)place()});
   const t0e=performance.now();/* ダブルクリックの2回目のマウス操作で入力欄のフォーカスが外れても閉じない */ta.addEventListener('blur',()=>{if(performance.now()-t0e<600){setTimeout(()=>{if(document.body.contains(ta)&&!done){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}});return}fin(true)})}
 E.memoEdit=memoEdit;
+const txEndHint=()=>app.hint('文字の編集を終わりました。もう一度クリックで新しい文字を打てます');
 /* ---------- パーツのラベル（名前＋追加情報）の編集 ---------- */
 /* ラベルの文字の上か（名前・追加情報・サイズの範囲。指でも押しやすいよう少し広め） */
 function lblHit(q,h){if(svg.classList.contains('outline'))return null;const m=5*px();
@@ -708,7 +709,10 @@ function down(e){
     slashApply();return}
   {const th=e.target.closest&&e.target.closest('.txh');if(e.button===0&&!space&&th&&['select','direct','scale'].includes(tool)){const T=(app.st.texts||[]).find(x=>x.id===th.dataset.t);if(T&&PS.text.bb(T)){const B=PS.text.bb(T),k=th.dataset.txh,ax=k.includes('w')?B.x1:B.x0,ay=k.includes('n')?B.y1:B.y0;const A0=txAbs(T);drag={k:'txscl',T,snap:JSON.stringify(app.st),a:{x:ax,y:ay},off:{x:A0.x-T.x,y:A0.y-T.y},d0:Math.hypot(q.x-ax,q.y-ay)||1,o:JSON.parse(JSON.stringify(T))};return}}}
   if(e.button===0&&!space&&h.tx&&tool!=='text'&&['select','direct'].includes(tool)){const T=(app.st.texts||[]).find(x=>x.id===h.tx.dataset.t);if(T&&!T.locked&&!((app.st.layers||[]).find(x=>x.id===T.lyr)||{}).locked){/* イラレと同じ：Shift＋クリックで選択に足す／外す。選んでいる物の1つをつかんだら全部いっしょに動く */const M0=mixGet();if(e.shiftKey&&!e.altKey&&app.sel.type!=='point'&&app.sel.type!=='edge'){const has=M0.T.includes(T.id);app.select(mixMake({...M0,T:has?M0.T.filter(x=>x!==T.id):[...M0.T,T.id]}));if(!has)drag={k:'mix',M:mixMoveList(),q0:q,snap:JSON.stringify(app.st)};return}if(M0.T.includes(T.id)&&mixMany()){drag={k:'mix',M:mixMoveList(),q0:q,snap:JSON.stringify(app.st),alt0:e.altKey};return}const snap=JSON.stringify(app.st),TT=T;app.select({type:'text',t:TT.id});drag={k:'btn',B:TT,q0:q,o:{x:TT.x,y:TT.y},snap,dup:false};return}}
-  if(e.button===0&&!space&&tool==='text'){e.preventDefault();const T=h.tx&&(app.st.texts||[]).find(x=>x.id===h.tx.dataset.t);if(T){app.select({type:'text',t:T.id});memoEdit(T,false);return}
+  if(e.button===0&&!space&&tool==='text'){e.preventDefault();
+    /* イラレと同じ：入力中に文字以外の所をクリックしたら、入力を終わるだけ（ここでほかのツールに持ち替えられる）。もう一度クリックで新しい文字。指の時は、2本指の拡大で終わらないよう離した時に終わる */
+    const ed=document.getElementById('memoEd'),hit=()=>h.tx&&(app.st.texts||[]).find(x=>x.id===h.tx.dataset.t);if(ed&&ed._fin){if(!hit()&&e.pointerType==='touch'){drag={k:'txend'};return}ed._fin(true);if(!hit()){txEndHint();return}}
+    const T=hit();if(T){app.select({type:'text',t:T.id});memoEdit(T,false);return}
     const NT={id:G.uid('tx'),x:+q.x.toFixed(2),y:+q.y.toFixed(2),t:'',...PS.text.newStyle()};const L=app.st.layers&&(app.st.layers.find(x=>x.id===(PS.lyActive&&PS.lyActive()))||app.st.layers[0]);if(L)NT.lyr=L.id;
     /* イラレと同じ：開いたパスの上をクリック → パス上文字、閉じた形のふちをクリック → エリア内文字 */const ep=txEdgeAt(q);
     if(ep&&!e.altKey){if(ep.P.kind==='line'&&ep.P.open){NT.path={p:ep.P.id,o:0};NT.x=+q.x.toFixed(2);NT.y=+q.y.toFixed(2);app.hint('パス上文字：入力して Esc で終わり');memoEdit(NT,true);return}
@@ -1290,6 +1294,7 @@ function up(e){
   if(up2(e,d))return;
   if(d.k==='refl'){const a=pre.a,b=pre.b;pre=null;const T=d.T;if(Math.hypot(b.x-a.x,b.y-a.y)<4*px()){if(d.alt0){if(app.sel.p!==T.id)app.select({type:'piece',p:T.id});E.pivot={x:a.x,y:a.y};render();app.tfDlg('reflect');return}if(!d.onP){render();return}if(app.sel.p!==T.id)app.select({type:'piece',p:T.id});app.run(d.sh?'flipv':'mirror');app.lastTf={k:'reflect',v:{ax:d.sh?90:0},dup:false,piv:null};app.hint(d.sh?'上下に反転しました（Shiftなしで左右・ドラッグで軸を指定）':'左右に反転しました（Shift＋クリックで上下・ドラッグで軸を指定）');return}
     d.copy=e.altKey;app.reflectAxis(T,a,b,!!d.copy);app.lastTf={k:'reflect',v:{ax:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI-90},dup:!!d.copy,piv:{x:a.x,y:a.y}};app.hint(d.copy?'軸で反転してコピーしました':'引いた軸で反転しました');render();return}
+  if(d.k==='txend'){if(e.type==='pointercancel')return;const ed=document.getElementById('memoEd');if(ed&&ed._fin)ed._fin(true);txEndHint();return}
   if(d.k==='txnew'){const NT=d.NT,b=pre&&pre.b||d.q0;pre=null;const W=Math.abs(b.x-d.q0.x);if(W>4*px()){NT.x=+Math.min(b.x,d.q0.x).toFixed(2);NT.y=+(Math.min(b.y,d.q0.y)+(NT.s||.42)).toFixed(2);NT.w=+W.toFixed(2)}memoEdit(NT,true);return}
   if(d.k==='ntdrag'){if(d.moved)app.commit(d.snap,true);render();return}
   if(d.k==='sewdrag'){pre=null;const P=d.P,r0=d.r0,r1=d.r1;const far=r1&&Math.hypot(r1.x-r0.x,r1.y-r0.y)>6*px();if(!far){app.sewClick(d.side,d.shift);render();return}

@@ -1,7 +1,7 @@
 {
- "version": "0.15.3",
+ "version": "0.15.4",
  "minShell": "0.5.0",
- "notes": "展開した所の色を、パーツの色より少し濃い色にしました",
+ "notes": "文字の入力中に背景をクリックすると、入力が終わるようにしました",
  "files": [
   {
    "path": "app.webmanifest",
@@ -65,7 +65,7 @@
   },
   {
    "path": "js/changes.js",
-   "sha256": "3e5db0d5f8356cb0615094823c1dc37df6127ba875879fa0a27e1bf34cd74781"
+   "sha256": "9997111780158afb063f40bcccfe196a4ec833e5f732cd56bbeceb3f366ed2a7"
   },
   {
    "path": "js/cloth.js",
@@ -77,7 +77,7 @@
   },
   {
    "path": "js/cursor.js",
-   "sha256": "886becca161615d96290f52630f69ac72536178d9fa12f4a3aa4da1546355016"
+   "sha256": "83e17b8c82cf3c121c5bc779969f6e9c636b99d10ba731ddb49a1e5b2c783f90"
   },
   {
    "path": "js/dlgui.js",
@@ -89,7 +89,7 @@
   },
   {
    "path": "js/editor2d.js",
-   "sha256": "45c2a4064664e3fc7e2e15ad5c1d35329ea7e6c3f895d4c77d9e7fdeec16ecf6"
+   "sha256": "abe43b34edc4e3e0371109621f7ad6ce998c996a75c3391c778f90af7083ef57"
   },
   {
    "path": "js/fabric.js",
